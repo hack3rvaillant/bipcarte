@@ -14,6 +14,15 @@ module Ui
       assert_selector "article p", text: "/r/bipcarte/t/abc123"
     end
 
+    test "injecte le SVG du générateur QR sans l'échapper" do
+      render_inline(PrintQrSheetA4Component.new(labels: [
+        { table: "Table 1", url: "/r/bipcarte/t/abc123", svg: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>' }
+      ]))
+
+      assert_selector "article div.size-24 svg rect"
+      assert_no_match(/\&lt;svg/, rendered_content)
+    end
+
     test "sans étiquettes, la grille reste vide" do
       render_inline(PrintQrSheetA4Component.new)
 

@@ -24,17 +24,24 @@ class StyleguideControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "styleguide components all exist" do
-    %w[
-      Button Badge Card Alert Flash EmptyState Spinner Input Textarea Select Checkbox Switch
-      QuantityStepper BottomSheet Modal Tabs Topbar Price OrderNumber StatusPill Table
-      PrintTicket PrintQrSheetA4
-    ].each do |name|
+    files = Dir[Rails.root.join("app/components/ui/*_component.rb")].sort
+    assert_not_empty files
+
+    files.each do |file|
+      name = File.basename(file, "_component.rb").camelize
       klass = "Ui::#{name}Component".safe_constantize
       assert klass, "composant manquant : Ui::#{name}Component"
-      template = Rails.root.join("app/components/ui/#{name.underscore}_component.html.erb")
+      template = file.sub(/\.rb\z/, ".html.erb")
       assert File.exist?(template), "template manquant : #{template}"
     end
     refute Dir.exist?(Rails.root.join("app/views/shared/ui")), "les partials shared/ui doivent avoir été supprimés"
+  end
+
+  test "aucun écran ni test n'appelle encore un partial shared/ui" do
+    pattern = /render\s*\(?\s*["']shared\/ui\//
+    offenders = Dir[Rails.root.join("{app,test}/**/*.{rb,erb}")].select { |file| File.read(file).match?(pattern) }
+
+    assert_empty offenders, "appels render \"shared/ui/...\" restants : #{offenders.join(', ')}"
   end
 
   test "styleguide returns 404 for anonymous visitors in production" do

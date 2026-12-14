@@ -16,6 +16,12 @@ module Ui
       assert_no_selector "[role='alert']"
     end
 
+    test "notice: nil explicite masque flash[:notice]" do
+      render_inline(FlashComponent.new(flash: { notice: "Ancien message." }, notice: nil))
+
+      assert_no_selector "div"
+    end
+
     test "ne rend rien si vide" do
       render_inline(FlashComponent.new(flash: {}))
 

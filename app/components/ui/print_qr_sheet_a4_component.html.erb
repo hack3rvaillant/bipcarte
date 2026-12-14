@@ -1,8 +1,11 @@
+<%# SÉCURITÉ : label[:svg] est injecté en HTML brut par conception ; il doit provenir
+    UNIQUEMENT du générateur local TableQrCode#svg (balise <svg> serveur), jamais d'une
+    donnée saisie par le restaurateur ni d'une entrée utilisateur. %>
 <section class="bip-sheet-a4 mx-auto grid grid-cols-3 gap-3">
   <% labels.each do |label| %>
     <article class="flex break-inside-avoid flex-col items-center justify-center gap-1 rounded-sm border border-dashed border-black p-2 text-center">
       <p class="m-0 text-sm font-black"><%= label[:table] %></p>
-      <div class="size-24"><%= label[:svg] %></div>
+      <div class="size-24"><%= raw label[:svg] %></div>
       <p class="m-0 max-w-full truncate text-[9px]"><%= label[:url] %></p>
     </article>
   <% end %>

@@ -30,7 +30,7 @@ module Ui
     test "disabled pose l'attribut disabled et aria-disabled" do
       render_inline(ButtonComponent.new(label: "Désactivé", disabled: true))
 
-      assert_selector "button[disabled][aria-disabled='true'][aria-disabled='true']"
+      assert_selector "button[disabled][aria-disabled='true']"
     end
 
     test "loading désactive le bouton et affiche un spinner" do
