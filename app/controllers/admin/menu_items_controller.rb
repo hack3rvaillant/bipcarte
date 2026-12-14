@@ -10,7 +10,17 @@ module Admin
 
     def create
       @menu_item = current_restaurant.menu_items.new(menu_item_params)
-      @menu_item.category = current_restaurant.categories.find(menu_item_params[:category_id])
+      category_id = menu_item_params[:category_id]
+
+      if category_id.blank?
+        @menu_item.valid?
+        @menu_item.errors.add(:category, "Catégorie obligatoire")
+        @categories = current_restaurant.categories.ordered
+        render :new, status: :unprocessable_entity
+        return
+      end
+
+      @menu_item.category = current_restaurant.categories.find(category_id)
       @menu_item.position = next_position(@menu_item.category)
 
       if @menu_item.save

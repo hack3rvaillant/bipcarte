@@ -37,6 +37,35 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
 
     get "/admin/menu_items/#{@item.id}/edit"
     assert_redirected_to "/admin/login"
+
+    @item.photo.attach(io: File.open(file_fixture("plat.png")), filename: "plat.png", content_type: "image/png")
+    delete "/admin/menu_items/#{@item.id}/photo"
+    assert_redirected_to "/admin/login"
+    assert @item.reload.photo.attached?
+  end
+
+  test "créer un plat avec category_id absent renvoie 422 et le message Catégorie obligatoire" do
+    sign_in_as
+
+    assert_no_difference -> { MenuItem.count } do
+      post "/admin/menu_items", params: { menu_item: { name: "Sans catégorie", price_euros: "5,00" } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select ".errors", text: /Catégorie obligatoire/
+  end
+
+  test "créer un plat avec category_id vide renvoie 422 et le message Catégorie obligatoire" do
+    sign_in_as
+
+    assert_no_difference -> { MenuItem.count } do
+      post "/admin/menu_items", params: {
+        menu_item: { category_id: "", name: "Sans catégorie", price_euros: "5,00" }
+      }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select ".errors", text: /Catégorie obligatoire/
   end
 
   test "affiche le formulaire de nouveau plat pour une catégorie du restaurant" do

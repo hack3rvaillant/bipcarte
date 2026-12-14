@@ -3,7 +3,7 @@ require "nokogiri"
 
 class AdminTablesControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @restaurant = Restaurant.create!(name: "Kebab du Coin", slug: "bipcarte")
+    @restaurant = restaurants(:bipcarte)
   end
 
   # --- Autorisation (auth gérant COM-9) : aucune route tables sans session ---
@@ -58,8 +58,8 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     assert_select "tr[data-table-id='#{inactive.id}']", text: /Table 2/
     assert_select "tr[data-table-id='#{active.id}']", text: /Active/
     assert_select "tr[data-table-id='#{inactive.id}']", text: /Inactive/
-    assert_includes response.body, "/r/bipcarte/t/#{active.token}"
-    assert_includes response.body, "/r/bipcarte/t/#{inactive.token}"
+    assert_includes response.body, "/r/#{@restaurant.slug}/t/#{active.token}"
+    assert_includes response.body, "/r/#{@restaurant.slug}/t/#{inactive.token}"
     assert_not_includes response.body, "Table 99"
     assert_select "a[href='/admin/tables/print']"
   end
@@ -156,7 +156,7 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
   test "PATCH /admin/tables/:id désactive la table sans changer le token ni l'URL" do
     table = @restaurant.tables.create!(label: "Table 1", active: true)
     token = table.token
-    url = "/r/bipcarte/t/#{token}"
+    url = "/r/#{@restaurant.slug}/t/#{token}"
 
     sign_in_as
     patch "/admin/tables/#{table.id}", params: { table: { active: false } }
@@ -249,14 +249,14 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     assert_select "article.qr-label", text: /Kebab du Coin/
     assert_select "button.print-button", text: /Imprimer/
 
-    expected_one = "http://www.example.com/r/bipcarte/t/#{active_one.token}"
-    expected_two = "http://www.example.com/r/bipcarte/t/#{active_two.token}"
+    expected_one = "http://www.example.com/r/#{@restaurant.slug}/t/#{active_one.token}"
+    expected_two = "http://www.example.com/r/#{@restaurant.slug}/t/#{active_two.token}"
     assert_select "article.qr-label[data-table-id='#{active_one.id}']", count: 1 do |articles|
       assert_equal expected_one, articles.first["data-qr-url"]
     end
     assert_includes response.body, TableQrCode.new(expected_one).svg
     assert_includes response.body, TableQrCode.new(expected_two).svg
-    assert_not_includes response.body, TableQrCode.new("http://www.example.com/r/bipcarte/t/#{inactive.token}").svg
+    assert_not_includes response.body, TableQrCode.new("http://www.example.com/r/#{@restaurant.slug}/t/#{inactive.token}").svg
   end
 
   test "GET /admin/tables/print rend un SVG bien formé par table active" do

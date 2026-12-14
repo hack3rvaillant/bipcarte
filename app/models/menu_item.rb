@@ -1,4 +1,6 @@
 class MenuItem < ApplicationRecord
+  include Reorderable
+
   # 14 allergènes INCO (règlement UE 1169/2011)
   ALLERGENS = %w[
     gluten crustaces oeufs poissons arachides soja lait fruits_a_coque
@@ -99,14 +101,6 @@ class MenuItem < ApplicationRecord
     super(Array(value).map(&:to_s).reject(&:blank?))
   end
 
-  def move_up!
-    reorder_within_category(-1)
-  end
-
-  def move_down!
-    reorder_within_category(1)
-  end
-
   # Prix TTC formaté en français : 850 → « 8,50 € ».
   def price_label
     MoneyFormatting.cents_to_euros(price_cents)
@@ -124,17 +118,8 @@ class MenuItem < ApplicationRecord
 
   private
 
-  def reorder_within_category(offset)
-    ids = category.menu_items.order(:position, :id).pluck(:id)
-    index = ids.index(id)
-    target = index ? index + offset : -1
-    return false if index.nil? || target.negative? || target >= ids.size
-
-    ids[index], ids[target] = ids[target], ids[index]
-    transaction do
-      ids.each_with_index { |sibling_id, position| MenuItem.where(id: sibling_id).update_all(position: position) }
-    end
-    true
+  def reorder_siblings
+    category.menu_items
   end
 
   # Le setter price_euros= a déjà refusé la saisie (vide, négative, mal formée) :
