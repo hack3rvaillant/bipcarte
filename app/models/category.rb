@@ -1,9 +1,18 @@
 class Category < ApplicationRecord
-  belongs_to :restaurant
-  has_many :menu_items, dependent: :restrict_with_error
+  include Reorderable
 
-  validates :name, presence: true, uniqueness: { scope: :restaurant_id }
+  belongs_to :restaurant
+  has_many :menu_items, -> { order(:position, :id) }, dependent: :restrict_with_error
+
+  validates :name, presence: { message: "Le nom est obligatoire" },
+                   uniqueness: { scope: :restaurant_id, message: "Ce nom est déjà utilisé" }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   scope :ordered, -> { order(:position, :id) }
+
+  private
+
+  def reorder_siblings
+    restaurant.categories
+  end
 end

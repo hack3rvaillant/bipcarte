@@ -1,0 +1,55 @@
+<% content_for :title, "Carte — Admin Bipcarte" %>
+
+<h1>Carte</h1>
+
+<p><%= link_to "Nouvelle catégorie", new_admin_category_path %></p>
+
+<% if @categories.empty? %>
+  <p>Aucune catégorie pour l'instant. Commencez par en créer une.</p>
+<% end %>
+
+<% @categories.each do |category| %>
+  <section id="category_<%= category.id %>" class="category">
+    <h2><%= category.name %></h2>
+
+    <nav class="category-actions">
+      <%= link_to "Modifier", edit_admin_category_path(category) %>
+      <%= button_to "Monter", move_up_admin_category_path(category), method: :patch %>
+      <%= button_to "Descendre", move_down_admin_category_path(category), method: :patch %>
+      <%= button_to "Supprimer la catégorie", admin_category_path(category), method: :delete %>
+      <%= link_to "Ajouter un plat", new_admin_menu_item_path(category_id: category.id) %>
+    </nav>
+
+    <ul class="menu-items">
+      <% category.menu_items.each do |item| %>
+        <li id="menu_item_<%= item.id %>" class="menu-item">
+          <% if item.photo.attached? %>
+            <%= image_tag url_for(item.photo), alt: "Photo : #{item.name}", width: 64, height: 64 %>
+          <% end %>
+
+          <span class="name"><%= item.name %></span>
+          <span class="price"><%= item.price_euros.tr(".", ",") %> €</span>
+          <% if item.kcal.present? %><span class="kcal"><%= item.kcal %> kcal</span><% end %>
+          <span class="station">Poste : <%= item.station %></span>
+          <% unless item.available %><span class="sold-out">Épuisé</span><% end %>
+          <% if item.labels.any? %><span class="labels"><%= item.labels.join(", ") %></span><% end %>
+          <% if item.allergens.any? %>
+            <span class="allergens">Allergènes : <%= item.allergens.join(", ") %></span>
+          <% end %>
+
+          <nav class="item-actions">
+            <%= link_to "Modifier", edit_admin_menu_item_path(item) %>
+            <%= button_to "Monter", move_up_admin_menu_item_path(item), method: :patch %>
+            <%= button_to "Descendre", move_down_admin_menu_item_path(item), method: :patch %>
+            <% if item.available %>
+              <%= button_to "Marquer épuisé", toggle_available_admin_menu_item_path(item), method: :patch %>
+            <% else %>
+              <%= button_to "Remettre en vente", toggle_available_admin_menu_item_path(item), method: :patch %>
+            <% end %>
+            <%= button_to "Supprimer", admin_menu_item_path(item), method: :delete %>
+          </nav>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

@@ -1,7 +1,5 @@
 module Admin
-  class TablesController < ApplicationController
-    layout "admin"
-
+  class TablesController < BaseController
     before_action :set_table, only: %i[edit update destroy]
 
     def index
@@ -57,12 +55,6 @@ module Admin
     helper_method :qr_url_for
 
     private
-
-    # SEAM mono-établissement (MVP : un restaurant = un compte gérant).
-    # À rattacher au compte admin quand COM-9 (`Current`) sera mergé.
-    def current_restaurant
-      @current_restaurant ||= Restaurant.order(:id).first!
-    end
 
     def set_table
       @table = current_restaurant.tables.find(params[:id])

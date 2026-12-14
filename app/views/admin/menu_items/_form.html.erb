@@ -1,0 +1,60 @@
+<%= form_with model: [:admin, menu_item], multipart: true do |f| %>
+  <%= render "admin/shared/errors", object: menu_item %>
+
+  <%= f.hidden_field :category_id if menu_item.new_record? %>
+
+  <div>
+    <%= f.label :name, "Nom" %>
+    <%= f.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :description, "Description" %>
+    <%= f.text_area :description, rows: 3 %>
+  </div>
+
+  <div>
+    <%= f.label :price_euros, "Prix (€)" %>
+    <%= f.text_field :price_euros, value: menu_item.price_euros, inputmode: "decimal", required: true %>
+  </div>
+
+  <div>
+    <%= f.label :kcal, "Calories (kcal)" %>
+    <%= f.number_field :kcal, min: 0 %>
+  </div>
+
+  <div>
+    <%= f.label :photo, "Photo" %>
+    <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp" %>
+    <p>JPG, PNG ou WEBP — 5 Mo maximum.</p>
+  </div>
+
+  <div>
+    <%= f.check_box :available %>
+    <%= f.label :available, "Disponible à la vente" %>
+  </div>
+
+  <fieldset>
+    <legend>Poste</legend>
+    <% MenuItem::STATIONS.each do |station| %>
+      <%= f.radio_button :station, station, id: "menu_item_station_#{station}" %>
+      <%= f.label :station, station.capitalize, for: "menu_item_station_#{station}" %>
+    <% end %>
+  </fieldset>
+
+  <fieldset>
+    <legend>Labels</legend>
+    <%= f.collection_check_boxes :labels, MenuItem::LABELS, :to_s, :itself do |b| %>
+      <span><%= b.check_box %><%= b.label %></span>
+    <% end %>
+  </fieldset>
+
+  <fieldset>
+    <legend>Allergènes</legend>
+    <%= f.collection_check_boxes :allergens, MenuItem::ALLERGENS, :to_s, :itself do |b| %>
+      <span><%= b.check_box %><%= b.label %></span>
+    <% end %>
+  </fieldset>
+
+  <%= f.submit menu_item.persisted? ? "Enregistrer le plat" : "Créer le plat" %>
+<% end %>

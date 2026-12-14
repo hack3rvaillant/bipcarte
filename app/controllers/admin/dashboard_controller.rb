@@ -1,7 +1,5 @@
 module Admin
-  class DashboardController < ApplicationController
-    layout "admin"
-
+  class DashboardController < BaseController
     def index
     end
   end

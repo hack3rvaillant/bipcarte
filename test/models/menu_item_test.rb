@@ -99,4 +99,57 @@ class MenuItemTest < ActiveSupport::TestCase
     assert_equal "0,00 €", @restaurant.menu_items.create!(category: @category, name: "Offert", price_cents: 0).price_label
     assert_equal "12,05 €", @restaurant.menu_items.create!(category: @category, name: "Menu", price_cents: 1205).price_label
   end
+
+  test "price_euros convertit une saisie en euros (virgule ou point) en centimes" do
+    { "8,50" => 850, "8.5" => 850, "8" => 800, " 12,00 " => 1200, "0,99" => 99 }.each do |saisie, cents|
+      item = @restaurant.menu_items.new(category: @category, name: "Plat", station: "cuisine", price_euros: saisie)
+
+      assert item.valid?, "saisie valide attendue pour #{saisie.inspect} (#{item.errors.full_messages.join(', ')})"
+      assert_equal cents, item.price_cents, "conversion attendue pour #{saisie.inspect}"
+    end
+  end
+
+  test "price_euros rejette vide, non numérique, négatif et plus de deux décimales" do
+    { "" => /obligatoire/i, "abc" => /valide/i, "-5" => /négatif/i, "8,555" => /valide/i }.each do |saisie, motif|
+      item = @restaurant.menu_items.new(category: @category, name: "Plat", station: "cuisine", price_euros: saisie)
+
+      assert_not item.valid?, "saisie refusée attendue pour #{saisie.inspect}"
+      assert item.errors[:price_cents].any?, "erreur attendue sur le prix pour #{saisie.inspect}"
+      assert_match motif, item.errors[:price_cents].join(" "), "message attendu pour #{saisie.inspect}"
+    end
+  end
+
+  test "price_euros réaffiche la saisie brute tant que l'objet n'est pas rechargé" do
+    assert_equal "8,50", @restaurant.menu_items.new(price_euros: "8,50").price_euros
+    assert_equal "8.50", @restaurant.menu_items.new(price_cents: 850).price_euros
+    assert_nil @restaurant.menu_items.new.price_euros
+  end
+
+  test "move_up! et move_down! échangent la position avec le voisin de la même catégorie" do
+    a = @restaurant.menu_items.create!(category: @category, name: "A", price_cents: 100, position: 0)
+    b = @restaurant.menu_items.create!(category: @category, name: "B", price_cents: 200, position: 1)
+    c = @restaurant.menu_items.create!(category: @category, name: "C", price_cents: 300, position: 2)
+    autre_categorie = @restaurant.categories.create!(name: "Autre")
+    d = @restaurant.menu_items.create!(category: autre_categorie, name: "D", price_cents: 400, position: 0)
+
+    assert c.move_up!
+    assert_equal [ a.id, c.id, b.id ], @category.menu_items.order(:position, :id).pluck(:id)
+    assert_equal 0, d.reload.position, "un plat d'une autre catégorie n'est pas réordonné"
+
+    assert a.move_down!
+    assert_equal [ c.id, a.id, b.id ], @category.menu_items.order(:position, :id).pluck(:id)
+
+    assert_not c.move_up!, "déjà premier : sans effet"
+    assert_not b.move_down!, "déjà dernier : sans effet"
+    assert_equal [ c.id, a.id, b.id ], @category.menu_items.order(:position, :id).pluck(:id)
+  end
+
+  test "move_up! normalise des positions en doublon" do
+    a = @restaurant.menu_items.create!(category: @category, name: "A", price_cents: 100, position: 5)
+    b = @restaurant.menu_items.create!(category: @category, name: "B", price_cents: 200, position: 5)
+
+    assert b.move_up!
+    assert_equal [ b.id, a.id ], @category.menu_items.order(:position, :id).pluck(:id)
+    assert_equal [ 0, 1 ], @category.menu_items.order(:position, :id).pluck(:position)
+  end
 end

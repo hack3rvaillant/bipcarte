@@ -8,8 +8,9 @@
 
 | Agent | Rôle | Responsabilités |
 |---|---|---|
-| **Théo** (CTO) | Qualité, revue, dépôt | Découpe les jalons en tickets, revue de code critique, gardien des hooks/CI/SimpleCov/strong_migrations/RuboCop custom, orchestre les merges `--no-ff` et le staging. **N'implémente plus les features.** |
-| **Nora** (engineer, reportsTo Théo) | Implémentation | Code les tickets assignés en TDD sur une branche worktree dédiée, commente ses preuves, passe le ticket `in_review` à Théo. **Ne merge jamais dans `main`.** |
+| **Théo** (CTO) | Qualité, dépôt | Découpe les jalons en tickets, gardien des hooks/CI/SimpleCov/strong_migrations/RuboCop custom, arbitre les désaccords de revue, **merge final** `--squash`/`--no-ff` après approbation d'Inès + CI verte, routine quotidienne PR Dependabot. Peut relire une PR ponctuellement. **N'implémente pas les features.** |
+| **Nora** (engineer, reportsTo Théo) | Implémentation | Code les tickets assignés en TDD sur une branche worktree dédiée, ouvre la PR, commente ses preuves, passe le ticket `in_review` à Inès. Corrige les changements demandés sur la même branche. **Ne merge jamais dans `main`.** |
+| **Inès** (qa, reportsTo Théo) | Relecture critique | Relit **chaque PR** de façon adversariale (exactitude vs spec, périmètre MVP, sécurité, backpressure, qualité/réalité des tests, lisibilité) dans un worktree jetable ; verdict GitHub `--approve` / `--request-changes` + commentaire structuré sur le ticket. Ne code jamais, ne merge pas. Routine quotidienne en filet de sécurité. |
 | **Camille** (CEO) | Produit / pilotage | Périmètre, priorités, arbitrages. |
 | **Board (humain)** | Décisions | Approuve les décisions structurantes (nom/domaine, embauches, budgets), valide le staging. |
 
@@ -17,11 +18,19 @@
 
 À terme, agents IA **et** humains codent sur ce dépôt : `main` n'accepte aucun commit direct.
 
-1. Chaque branche `feat/COM-<n>-<slug>` est poussée (`git push -u origin feat/...`) et donne lieu à une **pull request** vers `main`.
+1. Chaque branche `feat/COM-<n>-<slug>` est poussée (`git push -u origin feat/...`) et donne lieu à une **pull request** vers `main` (`gh pr create --fill`).
 2. La **CI GitHub Actions** tourne sur la PR (lint, scan_ruby, scan_js, test, system-test) — elle doit être verte.
-3. **Revue obligatoire de Théo** (au moins un humain ou un autre agent si Théo est l'auteur) : exactitude, périmètre MVP, sécurité, backpressure, tests.
-4. Merge `--no-ff` (squash possible pour les PR humaines) uniquement après CI verte + revue approuvée ; jamais de push direct sur `main`.
+3. **Revue obligatoire d'Inès** (au moins un humain ou un autre agent si Inès est l'autrice) : exactitude, périmètre MVP, sécurité, backpressure, tests.
+4. Merge par **Théo** uniquement après CI verte + revue approuvée par Inès : `gh pr merge <n> --squash --delete-branch` (ou `--merge`), puis `herdr worktree remove --workspace w1` et clôture du ticket. Jamais de push direct sur `main`.
 5. Les hooks `overcommit` restent la première barrière locale dans chaque worktree ; la CI est la seconde.
+
+### Si la PR n'est pas approuvée
+
+- Inès commente sur GitHub avec `gh pr review <n> --request-changes --body "…"` : constats **numérotés** (fichier:ligne), sévérité (bloquant / important / nit) et action attendue, plus les commandes qu'elle a exécutées.
+- Sur le ticket Paperclip (COM-n) : le ticket repasse `in_progress`, est réassigné à **Nora** avec le même commentaire structuré. La réassignation réveille Nora.
+- Nora corrige sur **la même branche/worktree**, pousse des commits (la PR et la CI se mettent à jour), répond point par point dans le fil du ticket, puis réassigne le ticket à **Inès** (retour `in_review`).
+- Inès relit le nouveau diff (et vérifie que chaque point demandé est levé par un commit ou un test). Nouveau verdict. Boucle jusqu'à approbation.
+- Désaccord Nora/Inès ou blocage : **escalade à Théo** avec les deux options ; si toujours bloqué, au board. Une PR refusée reste ouverte ; rien n'est mergé tant que CI verte + approbation d'Inès + merge de Théo ne sont pas réunis.
 
 ## Règles
 

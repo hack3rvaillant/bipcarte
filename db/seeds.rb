@@ -179,7 +179,8 @@ admin_email = "admin@bipcarte.fr"
 admin_password = AdminSeedPassword.resolve
 
 admin_user = User.find_or_initialize_by(email_address: admin_email)
-admin_user.update!(password: admin_password, password_confirmation: admin_password)
+admin_user.update!(password: admin_password, password_confirmation: admin_password,
+                   restaurant: Restaurant.find_by!(slug: RESTAURANT_SLUG))
 puts "Compte admin : #{admin_user.email_address} (mot de passe : ENV ADMIN_PASSWORD)."
 
 # Vérifie que les 14 allergènes INCO ont au moins un plat de référence dans la carte.
