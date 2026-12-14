@@ -12,7 +12,9 @@ StrongMigrations.auto_analyze = true
 
 # Set the version of the production database
 # so the right checks are run in development
-# StrongMigrations.target_version = 19
+# Staging et prod tournent sur postgres:16 (config/deploy.yml, config/deploy.staging.yml) ;
+# le Postgres local de dev est en 14, strong_migrations 3.0 exige >= 15. On cible donc 16.
+StrongMigrations.target_version = 16
 
 # Add custom checks
 # StrongMigrations.add_check do |method, args|

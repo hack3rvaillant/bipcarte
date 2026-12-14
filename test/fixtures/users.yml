@@ -1,0 +1,4 @@
+admin:
+  email_address: admin@bipcarte.fr
+  # BCrypt::Password.create("password123", cost: 4) — mot de passe de test uniquement
+  password_digest: "$2a$04$gdFgraIqMzMY0AW2mtUNR.0xG6mgDI3WS6UWbB.wE8Y0SXOEGLJnC"

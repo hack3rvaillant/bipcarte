@@ -1,0 +1,22 @@
+<% content_for :title, "Connexion — Bipcarte" %>
+<main>
+  <h1>Connexion</h1>
+
+  <% if flash[:alert].present? %>
+    <p role="alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <%= form_with url: admin_login_path, method: :post do |form| %>
+    <div>
+      <%= form.label :email_address, "Email" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
+    </div>
+
+    <div>
+      <%= form.label :password, "Mot de passe" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+    </div>
+
+    <%= form.submit "Se connecter" %>
+  <% end %>
+</main>

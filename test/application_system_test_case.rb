@@ -5,4 +5,13 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # navigateur en CI. Passer à driven_by :selenium, using: :headless_chrome dès
   # qu'une interaction Hotwire/Stimulus devra être exercée.
   driven_by :rack_test
+
+  private
+    def ui_sign_in_as_admin(user: users(:admin), password: AuthenticationHelper::TEST_PASSWORD)
+      visit "/admin/login"
+      fill_in "Email", with: user.email_address
+      fill_in "Mot de passe", with: password
+      click_button "Se connecter"
+      assert_current_path "/admin"
+    end
 end

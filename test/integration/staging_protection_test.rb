@@ -32,6 +32,7 @@ class StagingProtectionTest < ActionDispatch::IntegrationTest
   end
 
   test "no protection outside staging" do
+    sign_in_as
     get "/admin"
     assert_response :success
     assert_nil response.headers["X-Robots-Tag"]

@@ -21,9 +21,12 @@ Rails.application.routes.draw do
   # Écran d'appel des commandes prêtes
   get "display", to: "display#index", as: :display
 
-  # Back-office restaurateur
+  # Back-office restaurateur (protégé par session gérant, sauf /admin/login)
   namespace :admin do
     root "dashboard#index"
+    get "login", to: "sessions#new", as: :login
+    post "login", to: "sessions#create"
+    delete "logout", to: "sessions#destroy", as: :logout
     get "*path", to: "dashboard#index", as: :catch_all
   end
 end
