@@ -13,6 +13,15 @@ proxy:
   ssl: true
   host: bipcarte.fr
 
+# Rétention des logs applicatifs (RGPD, COM-41) : Rails journalise sur STDOUT en prod,
+# capté par le driver Docker json-file. Borné à 14 fichiers × 20 Mo (≈ 14 jours à volume
+# courant, ≤ 280 Mo) — voir docs/ops/retention_rgpd.md et config/ops/logrotate-bipcarte.
+logging:
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "14"
+
 # Registre local sur le VPS (conteneur `bipcarte-registry`, registry:2 sur 127.0.0.1:5001,
 # restart unless-stopped). Le builder distant (buildkit, network=host) et `docker pull`
 # sur le VPS atteignent directement loopback : ni tunnel SSH ni compte registry externe.

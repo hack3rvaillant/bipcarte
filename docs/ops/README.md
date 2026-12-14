@@ -8,8 +8,8 @@ d'environnement** : aucune n'est commitée dans le dépôt.
 |---|---|---|
 | [uptime.md](./uptime.md) | COM-38 | Supervision de disponibilité (`/up`), canal d'alerte unique `AlertNotifier`, sonde VPS cron/systemd |
 | [backup_restore.md](./backup_restore.md) | COM-40 | Sauvegarde PostgreSQL quotidienne chiffrée, rotation 7j/4sem, alerte fraîcheur 24 h, restauration testée |
-| `purge-rgpd.md` (à venir) | COM-41 | Purge des commandes et logs à 30 jours (RGPD) |
-| `alertes.md` (à venir) | COM-41 | Alertes 5xx, disque, jobs Solid Queue, déploiement |
+| [retention_rgpd.md](./retention_rgpd.md) | COM-41 | Purge RGPD 30 jours des commandes, rétention des logs (14 j) et des sauvegardes |
+| `alerting.md` (à venir) | COM-42 | Alertes 5xx, disque, jobs Solid Queue, déploiement |
 
 ## Canal d'alerte unique — `AlertNotifier`
 
