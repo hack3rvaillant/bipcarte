@@ -6,12 +6,14 @@ ENV["RAILS_ENV"] ||= "test"
 if ENV["NO_COVERAGE"] != "1"
   require "simplecov"
   SimpleCov.start "rails" do
+    # Garde-fou 1.x : toute résurrection d'une API dépréciée fait échouer la suite.
+    deprecations :raise
     enable_coverage :branch
-    track_files "app/**/*.rb"
-    add_filter "/test/"
-    add_filter "/config/"
-    add_filter "/db/"
-    add_filter "/vendor/"
+    cover "app/**/*.rb"
+    skip "/test/"
+    skip "/config/"
+    skip "/db/"
+    skip "/vendor/"
 
     # Cliquet : ne jamais descendre sous le seuil (défauts actuels : 90 % lignes, 60 % branches)
     # ni sous le run précédent (refuse_coverage_drop).
