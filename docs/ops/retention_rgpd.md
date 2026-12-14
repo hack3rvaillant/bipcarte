@@ -6,10 +6,12 @@
 
 ## 1. Principe
 
-Bipcarte ne stocke **aucune donnée personnelle** sur une commande : ni nom, ni téléphone, ni e-mail,
-ni compte client. L'identité d'une commande est son numéro journalier (`#001`, `#002`…), remis à zéro
-chaque nuit. Seule la **note libre par plat** (≤ 140 caractères, F05) est une saisie libre du client
-et pourrait contenir une PII par accident : elle est supprimée avec la commande à 30 jours.
+Bipcarte ne stocke **aucune donnée personnelle structurée** sur une commande : ni nom, ni téléphone,
+ni e-mail, ni compte client. L'identité d'une commande est son numéro journalier (`#001`, `#002`…),
+remis à zéro chaque nuit. En revanche, la **note libre par plat** (≤ 140 caractères, F05) est une
+saisie libre du client : elle peut contenir une PII par accident, voire une donnée de santé
+(allergie). Elle est donc traitée comme une PII : supprimée avec la commande à 30 jours, et
+**filtrée des logs** (`:note` dans `filter_parameters`, voir §4).
 
 La purge RGPD est donc une **suppression physique** (pas d'anonymisation) des commandes de plus de
 30 jours et de leurs dépendances, sans jamais toucher aux autres tables (restaurants, tables, carte,
@@ -36,12 +38,13 @@ quotidien tourner : les commandes de plus de 30 jours restaurées sont re-purgé
 Fichier : `app/jobs/purge_expired_orders_job.rb`. Récurrent en production via `config/recurring.yml`
 (`purge_expired_orders`, `schedule: at 3:30am every day`, queue `default`, heure serveur).
 
-- **Règle d'ancienneté** : supprime `orders` dont `ticket_date < 30.days.ago.to_date`. Le jour pile à
-  30 jours et les 30 derniers jours sont conservés. On s'appuie sur la date métier `ticket_date`
-  (celle de la numérotation journalière), pas sur `created_at`.
+- **Règle d'ancienneté** : supprime `orders` dont `ticket_date < 30.days.ago.to_date`. Le jour J-30
+  et les 30 jours qui le suivent (31 dates au total) sont conservés. On s'appuie sur la date métier
+  `ticket_date` (celle de la numérotation journalière, alignée sur `Date.current`), pas sur `created_at`.
 - **Commandes actives** : la règle est l'ancienneté seule. Une commande restée `received`/`preparing`/
-  `ready` au-delà de 30 jours est purgée comme les autres (données de commande sans PII, aucune
-  raison produit de les garder). Les commandes du jour et des 30 derniers jours ne sont jamais
+  `ready` au-delà de 30 jours est purgée comme les autres (aucune PII structurée, seule la note libre
+  F05 est concernée et elle est supprimée avec la commande, aucune raison produit de les garder). Les
+  commandes du jour et des 30 derniers jours ne sont jamais
   supprimées, ce qui **préserve la numérotation journalière** (`Order#assign_ticket_number` =
   max `ticket_number` du jour + 1) : le numéro suivant du jour courant ne bouge pas.
 - **Cascade sans orphelin** : par lots de 500 (`in_batches`), dans une transaction par lot :
@@ -49,7 +52,8 @@ Fichier : `app/jobs/purge_expired_orders_job.rb`. Récurrent en production via `
   (`order_items → order_rounds → orders`, `order_events → orders`) garantissent l'absence de ligne
   orpheline même en cas d'échec au milieu d'un lot (rollback du lot).
 - **Borne d'exécution** : `SET LOCAL statement_timeout = 15000` par lot (15 s) pour ne pas verrouiller
-  la base pendant le service ; travail découpé en lots de 500 lignes.
+  la base pendant le service ; le `SELECT` des ids du lot et les `DELETE` s'exécutent dans la même
+  transaction et sous ce timeout. Travail découpé en lots de 500 lignes.
 - **Verrou anti-double-exécution** : `pg_try_advisory_lock(4105241000)` (verrou de session Postgres,
   clé propre au job). Si une autre exécution le détient, la purge est **ignorée sans erreur** et
   journalisée en `warn`. Le verrou est relâché en `ensure` (jamais de fuite). La requête de verrou
@@ -61,8 +65,10 @@ Fichier : `app/jobs/purge_expired_orders_job.rb`. Récurrent en production via `
 - **Échec** : retry ActiveJob borné (`retry_on StandardError, attempts: 3, wait: :polynomially_longer`),
   alerte critique via `AlertNotifier` (COM-38, contrat `AlertNotifier.notify(title:, body:, severity: :critical,
   source: "purge_expired_orders_job")` ; le corps contient `job=…`, `env=…`, classe et message d'erreur,
-  sans PII), puis **re-raise** pour que Solid Queue marque l'exécution en échec. Un échec d'`AlertNotifier`
-  est journalisé en `error` et ne masque jamais l'erreur d'origine.
+  sans PII) **uniquement à la dernière tentative** (une seule alerte par panne, pas une par retry ; une
+  invocation directe hors ActiveJob comme la rake task alerte immédiatement), puis **re-raise** pour que
+  Solid Queue marque l'exécution en échec. Un échec d'`AlertNotifier` est journalisé en `error` et ne
+  masque jamais l'erreur d'origine.
 
 ### Exécution manuelle (purge demandée par le board, rattrapage)
 
@@ -108,17 +114,32 @@ sudo logrotate -f /etc/logrotate.d/bipcarte        # rotation de test
 Le fichier `/etc/logrotate.d/bipcarte` doit rester `root:root 0644` (logrotate l'ignore s'il est
 inscriptible par un autre utilisateur). Rétention paramétrable : éditer `rotate 14` / `maxage 14`.
 
-### Vérification « aucune PII dans les logs »
+### Vérification « pas de PII dans les logs »
 
 - `RAILS_LOG_LEVEL=info` en production (`config/deploy.yml`, défaut `config/environments/production.rb`).
   **Ne jamais passer en `debug` en production** : à ce niveau, ActiveRecord journalise les bindings SQL
   (`subscribe_log_level :sql, :debug`), qui incluent les notes client (`order_items.note`) — c'est
   rappelé dans le commentaire de `config/environments/production.rb`.
+- **Paramètres HTTP journalisés au niveau `info`** : Action Controller écrit la ligne
+  `Parameters: {...}` (paramètres filtrés) à chaque requête. `POST /r/:slug/t/:token/orders` reçoit
+  `items[].note` en JSON ; `:note` est donc dans `config/initializers/filter_parameter_logging.rb`
+  (avec `passw`, `email`, `secret`, `token`, `_key`, `crypt`, `salt`, `certificate`, `otp`, `ssn`,
+  `cvv`, `cvc`) : la note libre client apparaît en `[FILTERED]` et le token de table reste
+  `[FILTERED]`. Test de non-régression : `test/requests/order_log_filtering_test.rb` (requête réelle
+  avec note sentinelle, logger `INFO`, assertion sur la ligne `Parameters:`).
 - Aucun `Rails.logger` applicatif n'écrit de note, de numéro de téléphone ou de contenu de commande :
   `MenuImportJob` journalise l'id d'import + classe/message d'erreur ; `PurgeExpiredOrdersJob`
-  journalise des compteurs. `config/initializers/filter_parameter_logging.rb` filtre en plus
-  `passw`, `email`, `secret`, `token`, `_key`, `crypt`, `salt`, `certificate`, `otp`, `ssn`, `cvv`, `cvc`.
+  journalise des compteurs.
 - Les requêtes SQL (donc `order_items.note`) ne sont pas journalisées au niveau `info`.
+- Limite connue : les logs émis **avant** l'ajout du filtre `:note` ont pu contenir une note en clair ;
+  la borne de rétention (14 fichiers × 20 Mo / rotation 14 jours) les élimine au plus tard 14 jours
+  après le déploiement du correctif.
+- **Logs de l'accessoire `db` (Postgres)** : Kamal 2 transmet la configuration `logging:` de premier
+  niveau (`config/deploy.yml`, `config/deploy.staging.yml`) aux conteneurs d'accessoires lors de leur
+  `docker run` (`Kamal::Commands::Accessory#run` inclut `config.logging_args`) — les logs Postgres
+  héritent donc de `json-file`, `max-size=20m`, `max-file=14`. Un conteneur `db` créé **avant**
+  l'ajout de ce bloc conserve l'ancienne configuration jusqu'à sa recréation (`bin/kamal accessory
+  boot db` ou redéploiement) ; à vérifier avec `docker inspect` (cf. §6).
 - Aucun tracker tiers, aucun cookie analytique dans l'application (cf. spec §9).
 
 ## 5. Sauvegardes (rappel COM-39)
@@ -132,14 +153,15 @@ Elles contiennent la base complète, y compris les commandes encore présentes a
 sauvegarde. La cohérence RGPD est assurée par la **rotation** (rien de plus ancien que 4 semaines)
 et par la **purge quotidienne** qui s'applique dès qu'une base restaurée est remise en service.
 La procédure de sauvegarde/restauration, le chiffrement et l'alerte de fraîcheur sont décrits dans le
-runbook COM-39/COM-40 (hors de ce document).
+runbook [backup_restore.md](./backup_restore.md) (COM-40).
 
 ## 6. Actions humaines restantes
 
 - [ ] Installer `/etc/logrotate.d/bipcarte` sur le VPS (section 4 ci-dessus) si des logs fichier sont utilisés.
 - [ ] Vérifier côté VPS la configuration du driver Docker (`docker ps --format '{{.Names}}'` puis
       `docker inspect --format '{{json .HostConfig.LogConfig}}' <conteneur>`) après déploiement de
-      `config/deploy.yml` : `json-file`, `max-size=20m`, `max-file=14`.
+      `config/deploy.yml` : `json-file`, `max-size=20m`, `max-file=14` — pour le conteneur `web` **et**
+      pour le conteneur `db` (recréer l'accessoire s'il précède le réglage).
 - [ ] Confirmer la réception de l'alerte réelle « purge RGPD 30 jours en échec » sur le canal humain
       (`AlertNotifier`, COM-38) lors du test staging.
 
@@ -150,5 +172,11 @@ runbook COM-39/COM-40 (hors de ce document).
   actives conservées ; commande ancienne encore active purgée ; autres modèles et autre restaurant
   intacts ; numérotation du jour préservée ; idempotence ; verrou consultatif (seconde purge
   concurrente ignorée, verrou relâché) ; alerte + re-raise ; échec d'`AlertNotifier` non masquant ;
-  retries bornés puis re-raise ; planification `config/recurring.yml`.
+  retries bornés puis re-raise (une seule alerte, à la dernière tentative, aucun retry enfilé après) ;
+  purge multi-lots (501 commandes) et addition des compteurs ; rollback d'un lot en échec après
+  suppression des enfants (aucun orphelin) ; frontière de fuseau 23:59/00:01 ; planification
+  `config/recurring.yml`.
+- `test/requests/order_log_filtering_test.rb` : la note client sentinelle n'apparaît pas en clair dans
+  la ligne `Parameters:` des logs au niveau `info` (token toujours `[FILTERED]`), et `filter_parameters`
+  filtre `note` dans une structure JSON imbriquée `items[]`.
 - `test/tasks/ops_purge_expired_orders_rake_task_test.rb` : rake task idempotente + compteurs.

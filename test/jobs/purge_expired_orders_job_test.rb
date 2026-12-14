@@ -68,6 +68,20 @@ class PurgeExpiredOrdersJobTest < ActiveJob::TestCase
       end
   end
 
+  # Échoue APRÈS avoir supprimé les enfants (events, items, rounds), juste avant le
+  # DELETE parent : vérifie que la transaction du lot restaure les enfants.
+  class FailingParentDeleteJob < PurgeExpiredOrdersJob
+    private
+
+      def delete_batch(order_ids)
+        round_ids = OrderRound.where(order_id: order_ids).pluck(:id)
+        OrderEvent.where(order_id: order_ids).delete_all
+        OrderItem.where(round_id: round_ids).delete_all
+        OrderRound.where(order_id: order_ids).delete_all
+        raise RuntimeError, "échec du DELETE parent"
+      end
+  end
+
   setup do
     AlertingPurgeJob.notifier = nil
     AlertingPurgeJob.deletion_error = nil
@@ -277,7 +291,7 @@ class PurgeExpiredOrdersJobTest < ActiveJob::TestCase
     assert_equal Time.utc(2026, 12, 15, 3, 30, 0), cron.next_time(Time.utc(2026, 12, 15)).to_t
   end
 
-  test "un échec transitoire est retenté par ActiveJob un nombre borné de fois, puis re-lève" do
+  test "un échec transitoire est retenté par ActiveJob un nombre borné de fois, puis re-lève et n'alerte qu'une fois" do
     create_order(date: 31.days.ago.to_date)
     notifier = RecordingNotifier.new
     AlertingPurgeJob.notifier = notifier
@@ -288,11 +302,84 @@ class PurgeExpiredOrdersJobTest < ActiveJob::TestCase
       assert_enqueued_jobs 1, only: AlertingPurgeJob do
         job.perform_now
       end
+      assert_empty notifier.calls, "pas d'alerte sur une tentative qui sera retentée"
     end
 
-    # Dernière tentative : plus de retry, l'erreur remonte pour que Solid Queue
-    # marque l'exécution en échec.
-    assert_raises(RuntimeError) { job.perform_now }
-    assert_equal PurgeExpiredOrdersJob::MAX_ATTEMPTS, notifier.calls.size
+    # Dernière tentative : plus de retry (aucun job enfilé), l'erreur remonte pour
+    # que Solid Queue marque l'exécution en échec, et une seule alerte critique part.
+    assert_no_enqueued_jobs only: AlertingPurgeJob do
+      assert_raises(RuntimeError) { job.perform_now }
+    end
+    assert_equal 1, notifier.calls.size
+  end
+
+  test "purge 501 commandes expirées en plusieurs lots et additionne les compteurs" do
+    cutoff = 31.days.ago.to_date
+    now = Time.current
+    rows = (1..PurgeExpiredOrdersJob::BATCH_SIZE + 1).map do |index|
+      { restaurant_id: @restaurant.id, table_id: @table.id, ticket_date: cutoff,
+        ticket_number: index, status: "served", created_at: now, updated_at: now }
+    end
+    Order.insert_all!(rows)
+    order_ids = Order.where(ticket_date: cutoff).pluck(:id)
+
+    OrderEvent.insert_all!(order_ids.map do |order_id|
+      { order_id: order_id, to_status: "received", created_at: now }
+    end)
+    OrderRound.insert_all!(order_ids.map do |order_id|
+      { order_id: order_id, round_number: 1, created_at: now }
+    end)
+    round_ids = OrderRound.where(order_id: order_ids).pluck(:id)
+    OrderItem.insert_all!(round_ids.map do |round_id|
+      { round_id: round_id, menu_item_id: @item.id, name_snapshot: "Kebab",
+        unit_price_cents: 850, qty: 1, station: "cuisine", created_at: now, updated_at: now }
+    end)
+
+    counts = PurgeExpiredOrdersJob.perform_now
+
+    assert_equal PurgeExpiredOrdersJob::BATCH_SIZE + 1, counts[:orders]
+    assert_equal PurgeExpiredOrdersJob::BATCH_SIZE + 1, counts[:order_events]
+    assert_equal PurgeExpiredOrdersJob::BATCH_SIZE + 1, counts[:order_rounds]
+    assert_equal PurgeExpiredOrdersJob::BATCH_SIZE + 1, counts[:order_items]
+    assert_equal 0, Order.where(ticket_date: cutoff).count
+    assert_equal 0, OrderEvent.where(order_id: order_ids).count
+    assert_equal 0, OrderRound.where(order_id: order_ids).count
+    assert_equal 0, OrderItem.where(round_id: round_ids).count
+  end
+
+  test "un échec après suppression des enfants annule toute la transaction du lot (aucun orphelin)" do
+    old_order = create_order(date: 31.days.ago.to_date, rounds: 2, items_per_round: 2)
+    round_ids = old_order.order_rounds.pluck(:id)
+
+    assert_raises(RuntimeError) { FailingParentDeleteJob.new.perform }
+
+    assert Order.exists?(old_order.id), "la commande parente est restaurée"
+    assert_equal 1, OrderEvent.where(order_id: old_order.id).count
+    assert_equal 2, OrderRound.where(order_id: old_order.id).count
+    assert_equal 4, OrderItem.where(round_id: round_ids).count
+    assert_equal 0, OrderItem.where.not(round_id: OrderRound.select(:id)).count, "aucun item orphelin"
+  end
+
+  test "frontière d'ancienneté alignée sur Date.current : 23:59 conserve J-30, 00:01 purge J-30" do
+    boundary_id = nil
+
+    travel_to Time.zone.local(2026, 12, 15, 23, 59, 0) do
+      boundary = create_order(date: Date.current - 30) # 2026-11-15
+      boundary_id = boundary.id
+      expired = create_order(date: Date.current - 31)  # 2026-11-14
+
+      counts = PurgeExpiredOrdersJob.perform_now
+
+      assert Order.exists?(boundary_id), "le jour pile à 30 jours est conservé"
+      assert_not Order.exists?(expired.id)
+      assert_equal 1, counts[:orders]
+    end
+
+    travel_to Time.zone.local(2026, 12, 16, 0, 1, 0) do
+      counts = PurgeExpiredOrdersJob.perform_now
+
+      assert_not Order.exists?(boundary_id), "au lendemain 00:01, la même date J-30 devient expirée"
+      assert_equal 1, counts[:orders]
+    end
   end
 end

@@ -2,19 +2,22 @@
 # Récurrent quotidiennement (config/recurring.yml, 03:30 en production) via Solid Queue.
 #
 # Règles :
-# - ancienneté seule : `ticket_date < 30.days.ago.to_date`. Le jour pile à 30 jours et
-#   les 30 derniers jours sont conservés ; la numérotation journalière du jour courant
+# - ancienneté seule : `ticket_date < 30.days.ago.to_date`. Le jour J-30 et les 30 jours
+#   suivants (31 dates) sont conservés ; la numérotation journalière du jour courant
 #   (max ticket_number du jour + 1) n'est donc jamais affectée. Une commande restée
-#   active au-delà de 30 jours est purgée aussi (aucune PII n'est stockée : ni nom, ni
-#   téléphone, ni email — la suppression est conforme).
+#   active au-delà de 30 jours est purgée aussi (aucune PII structurée dans `orders` :
+#   ni nom, ni téléphone, ni email — seule la note libre F05 est supprimée avec la
+#   commande ; la suppression est conforme).
 # - dépendances supprimées avant les commandes (`order_events`, `order_items` via
 #   `order_rounds`, `order_rounds`) dans la même transaction, par lots de BATCH_SIZE.
 # - `statement_timeout` borné par lot pour ne pas verrouiller la base pendant le service.
 # - verrou consultatif Postgres (`pg_try_advisory_lock`) : une purge concurrente est
 #   ignorée sans erreur, le verrou est relâché en `ensure` (pas de fuite).
 # - idempotent : une ré-exécution ne supprime rien de plus et ne lève pas.
-# - en cas d'échec : alerte via `AlertNotifier` (COM-38) puis re-raise pour que Solid
-#   Queue marque l'exécution en échec ; un échec d'AlertNotifier ne masque pas l'erreur.
+# - en cas d'échec : alerte via `AlertNotifier` (COM-38) uniquement à la dernière
+#   tentative (une seule alerte par panne, pas une par retry), puis re-raise pour que
+#   Solid Queue marque l'exécution en échec ; un échec d'AlertNotifier ne masque pas
+#   l'erreur.
 class PurgeExpiredOrdersJob < ApplicationJob
   queue_as :default
 
@@ -35,17 +38,25 @@ class PurgeExpiredOrdersJob < ApplicationJob
     log_result(cutoff, counts, skipped: !ran)
     counts
   rescue StandardError => error
-    notify_failure(error)
+    notify_failure(error) if final_attempt?
     raise
   end
 
   private
 
+    # `executions` vaut 1 à la première exécution, MAX_ATTEMPTS à la dernière : on
+    # n'alerte qu'une fois la panne définitive (dernière tentative de retry_on). Une
+    # invocation hors ActiveJob (rake task, `perform` direct : executions = 0) n'a pas
+    # de retry : l'échec est immédiatement définitif, on alerte.
+    def final_attempt?
+      executions.zero? || executions >= MAX_ATTEMPTS
+    end
+
     def purge_expired_orders(cutoff, counts)
       Order.where("ticket_date < ?", cutoff).in_batches(of: BATCH_SIZE) do |batch|
-        order_ids = batch.pluck(:id)
         Order.transaction do
           set_statement_timeout
+          order_ids = batch.pluck(:id)
           merge_counts!(counts, delete_batch(order_ids))
         end
       end
