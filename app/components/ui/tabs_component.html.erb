@@ -1,0 +1,6 @@
+<nav aria-label="<%= label %>" class="inline-flex gap-1 rounded-md bg-surface-strong p-1">
+  <% items.each do |item| %>
+    <%= link_to item_label(item), item_href(item), "aria-current": (item_active?(item) ? "page" : nil),
+          class: item_class(item) %>
+  <% end %>
+</nav>

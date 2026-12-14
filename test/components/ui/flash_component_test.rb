@@ -1,0 +1,25 @@
+require "components/component_test_case"
+
+module Ui
+  class FlashComponentTest < ComponentTestCase
+    test "notice et alert explicites" do
+      render_inline(FlashComponent.new(notice: "Carte mise à jour.", alert: "Erreur d'enregistrement."))
+
+      assert_selector "[role='status'].bg-success-soft", text: "Carte mise à jour."
+      assert_selector "[role='alert'].bg-danger-soft", text: "Erreur d'enregistrement."
+    end
+
+    test "lit flash[:notice] et flash[:alert] depuis un hash" do
+      render_inline(FlashComponent.new(flash: { notice: "Enregistré." }))
+
+      assert_selector "[role='status']", text: "Enregistré."
+      assert_no_selector "[role='alert']"
+    end
+
+    test "ne rend rien si vide" do
+      render_inline(FlashComponent.new(flash: {}))
+
+      assert_no_selector "div"
+    end
+  end
+end

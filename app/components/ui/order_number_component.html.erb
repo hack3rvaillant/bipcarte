@@ -1,0 +1,4 @@
+<%= content_tag :div, class: "bip-nums flex flex-col items-center text-center", aria: (announce ? { live: "polite" } : nil) do %>
+  <span class="text-sm font-semibold uppercase tracking-tight <%= label_class %>"><%= label %></span>
+  <span class="font-black leading-none <%= size_class %> <%= color_class %>"><span class="select-all">#<%= display_number %></span></span>
+<% end %>

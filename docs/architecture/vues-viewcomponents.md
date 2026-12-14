@@ -47,14 +47,17 @@ un fragment de mise en page propre à un seul écran, sans logique ni réutilisa
 
 ## 3. Tester un composant
 
-`test/test_helper.rb` inclut `ViewComponent::TestHelpers` dans `ActiveSupport::TestCase` :
-`render_inline` et les matchers Capybara (`assert_selector`, `assert_text`,
-`refute_selector`…) sont disponibles partout.
+`test/components/component_test_case.rb` définit `ComponentTestCase`, qui inclut
+`ViewComponent::TestHelpers` : `render_inline` et les matchers Capybara
+(`assert_selector`, `assert_text`, `refute_selector`…) y sont disponibles.
+Les tests de composants héritent de `ComponentTestCase` — **ne pas** inclure
+`ViewComponent::TestHelpers` dans `ActiveSupport::TestCase` : son `#page` redéfinit
+celui des tests système et casse toute la suite `test/system/`.
 
 ```ruby
-require "test_helper"
+require "components/component_test_case"
 
-class Ui::ButtonComponentTest < ActiveSupport::TestCase
+class Ui::ButtonComponentTest < ComponentTestCase
   test "primary rend un bouton avec le libellé" do
     render_inline(Ui::ButtonComponent.new(label: "Valider"))
 
@@ -122,7 +125,7 @@ percutées : chaque lot de migration est un ticket dédié, mergé après les le
 | `_order_number` | `Ui::OrderNumberComponent` | `order_number_component_test.rb` |
 | `_status_pill` | `Ui::StatusPillComponent` | `status_pill_component_test.rb` |
 | `_table` | `Ui::TableComponent` | `table_component_test.rb` |
-| `_print_ticket_80mm` | `Ui::PrintTicket80mmComponent` | `print_ticket_80mm_component_test.rb` |
+| `_print_ticket_80mm` | `Ui::PrintTicketComponent` | `print_ticket_component_test.rb` |
 | `_print_qr_sheet_a4` | `Ui::PrintQrSheetA4Component` | `print_qr_sheet_a4_component_test.rb` |
 
 ### Partials métier → composants (migration déléguée, lot par lot)
@@ -148,8 +151,9 @@ percutées : chaque lot de migration est un ticket dédié, mergé après les le
 ## 6. Configuration
 
 - `Gemfile` : `gem "view_component", "~> 4.25"`.
-- `test/test_helper.rb` : `require "view_component/test_helpers"` +
-  `include ViewComponent::TestHelpers` dans `ActiveSupport::TestCase`.
+- `test/components/component_test_case.rb` : `require "view_component/test_helpers"` +
+  `include ViewComponent::TestHelpers` dans `ComponentTestCase` (base des tests de
+  composants uniquement, pour ne pas casser les tests système).
 - Pas d'initializer : la config par défaut de ViewComponent 4.25 suffit (pas de
   previews, instrumentation désactivée, composants dans `app/components`). Aucun impact
   Docker/Kamal (gem Ruby pure, ni Node ni asset).

@@ -5,7 +5,7 @@
  * 1. Tokens de marque (source de vérité : design/brand.md) dans @theme : ils génèrent
  *    les variables --bip-* ET les utilitaires Tailwind (bg-primary, text-ink, rounded-lg…).
  * 2. Preflight volontairement omis : les écrans existants gardent leur rendu tant qu'ils
- *    ne sont pas migrés vers les partials app/views/shared/ui/.
+ *    ne sont pas migrés vers les ViewComponents app/components/ui/ (COM-68).
  * 3. Couche « components » : helpers print (ticket 80 mm, planche QR A4) + focus visible.
  */
 
@@ -15,6 +15,7 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
 @source "../../views";
+@source "../../components";
 @source "../../helpers";
 @source "../../javascript";
 @source "../../../lib";
@@ -210,7 +211,7 @@
 
 /* ---------------------------------------------------------------------------
  * Composants transverses (helpers) — le reste du design system vit dans les
- * partials app/views/shared/ui/ via les utilitaires Tailwind.
+ * ViewComponents app/components/ui/ via les utilitaires Tailwind.
  * ------------------------------------------------------------------------- */
 @layer components {
   /* Focus visible : contour braise 3 px, offset 2 px (design/brand.md §5). */

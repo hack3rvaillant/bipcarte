@@ -23,6 +23,20 @@ class StyleguideControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog[open]"
   end
 
+  test "styleguide components all exist" do
+    %w[
+      Button Badge Card Alert Flash EmptyState Spinner Input Textarea Select Checkbox Switch
+      QuantityStepper BottomSheet Modal Tabs Topbar Price OrderNumber StatusPill Table
+      PrintTicket PrintQrSheetA4
+    ].each do |name|
+      klass = "Ui::#{name}Component".safe_constantize
+      assert klass, "composant manquant : Ui::#{name}Component"
+      template = Rails.root.join("app/components/ui/#{name.underscore}_component.html.erb")
+      assert File.exist?(template), "template manquant : #{template}"
+    end
+    refute Dir.exist?(Rails.root.join("app/views/shared/ui")), "les partials shared/ui doivent avoir été supprimés"
+  end
+
   test "styleguide returns 404 for anonymous visitors in production" do
     with_rails_env("production") do
       get "/styleguide"
