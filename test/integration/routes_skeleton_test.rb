@@ -20,7 +20,11 @@ class RoutesSkeletonTest < ActionDispatch::IntegrationTest
   end
 
   test "customer order tracking route responds" do
-    get "/r/bipcarte/o/42"
+    restaurant = Restaurant.create!(name: "Kebab du Coin", slug: "bipcarte")
+    table = restaurant.tables.create!(label: "Table 1", token: "table-route-order", active: true)
+    order = restaurant.orders.create!(table: table)
+
+    get "/r/bipcarte/o/#{order.id}"
     assert_response :success
   end
 

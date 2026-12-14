@@ -910,3 +910,127 @@ textarea:focus-visible {
     padding: 2mm 3mm;
   }
 }
+/* --- Envoi de commande (F06) : bouton Commander, erreur, confirmation plein écran --- */
+
+.cart-error {
+  min-height: 1.25rem;
+  margin: 0;
+  padding: 0 16px;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.cart-actions {
+  padding: 0 16px 18px;
+}
+
+.cart-submit {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.125rem;
+}
+
+.cart-submit:disabled {
+  background: var(--bipcarte-border);
+  color: var(--bipcarte-muted);
+  cursor: not-allowed;
+}
+
+/* Écran de confirmation plein écran : numéro lisible à bout de bras (mobile-first 360 px). */
+.order-confirmation {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--bipcarte-bg);
+}
+
+.confirmation-kicker {
+  margin: 0;
+  color: var(--bipcarte-muted);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.confirmation-ticket-number {
+  margin: 0;
+  font-size: clamp(5rem, 32vw, 11rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--bipcarte-accent);
+}
+
+.confirmation-tagline {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.confirmation-payment-note,
+.order-payment-note {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--bipcarte-muted);
+}
+
+.confirmation-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--bipcarte-ink);
+  color: #ffffff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Suivi de commande (T-08 minimal : numéro en en-tête, statut Reçue, paiement comptoir). */
+.order-tracking {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.order-tracking-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.order-ticket-label {
+  margin: 0;
+  font-size: clamp(4rem, 28vw, 8rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--bipcarte-accent);
+}
+
+.order-tracking h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.order-status {
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--bipcarte-ink);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
