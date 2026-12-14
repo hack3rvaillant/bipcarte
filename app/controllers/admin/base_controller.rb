@@ -25,5 +25,10 @@ module Admin
       def render_not_found
         head :not_found
       end
+
+      # Place un nouvel élément en fin de liste de ses voisins.
+      def next_position(scope)
+        (scope.maximum(:position) || -1) + 1
+      end
   end
 end
