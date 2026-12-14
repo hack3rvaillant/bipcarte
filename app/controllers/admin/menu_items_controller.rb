@@ -1,0 +1,94 @@
+module Admin
+  class MenuItemsController < BaseController
+    before_action :set_menu_item, only: %i[edit update destroy destroy_photo toggle_available move_up move_down]
+
+    def new
+      @categories = current_restaurant.categories.ordered
+      @menu_item = current_restaurant.menu_items.new(station: "cuisine", available: true)
+      @menu_item.category = current_restaurant.categories.find(params[:category_id]) if params[:category_id].present?
+    end
+
+    def create
+      @menu_item = current_restaurant.menu_items.new(menu_item_params)
+      category_id = menu_item_params[:category_id]
+
+      if category_id.blank?
+        @menu_item.valid?
+        @menu_item.errors.add(:category, "Catégorie obligatoire")
+        @categories = current_restaurant.categories.ordered
+        render :new, status: :unprocessable_entity
+        return
+      end
+
+      @menu_item.category = current_restaurant.categories.find(category_id)
+      @menu_item.position = next_position(@menu_item.category)
+
+      if @menu_item.save
+        redirect_to admin_menu_path, notice: "Plat « #{@menu_item.name} » créé."
+      else
+        @categories = current_restaurant.categories.ordered
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def edit
+      @categories = current_restaurant.categories.ordered
+    end
+
+    def update
+      if @menu_item.update(menu_item_update_params)
+        redirect_to admin_menu_path, notice: "Plat « #{@menu_item.name} » modifié."
+      else
+        @categories = current_restaurant.categories.ordered
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
+    def destroy
+      if @menu_item.destroy
+        redirect_to admin_menu_path, notice: "Plat supprimé."
+      else
+        redirect_to admin_menu_path, alert: "Suppression impossible : ce plat a déjà été commandé."
+      end
+    end
+
+    def destroy_photo
+      @menu_item.photo.purge if @menu_item.photo.attached?
+      redirect_to admin_menu_path, notice: "Photo supprimée."
+    end
+
+    def toggle_available
+      @menu_item.update!(available: !@menu_item.available)
+      redirect_to admin_menu_path,
+                  notice: @menu_item.available ? "Plat remis en vente." : "Plat marqué épuisé."
+    end
+
+    def move_up
+      @menu_item.move_up!
+      redirect_to admin_menu_path
+    end
+
+    def move_down
+      @menu_item.move_down!
+      redirect_to admin_menu_path
+    end
+
+    private
+      def set_menu_item
+        @menu_item = current_restaurant.menu_items.find(params[:id])
+      end
+
+      def menu_item_params
+        params.require(:menu_item).permit(:category_id, :name, :description, :price_euros, :kcal,
+                                          :station, :available, :photo, labels: [], allergens: [])
+      end
+
+      def menu_item_update_params
+        menu_item_params.except(:category_id)
+      end
+
+      def next_position(category)
+        (category.menu_items.maximum(:position) || -1) + 1
+      end
+  end
+end

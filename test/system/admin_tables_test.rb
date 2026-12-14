@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class AdminTablesTest < ApplicationSystemTestCase
   setup do
-    @restaurant = Restaurant.create!(name: "Kebab du Coin", slug: "bipcarte")
+    @restaurant = restaurants(:bipcarte)
   end
 
   test "le gérant se connecte, crée une table et ouvre la planche imprimable" do
@@ -14,7 +14,7 @@ class AdminTablesTest < ApplicationSystemTestCase
 
     assert_text "Table 7"
     table = @restaurant.tables.find_by!(label: "Table 7")
-    assert_text "/r/bipcarte/t/#{table.token}"
+    assert_text "/r/#{@restaurant.slug}/t/#{table.token}"
 
     click_link "Imprimer les QR (A4)"
     assert_current_path "/admin/tables/print"
