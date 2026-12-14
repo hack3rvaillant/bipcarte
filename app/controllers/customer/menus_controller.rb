@@ -14,6 +14,10 @@ module Customer
         .where(category_id: @categories.map(&:id))
         .group_by(&:category_id)
       @active_orders = @table.orders.active.order(:ticket_number)
+      # F07 : mode « ajout au tour suivant » depuis le suivi. La commande cible doit
+      # appartenir à CETTE table et être encore active (jamais servie) ; sinon la
+      # carte reste en mode commande normale.
+      @add_order = @table.orders.active.find_by(id: params[:order_id]) if params[:order_id].present?
     end
 
     # F28 — disponibilité des plats pour le retrait à chaud (polling ≤ 5 s).

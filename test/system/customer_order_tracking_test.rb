@@ -14,9 +14,42 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Suivi de commande"
     assert_selector "main[data-slug='bipcarte'][data-order-id='#{order.id}']"
     assert_selector ".order-ticket-label", text: "#001"
+    assert_selector ".order-restaurant-name", text: "Kebab du Coin"
+    assert_selector ".order-table-label", text: "Table 7"
     assert_selector ".order-status", text: "Reçue"
     assert_text "à régler au comptoir"
     assert_title "Suivi de commande — Bipcarte"
+  end
+
+  test "le suivi suit les changements de statut et propose d'ajouter un tour" do
+    order = @restaurant.orders.create!(table: @table)
+
+    visit "/r/bipcarte/o/#{order.id}"
+    assert_selector ".order-status", text: "Reçue"
+
+    order.transition_to!("preparing", actor: "staff")
+    visit current_path
+    assert_selector ".order-status", text: "En préparation"
+
+    order.transition_to!("ready", actor: "staff")
+    visit current_path
+    assert_selector ".order-status", text: "Prête"
+
+    click_link "Ajouter"
+    assert_current_path "/r/bipcarte/t/table-12-abc123?order_id=#{order.id}"
+    assert_selector ".add-mode-banner", text: /#{order.ticket_label}/
+  end
+
+  test "une commande servie affiche un écran servi / merci" do
+    order = @restaurant.orders.create!(table: @table)
+    order.transition_to!("preparing", actor: "staff")
+    order.transition_to!("ready", actor: "staff")
+    order.transition_to!("served", actor: "staff")
+
+    visit "/r/bipcarte/o/#{order.id}"
+
+    assert_selector ".order-status", text: "Servie"
+    assert_selector ".order-served-message", text: /merci/i
   end
 
   test "l'écran de confirmation plein écran affiche le numéro en très grand et le mot d'ordre" do

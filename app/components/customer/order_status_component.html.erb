@@ -1,1 +1,4 @@
 <span class="order-status" data-order-status="<%= order.status %>"><%= order.status_label %></span>
+<% if order.status == "served" %>
+  <p class="order-served-message">Commande servie — merci !</p>
+<% end %>

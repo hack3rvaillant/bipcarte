@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_090001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -148,6 +148,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
     t.bigint "order_id", null: false
     t.integer "round_number", default: 1, null: false
     t.datetime "created_at", null: false
+    t.string "idempotency_key"
+    t.index ["order_id", "idempotency_key"], name: "index_order_rounds_on_order_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["order_id", "round_number"], name: "index_order_rounds_on_order_id_and_round_number", unique: true
     t.index ["order_id"], name: "index_order_rounds_on_order_id"
   end

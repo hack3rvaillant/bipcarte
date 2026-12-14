@@ -289,6 +289,8 @@ export default class extends Controller {
 
   orderUrl() {
     const slug = encodeURIComponent(this.data.get("slug"))
+    const orderId = this.data.get("orderId")
+    if (orderId) return `/r/${slug}/o/${encodeURIComponent(orderId)}/rounds`
     const token = encodeURIComponent(this.data.get("token"))
     return `/r/${slug}/t/${token}/orders`
   }

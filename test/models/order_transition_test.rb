@@ -38,6 +38,21 @@ class OrderTransitionTest < ActiveSupport::TestCase
     assert event.created_at.present?
   end
 
+  test "reopen_for_new_round! refuse une commande servie" do
+    @order.transition_to!("preparing", actor: "staff")
+    @order.transition_to!("ready", actor: "staff")
+    @order.transition_to!("served", actor: "staff")
+
+    assert_raises(Order::InvalidTransition) { @order.reopen_for_new_round! }
+    assert_equal "served", @order.reload.status
+  end
+
+  test "reopen_for_new_round! laisse une commande Reçue inchangée sans nouvel événement" do
+    assert_equal @order, @order.reopen_for_new_round!
+    assert_equal "received", @order.reload.status
+    assert_empty @order.order_events
+  end
+
   test "refuse le saut d'étape received -> ready" do
     assert_raises(Order::InvalidTransition) { @order.transition_to!("ready", actor: "staff") }
 

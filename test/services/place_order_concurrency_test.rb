@@ -218,6 +218,39 @@ class PlaceOrderConcurrencyTest < ActiveSupport::TestCase
     assert_equal 4, OrderItem.count
   end
 
+  test "deux ajouts de tour simultanés avec la même clé : un seul tour, même réponse" do
+    order = @restaurant.orders.create!(table: @table, status: "received")
+    round = order.order_rounds.create!
+    # Premier tour hors fenêtre de rate-limit (le quota est de 1 commande / 5 s / table).
+    order.update_column(:created_at, 10.seconds.ago)
+    round.update_column(:created_at, 10.seconds.ago)
+
+    go = Queue.new
+    results = Array.new(2)
+
+    threads = 2.times.map do |index|
+      Thread.new do
+        ActiveRecord::Base.connection_pool.with_connection do
+          go.pop
+          results[index] = PlaceOrder.new(
+            table: @table,
+            order: order,
+            items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ],
+            idempotency_key: "cle-tour-concurrente"
+          ).call
+        end
+      end
+    end
+
+    2.times { go << :go }
+    threads.each(&:join)
+
+    assert results.all?(&:success?), results.map(&:error).compact.join(", ")
+    assert_equal 1, results.map { |result| result.round.id }.uniq.size
+    assert_equal 1, order.order_rounds.where(round_number: 2).count
+    assert_equal [ 1, 2 ], order.order_rounds.order(:round_number).pluck(:round_number)
+  end
+
   private
 
   def wait_until_blocked(backend_pid, timeout: 5)

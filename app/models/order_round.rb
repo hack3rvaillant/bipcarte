@@ -4,6 +4,7 @@ class OrderRound < ApplicationRecord
 
   validates :round_number, numericality: { only_integer: true, greater_than: 0 },
                            uniqueness: { scope: :order_id }
+  validates :idempotency_key, uniqueness: { scope: :order_id }, allow_nil: true
 
   before_validation :assign_round_number, on: :create
 
