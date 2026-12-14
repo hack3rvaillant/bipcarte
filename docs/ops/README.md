@@ -19,15 +19,17 @@ point d'entrée :
 ```ruby
 AlertNotifier.notify(title: "Disque presque plein", body: "82 % sur /", severity: :warning, source: "cron")
 # depuis une requête HTTP, pour ne pas la retarder :
-AlertNotifier.notify(title: "Paiement en échec", severity: :critical, source: "checkout", async: true)
+AlertNotifier.notify(title: "Paiement en échec", severity: :critical, source: "orders", async: true)
 ```
 
 - `severity` : `:info`, `:warning` (défaut) ou `:critical` (toute autre valeur retombe sur `warning`).
 - Canal : `OPS_ALERT_WEBHOOK_URL` (POST JSON `{"text": "..."}`) prioritaire, sinon
   email `OPS_ALERT_EMAIL` si SMTP est configuré, sinon no-op silencieux (log info).
-- Garanties : timeout HTTP ≤ 5 s, aucune exception vers l'appelant, URL/token
-  jamais loggés, aucune PII ajoutée (seulement titre, corps, service, env,
-  source, horodatage). `async: true` enfile `AlertDeliveryJob` (Solid Queue).
+- Garanties : timeout HTTP ≤ 5 s (SMTP open/read 5 s), aucune exception vers
+  l'appelant (y compris si la mise en file `async: true` échoue : `false` +
+  log warn), URL/token jamais loggés, aucune PII ajoutée (seulement titre,
+  corps, service, env, source, horodatage). `async: true` enfile
+  `AlertDeliveryJob` (Solid Queue).
 - Implémentation : `app/services/alert_notifier.rb`, `app/jobs/alert_delivery_job.rb`,
   `app/mailers/ops_alert_mailer.rb`. Tests : `test/services/alert_notifier_test.rb`.
 
@@ -40,7 +42,7 @@ AlertNotifier.notify(title: "Paiement en échec", severity: :critical, source: "
 | `OPS_ALERT_FROM` | non | Expéditeur email (défaut `alertes@bipcarte.fr`) |
 | `SMTP_ADDRESS` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` | si email | Serveur SMTP sortant (port défaut 587, STARTTLS) |
 | `UPTIME_URL` | non | URL sondée par `bin/ops/uptime_check` (défaut `https://bipcarte.fr/up`) |
-| `UPTIME_TIMEOUT` | non | Timeout de la sonde en secondes (défaut 10) |
+| `UPTIME_TIMEOUT` | non | Timeout de la sonde en secondes (défaut 10, valeur invalide ⇒ 10) |
 | `OPS_UPTIME_PING_URL` | non | URL de ping healthchecks.io (token secret, jamais affichée) |
 
 Ces variables se posent dans `.kamal/secrets` / `.kamal/secrets.staging`

@@ -223,10 +223,39 @@ class AlertNotifierTest < ActiveJob::TestCase
     ENV["OPS_ALERT_WEBHOOK_URL"] = "https://alerts.example.test/hook"
 
     assert_enqueued_with(job: AlertDeliveryJob, args: [ {
-      title: "Alerte", body: "Détail", severity: "critical", source: "checkout"
+      title: "Alerte", body: "Détail", severity: "critical", source: "orders"
     } ]) do
       assert_equal true, AlertNotifier.notify(title: "Alerte", body: "Détail", severity: :critical,
-                                              source: "checkout", async: true)
+                                              source: "orders", async: true)
     end
+  end
+
+  test "async: true avec file indisponible ⇒ false, aucune exception, ni URL ni token loggés" do
+    ENV["OPS_ALERT_WEBHOOK_URL"] = "https://alerts.example.test/botT0KEN-SECRET/sendMessage"
+    original = AlertDeliveryJob.method(:perform_later)
+    AlertDeliveryJob.define_singleton_method(:perform_later) { |**| raise "queue down" }
+
+    saved_logger = Rails.logger
+    Rails.logger = @logger
+    result = AlertNotifier.notify(title: "Alerte", body: "Détail", severity: :critical,
+                                  source: "orders", async: true)
+
+    assert_equal false, result
+    assert_includes @log.string, "échec de mise en file de l'alerte (RuntimeError)"
+    refute_includes @log.string, "T0KEN-SECRET"
+    refute_includes @log.string, "alerts.example.test"
+    refute_includes @log.string, "queue down"
+  ensure
+    Rails.logger = saved_logger if defined?(saved_logger) && saved_logger
+    AlertDeliveryJob.define_singleton_method(:perform_later, original)
+  end
+
+  test "severity critical sans canal configuré ⇒ log warn explicite" do
+    result = notify.notify(title: "Base indisponible", severity: :critical, source: "monitor")
+
+    assert_equal false, result
+    assert_includes @log.string, "WARN"
+    assert_includes @log.string, "aucun canal d'alerte configuré"
+    assert_includes @log.string, "critical"
   end
 end
