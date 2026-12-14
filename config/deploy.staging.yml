@@ -16,6 +16,8 @@ env:
     DB_USERNAME: bipcarte
     RUN_SEED: "true"
     STAGING_PROTECTED: "true"
+    BACKUP_DIR: /rails/backups
+    BACKUP_ENV: staging
   secret:
     - RAILS_MASTER_KEY
     - SECRET_KEY_BASE
@@ -34,6 +36,8 @@ env:
 
 volumes:
   - "bipcarte_staging_storage:/rails/storage"
+  # Sauvegardes PostgreSQL de l'hôte (cron bin/ops/pg_backup staging) en lecture seule.
+  - "/srv/bipcarte-backups:/rails/backups:ro"
 
 accessories:
   db:
