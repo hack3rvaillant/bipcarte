@@ -65,4 +65,24 @@ class StaffOrderFlowTest < ApplicationSystemTestCase
     assert_equal "Sans oignons", item.note
     assert_equal "staff", order.order_events.first.actor
   end
+
+  test "plat épuisé entre l'ajout et l'envoi : 422, panier conservé et aucune commande créée" do
+    ui_sign_in_as_admin
+
+    visit "/staff"
+    within "#staff-item-#{@kebab.id}" do
+      choose "XXL"
+      click_button "Ajouter au panier"
+    end
+    assert_selector ".staff-cart-line", text: /Kebab classique/
+
+    @kebab.update!(available: false)
+
+    select "Table 7", from: "Table"
+    click_button "Envoyer la commande"
+
+    assert_selector ".staff-alert", text: /n'est plus disponible/
+    assert_selector ".staff-cart-line", text: /Kebab classique/
+    assert_equal 0, Order.count
+  end
 end

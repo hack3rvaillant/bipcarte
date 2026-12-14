@@ -128,6 +128,48 @@ class StaffCartTest < ActiveSupport::TestCase
     @eau.destroy!
 
     assert_empty c.lines
+    assert c.empty?
     assert_equal 0, c.total_cents
+    assert_equal [], c.items_payload
+  end
+
+  test "plafonne le panier à MAX_LINES lignes : refus propre, aucune écriture" do
+    session = {}
+    c = cart(session)
+    StaffCart::MAX_LINES.times do
+      assert c.add(menu_item_id: @eau.id, qty: 1)
+    end
+    assert_equal StaffCart::MAX_LINES, c.lines.size
+
+    snapshot = session[StaffCart::SESSION_KEY].deep_dup
+    assert_not c.add(menu_item_id: @eau.id, qty: 1)
+    assert_match(/Panier plein/i, c.error)
+    assert_match(/10/, c.error)
+    assert_equal StaffCart::MAX_LINES, c.lines.size
+    assert_equal snapshot, session[StaffCart::SESSION_KEY]
+  end
+
+  test "plafonne la taille sérialisée du panier (note de 140 caractères à échapper) avant MAX_LINES" do
+    session = {}
+    c = cart(session)
+    added = 0
+    50.times do
+      break unless c.add(menu_item_id: @eau.id, qty: 1, note: "\"" * 140)
+
+      added += 1
+    end
+
+    assert_operator added, :>=, 1
+    assert_operator added, :<, StaffCart::MAX_LINES
+    assert_match(/Panier plein.*taille/i, c.error)
+    assert_operator c.items_payload.sum { |item| item.to_json.bytesize }, :<=, StaffCart::MAX_SESSION_BYTES
+  end
+
+  test "refuse une note contenant un octet NUL dès l'ajout" do
+    c = cart
+
+    assert_not c.add(menu_item_id: @eau.id, qty: 1, note: "sans\u0000oignons")
+    assert_match(/Note invalide/, c.error)
+    assert c.empty?
   end
 end

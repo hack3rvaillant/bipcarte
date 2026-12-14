@@ -4,9 +4,17 @@
 # revalidé intégralement côté serveur via Cart / CartLine : mêmes règles prix,
 # options, min/max et note ≤ 140 que la carte client (aucune duplication de logique).
 # Le panier ne contient aucun prix : PlaceOrder relit tout en base à l'envoi.
+#
+# Plafonds (session en cookie chiffré, limite Rails 4 Ko) :
+# - MAX_LINES = 10 lignes maximum dans le panier ;
+# - MAX_SESSION_BYTES = 2 000 octets de JSON pour les lignes (notes de 140 caractères
+#   et options comprises). Au-delà, `add` refuse proprement (« Panier plein ») au
+#   lieu de laisser le cookie déborder (500 CookieOverflow, panier inutilisable).
 class StaffCart
   SESSION_KEY = "staff_cart".freeze
   MAX_LINE_QUANTITY = PlaceOrder::Payload::MAX_QUANTITY
+  MAX_LINES = 10
+  MAX_SESSION_BYTES = 2_000
 
   # Ligne du panier prête à afficher : index de session + CartLine revalidée.
   Line = Struct.new(:index, :cart_line, keyword_init: true) do
@@ -22,8 +30,10 @@ class StaffCart
     @session = session
   end
 
+  # Basé sur `lines` (et non les entrées brutes) : un plat supprimé depuis l'ajout
+  # rend le panier vide à l'écran, donc le bouton d'envoi doit suivre.
   def empty?
-    raw_entries.empty?
+    lines.empty?
   end
 
   def lines
@@ -56,8 +66,9 @@ class StaffCart
   end
 
   # Charge transmise à PlaceOrder : types stricts (entiers), jamais de prix.
+  # Les entrées orphelines (plat supprimé) sont ignorées, comme dans `lines`.
   def items_payload
-    raw_entries.map do |entry|
+    raw_entries.select { |entry| menu_items_by_id.key?(entry["menu_item_id"]) }.map do |entry|
       {
         "menu_item_id" => entry["menu_item_id"],
         "qty" => entry["qty"],
@@ -72,6 +83,10 @@ class StaffCart
     @lines = nil
     @error = nil
 
+    entries = raw_entries
+    return fail!("Panier plein (#{MAX_LINES} lignes maximum).") if entries.size >= MAX_LINES
+    return fail!("Note invalide.") if note.to_s.include?("\u0000")
+
     menu_item = @restaurant.menu_items.find_by(id: menu_item_id)
     return fail!("Plat introuvable.") unless menu_item
     return fail!("« #{menu_item.name} » n'est plus disponible.") unless menu_item.available
@@ -83,13 +98,16 @@ class StaffCart
     cart_line = CartLine.new(menu_item: menu_item, option_ids: option_ids, note: note, quantity: qty)
     return fail!(cart_line_error(cart_line)) unless cart_line.valid?
 
-    entries = raw_entries
     entries << {
       "menu_item_id" => menu_item.id,
       "qty" => qty,
       "option_ids" => Array(option_ids).map(&:to_i).uniq,
       "note" => note.to_s
     }
+    if serialized_size(entries) > MAX_SESSION_BYTES
+      return fail!("Panier plein (limite de taille du panier atteinte).")
+    end
+
     write_entries(entries)
     true
   end
@@ -134,6 +152,10 @@ class StaffCart
     Array(@session[SESSION_KEY]).map { |entry| entry.to_h.stringify_keys }
   end
 
+  def serialized_size(entries)
+    entries.sum { |entry| entry.to_json.bytesize }
+  end
+
   def write_entries(entries)
     @lines = nil
     if entries.empty?
@@ -143,8 +165,9 @@ class StaffCart
     end
   end
 
+  # Recalculé à chaque appel (pas de mémoïsation) : le panier peut être muté par add.
   def menu_items_by_id
-    @menu_items_by_id ||= @restaurant.menu_items
+    @restaurant.menu_items
       .where(id: raw_entries.map { |entry| entry["menu_item_id"] })
       .index_by(&:id)
   end

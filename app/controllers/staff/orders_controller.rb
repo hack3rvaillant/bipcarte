@@ -13,10 +13,14 @@ module Staff
       table = current_restaurant.tables.active.find(params[:table_id])
       cart = current_cart
 
+      # La clé du formulaire prime (rejeu d'un ancien onglet après rotation de la
+      # clé de session) ; si le champ est absent (formulaire altéré, script), on
+      # retombe sur la clé de session pour ne jamais créer de commande sans clé.
+      key = params[:idempotency_key].presence || session_idempotency_key
       result = PlaceOrder.new(
         table: table,
         items: cart.items_payload,
-        idempotency_key: params[:idempotency_key],
+        idempotency_key: key,
         actor: "staff"
       ).call
 

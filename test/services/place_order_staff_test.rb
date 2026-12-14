@@ -168,6 +168,16 @@ class PlaceOrderStaffTest < ActiveSupport::TestCase
     end
   end
 
+  test "une rafale de commandes QR (client) n'est pas comptée dans le quota staff" do
+    PlaceOrder::STAFF_RATE_LIMIT_MAX.times do
+      order = @restaurant.orders.create!(table: @table, status: "received")
+      order.order_events.create!(from_status: nil, to_status: "received", actor: "client")
+    end
+
+    result = place
+    assert result.success?, result.error
+  end
+
   test "idempotence staff : même clé ⇒ commande déjà créée réutilisée, pas de doublon" do
     first = place(key: "cle-staff-idem")
     assert first.success?, first.error

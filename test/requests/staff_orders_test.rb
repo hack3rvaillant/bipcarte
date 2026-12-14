@@ -28,7 +28,7 @@ class StaffOrdersTest < ActionDispatch::IntegrationTest
   end
 
   def add_to_cart(menu_item: @kebab, qty: 1, options: nil, note: "Sans oignons")
-    options ||= { @taille.id => @xxl.id }
+    options ||= menu_item == @kebab ? { @taille.id => @xxl.id } : {}
     post "/staff/cart_items", params: { line: { menu_item_id: menu_item.id, qty: qty, note: note, options: options } }
   end
 
@@ -341,5 +341,80 @@ class StaffOrdersTest < ActionDispatch::IntegrationTest
     get "/staff"
     assert_response :success
     assert_select "#staff-item-#{@kebab.id}"
+  end
+
+  # --- Retours de revue Inès (PR #23) ---
+
+  test "ajout au-delà du plafond de lignes : redirection avec alerte, jamais 500 CookieOverflow" do
+    sign_in_as
+
+    StaffCart::MAX_LINES.times { add_to_cart(menu_item: @eau, note: "") }
+    assert_redirected_to "/staff"
+
+    add_to_cart(menu_item: @eau, note: "")
+    assert_redirected_to "/staff"
+    follow_redirect!
+    assert_response :success
+    assert_select ".staff-alert", text: /Panier plein/i
+    assert_select ".staff-cart-line", count: StaffCart::MAX_LINES
+  end
+
+  test "panier plein de notes longues reste lisible sur GET /staff (pas de dépassement de cookie)" do
+    sign_in_as
+
+    StaffCart::MAX_LINES.times do
+      # chaque ajout est soit accepté, soit refusé proprement, toujours en redirection
+      add_to_cart(menu_item: @eau, note: "\"" * 140)
+      assert_response :redirect
+    end
+
+    get "/staff"
+    assert_response :success
+  end
+
+  test "POST /staff/orders sans champ idempotency_key ⇒ clé de session utilisée, une seule commande" do
+    sign_in_as
+    add_to_cart
+
+    assert_difference("Order.count", 1) do
+      post "/staff/orders", params: { table_id: @table.id }
+      assert_response :redirect
+
+      post "/staff/orders", params: { table_id: @table.id }
+      assert_response :unprocessable_entity
+    end
+    assert_predicate Order.last.idempotency_key, :present?
+  end
+
+  test "GET /staff après suppression du plat du panier : panier vide et bouton d'envoi désactivé" do
+    sign_in_as
+    add_to_cart(menu_item: @eau, note: "")
+    @eau.destroy!
+
+    get "/staff"
+    assert_response :success
+    assert_select ".staff-cart-empty", text: /Panier vide/
+    assert_select "button.staff-submit[disabled]"
+    assert_select ".staff-cart-line", count: 0
+  end
+
+  test "ajout au panier d'un plat d'un autre restaurant : refusé en requête" do
+    sign_in_as
+
+    add_to_cart(menu_item: @autre_plat, note: "")
+    assert_redirected_to "/staff"
+    follow_redirect!
+    assert_select ".staff-alert", text: /introuvable/i
+    assert_select ".staff-cart-empty", text: /Panier vide/
+  end
+
+  test "ajout au panier avec une note contenant un octet NUL : refusé dès l'ajout" do
+    sign_in_as
+
+    add_to_cart(menu_item: @eau, note: "sans\u0000oignons")
+    assert_redirected_to "/staff"
+    follow_redirect!
+    assert_select ".staff-alert", text: /Note invalide/
+    assert_select ".staff-cart-empty", text: /Panier vide/
   end
 end
