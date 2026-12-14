@@ -28,3 +28,26 @@ Le rate-limit du login est de 10 tentatives par IP et par tranche de 3 minutes (
 Staging et prod tournent sur PostgreSQL 16 ; `StrongMigrations.target_version = 16` est posé dans
 `config/initializers/strong_migrations.rb` pour que les contrôles soient évalués pour cette version
 même si le Postgres local de dev est plus ancien.
+
+## Déploiement (Kamal)
+
+- Staging : `bin/kamal deploy -d staging` (voir `config/deploy.staging.yml`).
+- Prod : `config/deploy.yml`, non déployée tant que staging n'est pas validé par le board.
+
+Le registre d'images est local au VPS (`bipcarte-registry`, `registry:2` sur `127.0.0.1:5001`).
+Kamal construit sur le VPS via le builder buildx distant `kamal-remote-ssh---root-187-124-40-70`,
+créé par le hook `.kamal/hooks/pre-build` avec `--driver-opt network=host` pour que le build puisse
+pousser vers le loopback du registre.
+
+Si un déploiement échoue à cause d'un état local du builder (builder sans `network=host`, contexte
+pointant ailleurs), le hook le recrée automatiquement ; en cas de doute, réinitialiser à la main :
+
+```bash
+docker buildx rm kamal-remote-ssh---root-187-124-40-70
+docker context rm kamal-remote-ssh---root-187-124-40-70-context
+bin/kamal deploy -d staging
+```
+
+Les tests `test/ops/kamal_pre_build_hook_test.rb` et `test/ops/docker_entrypoint_test.rb`
+verrouillent le nom du builder (comparé à la gem Kamal), son idempotence et la table de vérité de
+`bin/docker-entrypoint`.
