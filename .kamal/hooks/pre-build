@@ -1,0 +1,22 @@
+#!/bin/sh
+# Hook Kamal (exécuté en local avant chaque build).
+# Le registre d'images est local au VPS (127.0.0.1:5001). Le builder buildx distant
+# doit donc tourner avec `network=host` pour atteindre ce loopback ; sinon Kamal
+# recrée un builder en réseau bridge qui ne peut pas pousser vers 127.0.0.1:5001.
+# Ce hook garantit l'existence du builder avec le bon network (idempotent).
+set -e
+
+HOST="${KAMAL_HOSTS%%/*}"
+[ -n "$HOST" ] || exit 0
+
+SAFE_HOST=$(printf '%s' "ssh://root@$HOST" | sed 's/[^a-zA-Z0-9_.-]/-/g')
+NAME="kamal-remote-$SAFE_HOST"
+CTX="$NAME-context"
+
+if docker buildx inspect "$NAME" >/dev/null 2>&1; then
+  exit 0
+fi
+
+docker context inspect "$CTX" >/dev/null 2>&1 || \
+  docker context create "$CTX" --description "$NAME host" --docker "host=ssh://root@$HOST" >/dev/null
+docker buildx create --name "$NAME" --driver docker-container --driver-opt network=host "$CTX" >/dev/null
