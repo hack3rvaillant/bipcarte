@@ -1,0 +1,11 @@
+<% content_for :title, "Nouveau plat — Admin Bipcarte" %>
+
+<h1>Nouveau plat</h1>
+
+<% if @menu_item.category.present? %>
+  <p>Catégorie : <%= @menu_item.category.name %></p>
+<% end %>
+
+<%= render "form", menu_item: @menu_item %>
+
+<p><%= link_to "Retour à la carte", admin_menu_path %></p>

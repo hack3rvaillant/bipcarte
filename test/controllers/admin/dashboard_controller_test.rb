@@ -15,7 +15,7 @@ class AdminDashboardControllerTest < ActionDispatch::IntegrationTest
   test "les sous-routes admin sont servies par le catch-all une fois connecté" do
     sign_in_as
 
-    %w[/admin/menu /admin/orders /admin/settings].each do |path|
+    %w[/admin/orders /admin/settings].each do |path|
       get path
 
       assert_response :success, "réponse attendue en 200 pour #{path}"

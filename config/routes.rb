@@ -31,6 +31,24 @@ Rails.application.routes.draw do
     resources :tables, only: %i[ index new create edit update destroy ] do
       collection { get :print }
     end
+
+    # Éditeur de carte (F30) : /admin/menu + CRUD catégories et plats
+    get "menu", to: "menus#show", as: :menu
+    resources :categories, only: %i[new create edit update destroy] do
+      member do
+        patch :move_up
+        patch :move_down
+      end
+    end
+    resources :menu_items, only: %i[new create edit update destroy] do
+      member do
+        patch :toggle_available
+        patch :move_up
+        patch :move_down
+        delete :photo, action: :destroy_photo
+      end
+    end
+
     get "*path", to: "dashboard#index", as: :catch_all
   end
 end

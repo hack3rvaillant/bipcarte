@@ -1,0 +1,7 @@
+<% content_for :title, "Modifier une catégorie — Admin Bipcarte" %>
+
+<h1>Modifier « <%= @category.name %> »</h1>
+
+<%= render "form", category: @category %>
+
+<p><%= link_to "Retour à la carte", admin_menu_path %></p>

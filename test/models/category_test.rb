@@ -33,4 +33,23 @@ class CategoryTest < ActiveSupport::TestCase
     assert_not category.destroy
     assert Category.exists?(category.id)
   end
+
+  test "move_up! et move_down! échangent la position avec le voisin du même restaurant" do
+    a = @restaurant.categories.create!(name: "A", position: 0)
+    b = @restaurant.categories.create!(name: "B", position: 1)
+    c = @restaurant.categories.create!(name: "C", position: 2)
+    autre_resto = Restaurant.create!(name: "Autre", slug: "autre-reorder")
+    autre = autre_resto.categories.create!(name: "X", position: 0)
+
+    assert c.move_up!
+    assert_equal [ a.id, c.id, b.id ], @restaurant.categories.ordered.pluck(:id)
+    assert_equal 0, autre.reload.position, "une catégorie d'un autre restaurant n'est pas touchée"
+
+    assert a.move_down!
+    assert_equal [ c.id, a.id, b.id ], @restaurant.categories.ordered.pluck(:id)
+
+    assert_not c.move_up!, "déjà première : sans effet"
+    assert_not b.move_down!, "déjà dernière : sans effet"
+    assert_equal [ c.id, a.id, b.id ], @restaurant.categories.ordered.pluck(:id)
+  end
 end

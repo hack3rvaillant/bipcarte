@@ -13,6 +13,6 @@ class AdminDashboardTest < ApplicationSystemTestCase
     ui_sign_in_as_admin
 
     visit "/admin/menu"
-    assert_selector "h1", text: "Admin"
+    assert_selector "h1", text: "Carte"
   end
 end
