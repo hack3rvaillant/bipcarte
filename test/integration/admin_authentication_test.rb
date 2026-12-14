@@ -65,6 +65,15 @@ class AdminAuthenticationTest < ActionDispatch::IntegrationTest
     assert_select "header nav form[action='/admin/logout']"
   end
 
+  test "un compte sans restaurant rattaché reçoit 404 sur l'admin (pas de fuite de données)" do
+    orphelin = User.create!(email_address: "orphelin@example.com", password: "password123", password_confirmation: "password123")
+    sign_in_as(orphelin)
+
+    get "/admin"
+
+    assert_response :not_found
+  end
+
   test "le mot de passe est filtré des logs" do
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
 

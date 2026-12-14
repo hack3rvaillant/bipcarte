@@ -279,4 +279,85 @@ class MenuImportVisionTest < ActiveSupport::TestCase
     assert_nil MenuImportVision.parse_euros_to_cents("abc")
     assert_nil MenuImportVision.parse_euros_to_cents(nil)
   end
+
+  test "parse_euros_to_cents : valeur numérique dont la conversion BigDecimal échoue ⇒ nil" do
+    # Objet qui se déclare Float sans l'être : BigDecimal(« pas-un-nombre ») lève ArgumentError,
+    # rattrapée par le rescue de parse_euros_to_cents (aucune exception ne doit remonter).
+    invalide = Object.new
+    invalide.define_singleton_method(:is_a?) { |klass| klass == Float }
+    invalide.define_singleton_method(:to_s) { "pas-un-nombre" }
+
+    assert_nil MenuImportVision.parse_euros_to_cents(invalide)
+  end
+
+  test "stringify : réponse ni String ni Hash (Integer, Array, nil) ⇒ ValidationError" do
+    [ 42, [ 1, 2 ], nil ].each do |raw|
+      client = fake_client(response: raw)
+      error = assert_raises(MenuImportVision::ValidationError, "réponse brute : #{raw.inspect}") do
+        MenuImportVision.new(@import, client: client).call
+      end
+      assert_match(/invalide/, error.message)
+    end
+  end
+
+  test "catégorie ou plat mal typés, sans nom ou sans liste de plats ⇒ ValidationError claire" do
+    [
+      { categories: [ "Kebabs" ] },
+      { categories: [ { name: "  ", items: [ { name: "Plat", price_cents: 100 } ] } ] },
+      { categories: [ { name: "Cat", items: "aucun" } ] },
+      { categories: [ { name: "Cat", items: [ "Plat" ] } ] }
+    ].each do |payload|
+      client = fake_client(response: payload)
+      assert_raises(MenuImportVision::ValidationError, "payload invalide : #{payload.inspect}") do
+        MenuImportVision.new(@import, client: client).call
+      end
+    end
+  end
+
+  test "groupe d'options ou choix mal typés, sans nom ou sans choix ⇒ ValidationError claire" do
+    [
+      "sauce",
+      { name: "Sauce" },
+      { name: "Sauce", options: [ "Blanche" ] },
+      { name: "Sauce", options: [ { name: " " } ] }
+    ].each do |group|
+      client = fake_client(response: { categories: [ { name: "Cat", items: [
+        { name: "Plat", price_cents: 100, options: [ group ] }
+      ] } ] })
+      assert_raises(MenuImportVision::ValidationError, "groupe invalide : #{group.inspect}") do
+        MenuImportVision.new(@import, client: client).call
+      end
+    end
+  end
+
+  test "price_cents et price_delta_cents en chaîne de chiffres sont convertis en entiers" do
+    client = fake_client(response: { categories: [ { name: "Cat", items: [
+      { name: "Plat", price_cents: "850", options: [ { name: "Sauce", options: [
+        { name: "A", price_delta_cents: "50" }
+      ] } ] }
+    ] } ] })
+
+    item = MenuImportVision.new(@import, client: client).call["categories"][0]["items"][0]
+
+    assert_equal 850, item["price_cents"]
+    assert_equal 50, item["options"][0]["options"][0]["price_delta_cents"]
+  end
+
+  test "Client HTTP : un transport sans write_timeout= est accepté" do
+    ENV["VISION_API_KEY"] = "sk-test-secret"
+    api_body = { choices: [ { message: { content: valid_payload.to_json } } ] }.to_json
+    fake_http = Object.new
+    fake_http.define_singleton_method(:use_ssl=) { |_| }
+    fake_http.define_singleton_method(:open_timeout=) { |_| }
+    fake_http.define_singleton_method(:read_timeout=) { |_| }
+    fake_http.define_singleton_method(:request) { |_req| FakeResponse.new("200", api_body) }
+    fake_http.define_singleton_method(:respond_to_missing?) { |*| false }
+
+    client = MenuImportVision::Client.new(http_factory: ->(_host, _port) { fake_http })
+    draft = MenuImportVision.new(@import, client: client).call
+
+    assert_equal 2, draft["categories"].size
+  ensure
+    ENV.delete("VISION_API_KEY")
+  end
 end
