@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Features concurrents — sélection MVP</title>
+<style>
+  * { box-sizing: border-box; }
+  body { color: var(--foreground); font-family: inherit; font-size: 14px; line-height: 1.45; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--muted-foreground); font-size: 12.5px; margin: 0 0 14px; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+         padding: 10px 0 12px; border-bottom: 1px solid var(--border); background: transparent; backdrop-filter: blur(6px); }
+  .count { font-size: 12.5px; color: var(--muted-foreground); margin-right: auto; }
+  .count b { color: var(--foreground); }
+  button { font: inherit; cursor: pointer; border-radius: 7px; border: 1px solid var(--border);
+           background: transparent; color: var(--foreground); padding: 4px 9px; font-size: 12.5px; }
+  button:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); color: var(--card, #fff); border-color: var(--accent); font-weight: 600; }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+  .grp { margin-top: 18px; }
+  .grp h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground);
+            margin: 0 0 6px; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: start;
+         padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted-foreground); padding-top: 2px; }
+  .name { font-weight: 600; }
+  .desc { color: var(--muted-foreground); font-size: 12.5px; margin-top: 2px; }
+  .src { display: inline-block; font-size: 11px; color: var(--muted-foreground); border: 1px solid var(--border);
+         border-radius: 20px; padding: 1px 8px; margin: 3px 4px 0 0; }
+  .rec { display: inline-block; font-size: 11px; border-radius: 20px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+  .rec.core { color: var(--accent); border: 1px solid var(--accent); }
+  .rec.later { color: var(--muted-foreground); border: 1px dashed var(--border); }
+  .rec.out { color: var(--muted-foreground); border: 1px dashed var(--border); text-decoration: line-through; }
+  .actions { display: flex; gap: 5px; padding-top: 1px; }
+  .actions button { padding: 3px 8px; font-size: 12px; white-space: nowrap; }
+  .actions button.sel-core { background: var(--accent); color: var(--card, #fff); border-color: var(--accent); font-weight: 600; }
+  .actions button.sel-later { border-color: var(--foreground); font-weight: 600; }
+  .actions button.sel-out { border-color: var(--foreground); text-decoration: line-through; font-weight: 600; }
+  .foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .foot .hint { color: var(--muted-foreground); font-size: 12px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 40px 1fr; } .actions { grid-column: 2; } }
+</style>
+</head>
+<body>
+<h1>Features des concurrents — à approuver pour le MVP</h1>
+<p class="sub">Relevé sur les pages produit publiques (déc. 2026) : ChoiceQR, sunday, OKO, MenuDoro, Menuthere, UpMenu + Zenchef. <b>Décisions du 14 déc. 2026 enregistrées : 19 CŒUR, 22 plus tard, 2 rejetées, F26 à trancher.</b> Tu peux encore modifier une ligne puis renvoyer.</p>
+
+<div class="bar">
+  <span class="count" id="count"></span>
+  <button id="btn-reco" title="Applique ma suggestion à toutes les lignes non décidées">Tout suivre ma reco</button>
+  <button id="btn-reset">Réinitialiser</button>
+  <button class="btn-primary" id="btn-send" disabled>Envoyer mes décisions</button>
+</div>
+
+<div id="groups"></div>
+
+<div class="foot">
+  <button class="btn-primary" id="btn-send-2" disabled>Envoyer mes décisions</button>
+  <span class="hint">Envoie la liste compacte (IDs) — les lignes non décidées partent en « à trancher ».</span>
+</div>
+
+<script>
+const GROUPS = [
+  { title: "1. Parcours client (scan → commande)", items: [
+    { id:"F01", name:"QR code unique par table", desc:"Le numéro de table est encodé dans le QR : zéro saisie, la commande arrive déjà étiquetée.", src:["Tous"], rec:"core" },
+    { id:"F02", name:"Ouvre dans le navigateur, sans app ni compte", desc:"C'est la base du « zéro borne, zéro installation » ; le téléphone du client suffit.", src:["Tous"], rec:"core" },
+    { id:"F03", name:"Carte digitale : photos, descriptions, prix", desc:"Catégories, plats, visuels, prix à jour sans réimpression.", src:["Tous"], rec:"core" },
+    { id:"F04", name:"Options et suppléments par plat", desc:"Taille, sauce, boisson, extras payants — indispensable en fast-food.", src:["ChoiceQR","OKO","MenuDoro"], rec:"core" },
+    { id:"F05", name:"Note libre par plat", desc:"« sans oignons », « sans sauce », allergies en clair sur le ticket.", src:["OKO","MenuDoro","Menuthere"], rec:"core" },
+    { id:"F06", name:"Panier + envoi de la commande", desc:"Le cœur : sélection, quantités, totaux, envoi, puis confirmation plein écran avec le numéro de commande en très grand.", src:["Tous"], rec:"core" },
+    { id:"F07", name:"Commander en plusieurs fois (nouveaux tours)", desc:"Re-scanner pour ajouter un dessert ou une boisson, dans la même addition, numéroté par tour.", src:["ChoiceQR","OKO"], rec:"core" },
+    { id:"F08", name:"Plusieurs téléphones sur la même table", desc:"Deux à quatre clients commandent chacun du leur, une seule addition / un seul numéro de table.", src:["OKO"], rec:"later" },
+    { id:"F09", name:"Paiement en ligne à la commande (Stripe)", desc:"Le client paie sur son téléphone avec la carte ; l'argent va sur le compte Stripe du resto (pas de commission).", src:["ChoiceQR","Menuthere","MenuDoro","sunday"], rec:"later" },
+    { id:"F10", name:"Paiement à la caisse à la fin", desc:"Zéro paiement dans l'app : le client commande, mange, paie au comptoir comme aujourd'hui (modèle OKO).", src:["OKO","ChoiceQR"], rec:"core" },
+    { id:"F11", name:"Partage de l'addition (split)", desc:"Chaque convive paie sa part depuis son téléphone.", src:["sunday"], rec:"out" },
+    { id:"F12", name:"Pourboire en ligne", desc:"Le client ajoute un tip au moment de payer.", src:["sunday"], rec:"out" },
+    { id:"F13", name:"Bouton « appeler le serveur »", desc:"Notification instantanée au staff depuis la table.", src:["ChoiceQR"], rec:"later" },
+    { id:"F14", name:"Menu traduit automatiquement (10–99 langues)", desc:"ChoiceQR 99, OKO 12, MenuDoro 10, Menuthere multilingue. Utile en zone touristique.", src:["ChoiceQR","OKO","MenuDoro","Menuthere"], rec:"later" },
+    { id:"F15", name:"Allergènes (14) par plat", desc:"Obligation légale en France (INCO) ; champ par plat + affichage client.", src:["Tous"], rec:"core" },
+    { id:"F16", name:"Calories et mentions (halal, vegan…)", desc:"Champs nutritionnels par plat, obligatoires ou attendus sur la carte digitale.", src:["Menuthere","MenuDoro","ChoiceQR"], rec:"later" },
+    { id:"F17", name:"TVA par plat (10 % / 5,5 % / 20 %)", desc:"Taux par plat pour un ticket juste (sur place, à emporter, alcool).", src:["Menuthere"], rec:"later" },
+    { id:"F18", name:"Suivi de statut côté client", desc:"« Reçue → en préparation → prête » sur la page de la commande, avec le numéro de commande toujours visible en en-tête.", src:["Menuthere","ChoiceQR"], rec:"core" },
+    { id:"F19", name:"Alerte « commande prête » au client", desc:"Le client est prévenu sur son téléphone quand son numéro est prêt au comptoir — la vraie innovation pour un fast-food.", src:["Menuthere (sonnerie)"], rec:"core" },
+    { id:"F20", name:"Table non ouverte : commande bloquée", desc:"Le staff ouvre la table dans son app ; un QR seul ne peut pas commander.", src:["OKO"], rec:"later" },
+    { id:"F21", name:"Buffet à volonté par tours limités", desc:"Nombre de plats par tour + délai minimum + compte à rebours côté client.", src:["OKO"], rec:"out" }
+  ]},
+  { title: "2. Cuisine et salle", items: [
+    { id:"F22", name:"Écran cuisine (KDS) dans un simple navigateur", desc:"Tablette, TV ou PC existants, rien à acheter.", src:["MenuDoro","OKO","UpMenu"], rec:"core" },
+    { id:"F23", name:"Tickets imprimés par poste, avec table et numéro de tour", desc:"Grill / friteuse / bar séparés ; le numéro de table et le numéro de commande à emporter imprimés en gros.", src:["OKO","ChoiceQR"], rec:"core" },
+    { id:"F24", name:"Réception avec sonnerie sur le téléphone du gérant", desc:"App mobile ou dashboard qui sonne jusqu'à acceptation de la commande.", src:["Menuthere","OKO"], rec:"later" },
+    { id:"F25", name:"Confirmation par le staff avant envoi en cuisine", desc:"Chaque commande QR peut attendre un « OK » du staff avant d'être lancée.", src:["OKO"], rec:"later" },
+    { id:"F26", name:"Prise de commande par le staff sur téléphone/tablette", desc:"Le serveur commande sur son propre téléphone et imprime comme un QR.", src:["OKO","ChoiceQR"], rec:"later" },
+    { id:"F27", name:"Gestion des statuts côté resto", desc:"Reçue → en préparation → prête → servie ; base du suivi client.", src:["Tous"], rec:"core" },
+    { id:"F28", name:"Désactivation instantanée d'un plat épuisé", desc:"Un plat passé en rupture disparaît de la carte en direct.", src:["OKO","UpMenu"], rec:"core" },
+    { id:"F29", name:"Plan de salle et gestion des tables", desc:"Zones, numérotation, nombre de couverts, tables occupées.", src:["OKO","Zenchef"], rec:"out" }
+  ]},
+  { title: "3. Administration du restaurant", items: [
+    { id:"F30", name:"Éditeur de carte complet", desc:"Catégories, plats, prix, options, photos, allergènes, disponibilité — mis à jour par le resto.", src:["Tous"], rec:"core" },
+    { id:"F31", name:"Import de la carte (photo, PDF, Excel) ou saisie par le prestataire", desc:"OKO : l'équipe saisit ; Menuthere/MenuDoro : import IA. C'est ce qui décide de l'installation réelle.", src:["OKO","Menuthere","MenuDoro"], rec:"core" },
+    { id:"F32", name:"QR codes imprimables + personnalisation logo", desc:"Génération par table, export impression, regénération sans changer d'URL.", src:["Tous"], rec:"core" },
+    { id:"F33", name:"Multi-établissements", desc:"Un seul compte pour plusieurs restos : cartes, prix et commandes centralisés.", src:["ChoiceQR","UpMenu","OKO"], rec:"out" }
+  ]},
+  { title: "4. Intégrations, fidélisation, revenus", items: [
+    { id:"F34", name:"Intégration caisse (POS)", desc:"Lightspeed, Popina, Zed, Dotykačka… selon l'API de la caisse. Jamais gratuit ni universel.", src:["ChoiceQR","OKO","UpMenu"], rec:"later" },
+    { id:"F35", name:"Site web + click & collect / livraison", desc:"La carte QR sert aussi au retrait et à la livraison sur le site du resto.", src:["ChoiceQR","OKO","Menuthere","UpMenu"], rec:"later" },
+    { id:"F36", name:"Réservations de table", desc:"Module réservation sur le même compte (marché des restaurants avec service à table).", src:["OKO","ChoiceQR","Zenchef"], rec:"out" },
+    { id:"F37", name:"Fidélité et CRM", desc:"Tampons, points, carte Apple/Google Wallet, e-mails/SMS.", src:["OKO","ChoiceQR","UpMenu","sunday"], rec:"out" },
+    { id:"F38", name:"Collecte d'avis Google", desc:"Demande d'avis déclenchée après la commande.", src:["OKO","sunday","Zenchef"], rec:"out" },
+    { id:"F39", name:"Statistiques (plats populaires, heures de pointe, panier moyen)", desc:"Reporting simple pour le gérant.", src:["ChoiceQR","UpMenu"], rec:"later" },
+    { id:"F40", name:"Commande par WhatsApp", desc:"Le client écrit « Hi » et commande dans la conversation.", src:["Menuthere"], rec:"out" },
+    { id:"F41", name:"Application client iOS / Android", desc:"Contraire à notre promesse « zéro app » ; utile seulement en phase tardive.", src:["ChoiceQR","UpMenu"], rec:"out" },
+    { id:"F42", name:"Argus marketplaces (Uber Eats, Wolt, Glovo)", desc:"Réception des commandes livraison sur le même écran.", src:["ChoiceQR"], rec:"out" },
+    { id:"F43", name:"IA (assistant qui configure la carte, recommandations client)", desc:"« Zao » chez Menuthere, « Choice AI ». À ne pas mettre au MVP.", src:["Menuthere","ChoiceQR"], rec:"out" },
+    { id:"F44", name:"Compte payment direct au resto (Stripe Connect, 0 % commission)", desc:"Prérequis technique du paiement en ligne F09 (Connect + KYC).", src:["Menuthere","OKO","UpMenu"], rec:"later" }
+  ]}
+];
+
+const KEY = "qr_order_mvp_decisions_v3";
+// Décisions approuvées le 14 déc. 2026 (message utilisateur) — pré-remplies.
+const DECIDED = {
+  F01:"core",F02:"core",F03:"core",F04:"core",F05:"core",F06:"core",F07:"core",F08:"later",F09:"later",F10:"core",
+  F11:"later",F12:"later",F13:"later",F14:"later",F15:"core",F16:"core",F17:"later",F18:"core",F19:"core",F20:"later",
+  F21:"out",F22:"core",F23:"core",F24:"later",F25:"later",F26:"",F27:"core",F28:"core",F29:"out",F30:"core",
+  F31:"core",F32:"core",F33:"later",F34:"later",F35:"later",F36:"later",F37:"later",F38:"later",F39:"later",F40:"later",
+  F41:"later",F42:"later",F43:"later",F44:"later"
+};
+let state = Object.assign({}, DECIDED);
+try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) state = saved; } catch (e) {}
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function allItems() { return GROUPS.flatMap(g => g.items); }
+
+function render() {
+  const host = document.getElementById("groups");
+  host.innerHTML = "";
+  GROUPS.forEach(g => {
+    const sec = document.createElement("section");
+    sec.className = "grp";
+    const h = document.createElement("h2");
+    h.textContent = g.title;
+    sec.appendChild(h);
+    g.items.forEach(f => {
+      const row = document.createElement("div");
+      row.className = "row";
+      const cur = state[f.id] || "";
+      const recLabel = f.rec === "core" ? "suggéré : cœur MVP" : f.rec === "later" ? "suggéré : plus tard" : "suggéré : hors MVP";
+      row.innerHTML =
+        '<div class="id">' + f.id + '</div>' +
+        '<div><div class="name">' + f.name + '<span class="rec ' + f.rec + '">' + recLabel + '</span></div>' +
+        '<div class="desc">' + f.desc + '</div>' +
+        f.src.map(s => '<span class="src">' + s + '</span>').join("") + '</div>' +
+        '<div class="actions">' +
+          '<button data-id="' + f.id + '" data-v="core" class="' + (cur === "core" ? "sel-core" : "") + '">Cœur MVP</button>' +
+          '<button data-id="' + f.id + '" data-v="later" class="' + (cur === "later" ? "sel-later" : "") + '">Plus tard</button>' +
+          '<button data-id="' + f.id + '" data-v="out" class="' + (cur === "out" ? "sel-out" : "") + '">Rejeter</button>' +
+        '</div>';
+      sec.appendChild(row);
+    });
+    host.appendChild(sec);
+  });
+  host.querySelectorAll(".actions button").forEach(b => {
+    b.addEventListener("click", () => {
+      const id = b.dataset.id, v = b.dataset.v;
+      if (state[id] === v) delete state[id]; else state[id] = v;
+      save(); render();
+    });
+  });
+  updateBar();
+}
+
+function updateBar() {
+  const items = allItems();
+  const c = { core: 0, later: 0, out: 0, undecided: 0 };
+  items.forEach(f => { const v = state[f.id]; if (v) c[v]++; else c.undecided++; });
+  document.getElementById("count").innerHTML =
+    'Décidées : <b>' + (items.length - c.undecided) + '/' + items.length + '</b> · cœur MVP <b>' + c.core + '</b> · plus tard <b>' + c.later + '</b> · rejetées <b>' + c.out + '</b> · à trancher <b>' + c.undecided + '</b>';
+  const disabled = (items.length - c.undecided) === 0;
+  document.getElementById("btn-send").disabled = disabled;
+  document.getElementById("btn-send-2").disabled = disabled;
+}
+
+function sendDecisions() {
+  const items = allItems();
+  const pick = v => items.filter(f => state[f.id] === v).map(f => f.id).join(",") || "aucune";
+  const und = items.filter(f => !state[f.id]).map(f => f.id).join(",");
+  const msg = "Décisions features MVP — CŒUR: " + pick("core") + " | PLUS_TARD: " + pick("later") + " | REJET: " + pick("out") + (und ? " | À TRANCHER: " + und : "") + ". Mets à jour la checklist et lance la spec MVP avec seulement les features CŒUR.";
+  if (window.hermes && window.hermes.send) window.hermes.send(msg);
+}
+
+document.getElementById("btn-reco").addEventListener("click", () => {
+  allItems().forEach(f => { if (!state[f.id]) state[f.id] = f.rec; });
+  save(); render();
+});
+document.getElementById("btn-reset").addEventListener("click", () => { state = {}; save(); render(); });
+document.getElementById("btn-send").addEventListener("click", sendDecisions);
+document.getElementById("btn-send-2").addEventListener("click", sendDecisions);
+
+render();
+</script>
+</body>
+</html>

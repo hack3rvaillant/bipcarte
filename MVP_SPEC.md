@@ -1,0 +1,201 @@
+# Spec MVP — Commande à table par QR code pour fast-foods indépendants
+
+- **Version** : 1.0 — 14 décembre 2026
+- **Statut** : périmètre validé (19 features CŒUR). Prêt à découper en tâches Paperclip.
+- **Décisions sources** : `decisions.json` (même dossier) — F26 en attente de décision, hors spec.
+- **Concurrents de référence** : ChoiceQR, sunday, OKO, MenuDoro, Menuthere, UpMenu, Zenchef (relevé pages publiques, déc. 2026).
+
+---
+
+## 1. Mission
+
+Un client entre dans un fast-food, s'assoit, scanne le QR code de sa table avec l'appareil photo de son téléphone : la carte s'ouvre dans le navigateur, il commande, la commande part en cuisine (écran + ticket), il est prévenu sur son téléphone quand c'est prêt, et il paie au comptoir. **Aucune borne, aucun matériel à acheter, aucune app à installer.**
+
+Objectif à 90 jours : **3 restaurants pilotes** utilisant le service en service réel.
+
+---
+
+## 2. Périmètre MVP — 19 features CŒUR
+
+| ID | Feature | Critère d'acceptation (testable) |
+|---|---|---|
+| F01 | QR unique par table | Chaque table a une URL stable `/r/{slug}/t/{token}` ; le scan ouvre la carte avec le numéro de table affiché ; aucun champ « table » à saisir. Si la table a une commande en cours, le scan affiche son/ses **numéro(s) de commande** et permet de reprendre le ticket (tour suivant). |
+| F02 | Navigateur sans app ni compte | La carte s'ouvre dans Safari iOS / Chrome Android sans installation, sans login, en < 2 s en 4G. |
+| F03 | Carte digitale | Affiche catégories, plats (nom, photo, description, prix TTC) ; les modifications sont visibles côté client sans réimpression. |
+| F04 | Options et suppléments | Un plat peut avoir des groupes d'options (min/max, obligatoire ou non, +prix par option) ; le total du panier et le ticket reflètent les options choisies. |
+| F05 | Note libre par plat | Champ texte ≤ 140 caractères par ligne de commande ; la note apparaît sur le suivi, le KDS et le ticket. |
+| F06 | Panier et envoi | Panier persistant (survit au rechargement), quantités ±, total affiché, bouton « Commander » ; crée la commande au statut `reçue` et affiche immédiatement un écran de confirmation avec le **numéro de commande en très grand** (lisible à bout de bras), puis mène à l'écran de suivi. |
+| F07 | Commander en plusieurs fois | Bouton « Ajouter » depuis le suivi : la nouvelle sélection est rattachée au même ticket de table avec un numéro de tour incrémenté (Tour 1, Tour 2…), visible sur le KDS et le ticket. |
+| F10 | Paiement à la caisse | Aucun paiement dans l'application ; le suivi et le ticket indiquent « à régler au comptoir ». Aucun compte Stripe requis. |
+| F15 | Allergènes (14) par plat | Chaque plat porte 0..n allergènes parmi les 14 de l'INCO ; affichés sur la fiche plat, le récapitulatif, le KDS et le ticket ; l'admin signale les plats sans allergène renseigné. |
+| F16 | Calories et mentions | Champ kcal optionnel + labels (vegan, végétarien, sans gluten, halal) par plat ; affichés sur la fiche plat. |
+| F18 | Suivi de statut client | La page de suivi affiche en en-tête le **numéro de commande en grand** (persistant pendant tout le suivi, y compris après rechargement) et le statut `Reçue / En préparation / Prête`, se rafraîchit seule (≤ 5 s), et survit au rechargement. Le numéro reste consultable en re-scannant le QR de la table tant que la commande est active. |
+| F19 | Alerte « commande prête » | Quand le staff passe la commande en `Prête`, la page de suivi affiche une bannière plein écran + son + vibration (si le téléphone autorise) ; un écran d'appel (`/display`, TV ou tablette) affiche les numéros prêts en grand. |
+| F22 | Écran cuisine dans un navigateur | `/kitchen` fonctionne sur tablette, TV ou PC ; commandes du jour listées, la plus récente en tête, sonnerie sur nouvelle commande (après premier geste utilisateur) ; chaque carte montre table (ou n° de ticket), tour, lignes, options, notes, allergènes en évidence. |
+| F23 | Tickets imprimés par poste | Chaque plat est assigné à un poste (cuisine, bar…) ; impression 80 mm depuis le navigateur avec : nom du resto, n° de ticket, table ou « à emporter », tour, poste, lignes, options, notes, allergènes ; un ticket par poste ne contenant que ses lignes. |
+| F27 | Statuts côté resto | Cycle `reçue → en préparation → prête` (puis `servie`/`retirée` côté staff) ; chaque transition est horodatée et synchronisée KDS ↔ suivi client. |
+| F28 | Rupture instantanée | Un interrupteur « épuisé » dans l'admin retire le plat de la carte client (≤ 5 s) et bloque sa commande ; les commandes déjà passées ne sont pas modifiées. |
+| F30 | Éditeur de carte | CRUD catégories, plats, options, photos, prix, allergènes, kcal, labels, poste, disponibilité ; réordonnancement ; aperçu client. Utilisable par un gérant non technique. |
+| F31 | Import initial de la carte | Le gérant importe sa carte (photo de carte papier ou PDF) → brouillon structuré (catégories, plats, prix) par extraction assistée par IA → écran de relecture/correction → rien n'est publié sans validation explicite. |
+| F32 | QR codes imprimables | Génération d'une planche A4 par établissement (étiquettes « Table N — Scannez pour commander ») avec nom et logo du resto ; URL stable, regénération sans casser les QR déjà imprimés. |
+
+**Règle de périmètre** : toute idée qui n'est pas dans ce tableau va dans la section 3, pas dans le code.
+
+---
+
+## 3. Hors périmètre du MVP
+
+- **Plus tard (22)** : F08 plusieurs téléphones/table, F09 paiement en ligne Stripe, F11 split, F12 pourboire, F13 appeler le serveur, F14 traduction, F17 TVA par plat, F20 table non ouverte, F24 sonnerie app gérant, F25 validation staff avant cuisine, F33 multi-établissements, F34 caisse/POS, F35 site + click & collect, F36 réservation, F37 fidélité/CRM, F38 avis Google, F39 statistiques, F40 WhatsApp, F41 app client, F42 marketplaces, F43 IA côté client, F44 Stripe Connect.
+- **Rejeté (2)** : F21 buffet à volonté par tours, F29 plan de salle.
+- **À trancher (1)** : F26 prise de commande par le staff sur son téléphone — hors spec tant que non décidé.
+
+---
+
+## 4. Rôles
+
+| Rôle | Accès | Ce qu'il fait |
+|---|---|---|
+| Client | `/r/{slug}/t/{token}`, `/r/{slug}/o/{orderId}` | Scanne, commande, ajoute un tour, suit, voit « prête ». Aucune donnée personnelle demandée. |
+| Staff / cuisine | `/kitchen`, `/display` | Voit les commandes, fait avancer les statuts, imprime les tickets par poste. |
+| Gérant | `/admin` | Édite la carte, gère les ruptures, imprime les QR, consulte les commandes du jour. |
+
+MVP mono-établissement : un restaurant = un compte admin (email + mot de passe). Pas de rôles fins, pas de multi-utilisateur.
+
+---
+
+## 5. Parcours principaux
+
+### 5.1 Client (assis à la table)
+1. Scan du QR → carte chargée, entête « Table 7 » + nom du resto.
+2. Parcours des catégories, ajout au panier (options via bottom sheet, note par plat).
+3. Panier → « Commander » → **écran de confirmation : numéro de commande en très grand** (ex. `#042`), puis écran de suivi où le numéro reste affiché en en-tête, statut `Reçue`, mention « à régler au comptoir ». Le client peut revenir voir son numéro à tout moment en rouvrant la page ou en re-scannant le QR de sa table.
+4. La page passe en `En préparation` puis `Prête` ; à `Prête` : bannière + son + vibration.
+5. Optionnel : « Ajouter » → nouvelle sélection → Tour 2 sur le même ticket.
+
+### 5.2 Cuisine / comptoir
+1. Nouvelle commande → sonnerie dans `/kitchen` + ticket(s) imprimé(s) par poste.
+2. « En préparation » → « Prête » (met à jour le suivi client et `/display`).
+3. « Servie / retirée » → sort la commande de la file active.
+
+### 5.3 Gérant (installation)
+1. Crée le resto (nom, slug, logo), importe sa carte (photo/PDF) → brouillon → corrige → publie.
+2. Crée ses tables, imprime les QR (F32).
+3. En cas de plat épuisé, bascule l'interrupteur (F28).
+
+---
+
+## 6. Écrans et routes
+
+| Route | Écran | Notes |
+|---|---|---|
+| `/r/[slug]/t/[token]` | Carte client + panier (PWA mobile-first) | Token de table opaque, ≥ 128 bits. |
+| `/r/[slug]/o/[orderId]` | Suivi de commande client | Polling 3 s ou SSE ; état dans `sessionStorage` + URL. |
+| `/kitchen` | KDS (écran cuisine) | Mode plein écran, colonnes `Nouvelles / En préparation / Prêtes`. |
+| `/display` | Écran d'appel des numéros prêts | Texte très grand. |
+| `/admin/login` | Connexion gérant | |
+| `/admin/menu` | Éditeur de carte | + import (F31) dans un sous-écran |
+| `/admin/tables` | Tables + QR imprimables | |
+| `/admin/orders` | Commandes du jour (lecture) | |
+| `/admin/settings` | Nom, logo, slug, mot de passe | |
+
+---
+
+## 7. Modèle de données (PostgreSQL)
+
+Tout est scopé par `restaurant_id` (multi-tenant dès le départ, même si l'UI est mono-établissement).
+
+```
+restaurants(id, name, slug UNIQUE, logo_url, created_at)
+tables(id, restaurant_id, label, token UNIQUE, active)
+categories(id, restaurant_id, name, position)
+menu_items(id, restaurant_id, category_id, name, description, price_cents,
+           photo_url, available BOOL DEFAULT true, kcal INT,
+           labels JSONB, allergens JSONB, station TEXT, position)
+option_groups(id, menu_item_id, name, required BOOL, min_sel INT, max_sel INT, position)
+options(id, group_id, name, price_delta_cents, position)
+
+orders(id, restaurant_id, table_id, ticket_number INT, ... status TEXT ..., created_at, updated_at)
+  -- ticket_number : séquence journalière par restaurant (réinitialisée à minuit)
+order_rounds(id, order_id, round_number INT, created_at)
+order_items(id, round_id, menu_item_id, name_snapshot, unit_price_cents, qty,
+            note, station, options_snapshot JSONB)   -- snapshots pour l'historique
+order_events(id, order_id, from_status, to_status, created_at, actor)
+
+-- status orders : received | preparing | ready | served
+-- ticket_number unique (restaurant_id, date, ticket_number)
+```
+
+- `allergens` : codes parmi `gluten, crustaces, oeufs, poissons, arachides, soja, lait, fruits_a_coque, celeri, moutarde, sesame, sulfites, lupin, mollusques`.
+- Pas de table client ni de PII : aucun nom, téléphone, email, carte bancaire.
+- Index : `orders(restaurant_id, created_at DESC)`, `menu_items(restaurant_id, available)`.
+
+---
+
+## 8. Architecture technique proposée
+
+- **App** : Next.js (App Router, PWA mobile-first) + Tailwind, TypeScript. Un seul déploiement, un seul repo.
+- **Base** : PostgreSQL managé (Neon/Supabase) ou Postgres du VPS ; accès via Prisma ou Drizzle.
+- **Temps réel / suivi** : polling HTTP toutes les 3 s au MVP (pas de websocket à exploiter) ; `GET /api/orders/:id/status`.
+- **QR** : génération via lib `qrcode` côté serveur, planche A4 en HTML imprimable (pas de génération PDF lourde).
+- **Tickets** : page `/kitchen/ticket/[orderId]?station=...` en CSS `@media print` (format 80 mm), impression navigateur ; pas de pilote d'imprimante thermo au MVP.
+- **Import de carte (F31)** : envoi photo/PDF → appel API de vision (modèle multimodal) → JSON brouillon → écran de relecture. En cas d'échec : saisie manuelle (F30 couvre le CRUD).
+- **Auth admin** : email + mot de passe, session cookie HttpOnly ; un seul compte par resto.
+- **Hébergement pilote** : VPS 1 vCPU / 2 Go (~5 €/mois) ou Vercel + Neon (gratuit) — à trancher avant le pilote.
+- **Stockage photos** : stockage local S3-compatible (ou upload dans `/public/uploads` sur VPS) au MVP.
+
+---
+
+## 9. Exigences non fonctionnelles
+
+- **Mobile-first** : cible 360 px, boutons ≥ 44 px, contraste lisible en plein soleil.
+- **Perf** : carte < 2 s en 4G ; page de suivi < 500 ms.
+- **Fiabilité** : une commande ne peut pas être perdue ; en cas de double tap, idempotence (clé d'envoi côté client, `INSERT` unique).
+- **Sécurité** : tokens de table aléatoires (≥ 128 bits) ; rate-limit 1 commande / 5 s / table ; `/admin` et `/kitchen` protégés ; validation serveur des prix (jamais faire confiance au panier client : recalcul du total côté serveur).
+- **RGPD** : aucune donnée personnelle au MVP ; logs de commandes conservés 30 jours ; pas de tracker tiers.
+- **Identité de commande = numéro généré, rien d'autre** (principe « numéro McDo ») : le système attribue à chaque commande un numéro séquentiel journalier (`#001`, `#002`…) remis à zéro chaque nuit, sans nom, téléphone, e-mail ni compte. Le **client doit toujours pouvoir voir son numéro** : (a) plein écran au moment de la confirmation, (b) en en-tête de la page de suivi tant que la commande est active, (c) en re-scannant le QR de sa table (qui liste les commandes en cours de la table), (d) en grand sur `/display` quand elle est prête. C'est ce numéro qui figure aussi sur le ticket. Le numéro est lié au ticket de table mais ne contient aucune donnée personnelle.
+- **Langue** : FR uniquement (F14 hors MVP).
+- **Calcul des prix** : tous les montants en centimes, prix TTC affichés. La TVA par plat (F17) étant hors MVP, le ticket est un **bon de préparation** (pas un justificatif fiscal) : la TVA est calculée par la caisse existante.
+
+---
+
+## 10. Definition of Done (recette)
+
+Un MVP est livré quand, sur un vrai restaurant (ou jeu de données réaliste) :
+1. Un iPhone et un Android scannent le QR d'une table → carte affichée avec le bon numéro de table, sans app.
+2. Une commande avec options, suppléments, notes et allergènes arrive dans `/kitchen` en < 3 s, avec sonnerie.
+3. Les deux tickets (cuisine et bar) s'impriment sur une imprimante 80 mm avec n° de ticket, table et tour.
+4. Le passage `Prête` déclenche la bannière + son sur le téléphone client et le numéro apparaît sur `/display`.
+5. « Ajouter » depuis le suivi crée le Tour 2 sur le même ticket, visible en cuisine.
+6. Un plat passé en « épuisé » disparaît de la carte client et n'est plus commandable.
+7. Le gérant importe une photo de carte papier, corrige le brouillon, publie, imprime les QR de 10 tables — sans aide.
+8. Aucun parcours ne demande de compte, de téléphone, d'email ni de paiement : le seul identifiant affiché au client est son **numéro de commande généré** (ex. `#042`), comme chez McDo.
+
+---
+
+## 11. Plan de construction (jalons)
+
+| Jalon | Contenu | Sortie |
+|---|---|---|
+| M0 | Repo, schéma DB, seed d'un resto fictif (carte kebab/burger ~25 plats) | Environnement local + déploiement de préprod |
+| M1 | Carte client (F02, F03, F04, F15, F16) + admin carte (F30) + tables/QR (F01, F32) | Un client peut parcourir la carte d'une table |
+| M2 | Commande (F06, F07), KDS (F22), tickets (F23), statuts (F27), suivi client (F18) | Parcours complet testable |
+| M3 | Alerte prête + écran d'appel (F19), ruptures (F28), paiement caisse mention (F10) | DoD 1–6 vérifiés |
+| M4 | Import de carte (F31), durcissement sécurité/perf, pilote chez 1 restaurateur | DoD 7–8 vérifiés, mise en production pilote |
+
+---
+
+## 12. Questions ouvertes (à trancher avant M4)
+
+1. **F26** — prise de commande par le staff sur téléphone : à décider (utile pour les clients qui ne veulent pas scanner).
+2. **Nom du produit et domaine** (le slug `/r/{slug}` en dépend).
+3. **Hébergement** : VPS (~5 €/mois) vs Vercel + Neon (offre gratuite).
+4. **Photos de carte** : le restaurateur fournit-il ses photos, ou on prévoit une séance photo / banque d'images ?
+5. **Alerte prête** : suffisant avec la page ouverte + écran d'appel, ou faut-il un SMS (coût par envoi, donc hors MVP) ?
+6. **Pilote** : quel restaurant en premier, sur quelle durée, quels indicateurs (commandes/jour, erreurs, temps gagné) ?
+
+---
+
+## 13. Ce que les agents Paperclip pourront faire (rappel de périmètre)
+
+- **Oui** : construire les M0–M4, écrire les tests, rédiger LA spec technique détaillée, les maquettes, le guide d'installation resto, la checklist de mise en service, la landing page.
+- **Non (humain)** : recruter les restaurants pilotes, faire la démo, installer physiquement les QR, signer, encaisser, détenir le Kbis/Stripe et les données légales.

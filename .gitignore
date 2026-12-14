@@ -1,0 +1,21 @@
+# dépendances & build
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# secrets & environnement
+.env
+.env.*
+!.env.example
+
+# uploads & fichiers locaux
+uploads/
+public/uploads/
+*.log
+
+# OS / éditeurs
+.DS_Store
+.idea/
+.vscode/
