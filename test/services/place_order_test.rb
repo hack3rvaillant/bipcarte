@@ -167,6 +167,34 @@ class PlaceOrderTest < ActiveSupport::TestCase
     assert_equal 0, Order.count
   end
 
+  test "rejette strictement les types du payload sans coercition" do
+    cas_invalides = [
+      { "menu_item_id" => @eau.id, "qty" => 1, "option_ids" => { "a" => 1 } },
+      { "menu_item_id" => @eau.id, "qty" => 2_000_000_000_000 },
+      { "menu_item_id" => @eau.id, "qty" => 100 },
+      { "menu_item_id" => @eau.id, "qty" => 1.9 },
+      { "menu_item_id" => @eau.id, "qty" => "2" },
+      { "menu_item_id" => @eau.id },
+      { "menu_item_id" => @eau.id, "qty" => 1, "note" => 123 },
+      { "menu_item_id" => @kebab.id, "qty" => 1, "option_ids" => [ "#{@normal.id}junk" ] },
+      { "menu_item_id" => @kebab.id, "qty" => 1, "option_ids" => [ @normal.id.to_s ] }
+    ]
+
+    cas_invalides.each do |ligne|
+      result = place(items: [ ligne ])
+      assert_not result.success?, "aurait dû être refusé : #{ligne.inspect}"
+    end
+    assert_equal 0, Order.count
+  end
+
+  test "rejette un panier avec une ligne non-objet parmi des lignes valides" do
+    result = place(items: [ { "menu_item_id" => @eau.id, "qty" => 1 }, "junk" ])
+
+    assert_not result.success?
+    assert_match(/invalide/i, result.error)
+    assert_equal 0, Order.count
+  end
+
   test "idempotence : deux envois avec la même clé créent une seule commande" do
     first = place(key: "cle-uuid-1")
     second = place(key: "cle-uuid-1")

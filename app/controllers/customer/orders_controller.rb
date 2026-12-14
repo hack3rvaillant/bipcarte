@@ -12,7 +12,7 @@ module Customer
 
       result = PlaceOrder.new(
         table: @table,
-        items: cart_items,
+        items: request.request_parameters["items"],
         idempotency_key: request.headers["Idempotency-Key"]
       ).call
 
@@ -38,19 +38,6 @@ module Customer
     end
 
     private
-
-    def cart_items
-      raw = request.request_parameters["items"]
-      return [] unless raw.is_a?(Array)
-
-      raw.filter_map do |item|
-        next unless item.is_a?(Hash)
-
-        item.slice("menu_item_id", "qty", "note", "option_ids").tap do |attributes|
-          attributes["option_ids"] = Array(attributes["option_ids"])
-        end
-      end
-    end
 
     def order_payload(order)
       {

@@ -119,6 +119,37 @@ class OrderCreationTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "POST avec un payload mal typé ⇒ 422 sans coercition ni 500" do
+    payloads_invalides = [
+      { description: "option_ids objet", line: { menu_item_id: @kebab.id, qty: 1, option_ids: { "a" => 1 } } },
+      { description: "qty énorme", line: { menu_item_id: @eau.id, qty: 2_000_000_000_000 } },
+      { description: "qty au-dessus du plafond", line: { menu_item_id: @eau.id, qty: 100 } },
+      { description: "qty décimal", line: { menu_item_id: @eau.id, qty: 1.9 } },
+      { description: "qty chaîne", line: { menu_item_id: @eau.id, qty: "2" } },
+      { description: "qty absent", line: { menu_item_id: @eau.id } },
+      { description: "option_id non numérique", line: { menu_item_id: @kebab.id, qty: 1, option_ids: [ "#{@normal.id}junk" ] } },
+      { description: "option_id chaîne numérique", line: { menu_item_id: @kebab.id, qty: 1, option_ids: [ @normal.id.to_s ] } },
+      { description: "menu_item_id chaîne", line: { menu_item_id: @eau.id.to_s, qty: 1 } },
+      { description: "note non chaîne", line: { menu_item_id: @eau.id, qty: 1, note: 123 } }
+    ]
+
+    payloads_invalides.each do |cas|
+      assert_no_difference("Order.count", "devrait refuser : #{cas[:description]}") do
+        post_order(items: [ cas[:line] ])
+      end
+      assert_response :unprocessable_entity, "devrait répondre 422 pour : #{cas[:description]}"
+    end
+  end
+
+  test "POST avec une ligne non-objet dans items ⇒ 422 sans création" do
+    assert_no_difference("Order.count") do
+      post_order(items: [ { menu_item_id: @eau.id, qty: 1 }, "junk" ])
+    end
+
+    assert_response :unprocessable_entity
+    assert_match(/invalide/i, response.parsed_body["error"])
+  end
+
   test "POST avec mauvais slug, mauvais token ou token d'un autre restaurant ⇒ 404" do
     assert_no_difference("Order.count") do
       post_order(slug: "inconnu")

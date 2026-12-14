@@ -11,6 +11,7 @@
 class PlaceOrder
   RATE_LIMIT_WINDOW = 5.seconds
   MAX_IDEMPOTENCY_KEY_LENGTH = 128
+  RATE_LIMIT_MESSAGE = "Veuillez patienter quelques secondes avant de passer une nouvelle commande."
 
   class CartError < StandardError; end
 
@@ -43,12 +44,12 @@ class PlaceOrder
       return Result.new(order: existing, rejection: :reused) if existing
     end
 
-    if rate_limited?
-      return Result.new(error: "Veuillez patienter quelques secondes avant de passer une nouvelle commande.",
-                        rejection: :rate_limited)
-    end
+    # Le panier est validé AVANT le rate-limit : un panier invalide doit renvoyer 422
+    # (vraie erreur : plat indisponible, option invalide…) et non 429.
+    cart = build_cart
+    return invalid(cart_error_for(cart)) unless cart.valid?
 
-    create_order(build_cart)
+    create_order(cart)
   rescue CartError => e
     invalid(e.message)
   end
@@ -64,36 +65,28 @@ class PlaceOrder
   end
 
   def build_cart
-    raise CartError, "Le panier est vide." unless @items.is_a?(Array) && @items.any?
-
-    Cart.new(@items.map { |raw| build_line(raw) })
+    lines = Payload.new(@items).lines
+    Cart.new(lines.map { |line| build_line(line) })
   end
 
-  def build_line(raw)
-    raise CartError, "Ligne de panier invalide." unless raw.is_a?(Hash)
-
-    attributes = raw.to_h.stringify_keys
-    menu_item = @restaurant.menu_items.find_by(id: attributes["menu_item_id"])
+  def build_line(line)
+    menu_item = @restaurant.menu_items.find_by(id: line.menu_item_id)
     raise CartError, "Plat introuvable." unless menu_item
     raise CartError, "« #{menu_item.name} » n'est plus disponible." unless menu_item.available
 
     CartLine.new(
       menu_item: menu_item,
-      option_ids: attributes["option_ids"] || [],
-      note: attributes["note"],
-      quantity: attributes.fetch("qty", 1)
+      option_ids: line.option_ids,
+      note: line.note,
+      quantity: line.qty
     )
   end
 
   def create_order(cart)
-    unless cart.valid?
-      return invalid(cart_error_for(cart))
-    end
-
     attempts = 0
     begin
       attempts += 1
-      Result.new(order: persist_order(cart))
+      persist_order(cart)
     rescue ActiveRecord::RecordNotUnique
       # Course sur la clé d'idempotence ou sur la séquence journalière des tickets.
       existing = @idempotency_key && @table.orders.find_by(idempotency_key: @idempotency_key)
@@ -109,14 +102,30 @@ class PlaceOrder
     messages.any? ? messages.uniq.join(" ") : "Panier invalide."
   end
 
+  # Transaction unique sérialisée par table : le verrou de ligne (SELECT … FOR UPDATE)
+  # empêche deux process concurrents de passer tous deux le check de rate-limit avant
+  # le commit de l'autre (check-then-act). L'idempotence est revérifiée sous le verrou.
   def persist_order(cart)
     ActiveRecord::Base.transaction do
-      order = @restaurant.orders.create!(table: @table, status: "received", idempotency_key: @idempotency_key)
-      round = order.order_rounds.create!
-      cart.lines.each { |line| create_order_item(round, line) }
-      order.order_events.create!(from_status: nil, to_status: "received", actor: "client")
-      order
+      @table.lock!
+
+      existing = @idempotency_key && @table.orders.find_by(idempotency_key: @idempotency_key)
+      if existing
+        Result.new(order: existing, rejection: :reused)
+      elsif rate_limited?
+        Result.new(error: RATE_LIMIT_MESSAGE, rejection: :rate_limited)
+      else
+        Result.new(order: create_records(cart))
+      end
     end
+  end
+
+  def create_records(cart)
+    order = @restaurant.orders.create!(table: @table, status: "received", idempotency_key: @idempotency_key)
+    round = order.order_rounds.create!
+    cart.lines.each { |line| create_order_item(round, line) }
+    order.order_events.create!(from_status: nil, to_status: "received", actor: "client")
+    order
   end
 
   def create_order_item(round, line)

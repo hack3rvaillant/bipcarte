@@ -88,6 +88,15 @@ class OrderRateLimitTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "un panier invalide dans la fenêtre de rate-limit reçoit 422 (pas 429)" do
+    post_order
+    assert_response :created
+
+    post_order(items: [ { menu_item_id: @eau.id, qty: 0 } ])
+
+    assert_response :unprocessable_entity
+  end
+
   test "le 429 ne crée aucune commande ni événement" do
     post_order
     assert_response :created

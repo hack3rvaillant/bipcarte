@@ -93,6 +93,7 @@ export default class extends Controller {
 
   addToCart(event) {
     event.preventDefault()
+    if (this.submitting) return
     const form = event.currentTarget
     const sheet = form.closest("dialog")
     const error = this.validateSheet(sheet)
@@ -267,6 +268,7 @@ export default class extends Controller {
 
   clearCart() {
     this.lines = []
+    this.fallbackIdempotencyKey = null
     try {
       window.sessionStorage.removeItem(this.storageKey)
       window.sessionStorage.removeItem(this.idempotencyKeyStorageKey)
@@ -342,6 +344,9 @@ export default class extends Controller {
   }
 
   handleLineClick(event) {
+    // Pendant l'envoi, le panier est figé : une modification en vol serait écrasée par
+    // clearCart() au succès (et ferait tourner la clé d'idempotence en pleine requête).
+    if (this.submitting) return
     const button = event.target.closest("[data-cart-action]")
     if (!button) return
 
