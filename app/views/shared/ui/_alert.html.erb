@@ -1,0 +1,26 @@
+<%# Bandeau d'alerte — couleur + texte + rôle ARIA adapté
+    Locals : variant (:info|:success|:warning|:danger), title (String), message (String), class (String)
+    Ou un bloc pour un contenu riche. %>
+<%
+  variant = local_assigns.fetch(:variant, :info).to_sym
+  title = local_assigns[:title]
+  message = local_assigns[:message]
+  extra_class = local_assigns.fetch(:class, "")
+  variants = {
+    info: "bg-info-soft text-info border-info/30",
+    success: "bg-success-soft text-success border-success/30",
+    warning: "bg-warning-soft text-warning border-warning/30",
+    danger: "bg-danger-soft text-danger border-danger/30"
+  }
+  role = %i[warning danger].include?(variant) ? "alert" : "status"
+%>
+<div role="<%= role %>" class="flex items-start gap-3 rounded-md border px-4 py-3 text-sm font-medium <%= variants.fetch(variant, variants[:info]) %> <%= extra_class %>">
+  <span aria-hidden="true" class="mt-0.5 text-base leading-none">
+    <%= { info: "ℹ️", success: "✅", warning: "⚠️", danger: "⛔" }.fetch(variant, "ℹ️") %>
+  </span>
+  <div class="min-w-0 flex-1">
+    <% if title.present? %><p class="m-0 font-bold"><%= title %></p><% end %>
+    <% if message.present? %><p class="m-0 <%= title.present? ? 'mt-0.5' : '' %> font-normal"><%= message %></p><% end %>
+    <%= yield if block_given? %>
+  </div>
+</div>

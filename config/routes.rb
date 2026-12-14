@@ -12,6 +12,9 @@ Rails.application.routes.draw do
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 
+  # Style guide vivant du design system (dev/staging ; protégé en production)
+  get "styleguide", to: "styleguide#index", as: :styleguide
+
   # Suivi de commande client : /r/:slug/o/:order_id
   get "r/:slug/o/:order_id", to: "customer/orders#show", as: :customer_order
 

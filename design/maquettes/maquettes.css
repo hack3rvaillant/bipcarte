@@ -1,7 +1,7 @@
 /*
  * Bipcarte — feuille de style des maquettes (design/maquettes/).
  * Autonome : aucun appel externe, aucune police téléchargée, aucun tracker.
- * Les variables :root sont une copie conforme de app/assets/stylesheets/design_tokens.css.
+ * Les variables :root sont une copie conforme de app/assets/tailwind/application.css (tokens --bip-*).
  * Les classes .bip-* et .m-* sont les composants proposés à l'implémentation Rails (cf. design/handoff.md).
  */
 

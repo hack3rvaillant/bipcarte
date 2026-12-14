@@ -1,0 +1,25 @@
+<%# Interrupteur (ex. « Épuisé » F28) — checkbox native + piste stylée, cible ≥ 44 px
+    Locals : name, label, id, checked (Bool), hint, disabled, value ("1"), class %>
+<%
+  name = local_assigns.fetch(:name, "")
+  label = local_assigns.fetch(:label, nil)
+  field_id = local_assigns.fetch(:id, name.to_s.tr("_", "-"))
+  checked = local_assigns.fetch(:checked, false)
+  hint = local_assigns[:hint]
+  disabled = local_assigns.fetch(:disabled, false)
+  value = local_assigns.fetch(:value, "1")
+  extra_class = local_assigns.fetch(:class, "")
+  hint_id = hint.present? ? "#{field_id}-hint" : nil
+%>
+<div class="flex flex-col gap-1 <%= extra_class %>">
+  <label for="<%= field_id %>" class="inline-flex min-h-11 cursor-pointer items-center gap-3 text-md text-ink <%= disabled ? 'opacity-60 cursor-not-allowed' : '' %>">
+    <%= tag.input type: "checkbox", name: name, id: field_id, value: value, checked: checked,
+          disabled: disabled, class: "peer sr-only",
+          aria: { describedby: hint_id }.compact %>
+    <span class="relative inline-block h-7 w-12 shrink-0 rounded-full bg-surface-strong transition-colors peer-checked:bg-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-bg after:shadow-card after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true"></span>
+    <span><%= label %></span>
+  </label>
+  <% if hint.present? %>
+    <p id="<%= hint_id %>" class="m-0 pl-15 text-xs text-ink-soft"><%= hint %></p>
+  <% end %>
+</div>

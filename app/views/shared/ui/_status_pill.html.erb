@@ -1,0 +1,19 @@
+<%# Pastille de statut de commande — toujours couleur + libellé texte (AA)
+    Locals : status (:received|:preparing|:ready|:served), size (:sm|:md) %>
+<%
+  status = local_assigns.fetch(:status, :received).to_sym
+  size = local_assigns.fetch(:size, :md).to_sym
+  labels = {
+    received: "Reçue",
+    preparing: "En préparation",
+    ready: "Prête",
+    served: "Servie"
+  }
+  tones = {
+    received: :info,
+    preparing: :warning,
+    ready: :success,
+    served: :neutral
+  }
+%>
+<%= render "shared/ui/badge", label: labels.fetch(status, status.to_s), tone: tones.fetch(status, :neutral), size: size, dot: true %>

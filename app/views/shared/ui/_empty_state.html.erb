@@ -1,0 +1,19 @@
+<%# État vide — Locals : title, description, icon (emoji), action_label, action_href, class %>
+<%
+  title = local_assigns.fetch(:title, "Rien à afficher pour le moment")
+  description = local_assigns[:description]
+  icon = local_assigns.fetch(:icon, "🍽️")
+  action_label = local_assigns[:action_label]
+  action_href = local_assigns[:action_href]
+  extra_class = local_assigns.fetch(:class, "")
+%>
+<div class="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-surface px-6 py-10 text-center <%= extra_class %>">
+  <span aria-hidden="true" class="text-4xl leading-none"><%= icon %></span>
+  <p class="m-0 text-lg font-bold text-ink"><%= title %></p>
+  <% if description.present? %><p class="m-0 max-w-sm text-sm text-ink-soft"><%= description %></p><% end %>
+  <% if action_label.present? && action_href.present? %>
+    <div class="mt-2">
+      <%= render "shared/ui/button", label: action_label, href: action_href, variant: :secondary, size: :md %>
+    </div>
+  <% end %>
+</div>

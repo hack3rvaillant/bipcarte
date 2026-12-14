@@ -2,6 +2,10 @@ source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.2"
+# CSS-first : Tailwind CSS v4 via CLI standalone embarqué (aucune chaîne Node/npm)
+# Décision board du 14/12/2026 — voir MVP_SPEC.md §8 et design/style-guide.md
+gem "tailwindcss-rails", "~> 4.7"
+
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record

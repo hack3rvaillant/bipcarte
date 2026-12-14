@@ -1,0 +1,27 @@
+<%# Badge générique — cf. design/style-guide.md
+    Locals : label (String), tone (:neutral|:primary|:success|:warning|:danger|:info),
+             size (:sm|:md), dot (Bool) %>
+<%
+  tone = local_assigns.fetch(:tone, :neutral).to_sym
+  size = local_assigns.fetch(:size, :md).to_sym
+  dot = local_assigns.fetch(:dot, false)
+  tones = {
+    neutral: "bg-surface-strong text-ink-soft",
+    primary: "bg-primary-soft text-primary-strong",
+    success: "bg-success-soft text-success",
+    warning: "bg-warning-soft text-warning",
+    danger: "bg-danger-soft text-danger",
+    info: "bg-info-soft text-info"
+  }
+  dot_tones = {
+    neutral: "bg-ink-soft", primary: "bg-primary", success: "bg-success",
+    warning: "bg-warning", danger: "bg-danger", info: "bg-info"
+  }
+  size_class = size == :sm ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-sm"
+%>
+<span class="inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap <%= size_class %> <%= tones.fetch(tone, tones[:neutral]) %>">
+  <% if dot %>
+    <span class="inline-block size-2 rounded-full <%= dot_tones.fetch(tone, dot_tones[:neutral]) %>" aria-hidden="true"></span>
+  <% end %>
+  <%= label %>
+</span>

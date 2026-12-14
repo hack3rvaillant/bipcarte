@@ -1,0 +1,46 @@
+<%# Liste déroulante — Locals : name, label, options (Array de [libellé, valeur] ou Hash),
+    id, selected, include_blank (String), hint, error, required, disabled, class %>
+<%
+  name = local_assigns.fetch(:name, "")
+  label = local_assigns.fetch(:label, nil)
+  options = local_assigns.fetch(:options, [])
+  field_id = local_assigns.fetch(:id, name.to_s.tr("_", "-"))
+  selected = local_assigns[:selected]
+  include_blank = local_assigns[:include_blank]
+  hint = local_assigns[:hint]
+  error = local_assigns[:error]
+  required = local_assigns.fetch(:required, false)
+  disabled = local_assigns.fetch(:disabled, false)
+  extra_class = local_assigns.fetch(:class, "")
+  hint_id = hint.present? ? "#{field_id}-hint" : nil
+  error_id = error.present? ? "#{field_id}-error" : nil
+  described_by = [ hint_id, error_id ].compact.join(" ").presence
+  select_class = [
+    "bip-focus block w-full min-h-11 rounded-md border bg-bg px-3 py-2 text-md text-ink",
+    error.present? ? "border-danger" : "border-border",
+    (disabled ? "opacity-60 cursor-not-allowed bg-surface" : ""),
+    extra_class
+  ].reject(&:blank?).join(" ")
+%>
+<div class="flex flex-col gap-1.5">
+  <% if label.present? %>
+    <label for="<%= field_id %>" class="text-sm font-semibold text-ink">
+      <%= label %><% if required %><span class="text-danger" aria-hidden="true"> *</span><% end %>
+    </label>
+  <% end %>
+  <%= content_tag :select, name: name, id: field_id, required: required, disabled: disabled, class: select_class,
+        aria: { invalid: (error.present? ? "true" : nil), describedby: described_by }.compact do %>
+    <% if include_blank.present? %>
+      <%= content_tag :option, include_blank, value: "" %>
+    <% end %>
+    <% options.each do |option_label, option_value| %>
+      <%= content_tag :option, option_label, value: option_value, selected: (selected.to_s == option_value.to_s) %>
+    <% end %>
+  <% end %>
+  <% if hint.present? %>
+    <p id="<%= hint_id %>" class="m-0 text-xs text-ink-soft"><%= hint %></p>
+  <% end %>
+  <% if error.present? %>
+    <p id="<%= error_id %>" class="m-0 text-xs font-semibold text-danger"><%= error %></p>
+  <% end %>
+</div>

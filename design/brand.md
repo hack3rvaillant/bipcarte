@@ -51,7 +51,7 @@ Fichiers dans `design/logo/` (SVG uniquement, aucun bitmap lourd) :
 
 ## 3. Palette
 
-Tokens dans `app/assets/stylesheets/design_tokens.css` (préfixe `--bip-*`).
+Tokens définis dans `app/assets/tailwind/application.css` (bloc `@theme` + `@layer base`, préfixe `--bip-*`, exposés aussi comme utilitaires Tailwind `bg-primary`, `text-ink`…).
 
 ### Couleurs de marque
 
@@ -188,7 +188,9 @@ design/
   maquettes/index.html                      sommaire + palette + composants
   maquettes/maquettes.css                   design system des maquettes (= tokens + composants .bip-*)
   maquettes/01-carte-client.html            ... 13-impression-tickets-80mm.html
-app/assets/stylesheets/design_tokens.css    tokens CSS --bip-* (production)
+  style-guide.md                            exemples d'utilisation des partials shared/ui
+app/assets/tailwind/application.css         tokens CSS --bip-* + thème Tailwind v4 (production)
+app/views/shared/ui/_*.html.erb             partials du design system (rendus par /styleguide)
 ```
 
-Toute évolution de couleur, d'espacement ou de typo se fait **d'abord** dans `app/assets/stylesheets/design_tokens.css`, puis se répercute dans `design/maquettes/maquettes.css` (copie du `:root`) et dans ce document.
+Toute évolution de couleur, d'espacement ou de typo se fait **d'abord** dans `app/assets/tailwind/application.css`, puis se répercute dans `design/maquettes/maquettes.css` (copie du `:root`) et dans ce document.
