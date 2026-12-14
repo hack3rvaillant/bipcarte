@@ -6,7 +6,7 @@ Source de vérité du périmètre : `MVP_SPEC.md` + `decisions.json`. Chaque tâ
 
 ## T-01 — Nom du produit + domaine
 
-**Première tâche à créer (bloquante pour M0)** : le nom fixe le domaine, le slug `/r/{slug}`, le logo, la landing et le package npm.
+**Première tâche à créer (bloquante pour M0)** : le nom fixe le domaine, le slug `/r/{slug}`, le logo et la landing.
 
 **Brief à donner au CEO / growth** :
 - Produit : commande à table par QR code pour fast-foods indépendants — **sans borne, sans app, sans matériel**. Le client scanne, commande, voit son numéro, est alerté quand c'est prêt, paie au comptoir.
@@ -33,7 +33,7 @@ Source de vérité du périmètre : `MVP_SPEC.md` + `decisions.json`. Chaque tâ
 
 ### T-02 — Dépôt + squelette applicatif Rails
 - Dépôt déjà initialisé ; `.gitignore` : `vendor/bundle`, `.env`, `log/`, `tmp/`, `storage/`, `public/uploads/`.
-- **Ruby on Rails 8** (`rails new bipcarte --database=postgresql --css=propshaft --javascript=importmap --skip-javascript-bundling` ou équivalent), Hotwire de série (Turbo + Stimulus), PWA manifest sans build, squelette de routes `/r/:slug/t/:token`, `/kitchen`, `/display`, `/admin/*`.
+- **Ruby on Rails 8** (`rails new bipcarte --database=postgresql --css=propshaft --javascript=importmap --skip-javascript-bundling` ou équivalent), Hotwire de série (Turbo + Stimulus), PWA manifest sans build, squelette de routes `/r/:slug/t/:token`, `/kitchen`, `/display`, `/admin/*`. Socle complété par Tailwind CSS v4 via `tailwindcss-rails` (COM-47, décision board du 14/12/2026) : CLI standalone sans Node, toujours aucun `package.json`.
 - **Do** : `bin/dev` (ou `bin/rails server`) démarre, une page blanche par route, `bin/rails test` et `bin/rubocop` passent. Aucun `package.json`, aucun `node_modules`, aucun JSX.
 
 ### T-03 — Schéma de données + seed
