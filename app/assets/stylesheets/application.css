@@ -33,11 +33,20 @@ body {
   line-height: 1.45;
 }
 
-button {
-  cursor: pointer;
-  font: inherit;
-  /* Cible tactile ≥ 44 px conservée pour les écrans non encore migrés (admin). */
-  min-height: 44px;
+/*
+ * Couche `base` : placée dans le même ordre de couches que tailwind.css
+ * (`theme, base, components, utilities`), elle cède devant les utilitaires
+ * Tailwind (`min-h-12`, `min-h-13`, `cursor-not-allowed`…) des écrans migrés,
+ * tout en gardant la cible tactile ≥ 44 px sur les boutons non migrés.
+ * Une règle non-layerée primerait sur `@layer utilities` (piège revue Inès).
+ */
+@layer base {
+  button {
+    cursor: pointer;
+    font: inherit;
+    /* Cible tactile ≥ 44 px conservée pour les écrans non encore migrés (admin). */
+    min-height: 44px;
+  }
 }
 
 button:focus-visible,

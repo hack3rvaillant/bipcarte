@@ -80,8 +80,14 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
     css = application_css
 
     # Cible tactile ≥ 44 px sur les boutons button_to de l'admin non migré (revue Inès).
-    assert_match(/^\s*button\s*\{[^}]*\bmin-height:\s*44px/m, css,
-      "button { min-height: 44px } doit rester défini pour les écrans non migrés")
+    # Règle obligatoirement dans `@layer base` : une règle non-layerée primerait
+    # sur les utilitaires Tailwind (min-h-12/min-h-13) des boutons migrés.
+    base_layer = css[/@layer\s+base\s*\{(.*?)^\}/m, 1]
+    assert base_layer, "application.css doit déclarer un bloc @layer base pour le socle bouton"
+    assert_match(/^\s*button\s*\{[^}]*\bmin-height:\s*44px/m, base_layer,
+      "button { min-height: 44px } doit rester défini dans @layer base")
+    assert_no_match(/^button\s*\{/, css,
+      "aucune règle button { } non-layerée ne doit subsister (elle écraserait min-h-12/min-h-13)")
     # Focus visible global du socle.
     assert_match(/^\s*button:focus-visible,/, css, "le focus visible global doit rester défini")
     # Stylage admin conservé (lot admin à venir).
