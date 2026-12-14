@@ -77,6 +77,34 @@ class KitchenTicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select "body.ticket-body"
   end
 
+  test "le ticket d'un poste sans ligne affiche Aucune ligne pour ce poste" do
+    commande_bar = @restaurant.orders.create!(table: @table)
+    round_bar = commande_bar.order_rounds.create!
+    round_bar.order_items.create!(menu_item: @coca, name_snapshot: "Coca", unit_price_cents: 250, qty: 1, station: "bar")
+
+    sign_in_as
+    get kitchen_ticket_path(round_bar, station: "cuisine")
+
+    assert_response :success
+    assert_select ".ticket-empty", "Aucune ligne pour ce poste."
+    assert_select ".ticket-line", count: 0
+  end
+
+  test "le ticket d'une commande à emporter affiche À emporter" do
+    table_emporter = @restaurant.tables.create!(label: "Emporter temporaire", token: "ticket-emporter-token")
+    table_emporter.update_column(:label, "")
+    commande = @restaurant.orders.create!(table: table_emporter)
+    round = commande.order_rounds.create!
+    round.order_items.create!(menu_item: @kebab, name_snapshot: "Kebab classique", unit_price_cents: 850, qty: 1,
+      station: "cuisine")
+
+    sign_in_as
+    get kitchen_ticket_path(round, station: "cuisine")
+
+    assert_response :success
+    assert_select ".ticket-table", "À emporter"
+  end
+
   test "un poste inconnu répond 404" do
     sign_in_as
     get kitchen_ticket_path(@round, station: "dessert")

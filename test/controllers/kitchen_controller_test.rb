@@ -197,6 +197,43 @@ class KitchenControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, order.order_events.count
   end
 
+  test "PATCH valide avec l'Accept de Turbo redirige vers le HTML du board (pas de 200 vide)" do
+    order = create_order
+
+    sign_in_as
+    patch kitchen_order_transition_path(order), params: { status: "preparing" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+
+    assert_response :redirect
+    assert_redirected_to kitchen_path
+    assert_equal "preparing", order.reload.status
+  end
+
+  test "PATCH invalide avec l'Accept de Turbo affiche le board et un message visible en 422" do
+    order = create_order
+
+    sign_in_as
+    patch kitchen_order_transition_path(order), params: { status: "served" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+
+    assert_response :unprocessable_entity
+    assert_equal "text/html", response.media_type
+    assert_select ".kitchen-alert", text: /Transition invalide/
+    assert_select "#kitchen_board #kitchen_order_#{order.id}"
+    assert_equal "received", order.reload.status
+  end
+
+  test "une commande à emporter (table sans label) affiche À emporter sur le KDS" do
+    table_emporter = @restaurant.tables.create!(label: "Emporter temporaire", token: "kitchen-emporter-token")
+    table_emporter.update_column(:label, "")
+    order = create_order(table: table_emporter)
+
+    sign_in_as
+    get kitchen_path
+
+    assert_select "#kitchen_order_#{order.id} .kitchen-table", "À emporter"
+  end
+
   test "PATCH d'une commande d'un autre restaurant répond 404" do
     autre = Restaurant.create!(name: "Autre Resto", slug: "autre-transition")
     autre_table = autre.tables.create!(label: "Table 1", token: "autre-transition-token")

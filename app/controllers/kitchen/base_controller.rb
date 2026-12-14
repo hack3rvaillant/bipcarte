@@ -14,6 +14,12 @@ module Kitchen
         Current.restaurant
       end
 
+      # File active du jour pour le KDS, la plus récente en tête.
+      def kitchen_orders
+        current_restaurant.orders.for_day.active.newest_first
+          .includes(:table, order_rounds: { order_items: :menu_item })
+      end
+
       def set_current_restaurant
         Current.restaurant = Current.user&.restaurant
         raise ActiveRecord::RecordNotFound if Current.restaurant.nil?

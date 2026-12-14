@@ -40,6 +40,11 @@ export default class extends Controller {
     this.gestureEvents.forEach((eventName) => {
       document.removeEventListener(eventName, this.handleGesture)
     })
+
+    if (this.pendingBell) {
+      this.pendingBell = false
+      this.ringBell()
+    }
   }
 
   orderIds() {

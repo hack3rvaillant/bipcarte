@@ -43,6 +43,21 @@ class KitchenBellJsTest < ActionDispatch::SystemTestCase
     assert_selector "main[data-kitchen-bell-rung='true']"
   end
 
+  test "une commande arrivée avant le premier geste sonne au déverrouillage" do
+    ui_sign_in_as_admin
+    visit "/kitchen"
+
+    append_order_card(888_888)
+
+    assert_selector "main[data-kitchen-bell-pending='true']"
+    assert_no_selector "main[data-kitchen-bell-rung='true']"
+
+    find("h1").click
+    assert_selector "main[data-kitchen-unlocked='true']"
+    assert_selector "main[data-kitchen-bell-rung='true']"
+    assert_no_selector "main[data-kitchen-bell-pending='true']"
+  end
+
   test "repli polling : sans WebSocket connecté l'écran se recharge après ~3 s" do
     ui_sign_in_as_admin
     visit "/kitchen"

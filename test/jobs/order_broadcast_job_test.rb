@@ -78,6 +78,9 @@ class OrderBroadcastJobTest < ActiveJob::TestCase
       attempts += 1
       raise "ActionCable indisponible"
     end
+    log_output = StringIO.new
+    original_logger = Rails.logger
+    Rails.logger = ActiveSupport::Logger.new(log_output)
     with_stub(Turbo::StreamsChannel, :broadcast_update_to, failure) do
       # 3 tentatives bornées (attente exponentielle) : on avance l'horloge de test.
       3.times { perform_enqueued_jobs only: OrderBroadcastJob, at: 1.hour.from_now }
@@ -87,6 +90,9 @@ class OrderBroadcastJobTest < ActiveJob::TestCase
     assert_equal "preparing", order.reload.status
     assert_equal 1, order.order_events.count
     assert_no_enqueued_jobs only: OrderBroadcastJob
+    assert_includes log_output.string, "order=#{order.id}"
+  ensure
+    Rails.logger = original_logger
   end
 
   test "file saturée (impossible d'enfiler) : la transition aboutit quand même" do

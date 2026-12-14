@@ -1,6 +1,9 @@
 module Kitchen
   # F27 — actions staff du KDS : received → preparing → ready → served.
-  # Toute transition invalide (saut d'étape, retour arrière, statut inconnu) répond 422 ;
+  # Réponse toujours HTML (ou JSON sur demande explicite) : un formulaire soumis
+  # par Turbo suit la redirection 303 vers /kitchen et réaffiche board + notice,
+  # sans dépendre du broadcast asynchrone. Une transition invalide (saut d'étape,
+  # retour arrière, statut inconnu) répond 422 avec le board et un message visible ;
   # une commande d'un autre restaurant (ou d'un autre jour) répond 404.
   class OrderTransitionsController < BaseController
     def update
@@ -9,13 +12,15 @@ module Kitchen
 
       respond_to do |format|
         format.html { redirect_to kitchen_path, notice: "Commande #{order.ticket_label} : #{order.status_label}." }
-        format.turbo_stream { head :ok }
         format.json { render json: { status: order.status, status_label: order.status_label } }
       end
     rescue Order::InvalidTransition => error
       respond_to do |format|
-        format.html { render plain: error.message, status: :unprocessable_entity }
-        format.turbo_stream { head :unprocessable_entity }
+        format.html do
+          @orders = kitchen_orders
+          flash.now[:alert] = error.message
+          render "kitchen/index", status: :unprocessable_entity
+        end
         format.json { render json: { error: error.message }, status: :unprocessable_entity }
       end
     end

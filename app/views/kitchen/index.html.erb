@@ -16,6 +16,10 @@
     <p role="status" class="kitchen-notice"><%= notice %></p>
   <% end %>
 
+  <% if alert.present? %>
+    <p role="alert" class="kitchen-notice kitchen-alert"><%= alert %></p>
+  <% end %>
+
   <div id="kitchen_board" class="kitchen-board" data-kitchen-target="board">
     <%= render "kitchen/orders/board", orders: @orders %>
   </div>
