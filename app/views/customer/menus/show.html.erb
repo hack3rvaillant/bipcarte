@@ -1,20 +1,26 @@
 <% content_for :title, "Carte — Bipcarte" %>
-<main class="customer-menu" data-controller="cart"
+<main class="mx-auto w-full max-w-client px-4 pt-3 pb-28 text-ink" data-controller="cart"
       data-cart-slug="<%= @restaurant.slug %>" data-cart-token="<%= @table.token %>"
       data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>">
-  <header class="menu-header">
-    <h1>Carte</h1>
-    <p class="menu-restaurant-name"><%= @restaurant.name %></p>
-    <p class="table-badge"><%= @table.label_for_customer %></p>
+  <header class="sticky top-0 z-10 -mx-4 flex items-start justify-between gap-3 border-b border-border bg-bg px-4 py-3">
+    <div class="min-w-0">
+      <h1 class="m-0 text-sm font-semibold uppercase tracking-tight text-ink-soft">Carte</h1>
+      <p class="menu-restaurant-name m-0 truncate text-xl font-bold text-ink"><%= @restaurant.name %></p>
+    </div>
+    <span class="table-badge inline-flex min-h-11 shrink-0 items-center rounded-full bg-ink px-3 text-md font-bold text-white">
+      <%= @table.label_for_customer %>
+    </span>
   </header>
 
   <% if @active_orders.any? %>
-    <section class="active-orders" aria-label="Commandes en cours">
-      <h2>Vos commandes en cours</h2>
-      <ul>
+    <section class="active-orders mt-3 rounded-lg border border-primary bg-primary-soft p-3" aria-label="Commandes en cours">
+      <h2 class="m-0 mb-2 text-md font-bold text-ink">Vos commandes en cours</h2>
+      <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
         <% @active_orders.each do |order| %>
           <li>
-            <%= link_to order.ticket_label, customer_order_path(@restaurant.slug, order.id), class: "order-link" %>
+            <%= render "shared/ui/button", label: order.ticket_label,
+                  href: customer_order_path(@restaurant.slug, order.id),
+                  variant: :primary, class: "order-link" %>
           </li>
         <% end %>
       </ul>
@@ -22,59 +28,62 @@
   <% end %>
 
   <% if @categories.any? %>
-    <nav class="menu-categories" aria-label="Catégories">
+    <nav class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1" aria-label="Catégories">
       <% @categories.each do |category| %>
-        <%= link_to category.name, "#category-#{category.id}", class: "category-link" %>
+        <%= link_to category.name, "#category-#{category.id}",
+              class: "bip-focus category-link inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-border bg-bg px-4 text-md font-semibold text-ink no-underline" %>
       <% end %>
     </nav>
   <% end %>
 
   <% @categories.each do |category| %>
-    <section id="category-<%= category.id %>" class="menu-category">
-      <h2><%= category.name %></h2>
+    <section id="category-<%= category.id %>" class="menu-category mt-4">
+      <h2 class="m-0 mb-2 text-xl font-bold leading-tight text-ink"><%= category.name %></h2>
 
       <% (@menu_items_by_category[category.id] || []).each do |item| %>
-        <article id="item-<%= item.id %>" class="menu-item">
+        <article id="item-<%= item.id %>" class="menu-item mb-2.5 rounded-lg border border-border bg-bg shadow-card">
           <details>
-            <summary class="item-summary">
+            <summary class="item-summary flex min-h-11 cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
               <% if item.photo_url.present? %>
-                <%= tag.img src: item.photo_url, alt: item.name, class: "item-photo", loading: "lazy" %>
+                <%= tag.img src: item.photo_url, alt: item.name, class: "item-photo size-16 shrink-0 rounded-md object-cover", loading: "lazy" %>
               <% end %>
-              <span class="item-summary-text">
-                <span class="item-name"><%= item.name %></span>
-                <span class="item-meta">
-                  <span class="item-price"><%= item.price_label %></span>
+              <span class="item-summary-text flex min-w-0 flex-1 flex-col gap-1">
+                <span class="item-name text-md font-bold text-ink"><%= item.name %></span>
+                <span class="item-meta flex items-baseline gap-2.5">
+                  <%= render "shared/ui/price", amount: item.price_euros, size: :md, class: "item-price" %>
                   <% if item.kcal.present? %>
-                    <span class="item-kcal-summary"><%= item.kcal %> kcal</span>
+                    <span class="item-kcal-summary text-sm text-ink-soft"><%= item.kcal %> kcal</span>
                   <% end %>
                 </span>
               </span>
             </summary>
 
-            <div class="item-detail">
+            <div class="item-detail border-t border-border px-3 pb-3.5">
               <% if item.photo_url.present? %>
-                <%= tag.img src: item.photo_url, alt: item.name, class: "item-detail-photo", loading: "lazy" %>
+                <%= tag.img src: item.photo_url, alt: item.name, class: "item-detail-photo mt-3 block max-h-[220px] w-full rounded-md object-cover", loading: "lazy" %>
               <% end %>
 
               <% if item.description.present? %>
-                <p class="item-description"><%= item.description %></p>
+                <p class="item-description m-0 mt-3 text-md text-ink"><%= item.description %></p>
               <% end %>
 
-              <p class="item-detail-price">Prix TTC : <%= item.price_label %></p>
+              <p class="item-detail-price m-0 mt-1 font-bold">
+                Prix TTC : <%= render "shared/ui/price", amount: item.price_euros, size: :md %>
+              </p>
 
               <% if item.kcal.present? %>
-                <p class="item-kcal"><%= item.kcal %> kcal</p>
+                <p class="item-kcal m-0 mt-1 text-sm text-ink-soft"><%= item.kcal %> kcal</p>
               <% end %>
 
               <% if item.label_names.any? %>
-                <ul class="item-labels" aria-label="Labels">
+                <ul class="item-labels m-2 flex list-none flex-wrap gap-1.5 p-0" aria-label="Labels">
                   <% item.label_names.each do |label| %>
-                    <li class="item-label"><%= label %></li>
+                    <li><%= render "shared/ui/badge", label: label, tone: :success, size: :sm, class: "item-label" %></li>
                   <% end %>
                 </ul>
               <% end %>
 
-              <p class="item-allergens">
+              <p class="item-allergens m-0 mt-2 text-sm font-semibold text-ink">
                 Allergènes :
                 <% if item.allergen_labels.any? %>
                   <%= item.allergen_labels.join(", ") %>
@@ -83,85 +92,82 @@
                 <% end %>
               </p>
 
-              <button type="button" class="add-button" data-action="cart#openSheet" data-item-id="<%= item.id %>">
-                Ajouter
-              </button>
+              <%= render "shared/ui/button", label: "Ajouter", variant: :primary, size: :md, block: true,
+                    class: "add-button mt-3", data: { action: "cart#openSheet", item_id: item.id } %>
             </div>
           </details>
 
           <%# Panneau (bottom sheet) d'options F04 + note F05 : alimente le panier local (JS Stimulus). %>
-          <dialog id="item-sheet-<%= item.id %>" class="item-sheet" data-cart-sheet
-                  data-item-id="<%= item.id %>" data-item-name="<%= item.name %>" data-price-cents="<%= item.price_cents %>"
-                  aria-labelledby="item-sheet-title-<%= item.id %>">
+          <%= render "shared/ui/bottom_sheet", id: "item-sheet-#{item.id}", title: item.name,
+                title_tag: :h3, subtitle: item.price_label, class: "item-sheet",
+                data: { cart_sheet: true, item_id: item.id, item_name: item.name, price_cents: item.price_cents },
+                aria: { label: item.name } do %>
             <form class="item-sheet-form" data-action="submit->cart#addToCart change->cart#groupChanged">
-              <p class="item-sheet-title" id="item-sheet-title-<%= item.id %>"><%= item.name %></p>
-              <p class="item-sheet-price"><%= item.price_label %></p>
-
               <% item.option_groups.each do |group| %>
-                <fieldset class="option-group" data-group-id="<%= group.id %>" data-group-name="<%= group.name %>"
+                <fieldset class="option-group mb-3.5 rounded-lg border border-border p-3"
+                          data-group-id="<%= group.id %>" data-group-name="<%= group.name %>"
                           data-min="<%= group.min_sel %>" data-max="<%= group.max_sel %>"
                           data-required="<%= group.required %>">
-                  <legend class="option-group-name"><%= group.name %></legend>
-                  <p class="option-group-meta">
+                  <legend class="option-group-name px-1 font-bold"><%= group.name %></legend>
+                  <p class="option-group-meta m-0 mb-1.5 flex items-center gap-2 text-sm text-ink-soft">
                     <% if group.required %>
-                      <span class="option-group-required">Obligatoire</span>
+                      <%= render "shared/ui/badge", label: "Obligatoire", tone: :danger, size: :sm, class: "option-group-required" %>
                     <% end %>
                     <span class="option-group-constraint"><%= group.constraint_label %></span>
                   </p>
 
                   <% group.options.each do |option| %>
-                    <label class="option" for="option-<%= option.id %>">
+                    <label class="option flex min-h-11 cursor-pointer items-center gap-2.5 py-1" for="option-<%= option.id %>">
                       <% if group.single_choice? %>
                         <%= radio_button_tag "item[options][#{group.id}]", option.id, false,
-                              id: "option-#{option.id}", class: "option-input",
+                              id: "option-#{option.id}", class: "option-input bip-focus size-5 shrink-0 accent-primary",
                               data: { group_id: group.id, price_delta_cents: option.price_delta_cents } %>
                       <% else %>
                         <%= check_box_tag "item[options][#{group.id}][]", option.id, false,
-                              id: "option-#{option.id}", class: "option-input",
+                              id: "option-#{option.id}", class: "option-input bip-focus size-5 shrink-0 accent-primary",
                               data: { group_id: group.id, max: group.max_sel, price_delta_cents: option.price_delta_cents } %>
                       <% end %>
-                      <span class="option-name"><%= option.name %></span>
-                      <span class="option-delta"><%= option.price_delta_label %></span>
+                      <span class="option-name flex-1 text-md text-ink"><%= option.name %></span>
+                      <span class="option-delta whitespace-nowrap font-semibold text-ink-soft"><%= option.price_delta_label %></span>
                     </label>
                   <% end %>
                 </fieldset>
               <% end %>
 
-              <div class="note-field">
-                <label for="note-<%= item.id %>">Note pour ce plat (facultatif)</label>
-                <%= text_area_tag "note", "", id: "note-#{item.id}", maxlength: 140, rows: 2,
-                      class: "note-input", data: { cart_note: true, action: "input->cart#updateNoteCounter" } %>
-                <p class="note-counter" data-cart-note-counter>0/140</p>
+              <div class="note-field my-3">
+                <%= render "shared/ui/textarea", name: "note", id: "note-#{item.id}",
+                      label: "Note pour ce plat (facultatif)", rows: 2, maxlength: 140, class: "note-input",
+                      data: { cart_note: true, action: "input->cart#updateNoteCounter" } %>
+                <p class="note-counter m-0 mt-1 text-right text-sm text-ink-soft" data-cart-note-counter>0/140</p>
               </div>
 
-              <p class="sheet-error" data-cart-error role="alert"></p>
+              <p class="sheet-error m-0 mb-2 min-h-5 text-sm font-semibold text-danger" data-cart-error role="alert"></p>
 
-              <div class="sheet-actions">
-                <button type="button" class="button-secondary" data-action="cart#closeSheet">Fermer</button>
-                <button type="submit" class="button-primary">Ajouter au panier</button>
+              <div class="sheet-actions flex gap-2.5">
+                <%= render "shared/ui/button", label: "Fermer", variant: :secondary, type: "button",
+                      class: "flex-1", data: { action: "cart#closeSheet" } %>
+                <%= render "shared/ui/button", label: "Ajouter au panier", variant: :primary, type: "submit", class: "flex-1" %>
               </div>
             </form>
-          </dialog>
+          <% end %>
         </article>
       <% end %>
     </section>
   <% end %>
 
-  <button type="button" class="cart-toggle" data-action="cart#openDrawer" data-cart-target="toggle" aria-controls="cart-drawer">
+  <button type="button" class="cart-toggle bip-focus fixed right-3 bottom-3 z-20 inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-5 text-md font-bold text-white shadow-bar"
+          data-action="cart#openDrawer" data-cart-target="toggle" aria-controls="cart-drawer" aria-label="Panier, 0 article">
     Panier (<span data-cart-target="count">0</span>)
   </button>
 
-  <dialog id="cart-drawer" class="cart-drawer" data-cart-target="drawer" aria-labelledby="cart-title">
-    <div class="cart-drawer-header">
-      <h2 id="cart-title">Votre panier</h2>
-      <button type="button" class="button-secondary" data-action="cart#closeDrawer">Fermer</button>
-    </div>
-
-    <p class="cart-empty" data-cart-target="empty">Votre panier est vide.</p>
-    <ul class="cart-lines" data-cart-target="lines"></ul>
-    <p class="cart-total">Total TTC : <span class="cart-total-value" data-cart-target="total">0,00 €</span></p>
-
+  <%= render "shared/ui/bottom_sheet", id: "cart-drawer", title: "Votre panier", class: "cart-drawer",
+        data: { cart_target: "drawer" } do %>
+    <p class="cart-empty m-0 text-ink-soft" data-cart-target="empty">Votre panier est vide.</p>
+    <ul class="cart-lines m-0 list-none p-0" data-cart-target="lines"></ul>
+    <p class="cart-total m-0 mt-3 border-t-2 border-border pt-3 text-lg font-bold text-ink">
+      Total TTC : <span class="cart-total-value bip-nums text-primary-strong" data-cart-target="total">0,00 €</span>
+    </p>
     <%# T-08 (F06) : emplacement réservé au bouton « Commander » et à l'envoi POST de la commande.
         Hors périmètre COM-14 : aucun envoi, aucune route POST, aucun bouton actif ici. %>
-  </dialog>
+  <% end %>
 </main>
