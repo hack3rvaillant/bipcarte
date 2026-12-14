@@ -10,6 +10,11 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     @kebab = @restaurant.menu_items.create!(category: @kebabs, name: "Kebab classique", price_cents: 850,
       description: "Galette, dinde, crudités, sauce.", kcal: 620, labels: %w[halal],
       allergens: %w[gluten lait moutarde], station: "cuisine", position: 0, available: true)
+    @taille = @kebab.option_groups.create!(name: "Taille", required: true, min_sel: 1, max_sel: 1, position: 0)
+    @normal = @taille.options.create!(name: "Normal", price_delta_cents: 0, position: 0)
+    @xxl = @taille.options.create!(name: "XXL", price_delta_cents: 250, position: 1)
+    @supplements = @kebab.option_groups.create!(name: "Suppléments", required: false, min_sel: 0, max_sel: 2, position: 1)
+    @cheddar = @supplements.options.create!(name: "Cheddar", price_delta_cents: 80, position: 0)
     @kebab_xxl = @restaurant.menu_items.create!(category: @kebabs, name: "Kebab XXL", price_cents: 1050,
       station: "cuisine", position: 1, available: true)
     @epuise = @restaurant.menu_items.create!(category: @kebabs, name: "Kebab épuisé", price_cents: 900,
@@ -122,6 +127,55 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "#item-#{piege.id} .item-name", text: "<script>alert(1)</script>"
   end
 
+  test "la carte rend les groupes d'options de chaque plat (noms, obligatoire, min/max, deltas formatés)" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select "#item-#{@kebab.id} .option-group", count: 2
+
+    assert_select "#item-#{@kebab.id} .option-group[data-group-id=?]", @taille.id do
+      assert_select ".option-group-name", "Taille"
+      assert_select ".option-group-required", "Obligatoire"
+      assert_select ".option-group-constraint", "1 choix"
+      assert_select "input[type='radio']", count: 2
+      assert_select ".option", count: 2
+      assert_select ".option-delta", text: "0,00 €"
+      assert_select ".option-delta", text: "+2,50 €"
+    end
+
+    assert_select "#item-#{@kebab.id} .option-group[data-group-id=?]", @supplements.id do
+      assert_select ".option-group-name", "Suppléments"
+      assert_select ".option-group-required", count: 0
+      assert_select ".option-group-constraint", "Jusqu'à 2 choix"
+      assert_select "input[type='checkbox'][data-max='2']", count: 1
+      assert_select ".option-delta", text: "+0,80 €"
+    end
+
+    # Un plat sans options n'affiche aucun groupe d'options.
+    assert_select "#item-#{@eau.id} .option-group", count: 0
+  end
+
+  test "chaque plat a un champ note limité à 140 caractères avec compteur" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select "#item-#{@kebab.id} textarea[name='note'][maxlength='140']", count: 1
+    assert_select "#item-#{@kebab.id} .note-counter", "0/140"
+    assert_select "textarea[name='note'][maxlength='140']", count: @restaurant.menu_items.available.count
+  end
+
+  test "le panier local est rendu vide avec un total initial à 0,00 € et aucun bouton Commander actif" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select ".cart-toggle", text: /Panier \(0\)/
+    assert_select ".cart-total-value", "0,00 €"
+    assert_select "#cart-drawer"
+    # Aucune balise active de commande (le bouton « Commander » arrive avec T-08 / F06).
+    assert_select "button, a, input[type='submit']", text: /Commander/, count: 0
+    assert_select "form[method='post']", count: 0
+  end
+
   test "aucune route POST n'est exposée sur la carte client" do
     routes_carte = Rails.application.routes.routes.select do |route|
       route.defaults[:controller] == "customer/menus"
@@ -142,9 +196,10 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    # 5 requêtes fixes : restaurant, table active, catégories, plats disponibles (1 seule requête
-    # pour tous les plats, quel que soit leur nombre), commandes actives de la table.
-    assert_queries_count(5) do
+    # 7 requêtes fixes : restaurant, table active, catégories, plats disponibles (1 seule requête
+    # pour tous les plats), groupes d'options (1 requête) et options (1 requête) pour tous les plats,
+    # commandes actives de la table.
+    assert_queries_count(7) do
       get "/r/bipcarte/t/table-12-abc123"
     end
     assert_response :success

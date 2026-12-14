@@ -1,5 +1,7 @@
 <% content_for :title, "Carte — Bipcarte" %>
-<main class="customer-menu" data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>">
+<main class="customer-menu" data-controller="cart"
+      data-cart-slug="<%= @restaurant.slug %>" data-cart-token="<%= @table.token %>"
+      data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>">
   <header class="menu-header">
     <h1>Carte</h1>
     <p class="menu-restaurant-name"><%= @restaurant.name %></p>
@@ -80,10 +82,86 @@
                   aucun allergène renseigné
                 <% end %>
               </p>
+
+              <button type="button" class="add-button" data-action="cart#openSheet" data-item-id="<%= item.id %>">
+                Ajouter
+              </button>
             </div>
           </details>
+
+          <%# Panneau (bottom sheet) d'options F04 + note F05 : alimente le panier local (JS Stimulus). %>
+          <dialog id="item-sheet-<%= item.id %>" class="item-sheet" data-cart-sheet
+                  data-item-id="<%= item.id %>" data-item-name="<%= item.name %>" data-price-cents="<%= item.price_cents %>"
+                  aria-labelledby="item-sheet-title-<%= item.id %>">
+            <form class="item-sheet-form" data-action="submit->cart#addToCart change->cart#groupChanged">
+              <p class="item-sheet-title" id="item-sheet-title-<%= item.id %>"><%= item.name %></p>
+              <p class="item-sheet-price"><%= item.price_label %></p>
+
+              <% item.option_groups.each do |group| %>
+                <fieldset class="option-group" data-group-id="<%= group.id %>" data-group-name="<%= group.name %>"
+                          data-min="<%= group.min_sel %>" data-max="<%= group.max_sel %>"
+                          data-required="<%= group.required %>">
+                  <legend class="option-group-name"><%= group.name %></legend>
+                  <p class="option-group-meta">
+                    <% if group.required %>
+                      <span class="option-group-required">Obligatoire</span>
+                    <% end %>
+                    <span class="option-group-constraint"><%= group.constraint_label %></span>
+                  </p>
+
+                  <% group.options.each do |option| %>
+                    <label class="option" for="option-<%= option.id %>">
+                      <% if group.single_choice? %>
+                        <%= radio_button_tag "item[options][#{group.id}]", option.id, false,
+                              id: "option-#{option.id}", class: "option-input",
+                              data: { group_id: group.id, price_delta_cents: option.price_delta_cents } %>
+                      <% else %>
+                        <%= check_box_tag "item[options][#{group.id}][]", option.id, false,
+                              id: "option-#{option.id}", class: "option-input",
+                              data: { group_id: group.id, max: group.max_sel, price_delta_cents: option.price_delta_cents } %>
+                      <% end %>
+                      <span class="option-name"><%= option.name %></span>
+                      <span class="option-delta"><%= option.price_delta_label %></span>
+                    </label>
+                  <% end %>
+                </fieldset>
+              <% end %>
+
+              <div class="note-field">
+                <label for="note-<%= item.id %>">Note pour ce plat (facultatif)</label>
+                <%= text_area_tag "note", "", id: "note-#{item.id}", maxlength: 140, rows: 2,
+                      class: "note-input", data: { cart_note: true, action: "input->cart#updateNoteCounter" } %>
+                <p class="note-counter" data-cart-note-counter>0/140</p>
+              </div>
+
+              <p class="sheet-error" data-cart-error role="alert"></p>
+
+              <div class="sheet-actions">
+                <button type="button" class="button-secondary" data-action="cart#closeSheet">Fermer</button>
+                <button type="submit" class="button-primary">Ajouter au panier</button>
+              </div>
+            </form>
+          </dialog>
         </article>
       <% end %>
     </section>
   <% end %>
+
+  <button type="button" class="cart-toggle" data-action="cart#openDrawer" data-cart-target="toggle" aria-controls="cart-drawer">
+    Panier (<span data-cart-target="count">0</span>)
+  </button>
+
+  <dialog id="cart-drawer" class="cart-drawer" data-cart-target="drawer" aria-labelledby="cart-title">
+    <div class="cart-drawer-header">
+      <h2 id="cart-title">Votre panier</h2>
+      <button type="button" class="button-secondary" data-action="cart#closeDrawer">Fermer</button>
+    </div>
+
+    <p class="cart-empty" data-cart-target="empty">Votre panier est vide.</p>
+    <ul class="cart-lines" data-cart-target="lines"></ul>
+    <p class="cart-total">Total TTC : <span class="cart-total-value" data-cart-target="total">0,00 €</span></p>
+
+    <%# T-08 (F06) : emplacement réservé au bouton « Commander » et à l'envoi POST de la commande.
+        Hors périmètre COM-14 : aucun envoi, aucune route POST, aucun bouton actif ici. %>
+  </dialog>
 </main>
