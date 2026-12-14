@@ -49,6 +49,23 @@ Rails.application.routes.draw do
       end
     end
 
+    # Options de carte (COM-11) : /admin/menu/menu_items/:menu_item_id/option_groups
+    resources :menu_items, path: "menu/menu_items", only: [] do
+      resources :option_groups, only: %i[index new create edit update destroy] do
+        member do
+          patch :move_up
+          patch :move_down
+        end
+
+        resources :options, only: %i[new create edit update destroy] do
+          member do
+            patch :move_up
+            patch :move_down
+          end
+        end
+      end
+    end
+
     get "*path", to: "dashboard#index", as: :catch_all
   end
 end

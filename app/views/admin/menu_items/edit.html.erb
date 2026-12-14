@@ -6,6 +6,8 @@
 
 <%= render "form", menu_item: @menu_item %>
 
+<p><%= link_to "Groupes d'options et options", admin_menu_item_option_groups_path(@menu_item) %></p>
+
 <% if @menu_item.photo.attached? %>
   <p>Photo actuelle :</p>
   <%= image_tag url_for(@menu_item.photo), alt: "Photo : #{@menu_item.name}", width: 96, height: 96 %>
