@@ -17,7 +17,7 @@
   error_id = error.present? ? "#{field_id}-error" : nil
   described_by = [ hint_id, error_id ].compact.join(" ").presence
   area_class = [
-    "bip-focus block w-full rounded-md border bg-bg px-3 py-2 text-md text-ink placeholder:text-muted",
+    "bip-focus block w-full rounded-md border bg-bg px-3 py-2 text-md text-ink placeholder:text-ink-soft",
     error.present? ? "border-danger" : "border-border",
     (disabled ? "opacity-60 cursor-not-allowed bg-surface" : ""),
     extra_class

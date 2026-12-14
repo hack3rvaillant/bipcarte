@@ -188,9 +188,9 @@ design/
   maquettes/index.html                      sommaire + palette + composants
   maquettes/maquettes.css                   design system des maquettes (= tokens + composants .bip-*)
   maquettes/01-carte-client.html            ... 13-impression-tickets-80mm.html
+  style-guide.md                            exemples d'utilisation des partials shared/ui
 app/assets/tailwind/application.css         tokens CSS --bip-* + thème Tailwind v4 (production)
-  style-guide.md                              exemples d'utilisation des partials shared/ui
-  maquettes/…                                 (inchangé)
+app/views/shared/ui/_*.html.erb             partials du design system (rendus par /styleguide)
 ```
 
 Toute évolution de couleur, d'espacement ou de typo se fait **d'abord** dans `app/assets/tailwind/application.css`, puis se répercute dans `design/maquettes/maquettes.css` (copie du `:root`) et dans ce document.

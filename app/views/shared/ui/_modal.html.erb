@@ -11,7 +11,7 @@
   extra_class = local_assigns.fetch(:class, "")
   width_class = size == :sm ? "max-w-sm" : "max-w-lg"
 %>
-<dialog id="<%= modal_id %>" class="bip-modal <%= inline ? 'bip-modal--inline' : 'fixed inset-0 m-auto' %> w-[calc(100%-2rem)] <%= width_class %> rounded-xl border border-border bg-bg p-0 text-ink shadow-modal <%= open ? 'open' : '' %> <%= extra_class %>">
+<dialog id="<%= modal_id %>" class="bip-modal <%= inline ? 'bip-modal--inline' : 'fixed inset-0 m-auto' %> w-[calc(100%-2rem)] <%= width_class %> rounded-xl border border-border bg-bg p-0 text-ink shadow-modal <%= extra_class %>"<%= " open" if open %>>
   <div class="p-5">
     <div class="flex items-start justify-between gap-3">
       <div>

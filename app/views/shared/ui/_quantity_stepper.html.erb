@@ -15,7 +15,7 @@
 <div class="inline-flex items-center gap-2" role="group" aria-label="<%= label %>">
   <%= content_tag :button, "−", type: "button", class: btn, disabled: (disabled || value <= min),
         aria: { label: "Diminuer la quantité" }, data: data.merge(action: local_assigns.fetch(:decrement_action, nil)) %>
-  <%= content_tag :input, type: "number", name: name, id: field_id, value: value, min: min, max: max,
+  <%= tag.input type: "number", name: name, id: field_id, value: value, min: min, max: max,
         disabled: disabled, inputmode: "numeric",
         class: "bip-nums bip-focus h-11 w-14 rounded-md border border-border bg-bg text-center text-lg font-bold text-ink",
         aria: { label: label }, data: data %>

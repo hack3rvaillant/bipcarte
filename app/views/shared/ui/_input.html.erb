@@ -21,7 +21,7 @@
   error_id = error.present? ? "#{field_id}-error" : nil
   described_by = [ hint_id, error_id ].compact.join(" ").presence
   input_class = [
-    "bip-focus block w-full min-h-11 rounded-md border bg-bg px-3 py-2 text-md text-ink placeholder:text-muted",
+    "bip-focus block w-full min-h-11 rounded-md border bg-bg px-3 py-2 text-md text-ink placeholder:text-ink-soft",
     error.present? ? "border-danger" : "border-border",
     (disabled ? "opacity-60 cursor-not-allowed bg-surface" : ""),
     extra_class
@@ -33,7 +33,7 @@
       <%= label %><% if required %><span class="text-danger" aria-hidden="true"> *</span><% end %>
     </label>
   <% end %>
-  <%= content_tag :input, type: type, name: name, id: field_id, value: value, placeholder: placeholder,
+  <%= tag.input type: type, name: name, id: field_id, value: value, placeholder: placeholder,
         required: required, disabled: disabled, autocomplete: autocomplete, inputmode: inputmode,
         maxlength: maxlength, class: input_class, data: data,
         aria: { invalid: (error.present? ? "true" : nil), describedby: described_by }.compact,

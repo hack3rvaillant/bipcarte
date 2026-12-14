@@ -141,7 +141,7 @@ Tons disponibles : `:neutral`, `:primary`, `:success`, `:warning`, `:danger`, `:
 <%= render "shared/ui/quantity_stepper", name: "quantity", value: 1, min: 1, max: 9, label: "Quantité" %>
 ```
 
-États : défaut, focus visible, disabled, erreur (`error:` → `aria-invalid="true"` + message lié par `aria-describedby`), aide (`hint:`). Champs 16 px (`text-md`), hauteur ≥ 44 px. Le stepper rend des boutons `−`/`+` de 44 px (`aria-label` « Diminuer »/« Augmenter ») ; brancher Stimulus via `data:` et les locals `decrement_action` / `increment_action` (ex. `"cart#decrement"`).
+États : défaut, focus visible, disabled, erreur (`error:` → `aria-invalid="true"` + message lié par `aria-describedby`), aide (`hint:`). Champs 16 px (`text-md`), hauteur ≥ 44 px. Placeholder en `text-ink-soft` (#4b5565, 7,54:1 sur blanc, AA) — `text-muted` (#8a94a6, 3,06:1) est réservé aux éléments désactivés/icônes. Le stepper rend des boutons `−`/`+` de 44 px (`aria-label` « Diminuer »/« Augmenter ») ; brancher Stimulus via `data:` et les locals `decrement_action` / `increment_action` (ex. `"cart#decrement"`).
 
 ### 3.5 `_bottom_sheet` et `_modal`
 

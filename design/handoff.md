@@ -34,7 +34,7 @@ Vérifié sur `main` (commit `a0a7aa8`) :
 - `app/assets/tailwind/application.css` — tokens `--bip-*` + thème Tailwind v4 (remplace `design_tokens.css`, supprimé pour éviter le doublon).
 - `app/views/shared/ui/_*.html.erb` — 23 partials du design system (boutons, badges, formulaires, dialogues, impression…).
 - `/styleguide` — style guide vivant (dev/staging ; 404 en production sauf gérant connecté) + `design/style-guide.md`.
-- Aucune vue ERB modifiée dans cette PR → **aucun refactoring fonctionnel**, tests et RuboCop inchangés (suite relancée, cf. commentaire COM-46).
+- Les layouts `application` et `admin` sont modifiés (ajout de `stylesheet_link_tag "tailwind"`), le layout `styleguide` et la vue `styleguide/index` sont ajoutés ; aucune vue métier existante n'est refactorée → **aucun changement fonctionnel**.
 
 ---
 

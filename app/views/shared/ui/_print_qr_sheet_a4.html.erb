@@ -1,5 +1,7 @@
 <%# Exemple de planche QR A4 (F32) — 12 étiquettes (3 × 4) sur A4 portrait, impression seule
-    Locals : labels (Array de { table:, url:, svg: }) — svg = balise <svg> déjà rendue par le helper QR local %>
+    Locals : labels (Array de { table:, url:, svg: }) — svg = balise <svg> déjà rendue par le helper QR local
+    SÉCURITÉ : label[:svg] est injecté en HTML brut par conception ; il doit provenir UNIQUEMENT du générateur
+    local (TableQrCode), jamais d'une donnée utilisateur saisie par le restaurateur. %>
 <%
   labels = local_assigns.fetch(:labels, [])
 %>

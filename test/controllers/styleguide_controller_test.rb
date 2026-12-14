@@ -8,15 +8,19 @@ class StyleguideControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Commandez, on vous appelle."
   end
 
-  test "styleguide partials all exist" do
-    %w[
-      button badge card alert flash empty_state spinner input textarea select checkbox switch
-      quantity_stepper bottom_sheet modal tabs topbar price order_number status_pill table
-      print_ticket_80mm print_qr_sheet_a4
-    ].each do |partial|
-      path = Rails.root.join("app/views/shared/ui/_#{partial}.html.erb")
-      assert File.exist?(path), "partial manquant : #{path}"
-    end
+  test "styleguide renders form controls with real attributes, not Ruby hashes" do
+    get "/styleguide"
+    assert_response :success
+    assert_select "input[name='dish_name'][type='text']"
+    assert_select "input[type='checkbox'][name='accept_terms']"
+    assert_select "input[type='number'][name='quantity']"
+    assert_no_match(/\{type: "/, response.body)
+  end
+
+  test "styleguide renders dialog previews opened via the open attribute" do
+    get "/styleguide"
+    assert_response :success
+    assert_select "dialog[open]"
   end
 
   test "styleguide returns 404 for anonymous visitors in production" do
@@ -34,18 +38,18 @@ class StyleguideControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "existing screens link the tailwind stylesheet" do
+  test "existing screens link the compiled tailwind stylesheet" do
     get "/"
     assert_response :success
-    assert_includes response.body, "tailwind"
+    assert_select "link[rel='stylesheet'][href^='/assets/tailwind-']"
   end
 
   private
     def with_rails_env(name)
-      original = Rails.method(:env)
-      Rails.define_singleton_method(:env) { ActiveSupport::StringInquirer.new(name) }
+      original = Rails.env
+      Rails.env = name
       yield
     ensure
-      Rails.define_singleton_method(:env) { original.call }
+      Rails.env = original
     end
 end
