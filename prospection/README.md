@@ -1,0 +1,70 @@
+# Prospection — mini-CRM fichier
+
+Suivi de la prospection **sans CRM externe** : deux CSV + un script Python stdlib qui génère un tableau de bord lisible.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `saint-medard-en-jalles/restaurants-cibles.csv` | Référentiel des 50 établissements qualifiés (sourcé, non modifié par le script). |
+| `saint-medard-en-jalles/suivi-prospects.csv` | **Suivi des prospects** : une ligne par établissement (même clé `nom`), statut, étape, interactions, prochaine action. |
+| `saint-medard-en-jalles/pipeline.md` | Tableau de bord **généré** (ne pas éditer à la main) : compteurs, conversions, actions du jour/en retard, top 10 à appeler, journal. |
+| `saint-medard-en-jalles/kit-approche.md` | Script d'appel, email/WhatsApp, scénario de démo staging, objections, critères de qualification. |
+| `scripts/maj_pipeline.py` | Recalcule `pipeline.md` et vérifie l'intégrité du suivi. |
+
+## Commandes
+
+Toujours depuis la racine du dépôt :
+
+```bash
+# Recalcule pipeline.md et contrôle l'intégrité
+python3 prospection/scripts/maj_pipeline.py
+
+# Même chose avec une date de référence (utile pour tester les actions en retard)
+python3 prospection/scripts/maj_pipeline.py --today 2026-12-14
+
+# Autre commune (dossier sous prospection/)
+python3 prospection/scripts/maj_pipeline.py --commune <slug-commune>
+
+# Si de nouveaux établissements sont ajoutés à restaurants-cibles.csv :
+# crée les lignes manquantes dans suivi-prospects.csv (statut a_appeler, ou pas_cible si score C)
+python3 prospection/scripts/maj_pipeline.py --init
+```
+
+Le script sort en **code 1 sans modifier `pipeline.md`** si un contrôle échoue.
+
+## Colonnes de `suivi-prospects.csv`
+
+`nom, telephone, score_priorite, statut, etape, date_dernier_contact, canal, prochaine_action, date_prochaine_action, levier, objections, notes, source_url`
+
+- **`statut`** (normalisé, obligatoire) : `a_appeler` → `appele` → `rdv` → `demo` → `signe`, plus `injoignable`, `refuse`, `pas_cible`.
+- **`etape`** : macro-étape du tunnel — `prospection`, `contact`, `rdv`, `demo`, `signe`, `clos`, `hors_cible`.
+  Correspondance conseillée : `a_appeler`→`prospection`, `appele`/`injoignable`→`contact`, `rdv`→`rdv`, `demo`→`demo`, `signe`→`signe`, `refuse`→`clos`, `pas_cible`→`hors_cible`.
+- **`canal`** : `appel`, `email`, `visite` ou `Basic` (vide tant qu'aucun contact).
+- **`date_dernier_contact`**, **`date_prochaine_action`** : format `AAAA-MM-JJ` (ou vide).
+- **`levier`** : ce qui a été dit / ce qui a accroché le gérant.
+- **`objections`** : objections entendues et réponse / état.
+- **`notes`** : contexte libre ; **obligatoire si le téléphone diffère du CSV source**.
+- **`source_url`** : origine de la donnée de contact (reprise de `restaurants-cibles.csv`).
+
+## Mettre à jour le suivi
+
+1. Ouvrir `prospection/saint-medard-en-jalles/suivi-prospects.csv` et éditer la ligne du prospect :
+   - changer `statut` (et `etape`),
+   - renseigner `date_dernier_contact`, `canal`, `levier`, `objections`,
+   - fixer `prochaine_action` + `date_prochaine_action` (AAAA-MM-JJ).
+2. Relancer `python3 prospection/scripts/maj_pipeline.py`.
+3. Si le script signale une erreur : corriger la ligne indiquée (noms, statut, dates, téléphone modifié sans note) puis relancer.
+4. Commiter `suivi-prospects.csv` + `pipeline.md` ensemble dans la PR de suivi ; ou demander à Léon de le faire.
+
+## Contrôles d'intégrité effectués
+
+- chaque `nom` de `restaurants-cibles.csv` a exactement une ligne dans `suivi-prospects.csv` (aucune ligne perdue, aucun doublon, aucune orpheline) ;
+- `statut` ∈ liste normalisée, `etape` ∈ liste, `canal` vide ou ∈ liste ;
+- `score_priorite` identique au CSV source ;
+- `telephone` identique au CSV source, **sauf** si `notes` est renseignée (toute correction de numéro doit être tracée) ;
+- dates au format `AAAA-MM-JJ`.
+
+## RGPD
+
+Données professionnelles uniquement (établissement, téléphone pro, site/réseaux du restaurant). Ne jamais saisir de données de consommateurs (avis nominatifs, coordonnées clients) ni de données personnelles hors cadre professionnel. Toute donnée sensible garde sa `source_url` et sa date de vérification ; une donnée non vérifiée s'écrit `non vérifié`, jamais inventée.

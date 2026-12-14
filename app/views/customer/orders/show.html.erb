@@ -1,4 +1,10 @@
 <% content_for :title, "Suivi de commande — Bipcarte" %>
-<main data-slug="<%= @slug %>" data-order-id="<%= @order_id %>">
-  <h1>Suivi de commande</h1>
+<main class="order-tracking" data-slug="<%= @restaurant.slug %>" data-order-id="<%= @order.id %>"
+      data-ticket-label="<%= @order.ticket_label %>">
+  <header class="order-tracking-header">
+    <p class="order-ticket-label"><%= @order.ticket_label %></p>
+    <h1>Suivi de commande</h1>
+    <p class="order-status" data-order-status="<%= @order.status %>"><%= @order.status_label %></p>
+    <p class="order-payment-note">Paiement : à régler au comptoir</p>
+  </header>
 </main>

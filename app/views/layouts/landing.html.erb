@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= content_for?(:title) ? yield(:title) : "Bipcarte — Commande à table par QR code, sans borne ni app" %></title>
+    <meta name="description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Vos clients scannent le QR de leur table, commandent depuis leur téléphone et vous les appelez quand c'est prêt. Sans borne, sans app, sans matériel. Démo gratuite." %>">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <% if landing_indexable? %>
+      <link rel="canonical" href="<%= landing_canonical_url %>">
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Bipcarte">
+      <meta property="og:locale" content="fr_FR">
+      <meta property="og:title" content="Bipcarte — Commandez, on vous appelle.">
+      <meta property="og:description" content="La commande à table par QR code pour les fast-foods indépendants. Sans borne, sans app, sans matériel.">
+      <meta property="og:url" content="<%= landing_canonical_url %>">
+      <% if landing_og_image_available? %>
+        <meta property="og:image" content="https://bipcarte.fr/og-image.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Bipcarte — Commandez, on vous appelle.">
+        <meta name="twitter:card" content="summary_large_image">
+      <% end %>
+    <% else %>
+      <meta name="robots" content="noindex, nofollow">
+    <% end %>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Bipcarte">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag "landing", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <%= yield :head %>
+  </head>
+
+  <body class="landing-body">
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <a class="skip-link" href="#demo">Aller au formulaire de démo</a>
+
+    <%= render "home/header" %>
+
+    <main id="contenu">
+      <%= yield %>
+    </main>
+
+    <%= render "home/footer" %>
+  </body>
+</html>

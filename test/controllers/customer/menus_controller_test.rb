@@ -91,8 +91,11 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
   test "affiche les numéros des commandes actives de la table avec un lien vers le suivi" do
     recue = @restaurant.orders.create!(table: @table)
     prete = @restaurant.orders.create!(table: @table)
+    prete.transition_to!("preparing", actor: "staff")
     prete.transition_to!("ready", actor: "staff")
     servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
     servie.transition_to!("served", actor: "staff")
 
     get "/r/bipcarte/t/table-12-abc123"
@@ -107,7 +110,10 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "n'affiche pas le bloc commandes en cours quand la table n'en a aucune" do
-    @restaurant.orders.create!(table: @table).transition_to!("served", actor: "staff")
+    servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
+    servie.transition_to!("served", actor: "staff")
 
     get "/r/bipcarte/t/table-12-abc123"
 
@@ -164,15 +170,16 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea[name='note'][maxlength='140']", count: @restaurant.menu_items.available.count
   end
 
-  test "le panier local est rendu vide avec un total initial à 0,00 € et aucun bouton Commander actif" do
+  test "le panier local est rendu vide avec un total initial à 0,00 € et un bouton Commander désactivé" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
     assert_select ".cart-toggle", text: /Panier \(0\)/
     assert_select ".cart-total-value", "0,00 €"
     assert_select "#cart-drawer"
-    # Aucune balise active de commande (le bouton « Commander » arrive avec T-08 / F06).
-    assert_select "button, a, input[type='submit']", text: /Commander/, count: 0
+    # Le bouton « Commander » (T-08 / F06) est désactivé tant que le panier est vide ;
+    # l'envoi se fait en fetch JSON (aucun formulaire POST en dur dans la carte).
+    assert_select "button.cart-submit[data-cart-target='submit'][disabled]", text: "Commander"
     assert_select "form[method='post']", count: 0
   end
 

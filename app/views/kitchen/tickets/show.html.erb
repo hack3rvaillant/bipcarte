@@ -1,0 +1,59 @@
+<% content_for :title, "Ticket #{@order.ticket_label} — #{station_label(@station)} — #{@order.restaurant.name}" %>
+<main class="ticket-sheet" data-station="<%= @station %>" data-order-round-id="<%= @round.id %>">
+  <div class="print-toolbar no-print">
+    <%= link_to "← Retour cuisine", kitchen_path %>
+    <button type="button" class="print-button" onclick="window.print()">Imprimer</button>
+  </div>
+
+  <header class="ticket-header">
+    <p class="ticket-restaurant"><%= @order.restaurant.name %></p>
+    <p class="ticket-number"><%= @order.ticket_label %></p>
+    <p class="ticket-table"><%= @order.table_label %></p>
+    <p class="ticket-round">Tour <%= @round.round_number %></p>
+    <p class="ticket-station">Poste : <%= station_label(@station) %></p>
+  </header>
+
+  <% if @items.empty? %>
+    <p class="ticket-empty">Aucune ligne pour ce poste.</p>
+  <% else %>
+    <ul class="ticket-lines">
+      <% @items.each do |item| %>
+        <li class="ticket-line">
+          <p class="ticket-line-name"><%= item.qty %> × <%= item.name_snapshot %></p>
+
+          <% if item.options_snapshot_list.any? %>
+            <ul class="ticket-options">
+              <% item.options_snapshot_list.each do |option| %>
+                <li>
+                  <% if option["group_name"].present? %>
+                    <%= option["group_name"] %> : <%= option["name"] %>
+                  <% else %>
+                    <%= option["name"] %>
+                  <% end %>
+                  <% if (delta = option_delta_label(option["price_delta_cents"])) %>
+                    <span class="option-delta"><%= delta %></span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+
+          <% if item.note.present? %>
+            <p class="ticket-note">Note : <%= item.note %></p>
+          <% end %>
+
+          <% if item.allergen_labels.any? %>
+            <p class="ticket-allergens">
+              <span class="allergens-title">Allergènes :</span>
+              <% item.allergen_labels.each do |label| %>
+                <span class="allergen-badge"><%= label %></span>
+              <% end %>
+            </p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <p class="ticket-payment">À régler au comptoir</p>
+</main>

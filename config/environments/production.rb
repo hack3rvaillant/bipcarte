@@ -60,14 +60,23 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  # Canal email de secours des alertes ops (AlertNotifier, docs/ops/uptime.md) :
+  # SMTP configuré uniquement par variables d'environnement, aucun secret commité.
+  if ENV["SMTP_ADDRESS"].present?
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.smtp_settings = {
+      address: ENV["SMTP_ADDRESS"],
+      port: Integer(ENV["SMTP_PORT"].to_s.strip.presence || "587", exception: false) || 587,
+      user_name: ENV["SMTP_USERNAME"].presence,
+      password: ENV["SMTP_PASSWORD"].presence,
+      authentication: :plain,
+      enable_starttls_auto: true,
+      # Timeouts courts : un SMTP lent ne doit pas bloquer la requête appelante
+      # pendant les 30 s / 60 s par défaut de Net::SMTP (voir docs/ops/uptime.md).
+      open_timeout: 5,
+      read_timeout: 5
+    }
+  end
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

@@ -72,8 +72,8 @@ class CustomerMenuTest < ApplicationSystemTestCase
       assert_button "Ajouter au panier"
     end
 
-    # Panier vide : total initial à 0,00 € et aucun bouton « Commander » actif.
+    # Panier vide : total initial à 0,00 € et bouton « Commander » présent mais désactivé.
     assert_selector ".cart-total-value", text: "0,00 €"
-    assert_no_button "Commander"
+    assert_button "Commander", disabled: true
   end
 end

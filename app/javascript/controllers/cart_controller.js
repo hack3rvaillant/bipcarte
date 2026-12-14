@@ -7,12 +7,16 @@ import { Controller } from "@hotwired/stimulus"
 //     note ≤ 140 caractères, prix de ligne = (prix plat + somme deltas) × quantité ;
 //   - app/models/cart.rb : total TTC = somme des lignes ;
 //   - app/models/concerns/money_formatting.rb : « 8,50 € » (virgule, espace avant €).
-// T-08 recalculera le total côté serveur avec les classes Ruby : ce JS ne sert qu'à l'affichage.
+// T-08 (F06) : l'envoi de la commande est un POST JSON vers /r/:slug/t/:token/orders ;
+// le serveur recalcule intégralement prix et suppléments (ce JS ne sert qu'à l'affichage).
+// Une Idempotency-Key (UUID) est générée par tentative de panier et régénérée à chaque
+// modification du panier ; elle est conservée en cas d'échec pour qu'un réessai soit idempotent.
 export default class extends Controller {
-  static targets = ["drawer", "toggle", "count", "lines", "empty", "total"]
+  static targets = ["drawer", "toggle", "count", "lines", "empty", "total", "submit"]
 
   connect() {
     this.lines = this.readCart()
+    this.submitting = false
     this.linesTarget.addEventListener("click", this.handleLineClick.bind(this))
     this.render()
   }
@@ -20,6 +24,35 @@ export default class extends Controller {
   // sessionStorage : clé scindée par slug de resto + token de table.
   get storageKey() {
     return `bipcarte:panier:v1:${this.data.get("slug")}:${this.data.get("token")}`
+  }
+
+  get idempotencyKeyStorageKey() {
+    return `${this.storageKey}:idempotency-key`
+  }
+
+  get idempotencyKey() {
+    let key = this.fallbackIdempotencyKey || null
+    try {
+      key = window.sessionStorage.getItem(this.idempotencyKeyStorageKey) || key
+      if (!key) {
+        key = this.newUuid()
+        window.sessionStorage.setItem(this.idempotencyKeyStorageKey, key)
+      }
+    } catch (_error) {
+      key = key || this.newUuid()
+    }
+    this.fallbackIdempotencyKey = key
+    return key
+  }
+
+  rotateIdempotencyKey() {
+    const key = this.newUuid()
+    this.fallbackIdempotencyKey = key
+    try {
+      window.sessionStorage.setItem(this.idempotencyKeyStorageKey, key)
+    } catch (_error) {
+      // Stockage indisponible : la clé reste en mémoire.
+    }
   }
 
   openSheet(event) {
@@ -60,6 +93,7 @@ export default class extends Controller {
 
   addToCart(event) {
     event.preventDefault()
+    if (this.submitting) return
     const form = event.currentTarget
     const sheet = form.closest("dialog")
     const error = this.validateSheet(sheet)
@@ -159,6 +193,98 @@ export default class extends Controller {
     }
 
     this.totalTarget.textContent = this.formatEuros(this.totalCents())
+    if (this.hasSubmitTarget) {
+      this.submitTarget.disabled = this.submitting || this.lines.length === 0
+    }
+  }
+
+  // --- Envoi de la commande (F06) ---
+
+  async submitOrder(event) {
+    event.preventDefault()
+    if (this.submitting) return
+
+    if (this.lines.length === 0) {
+      this.showDrawerError("Votre panier est vide.")
+      return
+    }
+
+    const items = this.orderItems()
+    const key = this.idempotencyKey
+    this.submitting = true
+    this.submitTarget.disabled = true
+    this.clearDrawerError()
+
+    try {
+      const response = await fetch(this.orderUrl(), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-CSRF-Token": this.csrfToken(),
+          "Idempotency-Key": key
+        },
+        body: JSON.stringify({ items: items })
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        this.showDrawerError(data.error || "La commande n'a pas pu être envoyée. Réessayez.")
+        return
+      }
+
+      this.clearCart()
+      window.location.assign(data.redirect_url)
+    } catch (_error) {
+      this.showDrawerError("La commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.")
+    } finally {
+      this.submitting = false
+      this.submitTarget.disabled = this.lines.length === 0
+    }
+  }
+
+  orderUrl() {
+    const slug = encodeURIComponent(this.data.get("slug"))
+    const token = encodeURIComponent(this.data.get("token"))
+    return `/r/${slug}/t/${token}/orders`
+  }
+
+  // Le serveur ne reçoit que les identifiants/quantités/notes : aucun prix n'est envoyé
+  // pour le calcul (il est relu en base côté serveur).
+  orderItems() {
+    return this.lines.map((line) => ({
+      menu_item_id: line.menuItemId,
+      qty: line.qty,
+      note: line.note || "",
+      option_ids: line.options.map((option) => option.optionId)
+    }))
+  }
+
+  csrfToken() {
+    const meta = document.querySelector("meta[name='csrf-token']")
+    return meta ? meta.content : ""
+  }
+
+  clearCart() {
+    this.lines = []
+    this.fallbackIdempotencyKey = null
+    try {
+      window.sessionStorage.removeItem(this.storageKey)
+      window.sessionStorage.removeItem(this.idempotencyKeyStorageKey)
+    } catch (_error) {
+      // Stockage indisponible : le panier en mémoire est déjà vidé.
+    }
+  }
+
+  showDrawerError(message) {
+    const error = this.drawerTarget.querySelector("[data-cart-error]")
+    if (error) error.textContent = message
+  }
+
+  clearDrawerError() {
+    const error = this.drawerTarget.querySelector("[data-cart-error]")
+    if (error) error.textContent = ""
   }
 
   lineElement(line) {
@@ -218,6 +344,9 @@ export default class extends Controller {
   }
 
   handleLineClick(event) {
+    // Pendant l'envoi, le panier est figé : une modification en vol serait écrasée par
+    // clearCart() au succès (et ferait tourner la clé d'idempotence en pleine requête).
+    if (this.submitting) return
     const button = event.target.closest("[data-cart-action]")
     if (!button) return
 
@@ -277,11 +406,18 @@ export default class extends Controller {
   }
 
   save() {
+    // Toute modification du panier = nouvelle tentative : nouvelle Idempotency-Key.
+    this.rotateIdempotencyKey()
     try {
       window.sessionStorage.setItem(this.storageKey, JSON.stringify(this.lines))
     } catch (_error) {
       // Mode privé / stockage indisponible : le panier reste en mémoire pour la session.
     }
+  }
+
+  newUuid() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID()
+    return `idem-${Date.now()}-${Math.random().toString(36).slice(2)}`
   }
 
   resetSheet(form) {
@@ -293,8 +429,7 @@ export default class extends Controller {
   }
 
   newLineId() {
-    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID()
-    return `ligne-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    return this.newUuid()
   }
 
   showSheetError(sheet, message) {

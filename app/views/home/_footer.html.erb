@@ -1,0 +1,22 @@
+<footer class="site-footer legal-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand-block">
+      <p class="footer-brand">Bipcarte</p>
+      <p>Commandez, on vous appelle.</p>
+      <p>La commande à table par QR code pour les fast-foods indépendants.</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Liens utiles">
+      <ul>
+        <li><%= link_to "Mentions légales", mentions_legales_path %></li>
+        <li><%= link_to "CGV", cgv_path, aria: { label: "Conditions générales de vente" } %></li>
+        <li><%= link_to "CGU", cgu_path, aria: { label: "Conditions générales d'utilisation" } %></li>
+        <li><%= link_to "Politique de confidentialité", politique_confidentialite_path %></li>
+        <li><%= link_to "Cookies", cookies_path %></li>
+        <li><%= mail_to landing_contact_email, "Contact" %></li>
+      </ul>
+    </nav>
+  </div>
+
+  <p class="container copyright">© 2026 Bipcarte — Tous droits réservés.</p>
+</footer>
