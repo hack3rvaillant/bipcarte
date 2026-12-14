@@ -14,6 +14,8 @@ gem "importmap-rails"
 gem "turbo-rails"
 # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
 gem "stimulus-rails"
+# View components for reusable ERB partials (COM-68) [https://viewcomponent.org]
+gem "view_component", "~> 4.25"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
@@ -76,5 +78,3 @@ group :test do
   # Code coverage with an enforced minimum [https://github.com/simplecov-ruby/simplecov]
   gem "simplecov", require: false
 end
-
-gem "view_component", "~> 4.25"

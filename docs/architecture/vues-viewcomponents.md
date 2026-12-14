@@ -25,9 +25,12 @@ un fragment de mise en page propre à un seul écran, sans logique ni réutilisa
   template sidecar **à plat** dans le même dossier : `app/components/ui/button_component.html.erb`.
   Pas de sous-dossier `button_component/`.
 - **API explicite** : arguments nommés (`def initialize(label:, variant: :primary, ...)`),
-  pas de `local_assigns`, pas de hash fourre-tout. Le composant valide ses arguments
-  (variantes acceptées via `fetch` sur un hash de classes) et lève `ArgumentError` sur
-  une valeur inconnue.
+  pas de `local_assigns`, pas de hash fourre-tout pour les arguments d'un composant.
+  Exception documentée : `Ui::TabsComponent` accepte une liste d'onglets sous forme de
+  paires `[label, href]` ou de Hash `{ label:, href:, active: }`.
+  Une variante, une taille ou une tonalité inconnue **retombe sur la valeur par défaut**
+  (`VARIANTS.fetch(variant, VARIANTS[:primary])`, `TONES.fetch(tone, TONES[:neutral])`,
+  `SIZES.fetch(size, SIZES[:md])`) : repli silencieux, pas d'exception `ArgumentError`.
 - **Pas de logique métier** dans un composant (ni requête SQL, ni règle de commande) :
   il reçoit des valeurs déjà calculées (`order`, `label`, `status`…). Les helpers de
   formatage restent dans `app/helpers` ou dans le modèle.
@@ -38,8 +41,10 @@ un fragment de mise en page propre à un seul écran, sans logique ni réutilisa
   d'un partial `shared/ui/_button.html.erb` en `Ui::ButtonComponent` conserve
   strictement les mêmes variantes (`primary`, `secondary`, `ghost`, `danger`), tailles
   et classes `.bip-*` / utilitaires Tailwind. Le rendu doit être identique.
-- Slots (`renders_one` / `renders_many`) quand un composant accueille du contenu
-  arbitraire (card, modal, bottom_sheet, table, tabs) plutôt que des chaînes HTML.
+- Contenu arbitraire passé par le **bloc** du composant (`render Ui::CardComponent.new { ... }`),
+  rendu dans le template par `<%= content %>`. Aucun composant n'utilise pour l'instant
+  de slot `renders_one` / `renders_many` ; en introduire un est possible mais doit être
+  documenté et testé.
 - Aucun JS bundlé : les data-attributes Stimulus (`data-controller`, `data-action`)
   sont passés par `**html_attributes` / `data:`.
 - Accessibilité : conserver les attributs `aria-*`, `role`, `disabled` des partials
@@ -52,7 +57,9 @@ un fragment de mise en page propre à un seul écran, sans logique ni réutilisa
 (`assert_selector`, `assert_text`, `refute_selector`…) y sont disponibles.
 Les tests de composants héritent de `ComponentTestCase` — **ne pas** inclure
 `ViewComponent::TestHelpers` dans `ActiveSupport::TestCase` : son `#page` redéfinit
-celui des tests système et casse toute la suite `test/system/`.
+celui des tests système et casse toute la suite `test/system/`. Le test de socle
+(`test/components/view_component_setup_test.rb`) verrouille cette séparation avec
+`refute ActiveSupport::TestCase.include?(ViewComponent::TestHelpers)`.
 
 ```ruby
 require "components/component_test_case"
@@ -125,7 +132,7 @@ percutées : chaque lot de migration est un ticket dédié, mergé après les le
 | `_order_number` | `Ui::OrderNumberComponent` | `order_number_component_test.rb` |
 | `_status_pill` | `Ui::StatusPillComponent` | `status_pill_component_test.rb` |
 | `_table` | `Ui::TableComponent` | `table_component_test.rb` |
-| `_print_ticket_80mm` | `Ui::PrintTicket80mmComponent` | `print_ticket_80mm_component_test.rb` |
+| `_print_ticket_80mm` | `Ui::PrintTicketComponent` | `print_ticket_component_test.rb` |
 | `_print_qr_sheet_a4` | `Ui::PrintQrSheetA4Component` | `print_qr_sheet_a4_component_test.rb` |
 
 ### Partials métier → composants (migration déléguée, lot par lot)

@@ -19,4 +19,9 @@ class ViewComponentSetupTest < ComponentTestCase
   test "la gem view_component est en 4.25 ou plus" do
     assert_operator Gem::Version.new(ViewComponent::VERSION::STRING), :>=, Gem::Version.new("4.25")
   end
+
+  test "ViewComponent::TestHelpers n'est pas inclus dans ActiveSupport::TestCase" do
+    refute ActiveSupport::TestCase.include?(ViewComponent::TestHelpers),
+           "ViewComponent::TestHelpers redéfinit #page et casserait les tests système"
+  end
 end
