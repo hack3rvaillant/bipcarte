@@ -7,13 +7,6 @@ class Order < ApplicationRecord
     "served" => "Servie"
   }.freeze
 
-  STATUS_LABELS = {
-    "received" => "Reçue",
-    "preparing" => "En préparation",
-    "ready" => "Prête",
-    "served" => "Servie"
-  }.freeze
-
   # F27 : cycle strict côté resto (pas de saut d'étape, pas de retour arrière).
   VALID_TRANSITIONS = {
     "received" => %w[preparing],
