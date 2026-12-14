@@ -36,7 +36,7 @@
           <span class="price"><%= item.price_euros.tr(".", ",") %> €</span>
           <% if item.kcal.present? %><span class="kcal"><%= item.kcal %> kcal</span><% end %>
           <span class="station">Poste : <%= item.station %></span>
-          <% unless item.available %><span class="sold-out">Épuisé</span><% end %>
+          <% unless item.available %><span class="sold-out" role="status">Épuisé</span><% end %>
           <% if item.labels.any? %><span class="labels"><%= item.labels.join(", ") %></span><% end %>
           <% if item.allergens.any? %>
             <span class="allergens">Allergènes : <%= item.allergens.join(", ") %></span>
@@ -48,9 +48,11 @@
             <%= button_to "Monter", move_up_admin_menu_item_path(item), method: :patch %>
             <%= button_to "Descendre", move_down_admin_menu_item_path(item), method: :patch %>
             <% if item.available %>
-              <%= button_to "Marquer épuisé", toggle_available_admin_menu_item_path(item), method: :patch %>
+              <%= button_to "Marquer épuisé", toggle_available_admin_menu_item_path(item, available: false), method: :patch,
+                            aria: { label: "Marquer épuisé : #{item.name}" } %>
             <% else %>
-              <%= button_to "Remettre en vente", toggle_available_admin_menu_item_path(item), method: :patch %>
+              <%= button_to "Remettre en vente", toggle_available_admin_menu_item_path(item, available: true), method: :patch,
+                            aria: { label: "Remettre en vente : #{item.name}" } %>
             <% end %>
             <%= button_to "Supprimer", admin_menu_item_path(item), method: :delete %>
           </nav>

@@ -248,4 +248,56 @@ class OrderCreationTest < ActionDispatch::IntegrationTest
     assert_select "input", count: 0
     assert_select "form", count: 0
   end
+
+  # F28 : le plat était disponible quand le client l'a mis au panier, puis passe épuisé.
+  # Le POST (panier falsifié ou périmé) est refusé transactionnellement.
+  test "POST avec un plat devenu épuisé après l'ajout au panier ⇒ 422, aucun Order/OrderRound/OrderItem/OrderEvent" do
+    @kebab.update!(available: false)
+
+    avant = [ Order.count, OrderRound.count, OrderItem.count, OrderEvent.count ]
+    post_order
+    assert_equal avant, [ Order.count, OrderRound.count, OrderItem.count, OrderEvent.count ]
+
+    assert_response :unprocessable_entity
+    assert_match(/Kebab classique.*plus disponible/, response.parsed_body["error"])
+  end
+
+  test "POST panier mixte (un plat valide + un plat épuisé) ⇒ 422 et aucune ligne créée" do
+    @kebab.update!(available: false)
+
+    avant = [ Order.count, OrderRound.count, OrderItem.count, OrderEvent.count ]
+    post_order(items: [
+      { menu_item_id: @eau.id, qty: 1 },
+      { menu_item_id: @kebab.id, qty: 1, option_ids: [ @normal.id ] }
+    ])
+    assert_equal avant, [ Order.count, OrderRound.count, OrderItem.count, OrderEvent.count ]
+
+    assert_response :unprocessable_entity
+    assert_match(/plus disponible/, response.parsed_body["error"])
+  end
+
+  test "commande déjà passée : reste lisible et ses snapshots sont intacts après passage épuisé du plat" do
+    post_order
+    order = Order.last
+    item = order.order_rounds.first.order_items.first
+    avant = item.attributes.slice("name_snapshot", "unit_price_cents", "qty", "note", "station", "options_snapshot")
+
+    @kebab.update!(available: false)
+
+    get "/r/bipcarte/o/#{order.id}"
+    assert_response :success
+    assert_select ".order-ticket-label", "#001"
+
+    get "/r/bipcarte/o/#{order.id}/confirmation"
+    assert_response :success
+    assert_select ".confirmation-ticket-number", "#001"
+
+    # Le plat épuisé n'est plus sur la carte, mais la commande passée garde ses lignes.
+    get "/r/bipcarte/t/token-table-7"
+    assert_select "#item-#{@kebab.id}", count: 0
+
+    item.reload
+    assert_equal avant, item.attributes.slice("name_snapshot", "unit_price_cents", "qty", "note", "station", "options_snapshot")
+    assert_equal 1, order.reload.order_rounds.first.order_items.count
+  end
 end
