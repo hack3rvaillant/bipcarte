@@ -20,8 +20,8 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
 
 | Hook | Commande | Bloquant |
 |---|---|---|
-| RuboCop | `bundle exec rubocop -f simple --force-exclusion` | oui (warnings inclus) |
-| LintViews | `bin/lint-views` (règle `Bipcarte/NoViewPartials`, partials interdits → ViewComponents) | oui |
+| RuboCop | `bundle exec rubocop -f simple --force-exclusion` (dont cop `Bipcarte/NoViewPartials` sur les fichiers Ruby ; ne vérifie pas les `.erb`) | oui (warnings inclus) |
+| LintViews | `bin/lint-views` (règle `Bipcarte/NoViewPartials` : vues ERB + helpers/contrôleurs, partials interdits → ViewComponents ; seule commande faisant foi pour les `.erb`) | oui |
 | Brakeman | `bundle exec brakeman --no-pager -q` | oui |
 | bundler-audit | gems vulnérables | oui |
 | RailsTest | `bundle exec rails test` (suite complète) | oui |
@@ -37,9 +37,14 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
    `Bipcarte/NoUnsafeHtml` (interdit `html_safe`/`raw` → XSS), `Bipcarte/NoSqlStringInterpolation`
    (interdit l'interpolation dans `where`/`order`/… → injection SQL) et
    `Bipcarte/NoViewPartials` (interdit tout rendu de partial dans les vues → ViewComponent
-   obligatoire ; RuboCop ne parse pas les `.erb`, l'analyse est faite par `bin/lint-views`,
-   appelé par le hook overcommit, `bin/ci` et la CI ; exclusions legacy dans `.rubocop.yml`,
-   liste strictement décroissante ; voir `docs/architecture/vues-viewcomponents.md`). N'hésitez pas à en ajouter
+   obligatoire). Deux volets, même règle et même message : le cop RuboCop signale les
+   rendus de partial dans les fichiers **Ruby** (`app/helpers`, `app/controllers`,
+   `app/components/**/*.rb`) ; **RuboCop ne parse pas les `.erb` (`bin/rubocop` ne vérifie
+   pas les vues)**, l'analyse des vues ERB est faite par `bin/lint-views`, appelé par le
+   hook overcommit, `bin/ci` et la CI (seule cette commande fait foi pour les `.erb`) ;
+   exclusions legacy dans `.rubocop.yml`, liste strictement décroissante (un test échoue
+   si une entrée pointe sur un fichier disparu) ; voir
+   `docs/architecture/vues-viewcomponents.md`). N'hésitez pas à en ajouter
    pour toute convention importante du projet (nommage, périmètre, sécurité) plutôt que de compter sur la revue humaine.
 
 1. **Test rouge d'abord** : pour toute feature ou correction, écrire le test qui échoue avant le code.

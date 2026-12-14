@@ -40,6 +40,7 @@ PreCommit:
       - 'app/views/**/*.erb'
       - 'app/components/**/*.erb'
       - 'app/helpers/**/*.rb'
+      - 'app/controllers/**/*.rb'
       - 'lib/bipcarte/no_view_partials_linter.rb'
       - 'lib/rubocop/cop/bipcarte/no_view_partials.rb'
       - 'bin/lint-views'

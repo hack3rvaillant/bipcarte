@@ -3,8 +3,8 @@
 
 # Contrôle Bipcarte/NoViewPartials : refuse le rendu de partials dans les vues.
 # Usage : bin/lint-views [fichiers ou dossiers…]
-#   - sans argument : analyse app/views/**, app/components/** et app/helpers/**
-#     en respectant les exclusions legacy de `.rubocop.yml` ;
+#   - sans argument : analyse app/views/**, app/components/**, app/helpers/** et
+#     app/controllers/** en respectant les exclusions legacy de `.rubocop.yml` ;
 #   - avec chemins : analyse uniquement ces fichiers (les exclusions legacy
 #     restent appliquées).
 # Sortie 0 si aucune offense, 1 sinon.
@@ -22,7 +22,9 @@ if ARGV.include?("--help") || ARGV.include?("-h")
   exit 0
 end
 
-config = YAML.safe_load_file(File.join(ROOT, ".rubocop.yml"), permitted_classes: []) || {}
+# `aliases: true` : un `.rubocop.yml` utilisant des ancres/alias YAML ne doit pas
+# casser le hook (les clés Exclude/Include sont lues telles quelles).
+config = YAML.safe_load_file(File.join(ROOT, ".rubocop.yml"), permitted_classes: [], aliases: true) || {}
 excluded = Array(config.dig("Bipcarte/NoViewPartials", "Exclude"))
 
 linter = Bipcarte::NoViewPartialsLinter.new(root: ROOT, excluded: excluded)
@@ -34,7 +36,7 @@ if offenses.empty?
 end
 
 offenses.each do |offense|
-  relative = offense.path.delete_prefix("#{Dir.pwd}/")
+  relative = linter.relative_path(offense.path)
   puts offense.to_s.sub(offense.path, relative)
   puts "  #{offense.line} | #{offense.source}" if offense.source && !offense.source.empty?
 end
