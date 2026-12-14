@@ -264,5 +264,6 @@ Au MVP, ces pages peuvent afficher les trous de manière sobre (ex. `Mentions l�
 
 - `docs/landing/brief.md` — ce document (Camille).
 - `docs/landing/copy.fr.md` — tous les textes FR prêts à intégrer (Camille).
+- `docs/landing/spec-technique.md` — spécification technique d'intégration (Théo, COM-36) : routes, contrôleurs, modèle `DemoRequest`, layout/CSS, SEO, staging, tests, DoD. Fait foi pour le comportement.
 - **Théo** : relire le brief, produire la spécification technique + le ticket d'intégration pour Nora (route `/`, gabarits ERB, CSS Propshaft, modèle/notification email, tests modèle/requête/Capybara, perf, SEO, rate-limit), et l'inscrire au jalon **M4**.
 - **Nora** : intégrer la landing en Rails 8/Hotwire conformément au ticket de Théo et à `copy.fr.md`.
