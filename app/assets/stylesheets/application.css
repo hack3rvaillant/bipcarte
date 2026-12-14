@@ -1049,3 +1049,243 @@ textarea:focus-visible {
 .menu-rupture-notice[hidden] {
   display: none;
 }
+
+/* --- Prise de commande par le personnel (/staff, F26) : mobile-first 360 px, cibles >= 44 px --- */
+
+.staff-screen {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 12px 48px;
+}
+
+.staff-header {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--bipcarte-border);
+}
+
+.staff-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.staff-nav {
+  margin-top: 8px;
+}
+
+.staff-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--bipcarte-accent);
+  font-weight: 700;
+}
+
+.staff-alert {
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 2px solid #991b1b;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-weight: 700;
+}
+
+.staff-cart,
+.staff-menu {
+  margin-top: 16px;
+}
+
+.staff-cart h2,
+.staff-menu h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.staff-cart-empty {
+  margin: 0;
+  color: var(--bipcarte-muted);
+}
+
+.staff-cart-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-cart-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bipcarte-border);
+}
+
+.staff-cart-line-main p {
+  margin: 0;
+}
+
+.staff-cart-line-name {
+  font-weight: 700;
+}
+
+.staff-cart-line-options,
+.staff-cart-line-note {
+  color: var(--bipcarte-muted);
+  font-size: 0.95rem;
+}
+
+.staff-cart-line-total {
+  font-weight: 700;
+}
+
+.staff-cart-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.staff-qty-button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--bipcarte-border);
+  border-radius: 10px;
+  background: var(--bipcarte-bg);
+  color: var(--bipcarte-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.staff-remove-button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #991b1b;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.staff-cart-total {
+  margin: 12px 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.staff-field {
+  margin-bottom: 10px;
+}
+
+.staff-field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.staff-field select,
+.staff-field input,
+.staff-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--bipcarte-border);
+  border-radius: 10px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.staff-submit {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.125rem;
+}
+
+.staff-category h3 {
+  margin: 16px 0 8px;
+  font-size: 1.125rem;
+}
+
+.staff-item {
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--bipcarte-border);
+}
+
+.staff-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.staff-item-header .item-price {
+  color: var(--bipcarte-muted);
+  white-space: nowrap;
+}
+
+.staff-item-detail {
+  padding: 0 0 14px;
+}
+
+.staff-item-detail .option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.staff-item-form button[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+}
+
+.staff-confirmation {
+  overflow-y: auto;
+}
+
+.staff-confirmation .confirmation-ticket-number {
+  font-size: clamp(4rem, 24vw, 9rem);
+}
+
+.staff-confirmation-table {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.staff-announce {
+  margin: 0;
+  font-weight: 700;
+}
+
+.staff-confirmation-recap {
+  width: 100%;
+  max-width: 360px;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.staff-confirmation-recap h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.staff-confirmation-recap ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.staff-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.staff-confirmation-actions a {
+  min-height: 48px;
+}
