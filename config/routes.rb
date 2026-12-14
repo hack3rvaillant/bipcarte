@@ -9,6 +9,13 @@ Rails.application.routes.draw do
   # Landing Bipcarte
   root "home#index"
 
+  # Pages légales publiques (COM-35) — services par l'app Rails, sans JS ni tracker
+  get "mentions-legales", to: "legal#mentions_legales", as: :mentions_legales
+  get "cgv", to: "legal#cgv", as: :cgv
+  get "cgu", to: "legal#cgu", as: :cgu
+  get "politique-confidentialite", to: "legal#politique_confidentialite", as: :politique_confidentialite
+  get "cookies", to: "legal#cookies", as: :cookies
+
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 

@@ -543,3 +543,100 @@ textarea:focus-visible {
     border-radius: 16px;
   }
 }
+
+/* --- Pages légales publiques (COM-35) : mobile-first, lecture confortable --- */
+.legal-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+}
+
+.legal-header {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--bipcarte-border);
+}
+
+.legal-brand {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.legal-brand a {
+  color: var(--bipcarte-ink);
+  text-decoration: none;
+}
+
+.legal-page h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.legal-updated {
+  margin: 0;
+  color: var(--bipcarte-muted);
+  font-size: 0.875rem;
+}
+
+.legal-page h2 {
+  margin: 24px 0 8px;
+  font-size: 1.125rem;
+}
+
+.legal-page h3 {
+  margin: 16px 0 6px;
+  font-size: 1rem;
+}
+
+.legal-page p,
+.legal-page li {
+  overflow-wrap: anywhere;
+}
+
+.legal-page ul {
+  padding-left: 20px;
+}
+
+.legal-page a {
+  color: var(--bipcarte-accent);
+}
+
+.legal-identity {
+  margin: 8px 0;
+}
+
+.legal-identity dt {
+  font-weight: 600;
+}
+
+.legal-identity dd {
+  margin: 0 0 8px;
+  color: var(--bipcarte-muted);
+}
+
+.legal-footer {
+  max-width: 720px;
+  margin: 32px auto 0;
+  padding: 16px;
+  border-top: 1px solid var(--bipcarte-border);
+  color: var(--bipcarte-muted);
+  font-size: 0.875rem;
+}
+
+.legal-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-footer a {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--bipcarte-muted);
+}
+
+.legal-footer p {
+  margin: 0;
+}

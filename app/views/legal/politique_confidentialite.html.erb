@@ -1,0 +1,96 @@
+<% content_for :title, "Politique de confidentialité — Bipcarte" %>
+<main class="legal-page">
+  <header class="legal-header">
+    <p class="legal-brand"><%= link_to "Bipcarte", root_path %></p>
+    <h1>Politique de confidentialité</h1>
+    <p class="legal-updated">Dernière mise à jour : 14 décembre 2026 — document en cours de finalisation.</p>
+  </header>
+
+  <h2>1. Qui sommes-nous ?</h2>
+  <p>Bipcarte est un service de commande à table par QR code édité par une société en cours de constitution (ci-après « Bipcarte », « nous »). Les informations d'identification de l'éditeur figurent dans les <%= link_to "mentions légales", mentions_legales_path %>.</p>
+  <p>Pour les traitements décrits ci-dessous, Bipcarte agit :</p>
+  <ul>
+    <li>en qualité de <strong>responsable de traitement</strong> pour le site public, les demandes de démonstration, les comptes gérants et les logs techniques de sécurité ;</li>
+    <li>en qualité de <strong>sous-traitant</strong> du restaurant pour les données liées aux commandes et aux contenus du restaurant (le restaurant étant alors responsable de traitement).</li>
+  </ul>
+  <p>Contact pour toute question relative à vos données personnelles : les coordonnées d'un contact dédié à la protection des données seront publiées ici avant l'ouverture du service.</p>
+
+  <h2>2. Données que nous traitons</h2>
+  <h3>2.1. Clients du restaurant (consommateurs finaux)</h3>
+  <p><strong>Aucune donnée personnelle n'est collectée auprès des clients du restaurant au stade du MVP.</strong></p>
+  <p>La commande se fait sans compte, sans nom, sans téléphone, sans adresse e-mail et sans carte bancaire. Le seul identifiant est un <strong>numéro de commande journalier</strong> (par exemple <code>#042</code>), remis à zéro chaque nuit, qui ne contient ni ne permet de déduire une donnée personnelle. Le paiement se règle au comptoir du restaurant ; aucun paiement n'est effectué dans l'application.</p>
+  <p>Les <strong>logs de commandes</strong> (numéro de commande, table, contenu de la commande, statuts et horodatages) sont conservés <strong>30 jours</strong> dans l'application à des fins de fonctionnement du service (préparation, suivi, tickets), puis supprimés.</p>
+  <p>Le restaurant peut, de sa propre initiative et sous sa responsabilité, transmettre des notes libres attachées à un plat (champ « note » ≤ 140 caractères). Nous recommandons au restaurant de demander à ses clients de ne pas y inscrire de données personnelles ; le cas échéant, ces notes suivent le même régime et sont conservées 30 jours.</p>
+
+  <h3>2.2. Gérants de restaurant (comptes)</h3>
+  <ul>
+    <li>adresse e-mail de connexion ;</li>
+    <li>mot de passe (stocké sous forme de hachage cryptographique, jamais en clair) ;</li>
+    <li>nom du restaurant, slug, logo, paramètres de l'établissement ;</li>
+    <li>contenus de la carte (catégories, plats, prix, options, allergènes, photos, etc.) ;</li>
+    <li>date et heure de création du compte, logs de connexion et d'action.</li>
+  </ul>
+
+  <h3>2.3. Demande de démonstration (site public)</h3>
+  <p>Formulaire « Je veux une démo » : nom du restaurant, ville, téléphone et/ou adresse e-mail, message libre.</p>
+
+  <h3>2.4. Logs techniques</h3>
+  <p>Lors de l'utilisation du site et du service, des logs techniques peuvent être enregistrés par nos serveurs : adresse IP, date et heure, type de navigateur et d'appareil, pages demandées, code de réponse, en-têtes techniques nécessaires à la sécurité (limitation de débit, prévention des abus, authentification).</p>
+
+  <h2>3. Finalités et bases légales</h2>
+  <ul>
+    <li><strong>Compte gérant</strong> : fournir l'accès au service, authentifier le gérant, gérer la relation contractuelle — exécution du contrat (art. 6.1.b RGPD).</li>
+    <li><strong>Commandes et logs de commandes</strong> (sous-traitance) : faire fonctionner le service de commande du restaurant (préparation, suivi, tickets) — traitement pour le compte du restaurant, responsable de traitement ; base légale déterminée par le restaurant.</li>
+    <li><strong>Demandes de démonstration</strong> : répondre à la demande, recontacter le prospect, présenter le service — mesures précontractuelles prises à la demande de la personne (art. 6.1.b) ou intérêt légitime à développer l'activité commerciale (art. 6.1.f).</li>
+    <li><strong>Logs techniques</strong> : sécurité du service, prévention des abus, diagnostic technique — intérêt légitime (art. 6.1.f).</li>
+    <li><strong>Prospection commerciale</strong> : envoi d'informations sur Bipcarte à des professionnels — intérêt légitime ou consentement selon le canal.</li>
+  </ul>
+
+  <h2>4. Destinataires et sous-traitants</h2>
+  <p>Nous ne vendons ni ne louons vos données personnelles. Les données sont accessibles en interne aux personnes qui en ont besoin pour fournir le service (support, technique, direction), et à nos sous-traitants pour les seuls besoins du service.</p>
+  <ul>
+    <li><strong>Hébergement</strong> : notre hébergeur (VPS) héberge l'application et la base de données. Ses coordonnées seront publiées dans les <%= link_to "mentions légales", mentions_legales_path %> avant l'ouverture du service.</li>
+    <li><strong>Import de carte assisté par IA</strong> : la photo ou le PDF de la carte fournie par le gérant peut être transmis à un prestataire d'extraction pour produire le brouillon de carte, qui n'est publié qu'après validation du restaurant. Ces documents ne contiennent en principe aucune donnée personnelle.</li>
+    <li><strong>Notifications de demande de démonstration</strong> : un prestataire d'envoi d'e-mails peut être utilisé pour transmettre les demandes de démo.</li>
+  </ul>
+  <p>La liste à jour des sous-traitants et leur localisation sont tenues à la disposition du restaurant dans le cadre de l'annexe de sous-traitance (DPA).</p>
+
+  <h2>5. Transferts hors Union européenne</h2>
+  <p>À défaut de sous-traitant établi hors de l'Union européenne, aucune donnée n'est transférée en dehors de l'Union européenne. Tout transfert éventuel serait encadré par des garanties appropriées au sens du chapitre V du RGPD (clauses contractuelles types de la Commission européenne, décision d'adéquation).</p>
+
+  <h2>6. Durées de conservation</h2>
+  <ul>
+    <li><strong>Logs de commandes</strong> (numéro, table, contenu, statuts) et notes libres par plat : <strong>30 jours</strong>, puis suppression ;</li>
+    <li><strong>Compte gérant et contenus de la carte</strong> : pendant la durée du contrat, puis suppression après la période de récupération prévue par les CGV ;</li>
+    <li><strong>Demandes de démonstration</strong> : conservées le temps nécessaire au traitement de la demande et au suivi de la relation commerciale (à titre indicatif : 3 ans à compter du dernier contact) ;</li>
+    <li><strong>Logs techniques</strong> : durée limitée, proportionnée à la finalité de sécurité ;</li>
+    <li><strong>Pièces comptables et factures</strong> : durée légale de conservation applicable.</li>
+  </ul>
+
+  <h2>7. Sécurité</h2>
+  <p>Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger les données contre la perte, l'altération, la divulgation ou l'accès non autorisé : mot de passe haché, sessions protégées par cookie <code>HttpOnly</code>, protection CSRF, contrôle des accès aux espaces gérant et personnel, validation serveur des prix et des commandes, limitation du débit des commandes, mises à jour de sécurité régulières.</p>
+  <p>En cas de violation de données personnelles, nous appliquons les obligations des articles 33 et 34 du RGPD : notification à l'autorité de contrôle dans les 72 heures lorsque nécessaire, information des personnes concernées lorsque la violation présente un risque élevé et, lorsque nous agissons en sous-traitant, information du restaurant responsable de traitement dans les meilleurs délais.</p>
+
+  <h2>8. Vos droits</h2>
+  <p>Conformément à la réglementation applicable, vous disposez des droits suivants sur vos données personnelles :</p>
+  <ul>
+    <li><strong>droit d'accès</strong> : obtenir une confirmation que vos données sont ou ne sont pas traitées et en obtenir une copie ;</li>
+    <li><strong>droit de rectification</strong> : faire corriger des données inexactes ou incomplètes ;</li>
+    <li><strong>droit à l'effacement</strong> : demander la suppression de vos données dans les cas prévus par la loi ;</li>
+    <li><strong>droit à la limitation</strong> du traitement ;</li>
+    <li><strong>droit d'opposition</strong> au traitement, notamment au traitement à des fins de prospection commerciale ;</li>
+    <li><strong>droit à la portabilité</strong> : recevoir les données que vous nous avez fournies dans un format structuré et lisible par machine ;</li>
+    <li><strong>droit de ne pas faire l'objet d'une décision entièrement automatisée</strong> produisant des effets juridiques vous concernant (à notre connaissance, aucun tel traitement n'est mis en œuvre au stade du MVP).</li>
+  </ul>
+  <p>Pour exercer ces droits, écrivez au contact protection des données de Bipcarte (coordonnées publiées ci-dessus avant l'ouverture du service) en précisant votre identité et la demande. Nous répondons dans un délai d'un (1) mois, prolongeable de deux (2) mois en cas de demande complexe.</p>
+  <p>Vous pouvez également introduire une réclamation auprès de la <strong>Commission nationale de l'informatique et des libertés (CNIL)</strong> — 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07 — <a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>.</p>
+  <p><strong>Clients du restaurant</strong> : aucun traitement de données personnelles les concernant n'est réalisé par Bipcarte au MVP (pas de compte, pas de données personnelles). Pour toute question sur une commande, adressez-vous au restaurant concerné.</p>
+
+  <h2>9. Cookies et stockage local</h2>
+  <p>Le site et le service n'utilisent <strong>aucun cookie publicitaire ni traceur tiers</strong>. Seuls des cookies de session strictement nécessaires au fonctionnement de l'espace gérant et du personnel sont utilisés, ainsi qu'un stockage local (<code>localStorage</code> / <code>sessionStorage</code>) pour le panier et le suivi de commande côté client. Voir la <%= link_to "politique de cookies", cookies_path %>.</p>
+
+  <h2>10. Modification de la politique</h2>
+  <p>Cette politique peut être mise à jour pour refléter des évolutions légales ou techniques. La version en vigueur est publiée sur cette page, avec sa date de mise à jour.</p>
+
+  <%= render "shared/legal_footer" %>
+</main>
