@@ -86,7 +86,8 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
     assert base_layer, "application.css doit déclarer un bloc @layer base pour le socle bouton"
     assert_match(/^\s*button\s*\{[^}]*\bmin-height:\s*44px/m, base_layer,
       "button { min-height: 44px } doit rester défini dans @layer base")
-    assert_no_match(/^button\s*\{/, css,
+    hors_base = css.sub(/@layer\s+base\s*\{.*?^\}/m, "")
+    assert_no_match(/^\s*button[\s,{]/, hors_base,
       "aucune règle button { } non-layerée ne doit subsister (elle écraserait min-h-12/min-h-13)")
     # Focus visible global du socle.
     assert_match(/^\s*button:focus-visible,/, css, "le focus visible global doit rester défini")

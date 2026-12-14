@@ -26,10 +26,17 @@ class DesignSystemTapTargetsTest < ApplicationSystemTestCase
   end
 
   test "les boutons non migrés (admin) conservent la cible tactile 44 px du socle" do
-    ui_sign_in_as_admin
-    visit "/admin/menus"
+    admin_restaurant = users(:admin).restaurant
+    category = admin_restaurant.categories.create!(name: "Kebabs", position: 0)
+    item = admin_restaurant.menu_items.create!(category: category, name: "Kebab classique", price_cents: 850,
+      description: "Galette, dinde, crudités, sauce.", kcal: 620, station: "cuisine", position: 0)
 
-    assert_equal 44, computed_min_height("form.button_to button"),
+    ui_sign_in_as_admin
+    visit "/admin/menu"
+
+    assert_text "Carte"
+    assert_button "Supprimer"
+    assert_equal 44, computed_min_height("#menu_item_#{item.id} form.button_to button"),
       "les boutons button_to de l'admin non migré doivent garder min-height 44 px"
   end
 
@@ -37,7 +44,11 @@ class DesignSystemTapTargetsTest < ApplicationSystemTestCase
 
   def computed_min_height(selector)
     value = page.evaluate_script(<<~JS)
-      getComputedStyle(document.querySelector(#{selector.to_json})).minHeight
+      (() => {
+        const el = document.querySelector(#{selector.to_json})
+        if (!el) throw new Error("sélecteur introuvable : " + #{selector.to_json})
+        return getComputedStyle(el).minHeight
+      })()
     JS
     value.to_f.round
   end
