@@ -28,6 +28,8 @@
 .login-card .bip-btn--block { margin-top: 6px; }
 .login-help { margin: 14px 0 0; font-size: var(--bip-text-xs); text-align: center; color: var(--bip-color-ink-soft); }
 
+.admin-flash { padding: 12px 20px 0; }
+.admin-flash .bip-banner + .bip-banner { margin-top: 8px; }
 .admin-main { max-width: 60rem; padding: 18px 20px 40px; color: var(--bip-color-ink); }
 .admin-main h1 { margin: 0 0 4px; font-size: var(--bip-text-xl); }
 .admin-sub { margin: 0 0 16px; color: var(--bip-color-ink-soft); font-size: var(--bip-text-sm); }

@@ -46,12 +46,12 @@
   display: inline-block;
   padding: 2px 9px;
   border-radius: var(--bip-radius-pill);
-  background: var(--bip-color-success-soft);
-  color: #14532d;
+  background: var(--bip-color-surface-strong);
+  color: var(--bip-color-ink);
   font-size: var(--bip-text-xs);
   font-weight: var(--bip-weight-bold);
 }
-.bip-tag--vegan { background: #e7f6ee; color: #14532d; }
+.bip-tag--vegan { background: var(--bip-color-success-soft); color: var(--bip-color-success); }
 .bip-tag--spicy { background: var(--bip-color-danger-soft); color: var(--bip-color-danger); }
 .bip-tag--allergen { background: var(--bip-color-warning-soft); color: var(--bip-color-warning); border-radius: var(--bip-radius-sm); }
 

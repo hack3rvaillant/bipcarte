@@ -17,6 +17,8 @@ class AdminMenuJsTest < ApplicationSystemTestCase
 
     row = find("#menu_item_#{@item.id}")
     assert_no_selector "#menu_item_#{@item.id} .bip-out-badge"
+    # Le bouton de repli sans JS est masqué dès que Stimulus est connecté.
+    assert_selector "#menu_item_#{@item.id} input[type='submit'][hidden]", visible: :all
 
     within(row) { find("label.bip-switch").click }
     assert_selector "[data-menu-editor-toast]:not([hidden])", text: "Enregistré ✓"
@@ -25,6 +27,24 @@ class AdminMenuJsTest < ApplicationSystemTestCase
 
     within(row) { find("label.bip-switch").click }
     assert_no_selector "#menu_item_#{@item.id} .bip-out-badge"
+    assert @item.reload.available
+  end
+
+  test "session expirée : échec signalé, case rétablie et aucun faux succès" do
+    ui_sign_in_as_admin
+    visit "/admin/menu"
+
+    # Session supprimée côté serveur : le PATCH est redirigé vers /admin/login.
+    Session.delete_all
+
+    within("#menu_item_#{@item.id}") { find("label.bip-switch").click }
+
+    assert_selector "[data-menu-editor-toast]:not([hidden])", text: /Enregistrement impossible/
+    assert_no_selector "[data-menu-editor-toast]", text: "Enregistré ✓"
+    assert_selector "#menu_item_#{@item.id} input#menu_item_epuise_#{@item.id}", visible: :all
+    assert_not find("#menu_item_#{@item.id} input#menu_item_epuise_#{@item.id}", visible: :all).checked?
+    assert_no_selector "#menu_item_#{@item.id} .bip-out-badge"
+    assert_selector "#menu_item_#{@item.id} [data-menu-editor-target='state']", text: "Disponible"
     assert @item.reload.available
   end
 end

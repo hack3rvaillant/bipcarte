@@ -62,6 +62,9 @@ class AdminMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "li#menu_item_#{@item.id} .bip-out-badge", count: 0
     assert_select "li#menu_item_#{sans_allergene.id} .bip-tag--allergen", "Allergènes à vérifier"
     assert_select ".bip-banner--warn", text: /allergènes/
+    # Repli sans JS : le bouton de soumission est visible (pas sr-only) ; Stimulus le masque au connect().
+    assert_select "li#menu_item_#{@item.id} form[action='/admin/menu_items/#{@item.id}/toggle_available'] input[type='submit'].bip-btn:not(.bip-sr-only)", value: "Mettre à jour"
+    assert_select "li#menu_item_#{@item.id} input[type='submit'][data-menu-editor-target='fallback']"
   end
 
   test "carte sans catégorie : état vide avec les actions Importer et Ajouter" do

@@ -30,12 +30,16 @@
       </header>
     <% end %>
 
-    <% if notice.present? %>
-      <p role="status"><%= notice %></p>
-    <% end %>
+    <% unless content_for?(:hide_admin_flash) %>
+      <div class="admin-flash">
+        <% if notice.present? %>
+          <p class="bip-banner bip-banner--success" role="status"><%= notice %></p>
+        <% end %>
 
-    <% if alert.present? %>
-      <p role="alert"><%= alert %></p>
+        <% if alert.present? %>
+          <p class="bip-banner bip-banner--error flash-alert" role="alert"><%= alert %></p>
+        <% end %>
+      </div>
     <% end %>
 
     <%= yield %>

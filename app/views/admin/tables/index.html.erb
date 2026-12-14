@@ -8,11 +8,7 @@
     </div>
   </header>
 
-  <%# notice est affiché par le layout admin (COM-9) ; alert est spécifique à cet écran. %>
-  <% if flash[:alert].present? %>
-    <p class="flash-alert" role="alert"><%= flash[:alert] %></p>
-  <% end %>
-
+  <%# notice et alert sont affichés une seule fois par le layout admin (COM-9). %>
   <% if @tables.empty? %>
     <p class="empty-state">Aucune table pour le moment. Créez votre première table pour générer son QR code.</p>
   <% else %>

@@ -76,7 +76,8 @@
                 <span class="bip-switch-track" aria-hidden="true"></span>
                 <span class="bip-switch-state" data-menu-editor-target="state"><%= item.available ? "Disponible" : "Épuisé" %></span>
               </label>
-              <%= submit_tag "Mettre à jour", class: "bip-sr-only" %>
+              <%= submit_tag "Mettre à jour", class: "bip-btn bip-btn--secondary bip-btn--sm",
+                    data: { menu_editor_target: "fallback" } %>
             <% end %>
 
             <nav class="admin-row-actions" aria-label="Actions sur <%= item.name %>">

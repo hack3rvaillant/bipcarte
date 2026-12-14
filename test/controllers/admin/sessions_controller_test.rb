@@ -47,7 +47,9 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "h1", "Connexion"
     assert_select "form[action='#{admin_login_path}']"
-    assert_select ".bip-banner--error[role='alert']", text: /Email ou mot de passe incorrect/
+    assert_select ".bip-banner--error[role='alert']", text: /Email ou mot de passe incorrect/, count: 1
+    assert_select "[role='alert']", count: 1
+    assert_equal 1, response.body.scan("Email ou mot de passe incorrect").size
     assert_match "Email ou mot de passe incorrect", response.body
 
     get "/admin"

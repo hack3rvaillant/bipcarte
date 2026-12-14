@@ -41,7 +41,7 @@
   <% end %>
 
   <% @categories.each do |category| %>
-    <section id="category-<%= category.id %>" class="menu-category">
+    <section id="category-<%= category.id %>">
       <div class="bip-menu">
         <h2 class="bip-cat-title"><%= category.name %></h2>
 
@@ -68,7 +68,7 @@
                     <% end %>
                   </span>
                   <% if item.label_names.any? %>
-                    <span class="bip-tags" aria-label="Labels">
+                    <span class="bip-tags" role="group" aria-label="Labels">
                       <% item.label_names.each do |label| %>
                         <span class="bip-tag <%= item_label_class(label) %>"><%= label %></span>
                       <% end %>
@@ -126,11 +126,11 @@
                       <label class="bip-opt" for="option-<%= option.id %>">
                         <% if group.single_choice? %>
                           <%= radio_button_tag "item[options][#{group.id}]", option.id, false,
-                                id: "option-#{option.id}", class: "option-input",
+                                id: "option-#{option.id}",
                                 data: { group_id: group.id, price_delta_cents: option.price_delta_cents } %>
                         <% else %>
                           <%= check_box_tag "item[options][#{group.id}][]", option.id, false,
-                                id: "option-#{option.id}", class: "option-input",
+                                id: "option-#{option.id}",
                                 data: { group_id: group.id, max: group.max_sel, price_delta_cents: option.price_delta_cents } %>
                         <% end %>
                         <span class="bip-opt-mark<%= " bip-opt-mark--square" unless group.single_choice? %>" aria-hidden="true">✓</span>

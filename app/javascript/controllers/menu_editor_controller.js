@@ -1,28 +1,47 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Interrupteur « Épuisé » (F28) sur /admin/menu : réutilise le PATCH existant toggle_available
-// sans rechargement de page. Sans JS, le bouton « Mettre à jour » (sr-only) soumet le formulaire.
+// sans rechargement de page. Sans JS, le bouton « Mettre à jour » soumet le formulaire ;
+// avec JS, il est masqué au connect() pour éviter un second PATCH qui annulerait le premier.
 export default class extends Controller {
-  static targets = ["checkbox", "state"]
+  static targets = ["checkbox", "state", "fallback"]
+
+  connect() {
+    if (this.hasFallbackTarget) this.fallbackTarget.hidden = true
+  }
 
   async toggle() {
+    // Garde en vol : un double-tap ne doit pas envoyer deux PATCH non idempotents.
+    if (this.busy) return
+    this.busy = true
+
     const checked = this.checkboxTarget.checked
     const row = this.element.closest(".admin-row")
+    // Construit le FormData avant de désactiver la case (les champs désactivés sont exclus).
+    const body = new FormData(this.element)
 
     this.reflect(checked, row)
+    this.checkboxTarget.disabled = true
 
     try {
       const response = await fetch(this.element.action, {
         method: "POST",
-        body: new FormData(this.element),
+        body,
         headers: { "X-Requested-With": "XMLHttpRequest" }
       })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      // Session expirée : le serveur redirige vers /admin/login et fetch suit la redirection
+      // (réponse 200 HTML) — ne jamais afficher « Enregistré ✓ » dans ce cas.
+      if (!response.ok || new URL(response.url).pathname === "/admin/login") {
+        throw new Error(`HTTP ${response.status}`)
+      }
       this.showToast("Enregistré ✓")
     } catch (_error) {
       this.checkboxTarget.checked = !checked
       this.reflect(!checked, row)
       this.showToast("Enregistrement impossible. Réessayez.")
+    } finally {
+      this.checkboxTarget.disabled = false
+      this.busy = false
     }
   }
 

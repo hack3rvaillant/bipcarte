@@ -12,6 +12,7 @@
   gap: 12px;
   width: 100%;
   min-height: 56px;
+  margin-top: auto;
   padding: 12px 16px;
   border: 0;
   background: var(--bip-color-ink);
@@ -76,4 +77,5 @@
 }
 .bip-total-row .bip-price { font-size: var(--bip-text-xl); }
 
+.bip-cartdrawer { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .bip-mention { margin: 4px 0 0; font-size: var(--bip-text-sm); color: var(--bip-color-ink-soft); }

@@ -1,6 +1,4 @@
 <% content_for :title, "Suivi de commande — Bipcarte" %>
-<% numero = @order_id.to_s %>
-<% numero = numero.rjust(3, "0") if numero.match?(/\A\d+\z/) %>
 <main class="bip-app bip-screen" data-slug="<%= @slug %>" data-order-id="<%= @order_id %>">
   <div class="bip-ready-banner" role="alert" aria-live="assertive" hidden>
     <span class="bip-pulse" aria-hidden="true"></span>
@@ -11,7 +9,7 @@
   <header class="bip-tracking-head">
     <h1 class="bip-sr-only">Suivi de commande</h1>
     <p class="bip-tracking-eyebrow">Commande</p>
-    <p class="bip-order-number" aria-live="polite"><%= "##{numero}" %></p>
+    <p class="bip-order-number" aria-live="polite"><%= @order ? @order.ticket_label : "—" %></p>
     <p class="bip-tracking-meta">
       <span class="bip-status-pill bip-status-pill--received">Reçue</span>
     </p>

@@ -146,7 +146,7 @@ dialog.bip-sheet::backdrop {
   font-variant-numeric: tabular-nums;
 }
 
-.bip-optgroup--invalid .bip-opt { border-color: var(--bip-color-danger-soft); }
+.bip-optgroup--invalid .bip-opt { border-color: var(--bip-color-danger); }
 
 .bip-sheet-actions { display: flex; gap: 10px; margin-top: 8px; }
 .bip-sheet-actions .bip-btn--primary { flex: 1 1 auto; }

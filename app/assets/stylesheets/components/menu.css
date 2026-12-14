@@ -137,16 +137,6 @@
   padding: 0 var(--bip-space-3) var(--bip-space-3);
 }
 
-.bip-hero-photo {
-  height: 190px;
-  background: linear-gradient(135deg, #f3e2d5, #e6c7ae);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #8a6a51;
-  font-size: 64px;
-}
-
 /* Encadré allergènes (F15) : ambre, lisible AA. */
 .bip-allergens {
   margin: 8px 0 0;

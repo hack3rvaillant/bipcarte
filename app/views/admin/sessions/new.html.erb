@@ -1,4 +1,5 @@
 <% content_for :title, "Connexion — Bipcarte" %>
+<% content_for :hide_admin_flash, "true" %>
 <main class="login-wrap">
   <%= form_with url: admin_login_path, method: :post, class: "login-card" do |form| %>
     <span class="bip-appbar-logo" aria-hidden="true">b</span>

@@ -1,6 +1,6 @@
 module ApplicationHelper
-  # Pastille de label côté carte client : les labels « verts » partagent la classe succès,
-  # les autres gardent la pastille neutre.
+  # Pastille de label côté carte client : les labels « verts » (Vegan, Végétarien, Sans gluten)
+  # portent la variante succès .bip-tag--vegan ; les autres restent sur la pastille neutre .bip-tag.
   VEGAN_LABELS = [ "Vegan", "Végétarien", "Sans gluten" ].freeze
 
   def item_label_class(label)
