@@ -1,0 +1,126 @@
+<% content_for :title, "Prise de commande — Bipcarte" %>
+<main class="staff-screen">
+  <header class="staff-header">
+    <h1>Prise de commande</h1>
+    <p class="menu-restaurant-name"><%= @restaurant.name %></p>
+    <nav class="staff-nav" aria-label="Navigation personnel">
+      <%= link_to "Écran cuisine", kitchen_path, class: "staff-link" %>
+    </nav>
+  </header>
+
+  <% if @error.present? || flash[:alert].present? %>
+    <p class="staff-alert" role="alert"><%= @error.presence || flash[:alert] %></p>
+  <% end %>
+
+  <section class="staff-cart" id="staff-cart" aria-label="Récapitulatif">
+    <h2>Récapitulatif</h2>
+
+    <% if @cart.empty? %>
+      <p class="staff-cart-empty">Panier vide.</p>
+    <% else %>
+      <ul class="staff-cart-lines">
+        <% @cart.lines.each do |line| %>
+          <li class="staff-cart-line" id="staff-cart-line-<%= line.index %>">
+            <div class="staff-cart-line-main">
+              <p class="staff-cart-line-name"><%= line.cart_line.quantity %> × <%= line.cart_line.menu_item.name %></p>
+              <% if line.cart_line.selected_options.any? %>
+                <p class="staff-cart-line-options">
+                  <%= line.cart_line.selected_options.map { |option| "#{option.name} (#{option.price_delta_label})" }.join(", ") %>
+                </p>
+              <% end %>
+              <% if line.cart_line.note.present? %>
+                <p class="staff-cart-line-note">Note : <%= line.cart_line.note %></p>
+              <% end %>
+              <p class="staff-cart-line-total"><%= line.total_label %></p>
+            </div>
+
+            <div class="staff-cart-line-actions">
+              <%= button_to "-", decrement_staff_cart_item_path(line.index), method: :patch,
+                    class: "staff-qty-button", aria: { label: "Diminuer la quantité" } %>
+              <span class="staff-qty-value"><%= line.cart_line.quantity %></span>
+              <%= button_to "+", increment_staff_cart_item_path(line.index), method: :patch,
+                    class: "staff-qty-button", aria: { label: "Augmenter la quantité" } %>
+              <%= button_to "Retirer", staff_cart_item_path(line.index), method: :delete,
+                    class: "staff-remove-button" %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+
+      <p class="staff-cart-total">Total TTC : <span class="staff-cart-total-value"><%= @cart.total_label %></span></p>
+    <% end %>
+
+    <%= form_with url: staff_orders_path, method: :post, class: "staff-checkout-form", local: true do %>
+      <%= hidden_field_tag :idempotency_key, @idempotency_key %>
+      <div class="staff-field">
+        <%= label_tag "staff_table_id", "Table" %>
+        <%= select_tag :table_id, options_from_collection_for_select(@tables, :id, :label),
+              include_blank: "Choisir une table", id: "staff_table_id", required: true %>
+      </div>
+      <button type="submit" class="button-primary staff-submit" <%= "disabled" if @cart.empty? %>>Envoyer la commande</button>
+    <% end %>
+  </section>
+
+  <section class="staff-menu" aria-label="Carte">
+    <h2>Carte</h2>
+
+    <% @categories.each do |category| %>
+      <section class="staff-category" id="staff-category-<%= category.id %>">
+        <h3><%= category.name %></h3>
+
+        <% (@menu_items_by_category[category.id] || []).each do |item| %>
+          <article id="staff-item-<%= item.id %>" class="staff-item">
+            <div class="staff-item-header">
+              <span class="item-name"><%= item.name %></span>
+              <span class="item-price"><%= item.price_label %></span>
+            </div>
+
+            <div class="staff-item-detail">
+              <% if item.description.present? %>
+                <p class="item-description"><%= item.description %></p>
+              <% end %>
+
+              <%= form_with url: staff_cart_items_path, method: :post, class: "staff-item-form", local: true do %>
+                <%= hidden_field_tag "line[menu_item_id]", item.id %>
+
+                <% item.option_groups.each do |group| %>
+                  <fieldset class="option-group">
+                    <legend class="option-group-name">
+                      <%= group.name %>
+                      <% if group.required %><span class="option-group-required"> (obligatoire)</span><% end %>
+                    </legend>
+                    <p class="option-group-meta"><%= group.constraint_label %></p>
+
+                    <% group.options.each do |option| %>
+                      <label class="option" for="staff-option-<%= option.id %>">
+                        <% if group.single_choice? %>
+                          <%= radio_button_tag "line[options][#{group.id}]", option.id, false, id: "staff-option-#{option.id}" %>
+                        <% else %>
+                          <%= check_box_tag "line[options][#{group.id}][]", option.id, false, id: "staff-option-#{option.id}" %>
+                        <% end %>
+                        <span class="option-name"><%= option.name %></span>
+                        <span class="option-delta"><%= option.price_delta_label %></span>
+                      </label>
+                    <% end %>
+                  </fieldset>
+                <% end %>
+
+                <div class="staff-field">
+                  <%= label_tag "staff-note-#{item.id}", "Note pour ce plat (facultatif)" %>
+                  <%= text_area_tag "line[note]", "", id: "staff-note-#{item.id}", maxlength: 140, rows: 2 %>
+                </div>
+
+                <div class="staff-field">
+                  <%= label_tag "staff-qty-#{item.id}", "Quantité" %>
+                  <%= number_field_tag "line[qty]", 1, id: "staff-qty-#{item.id}", min: 1, max: 99 %>
+                </div>
+
+                <button type="submit" class="button-primary">Ajouter au panier</button>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </section>
+    <% end %>
+  </section>
+</main>
