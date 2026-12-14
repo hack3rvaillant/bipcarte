@@ -47,6 +47,10 @@ Aucun candidat ne collisionne avec sunday, OKO, ChoiceQR, Malou, MenuDoro, Menut
 **« Commandez, on vous appelle. »**
 Court, rassure (pas d'app, pas de borne), annonce le bip. Variante par nom si le board préfère : « Zéro file, on vous appelle. » (pour Zerofile/Sansfile).
 
+## Décision du board — 2026-12-14
+
+**Nom retenu : Bipcarte** (rang 1). Note du board : vérification INPI et achat des domaines `bipcarte.fr` / `bipcarte.com` à faire par l'humain. Nom reporté dans `MVP_SPEC.md` et `decisions.json` : slug `/r/bipcarte`, mot d'ordre « Commandez, on vous appelle. ».
+
 ## Décisions attendues du board
 
 1. Choisir un nom dans la shortlist (ou demander une nouvelle itération).

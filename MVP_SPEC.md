@@ -1,7 +1,11 @@
-# Spec MVP — Commande à table par QR code pour fast-foods indépendants
+# Spec MVP — Bipcarte
 
-- **Version** : 1.0 — 14 décembre 2026
-- **Statut** : périmètre validé (19 features CŒUR). Prêt à découper en tâches Paperclip.
+**Bipcarte** — commande à table par QR code pour fast-foods indépendants (sans borne).
+
+- **Version** : 1.1 — 14 décembre 2026
+- **Statut** : nom retenu par le board (Bipcarte, rang 1 de la shortlist T-01) ; périmètre validé (19 features CŒUR). Prêt à découper en tâches Paperclip.
+- **Identité** : nom produit **Bipcarte** · domaine cible `bipcarte.fr` (+ `bipcarte.com`) · slug `/r/bipcarte` · package npm `bipcarte` · mot d'ordre écran de confirmation « Commandez, on vous appelle. »
+- **Reste humain (T-01)** : vérification INPI classes 9/42/43 et achat des domaines `bipcarte.fr` / `bipcarte.com`.
 - **Décisions sources** : `decisions.json` (même dossier) — F26 en attente de décision, hors spec.
 - **Concurrents de référence** : ChoiceQR, sunday, OKO, MenuDoro, Menuthere, UpMenu, Zenchef (relevé pages publiques, déc. 2026).
 
@@ -68,7 +72,7 @@ MVP mono-établissement : un restaurant = un compte admin (email + mot de passe)
 ### 5.1 Client (assis à la table)
 1. Scan du QR → carte chargée, entête « Table 7 » + nom du resto.
 2. Parcours des catégories, ajout au panier (options via bottom sheet, note par plat).
-3. Panier → « Commander » → **écran de confirmation : numéro de commande en très grand** (ex. `#042`), puis écran de suivi où le numéro reste affiché en en-tête, statut `Reçue`, mention « à régler au comptoir ». Le client peut revenir voir son numéro à tout moment en rouvrant la page ou en re-scannant le QR de sa table.
+3. Panier → « Commander » → **écran de confirmation : « Commandez, on vous appelle. » + numéro de commande en très grand** (ex. `#042`), puis écran de suivi où le numéro reste affiché en en-tête, statut `Reçue`, mention « à régler au comptoir ». Le client peut revenir voir son numéro à tout moment en rouvrant la page ou en re-scannant le QR de sa table.
 4. La page passe en `En préparation` puis `Prête` ; à `Prête` : bannière + son + vibration.
 5. Optionnel : « Ajouter » → nouvelle sélection → Tour 2 sur le même ticket.
 
@@ -187,7 +191,7 @@ Un MVP est livré quand, sur un vrai restaurant (ou jeu de données réaliste) :
 ## 12. Questions ouvertes (à trancher avant M4)
 
 1. **F26** — prise de commande par le staff sur téléphone : à décider (utile pour les clients qui ne veulent pas scanner).
-2. **Nom du produit et domaine** (le slug `/r/{slug}` en dépend).
+2. **Nom du produit et domaine** — TRANCHÉ le 2026-12-14 : **Bipcarte** (slug `/r/bipcarte`, domaines `bipcarte.fr` / `bipcarte.com`). Restent humains : vérification INPI (classes 9, 42, 43) et achat du domaine.
 3. **Hébergement** : VPS (~5 €/mois) vs Vercel + Neon (offre gratuite).
 4. **Photos de carte** : le restaurateur fournit-il ses photos, ou on prévoit une séance photo / banque d'images ?
 5. **Alerte prête** : suffisant avec la page ouverte + écran d'appel, ou faut-il un SMS (coût par envoi, donc hors MVP) ?
