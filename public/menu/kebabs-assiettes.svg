@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Kebabs &amp; Assiettes">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#231a12"/>
+      <stop offset="1" stop-color="#4a2f1b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="505" cy="120" r="92" fill="#f2b441" opacity="0.18"/>
+  <circle cx="120" cy="310" r="120" fill="#e05a2b" opacity="0.14"/>
+  <g transform="translate(292 86)">
+    <ellipse cx="28" cy="76" rx="62" ry="26" fill="#f6e7cf"/>
+    <path d="M-28 76 Q-20 18 28 -6 Q70 20 84 76 Z" fill="#d98c3f"/>
+    <path d="M-10 66 Q2 30 30 12 Q52 34 62 66 Z" fill="#7a4a24"/>
+    <circle cx="16" cy="52" r="8" fill="#c93b2b"/>
+    <circle cx="38" cy="56" r="7" fill="#6aa84f"/>
+    <circle cx="28" cy="40" r="6" fill="#f6e7cf"/>
+  </g>
+  <text x="40" y="352" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff6e8">Kebabs &amp; Assiettes</text>
+  <text x="42" y="380" font-family="Helvetica, Arial, sans-serif" font-size="16" letter-spacing="3" fill="#f2b441">BIPCARTE · PLACEHOLDER</text>
+</svg>

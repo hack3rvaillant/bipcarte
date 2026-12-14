@@ -1,6 +1,16 @@
 require "test_helper"
 
 class StagingProtectionTest < ActionDispatch::IntegrationTest
+  DEMO_PARAMS = {
+    demo_request: {
+      restaurant_name: "Kebab du Coin",
+      city: "Saint-Médard-en-Jalles",
+      contact: "06 12 34 56 78",
+      message: "",
+      consent: "1"
+    }
+  }.freeze
+
   test "admin is not anonymously reachable when staging protection is enabled" do
     with_staging_env do
       get "/admin"
@@ -9,10 +19,42 @@ class StagingProtectionTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "root requires basic auth when staging protection is enabled" do
+  test "root is public on staging and still noindex" do
     with_staging_env do
       get "/"
-      assert_response :unauthorized
+      assert_response :success
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+    end
+  end
+
+  test "legal pages are public on staging and still noindex" do
+    with_staging_env do
+      get "/mentions-legales"
+      assert_response :success
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+
+      get "/cgu"
+      assert_response :success
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+    end
+  end
+
+  test "demo form submission is public on staging" do
+    with_staging_env do
+      assert_difference -> { DemoRequest.count }, 1 do
+        post "/demo_requests", params: DEMO_PARAMS
+      end
+      assert_response :see_other
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+    end
+  end
+
+  test "protected areas still require basic auth on staging" do
+    with_staging_env do
+      %w[/kitchen /display /r/x/t/y].each do |path|
+        get path
+        assert_response :unauthorized, "#{path} devrait rester protégé par Basic"
+      end
     end
   end
 

@@ -9,17 +9,51 @@ Rails.application.routes.draw do
   # Landing Bipcarte
   root "home#index"
 
+  # Pages légales publiques (COM-35) — servies par l'app Rails, sans JS ni tracker
+  get "mentions-legales", to: "legal#mentions_legales", as: :mentions_legales
+  get "cgv", to: "legal#cgv", as: :cgv
+  get "cgu", to: "legal#cgu", as: :cgu
+  get "politique-confidentialite", to: "legal#politique_confidentialite", as: :politique_confidentialite
+  get "cookies", to: "legal#cookies", as: :cookies
+
+  # Formulaire de demande de démo (POST uniquement)
+  resources :demo_requests, only: :create
+
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 
   # Style guide vivant du design system (dev/staging ; protégé en production)
   get "styleguide", to: "styleguide#index", as: :styleguide
 
+  # Disponibilité des plats pour le retrait à chaud (F28) — polling client ≤ 5 s
+  get "r/:slug/t/:token/menu_availability", to: "customer/menus#menu_availability", as: :customer_menu_availability
+
+  # Envoi d'une commande depuis le panier local (F06, COM-22)
+  post "r/:slug/t/:token/orders", to: "customer/orders#create", as: :customer_table_orders
+
+  # Écran de confirmation plein écran (numéro en très grand), puis suivi (F06/F10)
+  get "r/:slug/o/:order_id/confirmation", to: "customer/orders#confirmation", as: :customer_order_confirmation
+
   # Suivi de commande client : /r/:slug/o/:order_id
   get "r/:slug/o/:order_id", to: "customer/orders#show", as: :customer_order
 
   # Écran cuisine (KDS)
   get "kitchen", to: "kitchen#index", as: :kitchen
+
+  # KDS : transitions de statut (F27) et tickets imprimables par poste (F23)
+  namespace :kitchen do
+    patch "orders/:id/transition", to: "order_transitions#update", as: :order_transition
+    get "tickets/:order_round_id", to: "tickets#show", as: :ticket
+  end
+
+  # Prise de commande par le personnel (F26) : protégée par la session gérant (/admin/login)
+  get "staff", to: "staff/orders#new", as: :staff
+  post "staff/orders", to: "staff/orders#create", as: :staff_orders
+  get "staff/orders/:id/confirmation", to: "staff/orders#confirmation", as: :staff_order_confirmation
+  post "staff/cart_items", to: "staff/cart_items#create", as: :staff_cart_items
+  patch "staff/cart_items/:id/increment", to: "staff/cart_items#increment", as: :increment_staff_cart_item
+  patch "staff/cart_items/:id/decrement", to: "staff/cart_items#decrement", as: :decrement_staff_cart_item
+  delete "staff/cart_items/:id", to: "staff/cart_items#destroy", as: :staff_cart_item
 
   # Écran d'appel des commandes prêtes
   get "display", to: "display#index", as: :display

@@ -1,0 +1,7 @@
+<% if orders.any? %>
+  <ul class="display-ready-list">
+    <% orders.each do |order| %>
+      <li class="display-ready-order"><%= order.ticket_label %></li>
+    <% end %>
+  </ul>
+<% end %>

@@ -24,6 +24,16 @@ jobs:
       - name: Scan for known security vulnerabilities in gems used
         run: bin/bundler-audit
 
+  docs:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Check decisions.json schema
+        run: python3 check_decisions_schema.py
+
   scan_js:
     runs-on: ubuntu-24.04
 
@@ -70,7 +80,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres
+        image: postgres:16
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -86,7 +96,8 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev
+        # postgresql-client-16 : aligné sur le service postgres:16 (pg_dump)
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev postgresql-client-16
 
       - name: Checkout code
         uses: actions/checkout@v7
@@ -121,7 +132,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres
+        image: postgres:16
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -137,7 +148,8 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev
+        # postgresql-client-16 : aligné sur le service postgres:16 (pg_dump)
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev postgresql-client-16
 
       - name: Checkout code
         uses: actions/checkout@v7

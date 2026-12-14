@@ -1,0 +1,33 @@
+<% content_for :title, "Commande #{@order.ticket_label} — Bipcarte" %>
+<main class="order-confirmation staff-confirmation" data-order-id="<%= @order.id %>"
+      data-ticket-label="<%= @order.ticket_label %>">
+  <p class="confirmation-kicker">Commande envoyée en cuisine</p>
+  <p class="confirmation-ticket-number staff-confirmation-ticket-number" aria-label="Numéro de commande"><%= @order.ticket_label %></p>
+  <p class="staff-confirmation-table"><%= @order.table.label %></p>
+  <p class="confirmation-payment-note">Paiement : à régler au comptoir</p>
+  <p class="staff-announce">Annoncez le numéro au client.</p>
+
+  <section class="staff-confirmation-recap" aria-label="Récapitulatif de la commande">
+    <h2>Récapitulatif</h2>
+    <ul>
+      <% @rounds.each do |round| %>
+        <% round.order_items.each do |item| %>
+          <li>
+            <%= item.qty %> × <%= item.name_snapshot %>
+            <% if item.options_snapshot.any? %>
+              — <%= item.options_snapshot.map { |option| option["name"] }.join(", ") %>
+            <% end %>
+            <% if item.note.present? %>
+              — Note : <%= item.note %>
+            <% end %>
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+  </section>
+
+  <nav class="staff-confirmation-actions" aria-label="Actions">
+    <%= link_to "Nouvelle commande", staff_path, class: "button-primary" %>
+    <%= link_to "Écran cuisine", kitchen_path, class: "button-secondary" %>
+  </nav>
+</main>

@@ -1,0 +1,41 @@
+<% content_for :title, "Politique de cookies — Bipcarte" %>
+<main class="legal-page">
+  <header class="legal-header">
+    <p class="legal-brand"><%= link_to "Bipcarte", root_path %></p>
+    <h1>Politique de cookies</h1>
+    <p class="legal-updated">Dernière mise à jour : 14 décembre 2026 — document en cours de finalisation.</p>
+  </header>
+
+  <h2>1. Principe</h2>
+  <p>Le site et le service Bipcarte n'utilisent <strong>aucun cookie publicitaire, aucun cookie de mesure d'audience et aucun traceur tiers</strong> au stade du MVP (pas de Google Analytics, pas de pixel, pas de réseaux sociaux, pas de régie publicitaire).</p>
+  <p>Seuls sont utilisés des cookies et stockages <strong>strictement nécessaires</strong> au fonctionnement du service. Conformément à l'article 82 de la loi n° 78-17 du 6 janvier 1978 (loi Informatique et Libertés) et aux lignes directrices de la CNIL, ces cookies ne requièrent pas le consentement de l'utilisateur. <strong>Aucun bandeau de consentement n'est donc affiché.</strong> Cette position sera réévaluée si un traceur non strictement nécessaire était ajouté, ce qui nécessiterait une information et un consentement préalables.</p>
+
+  <h2>2. Cookies et stockages strictement nécessaires</h2>
+  <ul>
+    <li><strong>Cookie de session Rails</strong> (émis par Bipcarte) : maintien de la session authentifiée de l'espace gérant (<code>/admin</code>) et du personnel (<code>/kitchen</code> et <code>/staff</code>), et stockage du jeton de protection CSRF des formulaires. Durée : la session. Consentement non requis (strictement nécessaire).</li>
+    <li><strong>Jeton CSRF</strong> : protection des formulaires et requêtes contre les falsifications de requête intersites. Durée : la session. Consentement non requis.</li>
+    <li><strong>Stockage local du panier</strong> (<code>localStorage</code>) : conserver le panier du client du restaurant lors d'un rechargement de page. Effacé à la fin de la commande ou manuellement par l'utilisateur. Consentement non requis (nécessaire au service demandé).</li>
+    <li><strong>Stockage de suivi</strong> (<code>sessionStorage</code>) : retrouver l'identifiant de la commande en cours sur la page de suivi. Durée : l'onglet ou la session. Consentement non requis.</li>
+  </ul>
+  <p>Le contenu du panier et le numéro de commande ne contiennent aucune donnée personnelle (pas de nom, pas de téléphone, pas de carte bancaire). Les cookies de session sont configurés en <code>HttpOnly</code> et <code>SameSite</code> afin de limiter les risques d'accès par script ou de fuite intersite. Aucun cookie n'est déposé pour les visiteurs de la page publique de présentation.</p>
+
+  <h2>3. Ce qui n'est pas utilisé</h2>
+  <ul>
+    <li>Aucun cookie analytique ou de mesure d'audience.</li>
+    <li>Aucun cookie publicitaire ou de reciblage.</li>
+    <li>Aucun bouton de réseau social ni iframe tierce.</li>
+    <li>Aucun consentement aux cookies à recueillir au stade du MVP.</li>
+  </ul>
+
+  <h2>4. Gérer ou supprimer les cookies</h2>
+  <p>Vous pouvez à tout moment configurer votre navigateur pour bloquer ou supprimer les cookies et vider les stockages locaux (paramètres du navigateur : Confidentialité et sécurité). Le blocage des cookies strictement nécessaires peut empêcher la connexion à l'espace gérant, l'accès au panier ou le suivi de commande.</p>
+
+  <h2>5. Évolutions</h2>
+  <p>Si Bipcarte ajoute ultérieurement un outil de mesure d'audience ou un service tiers, la présente politique sera mise à jour et un dispositif de recueil du consentement conforme aux lignes directrices de la CNIL sera mis en place avant tout dépôt de traceur non strictement nécessaire.</p>
+
+  <h2>6. Contact</h2>
+  <p>Pour toute question relative aux cookies : les coordonnées de contact seront publiées dans les <%= link_to "mentions légales", mentions_legales_path %> avant l'ouverture du service.</p>
+
+</main>
+
+<%= render "shared/legal_footer" %>

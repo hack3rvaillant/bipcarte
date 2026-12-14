@@ -58,7 +58,19 @@ module Admin
     end
 
     def toggle_available
-      @menu_item.update!(available: !@menu_item.available)
+      if params.key?(:available)
+        disponible = requested_availability
+        # Valeur invalide : on ne touche pas à l'état du plat (pas de re-bascule surprise).
+        if disponible.nil?
+          redirect_to admin_menu_path, alert: "Valeur de disponibilité invalide."
+          return
+        end
+        # Bascule explicite idempotente (F28) : un double clic sur « Marquer épuisé »
+        # laisse le plat épuisé, sans re-bascule incohérente.
+        @menu_item.update!(available: disponible)
+      else
+        @menu_item.update!(available: !@menu_item.available)
+      end
       redirect_to admin_menu_path,
                   notice: @menu_item.available ? "Plat remis en vente." : "Plat marqué épuisé."
     end
@@ -76,6 +88,15 @@ module Admin
     private
       def set_menu_item
         @menu_item = current_restaurant.menu_items.find(params[:id])
+      end
+
+      # État cible fourni par l'admin : allowlist stricte (`true|false|1|0`).
+      # nil = valeur absente ou invalide (l'appelant distingue les deux via params.key?).
+      def requested_availability
+        case params[:available]
+        when "true", "1" then true
+        when "false", "0" then false
+        end
       end
 
       def menu_item_params

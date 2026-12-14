@@ -543,3 +543,842 @@ textarea:focus-visible {
     border-radius: 16px;
   }
 }
+
+/* --- Écran cuisine / KDS (F22, F27) --- */
+.kitchen {
+  min-height: 100vh;
+  padding: 12px 16px 32px;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.kitchen-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #334155;
+}
+
+.kitchen-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.kitchen-restaurant {
+  margin: 0;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.kitchen-notice {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border: 1px solid #16a34a;
+  border-radius: 8px;
+  background: #052e16;
+  color: #bbf7d0;
+}
+
+.kitchen-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.kitchen-column {
+  padding: 12px;
+  border-radius: 12px;
+  background: #1e293b;
+}
+
+.kitchen-column-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.kitchen-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #334155;
+  font-size: 1rem;
+}
+
+.kitchen-empty {
+  margin: 0;
+  color: #94a3b8;
+}
+
+.kitchen-card {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.kitchen-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.kitchen-ticket-number {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.kitchen-table {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #111827;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.kitchen-round {
+  margin-top: 10px;
+}
+
+.kitchen-round-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #b91c1c;
+}
+
+.kitchen-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kitchen-line {
+  padding: 8px 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.kitchen-line-main {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.kitchen-qty {
+  font-weight: 800;
+}
+
+.station-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.kitchen-options,
+.ticket-options {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 0.95rem;
+}
+
+.option-delta {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.kitchen-note {
+  margin: 6px 0 0;
+  padding: 4px 8px;
+  border-left: 4px solid #d97706;
+  background: #fef3c7;
+  font-weight: 600;
+}
+
+.kitchen-allergens,
+.ticket-allergens {
+  margin: 6px 0 0;
+}
+
+.allergens-title {
+  font-weight: 700;
+}
+
+.allergen-badge {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.kitchen-ticket-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.ticket-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.kitchen-card-actions {
+  margin-top: 10px;
+}
+
+.kitchen-action {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kitchen-action-preparing {
+  background: #b45309;
+}
+
+.kitchen-action-ready {
+  background: #15803d;
+}
+
+.kitchen-action-served {
+  background: #475569;
+}
+
+/* --- Ticket imprimable 80 mm par poste (F23) --- */
+.ticket-body {
+  background: #f1f5f9;
+}
+
+.ticket-sheet {
+  width: 80mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4mm 3mm;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 11pt;
+  line-height: 1.35;
+}
+
+.print-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8mm;
+  font-family: system-ui, sans-serif;
+}
+
+.print-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #111827;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ticket-header {
+  padding-bottom: 3mm;
+  border-bottom: 1px dashed #000000;
+  text-align: center;
+}
+
+.ticket-header p {
+  margin: 0 0 1mm;
+}
+
+.ticket-restaurant {
+  font-size: 12pt;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ticket-number {
+  font-size: 26pt;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.ticket-table {
+  font-size: 14pt;
+  font-weight: 700;
+}
+
+.ticket-round,
+.ticket-station {
+  font-weight: 700;
+}
+
+.ticket-lines {
+  margin: 3mm 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket-line {
+  padding: 2mm 0;
+  border-bottom: 1px dashed #000000;
+}
+
+.ticket-line-name {
+  margin: 0;
+  font-size: 13pt;
+  font-weight: 800;
+}
+
+.ticket-note {
+  margin: 1mm 0 0;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.ticket-allergens .allergen-badge {
+  background: #000000;
+  color: #ffffff;
+  font-family: system-ui, sans-serif;
+}
+
+.ticket-payment {
+  margin: 4mm 0 0;
+  padding-top: 2mm;
+  border-top: 1px solid #000000;
+  text-align: center;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .ticket-body {
+    background: #ffffff;
+  }
+
+  .ticket-sheet {
+    width: 80mm;
+    padding: 2mm 3mm;
+  }
+}
+/* --- Envoi de commande (F06) : bouton Commander, erreur, confirmation plein écran --- */
+
+.cart-error {
+  min-height: 1.25rem;
+  margin: 0;
+  padding: 0 16px;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.cart-actions {
+  padding: 0 16px 18px;
+}
+
+.cart-submit {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.125rem;
+}
+
+.cart-submit:disabled {
+  background: var(--bipcarte-border);
+  color: var(--bipcarte-muted);
+  cursor: not-allowed;
+}
+
+/* Écran de confirmation plein écran : numéro lisible à bout de bras (mobile-first 360 px). */
+.order-confirmation {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--bipcarte-bg);
+}
+
+.confirmation-kicker {
+  margin: 0;
+  color: var(--bipcarte-muted);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.confirmation-ticket-number {
+  margin: 0;
+  font-size: clamp(5rem, 32vw, 11rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--bipcarte-accent);
+}
+
+.confirmation-tagline {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.confirmation-payment-note,
+.order-payment-note {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--bipcarte-muted);
+}
+
+.confirmation-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--bipcarte-ink);
+  color: #ffffff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Suivi de commande (T-08 minimal : numéro en en-tête, statut Reçue, paiement comptoir). */
+.order-tracking {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.order-tracking-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.order-ticket-label {
+  margin: 0;
+  font-size: clamp(4rem, 28vw, 8rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--bipcarte-accent);
+}
+
+.order-tracking h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.order-status {
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--bipcarte-ink);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+/* --- Pages légales publiques (COM-35) : mobile-first, lecture confortable --- */
+.legal-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+}
+
+/* F28 — rupture instantanée : annonce client des plats épuisés retirés à chaud. */
+.menu-rupture-notice {
+  margin: 12px 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff4e5;
+  border: 1px solid #e0a458;
+  color: #5a3a12;
+  font-weight: 700;
+}
+
+.menu-rupture-notice[hidden] {
+  display: none;
+}
+
+/* --- Prise de commande par le personnel (/staff, F26) : mobile-first 360 px, cibles >= 44 px --- */
+
+.staff-screen {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 12px 48px;
+}
+
+.legal-header,
+.staff-header {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--bipcarte-border);
+}
+
+.legal-brand {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.legal-brand a {
+  color: var(--bipcarte-ink);
+  text-decoration: none;
+}
+
+.legal-page h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.legal-updated {
+  margin: 0;
+  color: var(--bipcarte-muted);
+  font-size: 0.875rem;
+}
+
+.legal-page h2 {
+  margin: 24px 0 8px;
+  font-size: 1.125rem;
+}
+
+.legal-page h3 {
+  margin: 16px 0 6px;
+  font-size: 1rem;
+}
+
+.legal-page p,
+.legal-page li {
+  overflow-wrap: anywhere;
+}
+
+.legal-page ul {
+  padding-left: 20px;
+}
+
+.legal-page a {
+  color: var(--bipcarte-accent);
+}
+
+.legal-identity {
+  margin: 8px 0;
+}
+
+.legal-identity dt {
+  font-weight: 600;
+}
+
+.legal-identity dd {
+  margin: 0 0 8px;
+  color: var(--bipcarte-muted);
+}
+
+.legal-footer {
+  max-width: 720px;
+  margin: 32px auto 0;
+  padding: 16px;
+  border-top: 1px solid var(--bipcarte-border);
+  color: var(--bipcarte-muted);
+  font-size: 0.875rem;
+}
+
+.legal-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-footer a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--bipcarte-muted);
+}
+
+.legal-footer p {
+  margin: 0;
+}
+
+.staff-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.staff-nav {
+  margin-top: 8px;
+}
+
+.staff-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--bipcarte-accent);
+  font-weight: 700;
+}
+
+.staff-alert {
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 2px solid #991b1b;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-weight: 700;
+}
+
+.staff-cart,
+.staff-menu {
+  margin-top: 16px;
+}
+
+.staff-cart h2,
+.staff-menu h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.staff-cart-empty {
+  margin: 0;
+  color: var(--bipcarte-muted);
+}
+
+.staff-cart-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-cart-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bipcarte-border);
+}
+
+.staff-cart-line-main p {
+  margin: 0;
+}
+
+.staff-cart-line-name {
+  font-weight: 700;
+}
+
+.staff-cart-line-options,
+.staff-cart-line-note {
+  color: var(--bipcarte-muted);
+  font-size: 0.95rem;
+}
+
+.staff-cart-line-total {
+  font-weight: 700;
+}
+
+.staff-cart-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.staff-qty-button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--bipcarte-border);
+  border-radius: 10px;
+  background: var(--bipcarte-bg);
+  color: var(--bipcarte-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.staff-remove-button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #991b1b;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.staff-cart-total {
+  margin: 12px 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.staff-field {
+  margin-bottom: 10px;
+}
+
+.staff-field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.staff-field select,
+.staff-field input,
+.staff-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--bipcarte-border);
+  border-radius: 10px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.staff-submit {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.125rem;
+}
+
+.staff-category h3 {
+  margin: 16px 0 8px;
+  font-size: 1.125rem;
+}
+
+.staff-item {
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--bipcarte-border);
+}
+
+.staff-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.staff-item-header .item-price {
+  color: var(--bipcarte-muted);
+  white-space: nowrap;
+}
+
+.staff-item-detail {
+  padding: 0 0 14px;
+}
+
+.staff-item-detail .option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.staff-item-form button[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+}
+
+.staff-confirmation {
+  overflow-y: auto;
+}
+
+.staff-confirmation .confirmation-ticket-number {
+  font-size: clamp(4rem, 24vw, 9rem);
+}
+
+.staff-confirmation-table {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.staff-announce {
+  margin: 0;
+  font-weight: 700;
+}
+
+.staff-confirmation-recap {
+  width: 100%;
+  max-width: 360px;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.staff-confirmation-recap h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.staff-confirmation-recap ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.staff-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.staff-confirmation-actions a {
+  min-height: 48px;
+}

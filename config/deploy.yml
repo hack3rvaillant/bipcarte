@@ -13,6 +13,15 @@ proxy:
   ssl: true
   host: bipcarte.fr
 
+# Rétention des logs applicatifs (RGPD, COM-41) : Rails journalise sur STDOUT en prod,
+# capté par le driver Docker json-file. Borné à 14 fichiers × 20 Mo (≈ 14 jours à volume
+# courant, ≤ 280 Mo) — voir docs/ops/retention_rgpd.md et config/ops/logrotate-bipcarte.
+logging:
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "14"
+
 # Registre local sur le VPS (conteneur `bipcarte-registry`, registry:2 sur 127.0.0.1:5001,
 # restart unless-stopped). Le builder distant (buildkit, network=host) et `docker pull`
 # sur le VPS atteignent directement loopback : ni tunnel SSH ni compte registry externe.
@@ -30,7 +39,20 @@ env:
     - SECRET_KEY_BASE
     - POSTGRES_PASSWORD
     - ADMIN_PASSWORD
+    # Canal d'alerte ops (AlertNotifier, docs/ops/uptime.md). Ces clés sont
+    # injectées dans le conteneur web ; dans .kamal/secrets, les définir avec
+    # une valeur par défaut vide (${VAR:-}) tant que le board n'a pas fourni
+    # les valeurs, sinon kamal deploy échoue sur clé manquante.
+    - OPS_ALERT_WEBHOOK_URL
+    - OPS_ALERT_EMAIL
+    - OPS_ALERT_FROM
+    - SMTP_ADDRESS
+    - SMTP_PORT
+    - SMTP_USERNAME
+    - SMTP_PASSWORD
   clear:
+    # SEED_DEMO_ORDERS n'est jamais positionné en production : aucune commande
+    # de démo n'est créée (garde DemoOrdersSeeder.enabled?).
     DB_HOST: bipcarte-db
     DB_PORT: "5432"
     DB_NAME: bipcarte_production
@@ -38,6 +60,8 @@ env:
     SOLID_QUEUE_IN_PUMA: true
     RAILS_LOG_LEVEL: info
     RAILS_SERVE_STATIC_FILES: true
+    BACKUP_DIR: /rails/backups
+    BACKUP_ENV: production
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
@@ -47,6 +71,10 @@ aliases:
 
 volumes:
   - "bipcarte_storage:/rails/storage"
+  # Sauvegardes PostgreSQL de l'hôte (écrites par le cron bin/ops/pg_backup) :
+  # montées en lecture seule pour la surveillance de fraîcheur
+  # BackupFreshnessCheckJob (COM-40, docs/ops/backup_restore.md).
+  - "/srv/bipcarte-backups:/rails/backups:ro"
 
 asset_path: /rails/public/assets
 

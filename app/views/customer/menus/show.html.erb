@@ -1,12 +1,17 @@
 <% content_for :title, "Carte — Bipcarte" %>
-<main class="customer-menu" data-controller="cart"
+<main class="customer-menu" data-controller="cart menu-availability"
       data-cart-slug="<%= @restaurant.slug %>" data-cart-token="<%= @table.token %>"
-      data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>">
+      data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>"
+      data-menu-availability-url-value="<%= customer_menu_availability_path(@restaurant.slug, @table.token) %>"
+      data-menu-availability-interval-value="3000">
   <header class="menu-header">
     <h1>Carte</h1>
     <p class="menu-restaurant-name"><%= @restaurant.name %></p>
     <p class="table-badge"><%= @table.label_for_customer %></p>
   </header>
+
+  <%# F28 : annonce des plats retirés à chaud (épuisés) par le polling de disponibilité. %>
+  <p class="menu-rupture-notice" data-menu-availability-target="notice" role="status" hidden></p>
 
   <% if @active_orders.any? %>
     <section class="active-orders" aria-label="Commandes en cours">
@@ -34,7 +39,7 @@
       <h2><%= category.name %></h2>
 
       <% (@menu_items_by_category[category.id] || []).each do |item| %>
-        <article id="item-<%= item.id %>" class="menu-item">
+        <article id="item-<%= item.id %>" class="menu-item" data-menu-item-id="<%= item.id %>">
           <details>
             <summary class="item-summary">
               <% if item.photo_url.present? %>
@@ -160,8 +165,10 @@
     <p class="cart-empty" data-cart-target="empty">Votre panier est vide.</p>
     <ul class="cart-lines" data-cart-target="lines"></ul>
     <p class="cart-total">Total TTC : <span class="cart-total-value" data-cart-target="total">0,00 €</span></p>
-
-    <%# T-08 (F06) : emplacement réservé au bouton « Commander » et à l'envoi POST de la commande.
-        Hors périmètre COM-14 : aucun envoi, aucune route POST, aucun bouton actif ici. %>
+    <p class="cart-error" data-cart-error role="alert"></p>
+    <div class="cart-actions">
+      <button type="button" class="button-primary cart-submit" data-cart-target="submit"
+              data-action="cart#submitOrder" disabled>Commander</button>
+    </div>
   </dialog>
 </main>

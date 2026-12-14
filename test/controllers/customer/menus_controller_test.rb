@@ -91,8 +91,11 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
   test "affiche les numéros des commandes actives de la table avec un lien vers le suivi" do
     recue = @restaurant.orders.create!(table: @table)
     prete = @restaurant.orders.create!(table: @table)
+    prete.transition_to!("preparing", actor: "staff")
     prete.transition_to!("ready", actor: "staff")
     servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
     servie.transition_to!("served", actor: "staff")
 
     get "/r/bipcarte/t/table-12-abc123"
@@ -107,7 +110,10 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "n'affiche pas le bloc commandes en cours quand la table n'en a aucune" do
-    @restaurant.orders.create!(table: @table).transition_to!("served", actor: "staff")
+    servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
+    servie.transition_to!("served", actor: "staff")
 
     get "/r/bipcarte/t/table-12-abc123"
 
@@ -164,15 +170,16 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea[name='note'][maxlength='140']", count: @restaurant.menu_items.available.count
   end
 
-  test "le panier local est rendu vide avec un total initial à 0,00 € et aucun bouton Commander actif" do
+  test "le panier local est rendu vide avec un total initial à 0,00 € et un bouton Commander désactivé" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
     assert_select ".cart-toggle", text: /Panier \(0\)/
     assert_select ".cart-total-value", "0,00 €"
     assert_select "#cart-drawer"
-    # Aucune balise active de commande (le bouton « Commander » arrive avec T-08 / F06).
-    assert_select "button, a, input[type='submit']", text: /Commander/, count: 0
+    # Le bouton « Commander » (T-08 / F06) est désactivé tant que le panier est vide ;
+    # l'envoi se fait en fetch JSON (aucun formulaire POST en dur dans la carte).
+    assert_select "button.cart-submit[data-cart-target='submit'][disabled]", text: "Commander"
     assert_select "form[method='post']", count: 0
   end
 
@@ -209,5 +216,63 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     get "/r/bipcarte/t"
 
     assert_response :not_found
+  end
+
+  # F28 : endpoint de polling ≤ 5 s de la disponibilité des plats (retrait à chaud).
+  test "GET menu_availability renvoie les plats disponibles en JSON, sans cache" do
+    get "/r/bipcarte/t/table-12-abc123/menu_availability"
+
+    assert_response :success
+    assert_equal "application/json", response.media_type
+    ids = response.parsed_body["menu_item_ids"]
+    assert_includes ids, @kebab.id
+    assert_includes ids, @kebab_xxl.id
+    assert_includes ids, @eau.id
+    assert_not_includes ids, @epuise.id
+    assert_match(/no-store/, response.headers["Cache-Control"].to_s)
+  end
+
+  test "GET menu_availability reflète immédiatement une bascule épuisé / remise en vente" do
+    @kebab.update!(available: false)
+    get "/r/bipcarte/t/table-12-abc123/menu_availability"
+    assert_not_includes response.parsed_body["menu_item_ids"], @kebab.id
+
+    @epuise.update!(available: true)
+    get "/r/bipcarte/t/table-12-abc123/menu_availability"
+    ids = response.parsed_body["menu_item_ids"]
+    assert_includes ids, @epuise.id
+    assert_not_includes ids, @kebab.id
+
+    # La carte HTML reflète aussi la bascule au rechargement.
+    get "/r/bipcarte/t/table-12-abc123"
+    assert_select "#item-#{@epuise.id} .item-name", text: "Kebab épuisé"
+    assert_select "#item-#{@kebab.id}", count: 0
+  end
+
+  test "GET menu_availability : table inconnue, inactive ou slug inconnu ⇒ 404" do
+    get "/r/inconnu/t/table-12-abc123/menu_availability"
+    assert_response :not_found
+
+    get "/r/bipcarte/t/token-inconnu/menu_availability"
+    assert_response :not_found
+
+    @table.update!(active: false)
+    get "/r/bipcarte/t/table-12-abc123/menu_availability"
+    assert_response :not_found
+  end
+
+  test "la carte expose le contrôleur de disponibilité (URL, intervalle ≤ 5 s) et les identifiants de plats" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select "main.customer-menu[data-controller~='menu-availability']"
+    assert_select "main.customer-menu[data-menu-availability-url-value=?]",
+                  "/r/bipcarte/t/table-12-abc123/menu_availability"
+    intervalle = css_select("main.customer-menu").first["data-menu-availability-interval-value"].to_i
+    assert_operator intervalle, :>, 0
+    assert_operator intervalle, :<=, 5000
+    assert_select "article.menu-item[id=?][data-menu-item-id=?]", "item-#{@kebab.id}", @kebab.id.to_s
+    assert_select "article.menu-item[id=?][data-menu-item-id=?]", "item-#{@eau.id}", @eau.id.to_s
+    assert_select "[data-menu-availability-target='notice'][role='status']"
   end
 end

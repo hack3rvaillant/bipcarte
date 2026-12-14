@@ -7,6 +7,16 @@ class OrderRound < ApplicationRecord
 
   before_validation :assign_round_number, on: :create
 
+  # F23 : lignes du tour pour un poste donné (un ticket par poste).
+  def items_for_station(station)
+    order_items.where(station: station.to_s).order(:id)
+  end
+
+  # Postes présents dans ce tour (pour générer un ticket par poste).
+  def stations
+    order_items.distinct.order(:station).pluck(:station)
+  end
+
   private
 
   def assign_round_number

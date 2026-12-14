@@ -1,0 +1,49 @@
+# Rotation des logs applicatifs Bipcarte — rétention RGPD 14 jours (défaut).
+# Voir docs/ops/retention_rgpd.md § « Logs applicatifs ».
+#
+# Installation (action humaine, sur l'hôte du VPS) :
+#   sudo install -o root -g root -m 0644 config/ops/logrotate-bipcarte /etc/logrotate.d/bipcarte
+#   sudo logrotate --debug /etc/logrotate.d/bipcarte    # vérification à blanc
+#   sudo logrotate -f /etc/logrotate.d/bipcarte         # rotation manuelle de test
+#
+# Contexte Kamal : en production, Rails journalise sur STDOUT
+# (config/environments/production.rb : ActiveSupport::TaggedLogging.logger(STDOUT)) ;
+# `bin/kamal logs` lit ces lignes via le driver Docker json-file. Deux cas :
+#   1. logs STDOUT (prod/staging actuels) : la borne de taille est celle du driver
+#      json-file de Docker (`logging.options.max-size` / `max-file`, voir deploy.yml
+#      et le runbook) — logrotate ne s'applique PAS au fichier interne du conteneur
+#      (/rails/log n'est pas monté sur l'hôte).
+#   2. logs fichier (log/production.log, log/puma*.log — si l'on désactive le STDOUT
+#      ou monte un volume hôte : `volumes: ["/var/log/bipcarte:/rails/log"]` dans
+#      config/deploy.yml) : le bloc ci-dessous prend le relais.
+#
+# Rétention paramétrable : changer `rotate 14` / `maxage 14` (défaut 14 jours).
+# Permissions restrictives : les fichiers sont créés en 0640 (rails:rails / uid 1000)
+#   sudo install -d -m 0750 -o 1000 -g 1000 /var/log/bipcarte
+#   copytruncate conserve le mode du fichier (pas de `create` qui recréerait en 0644).
+# copytruncate : le processus Rails/Puma garde le descripteur ouvert (pas de signal
+# nécessaire, compatible conteneur Kamal où l'on ne peut pas envoyer de HUP au PID 1
+# depuis l'hôte). Le `postrotate` optionnel réouvre les logs si Puma est joignable.
+
+/var/log/bipcarte/*.log {
+    daily
+    rotate 14
+    maxage 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    dateext
+    dateformat -%Y%m%d
+    su root root
+    sharedscripts
+    postrotate
+        # Optionnel : si le conteneur Kamal expose Puma sur son PID 1 et que les logs
+        # sont un volume partagé, on demande la réouverture des fichiers (USR1) :
+        #   docker exec bipcarte-web-1 kill -USR1 1 >/dev/null 2>&1 || true
+        # Avec copytruncate le signal est inutile ; on le garde en commentaire pour le
+        # cas `create` (rotation par renommage, sans copie).
+        true
+    endscript
+}
