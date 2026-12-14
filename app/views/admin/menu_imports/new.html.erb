@@ -1,0 +1,21 @@
+<% content_for :title, "Importer ma carte — Admin Bipcarte" %>
+
+<h1>Importer ma carte</h1>
+
+<p>
+  Déposez une photo de votre carte papier ou un PDF : l'IA propose un brouillon
+  (catégories, plats, prix) que vous relirez et corrigerez avant de publier.
+  <%# Rien n'est publié sans votre validation explicite. %>
+</p>
+
+<%= form_with url: admin_menu_imports_path, method: :post, multipart: true, local: true do %>
+  <div>
+    <%= label_tag :file, "Photo ou PDF de la carte" %>
+    <%= file_field_tag :file, accept: "image/jpeg,image/png,application/pdf", required: true %>
+    <p>Formats acceptés : JPEG, PNG ou PDF, 10 Mo maximum. Les photos HEIC doivent être converties en JPEG.</p>
+  </div>
+
+  <%= submit_tag "Analyser ma carte" %>
+<% end %>
+
+<p><%= link_to "Retour à la carte", admin_menu_path %></p>

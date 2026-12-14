@@ -1,0 +1,136 @@
+module Admin
+  # Import de carte (F31) : upload photo/PDF → job d'extraction → brouillon
+  # relu/corrigé → publication explicite. Aucune publication automatique.
+  class MenuImportsController < BaseController
+    before_action :set_menu_import, only: %i[show update publish abandon]
+
+    def new
+      @menu_import = current_restaurant.menu_imports.new
+    end
+
+    def create
+      MenuImportFileValidator.validate!(params[:file])
+
+      @menu_import = current_restaurant.menu_imports.new(status: "pending")
+      @menu_import.file.attach(params[:file])
+      if @menu_import.save
+        MenuImportJob.perform_later(@menu_import)
+        redirect_to admin_menu_import_path(@menu_import), notice: "Analyse de la carte lancée."
+      else
+        render :new, status: :unprocessable_entity
+      end
+    rescue MenuImportFileValidator::InvalidFile => e
+      @menu_import = current_restaurant.menu_imports.new
+      flash.now[:alert] = e.message
+      render :new, status: :unprocessable_entity
+    end
+
+    def show
+    end
+
+    def update
+      unless @menu_import.draft?
+        redirect_to admin_menu_import_path(@menu_import), alert: "Ce brouillon n'est plus modifiable."
+        return
+      end
+
+      @menu_import.update!(draft: edited_draft)
+      redirect_to admin_menu_import_path(@menu_import), notice: "Brouillon enregistré."
+    rescue InvalidDraft => e
+      flash.now[:alert] = e.message
+      render :show, status: :unprocessable_entity
+    end
+
+    def publish
+      if @menu_import.publish!
+        redirect_to admin_menu_path, notice: "Carte publiée : les catégories et plats du brouillon ont été ajoutés à votre carte."
+      else
+        redirect_to admin_menu_import_path(@menu_import),
+                    alert: @menu_import.errors.full_messages.to_sentence.presence || "Publication impossible."
+      end
+    end
+
+    def abandon
+      if @menu_import.abandon!
+        redirect_to admin_menu_path, notice: "Import abandonné : votre carte n'a pas été modifiée."
+      else
+        redirect_to admin_menu_import_path(@menu_import),
+                    alert: "Cet import ne peut plus être abandonné (déjà publié ou déjà abandonné)."
+      end
+    end
+
+    private
+
+      class InvalidDraft < StandardError; end
+
+      def set_menu_import
+        @menu_import = current_restaurant.menu_imports.find(params[:id])
+      end
+
+      def form_params
+        params.fetch(:menu_import, {}).permit(
+          categories: [ :name, :_destroy, { items: [ :uid, :name, :description, :price_euros, :station, :_destroy ] } ]
+        )
+      end
+
+      # Reconstruit le brouillon depuis le formulaire de relecture (lignes
+      # supprimées retirées, plat ajouté pris en compte, prix revalidé).
+      def edited_draft
+        previous = previous_items_by_uid
+        categories = rows(form_params[:categories]).filter_map do |category|
+          next if removed?(category)
+
+          name = category[:name].to_s.strip
+          next if name.blank?
+
+          items = rows(category[:items]).filter_map { |item| edited_item(item, previous) }
+          { "name" => name, "items" => items }
+        end
+
+        if categories.empty? || categories.all? { |c| c["items"].empty? }
+          raise InvalidDraft, "Le brouillon doit contenir au moins un plat."
+        end
+
+        { "categories" => categories }
+      end
+
+      def edited_item(item, previous)
+        return if removed?(item)
+
+        name = item[:name].to_s.strip
+        return if name.blank?
+
+        price_cents = MenuItem.euros_to_cents(item[:price_euros])
+        raise InvalidDraft, "Prix invalide pour « #{name} » (ex. 8,50)." if item[:price_euros].to_s.strip.blank? || price_cents.nil?
+
+        station = item[:station].presence_in(MenuItem::STATIONS) || "cuisine"
+        uid = item[:uid].to_s.presence || SecureRandom.hex(4)
+        {
+          "uid" => uid,
+          "name" => name,
+          "description" => item[:description].to_s.strip,
+          "price_cents" => price_cents,
+          "station" => station,
+          "options" => previous.dig(uid, "options") || []
+        }
+      end
+
+      def rows(input)
+        input.respond_to?(:values) ? input.values : []
+      end
+
+      def removed?(row)
+        row[:_destroy].to_s == "1"
+      end
+
+      def previous_items_by_uid
+        result = {}
+        Array(@menu_import.draft["categories"]).each do |category|
+          Array(category["items"]).each do |item|
+            result[item["uid"].to_s] = item if item["uid"].present?
+          end
+        end
+        result
+      end
+  end
+end

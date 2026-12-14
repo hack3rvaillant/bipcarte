@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_140004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_150001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_140004) do
     t.datetime "updated_at", null: false
     t.index ["restaurant_id", "position"], name: "index_categories_on_restaurant_id_and_position"
     t.index ["restaurant_id"], name: "index_categories_on_restaurant_id"
+  end
+
+  create_table "menu_imports", force: :cascade do |t|
+    t.bigint "restaurant_id", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "draft", default: {}, null: false
+    t.integer "attempts", default: 0, null: false
+    t.string "error_code"
+    t.string "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["restaurant_id", "created_at"], name: "index_menu_imports_on_restaurant_id_and_created_at"
+    t.index ["restaurant_id"], name: "index_menu_imports_on_restaurant_id"
   end
 
   create_table "menu_items", force: :cascade do |t|
@@ -186,6 +199,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_140004) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "categories", "restaurants"
+  add_foreign_key "menu_imports", "restaurants"
   add_foreign_key "menu_items", "categories"
   add_foreign_key "menu_items", "restaurants"
   add_foreign_key "option_groups", "menu_items"

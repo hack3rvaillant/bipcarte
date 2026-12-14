@@ -34,6 +34,14 @@ Rails.application.routes.draw do
 
     # Éditeur de carte (F30) : /admin/menu + CRUD catégories et plats
     get "menu", to: "menus#show", as: :menu
+
+    # Import de carte photo/PDF → brouillon (F31) : /admin/menu/imports
+    resources :menu_imports, path: "menu/imports", only: %i[new create show update] do
+      member do
+        post :publish
+        post :abandon
+      end
+    end
     resources :categories, only: %i[new create edit update destroy] do
       member do
         patch :move_up
