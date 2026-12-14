@@ -66,6 +66,14 @@ class StagingProtectionTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a protected area passes Basic auth with valid staging credentials" do
+    with_staging_env do
+      get "/admin", headers: { "Authorization" => "Basic #{Base64.strict_encode64('staging:secret-test')}" }
+      assert_response :redirect
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+    end
+  end
+
   test "healthcheck stays public when staging protection is enabled" do
     with_staging_env do
       get "/up"

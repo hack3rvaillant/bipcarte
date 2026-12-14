@@ -57,6 +57,24 @@ class DemoRequestsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "un échec de programmation de l'e-mail n'empêche pas l'enregistrement de la demande" do
+    failing_delivery = Object.new
+    failing_delivery.define_singleton_method(:deliver_later) { raise "SMTP indisponible" }
+    original_notify = DemoRequestMailer.method(:notify)
+    DemoRequestMailer.define_singleton_method(:notify) { |*, **| failing_delivery }
+
+    begin
+      with_env("DEMO_NOTIFICATION_EMAIL" => "demo@bipcarte.fr") do
+        assert_difference -> { DemoRequest.count }, 1 do
+          post demo_requests_path, params: { demo_request: valid_params }
+        end
+        assert_response :see_other
+      end
+    ensure
+      DemoRequestMailer.define_singleton_method(:notify, original_notify)
+    end
+  end
+
   test "POST invalide répond 422, réaffiche la landing avec les erreurs et les valeurs saisies" do
     assert_no_difference -> { DemoRequest.count } do
       post demo_requests_path, params: {
