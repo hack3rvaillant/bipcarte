@@ -2,6 +2,6 @@
 
 <h1>Modifier « <%= @category.name %> »</h1>
 
-<%= render "form", category: @category %>
+<%= render Admin::Categories::FormComponent.new(category: @category) %>
 
 <p><%= link_to "Retour à la carte", admin_menu_path %></p>

@@ -6,6 +6,6 @@
   <p>Catégorie : <%= @menu_item.category.name %></p>
 <% end %>
 
-<%= render "form", menu_item: @menu_item %>
+<%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
 
 <p><%= link_to "Retour à la carte", admin_menu_path %></p>

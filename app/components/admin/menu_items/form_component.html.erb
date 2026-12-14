@@ -1,5 +1,5 @@
 <%= form_with model: [:admin, menu_item], multipart: true do |f| %>
-  <%= render "admin/shared/errors", object: menu_item %>
+  <%= render Admin::FormErrorsComponent.new(object: menu_item) %>
 
   <%= f.hidden_field :category_id if menu_item.new_record? %>
 

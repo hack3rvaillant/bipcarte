@@ -2,5 +2,5 @@
 <main class="admin-tables">
   <h1>Modifier <%= @table.label %></h1>
   <p class="table-url-note">Lien client stable : <code><%= @table.scan_path %></code> — il ne change jamais (token figé).</p>
-  <%= render "form", table: @table %>
+  <%= render Admin::Tables::FormComponent.new(table: @table) %>
 </main>
