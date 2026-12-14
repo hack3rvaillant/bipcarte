@@ -1,0 +1,22 @@
+<div class="flex flex-col gap-1.5">
+  <% if label.present? %>
+    <label for="<%= field_id %>" class="text-sm font-semibold text-ink">
+      <%= label %><% if required %><span class="text-danger" aria-hidden="true"> *</span><% end %>
+    </label>
+  <% end %>
+  <%= content_tag :select, name: name, id: field_id, required: required, disabled: disabled, class: select_class,
+        aria: { invalid: (error.present? ? "true" : nil), describedby: described_by }.compact do %>
+    <% if include_blank.present? %>
+      <%= content_tag :option, include_blank, value: "" %>
+    <% end %>
+    <% options.each do |option_label, option_value| %>
+      <%= content_tag :option, option_label, value: option_value, selected: option_selected?(option_value) %>
+    <% end %>
+  <% end %>
+  <% if hint.present? %>
+    <p id="<%= hint_id %>" class="m-0 text-xs text-ink-soft"><%= hint %></p>
+  <% end %>
+  <% if error.present? %>
+    <p id="<%= error_id %>" class="m-0 text-xs font-semibold text-danger"><%= error %></p>
+  <% end %>
+</div>

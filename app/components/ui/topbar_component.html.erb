@@ -1,0 +1,11 @@
+<header class="<%= sticky ? "sticky top-0 z-10" : "" %> flex items-center gap-3 border-b px-4 py-3 <%= surface_class %>">
+  <% if back_href.present? %>
+    <%= link_to back_href, class: "bip-focus inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-lg no-underline #{soft_class} #{hover_bg_class}", aria: { label: back_label } do %>←<% end %>
+  <% end %>
+  <div class="min-w-0 flex-1">
+    <p class="m-0 truncate text-lg font-bold leading-tight"><%= title %></p>
+    <% if subtitle.present? %><p class="m-0 truncate text-sm <%= soft_class %>"><%= subtitle %></p><% end %>
+  </div>
+  <%= content %>
+  <% if right.present? %><span class="shrink-0 text-sm font-semibold <%= soft_class %>"><%= right %></span><% end %>
+</header>

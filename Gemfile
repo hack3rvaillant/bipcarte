@@ -80,3 +80,5 @@ group :test do
   # Code coverage with an enforced minimum [https://github.com/simplecov-ruby/simplecov]
   gem "simplecov", require: false
 end
+
+gem "view_component", "~> 4.25"

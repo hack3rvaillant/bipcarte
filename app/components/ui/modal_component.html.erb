@@ -1,0 +1,16 @@
+<dialog id="<%= modal_id %>" class="bip-modal <%= position_class %> w-[calc(100%-2rem)] <%= width_class %> rounded-xl border border-border bg-bg p-0 text-ink shadow-modal <%= classes %>"<%= " open" if open %>>
+  <div class="p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <% if title.present? %><h2 class="m-0 text-xl font-bold text-ink"><%= title %></h2><% end %>
+        <% if description.present? %><p class="m-0 mt-1 text-sm text-ink-soft"><%= description %></p><% end %>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="bip-focus inline-flex size-11 items-center justify-center rounded-md text-xl text-ink-soft hover:bg-surface" aria-label="Fermer">✕</button>
+      </form>
+    </div>
+    <div class="mt-4">
+      <%= content %>
+    </div>
+  </div>
+</dialog>

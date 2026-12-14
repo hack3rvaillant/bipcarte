@@ -1,0 +1,50 @@
+module Ui
+  # Bouton du design system Bipcarte — équivalent du partial shared/ui/_button (COM-47).
+  class ButtonComponent < ViewComponent::Base
+    BASE = "bip-focus inline-flex items-center justify-center gap-2 rounded-md font-semibold leading-none transition-colors duration-150 select-none no-underline min-h-11 disabled:opacity-60 disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:cursor-not-allowed"
+    SIZES = {
+      sm: "px-3 text-sm",
+      md: "px-4 text-md",
+      lg: "min-h-13 px-6 text-lg"
+    }.freeze
+    VARIANTS = {
+      primary: "bg-primary text-white hover:bg-primary-strong active:bg-primary-strong",
+      secondary: "bg-bg text-ink border border-border hover:bg-surface active:bg-surface-strong",
+      ghost: "bg-transparent text-primary hover:bg-primary-soft active:bg-primary-soft",
+      danger: "bg-danger text-white hover:brightness-90 active:brightness-90"
+    }.freeze
+
+    attr_reader :label, :variant, :size, :disabled, :loading, :href, :block, :type,
+                :element_id, :data, :aria_label, :classes
+
+    def initialize(label:, variant: :primary, size: :md, disabled: false, loading: false,
+                   href: nil, block: false, type: "button", id: nil, data: {}, aria_label: nil,
+                   classes: nil)
+      @label = label
+      @variant = variant.to_sym
+      @size = size.to_sym
+      @disabled = disabled
+      @loading = loading
+      @href = href
+      @block = block
+      @type = type
+      @element_id = id
+      @data = data
+      @aria_label = aria_label
+      @classes = classes
+    end
+
+    def classes_list
+      [ BASE, SIZES.fetch(size, SIZES[:md]), VARIANTS.fetch(variant, VARIANTS[:primary]),
+       (block ? "w-full" : ""), classes ].reject(&:blank?).join(" ")
+    end
+
+    def loading_spinner?
+      loading
+    end
+
+    def disabled_button?
+      disabled || loading
+    end
+  end
+end
