@@ -9,6 +9,13 @@ Rails.application.routes.draw do
   # Landing Bipcarte
   root "home#index"
 
+  # Pages légales (gabarits à trous, copy §12)
+  get "mentions-legales", to: "legal#mentions_legales", as: :legal_notice
+  get "cgu", to: "legal#terms", as: :terms
+
+  # Formulaire de demande de démo (POST uniquement)
+  resources :demo_requests, only: :create
+
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 

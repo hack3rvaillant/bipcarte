@@ -5,8 +5,13 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  # Chemins publics de la landing : démo/validation board sur staging sans Basic.
+  # Tout le reste (/admin, /kitchen, /display, /r/*, /manifest…) reste protégé.
+  STAGING_PUBLIC_PATHS = %w[/ /mentions-legales /cgu /demo_requests].freeze
+
   # Staging uniquement (STAGING_PROTECTED=true dans la destination Kamal staging) :
-  # HTTP Basic sur toute l'application sauf /up (sonde kamal-proxy) + noindex.
+  # HTTP Basic sur toute l'application sauf /up (sonde kamal-proxy) + les pages
+  # publiques de la landing ; noindex sur toutes les réponses.
   before_action :protect_staging
 
   # Auth gérant : toutes les routes sont protégées par défaut (302 /admin/login),
@@ -19,7 +24,7 @@ class ApplicationController < ActionController::Base
       return unless ENV["STAGING_PROTECTED"] == "true"
 
       response.headers["X-Robots-Tag"] = "noindex, nofollow"
-      return if request.path == "/up"
+      return if request.path == "/up" || STAGING_PUBLIC_PATHS.include?(request.path)
 
       authenticate_or_request_with_http_basic("Bipcarte staging") do |username, password|
         expected_user = ENV.fetch("STAGING_BASIC_AUTH_USER", "")

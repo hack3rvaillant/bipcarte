@@ -1,0 +1,9 @@
+Nouvelle demande de démo Bipcarte #<%= @demo_request.id %>
+
+Restaurant : <%= @demo_request.restaurant_name %>
+Ville : <%= @demo_request.city %>
+Contact : <%= @demo_request.contact %>
+Message :
+<%= @demo_request.message.presence || "—" %>
+
+Date de la demande : <%= @demo_request.created_at&.strftime("%d/%m/%Y à %H:%M") %>

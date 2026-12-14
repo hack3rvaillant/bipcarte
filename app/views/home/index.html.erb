@@ -1,5 +1,341 @@
-<% content_for :title, "Bipcarte — Commandez, on vous appelle." %>
-<main>
-  <h1>Bipcarte</h1>
-  <p>Commandez à table par QR code. Sans borne, sans app. Commandez, on vous appelle.</p>
-</main>
+<% content_for :title, "Bipcarte — Commande à table par QR code, sans borne ni app" %>
+<% content_for :meta_description, "Vos clients scannent le QR de leur table, commandent depuis leur téléphone et vous les appelez quand c'est prêt. Sans borne, sans app, sans matériel. Démo gratuite." %>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Commande à table par QR code pour les fast-foods indépendants</p>
+      <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
+      <p class="hero-subtitle">
+        Bipcarte installe une carte digitale derrière un QR code posé sur chaque table.
+        Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande
+        et règle au comptoir.
+      </p>
+      <p class="hero-claim"><strong>Sans borne. Sans app. Sans matériel.</strong></p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demo">Je veux une démo</a>
+        <a class="btn btn-secondary" href="#comment-ca-marche">Voir comment ça marche</a>
+      </div>
+
+      <ul class="hero-reassurance">
+        <li>Sans borne, sans app, sans matériel à acheter</li>
+        <li>Mis en service en moins d'une heure</li>
+        <li>Pensé pour les kebab, pizza, burger, tacos, sushi et snacks indépendants</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <svg class="phone-mock" viewBox="0 0 220 420" role="img" aria-label="Téléphone affichant la carte Bipcarte de la table 7 avec un plat et le bouton Commander">
+        <title>Téléphone affichant la carte Bipcarte de la table 7 avec un plat et le bouton Commander</title>
+        <rect x="8" y="8" width="204" height="404" rx="26" fill="#1a1a1a" />
+        <rect x="16" y="16" width="188" height="388" rx="20" fill="#ffffff" />
+        <rect x="42" y="110" width="136" height="36" rx="8" fill="#f6f5f1" stroke="#d1d5db" />
+        <text x="110" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a1a">Table 7</text>
+        <rect x="42" y="160" width="136" height="104" rx="10" fill="#f6f5f1" stroke="#d1d5db" />
+        <rect x="54" y="174" width="112" height="44" rx="6" fill="#e7e2d6" />
+        <text x="110" y="203" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Kebab</text>
+        <text x="54" y="242" font-size="12" fill="#4b5563">Sans oignons</text>
+        <rect x="42" y="280" width="136" height="44" rx="10" fill="#b91c1c" />
+        <text x="110" y="307" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Commander</text>
+        <rect x="72" y="340" width="76" height="48" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="2" />
+        <rect x="80" y="348" width="14" height="14" fill="#1a1a1a" />
+        <rect x="106" y="348" width="14" height="14" fill="#1a1a1a" />
+        <rect x="80" y="368" width="14" height="12" fill="#1a1a1a" />
+        <rect x="106" y="368" width="14" height="12" fill="#1a1a1a" />
+        <rect x="128" y="348" width="12" height="32" fill="#1a1a1a" />
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="probleme" class="section section-alt">
+  <div class="container">
+    <h2>Le comptoir sature, et ce n'est pas votre cuisine le problème.</h2>
+    <p class="lead">
+      À midi et le soir, tout arrive en même temps : les commandes à l'oral, les questions sur la carte,
+      les « c'est prêt ? », les clients qui regardent la file et repartent. Résultat : vous prenez du
+      retard, et vous perdez des ventes.
+    </p>
+
+    <div class="card-grid card-grid-3">
+      <article class="card">
+        <h3>La file au comptoir</h3>
+        <p>Prendre chaque commande à l'oral ralentit tout le monde : celui qui commande, ceux qui attendent et ceux qui veulent juste régler.</p>
+      </article>
+      <article class="card">
+        <h3>Les commandes prises à l'oral se perdent</h3>
+        <p>« Sans oignons », « avec frites », « sauce blanche » : entre le comptoir et la cuisine, un détail se glisse toujours. Et un plat refait, c'est du temps perdu.</p>
+      </article>
+      <article class="card">
+        <h3>Des clients renoncent</h3>
+        <p>Une carte papier illisible, une rupture qu'on découvre au comptoir, une attente qui n'en finit pas : certains préfèrent repartir.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="comment-ca-marche" class="section">
+  <div class="container">
+    <h2>Trois étapes, du scan à l'appel.</h2>
+    <p class="lead">Le client fait tout depuis son téléphone. Vous, vous voyez la commande arriver en cuisine.</p>
+
+    <ol class="steps">
+      <li class="step">
+        <span class="step-number" aria-hidden="true">1</span>
+        <h3>Scannez</h3>
+        <p>Le client s'assoit, ouvre l'appareil photo de son téléphone et scanne le QR code de sa table. La carte du restaurant s'ouvre dans son navigateur, avec le bon numéro de table. Rien à installer, rien à créer comme compte.</p>
+      </li>
+      <li class="step">
+        <span class="step-number" aria-hidden="true">2</span>
+        <h3>Commandez</h3>
+        <p>Il parcourt la carte, choisit ses options et ses suppléments, ajoute une note si besoin (« sans oignons »), puis envoie sa commande. Le voilà <strong>numéro de commande</strong> en grand, et l'avancement en direct : Reçue, En préparation, Prête.</p>
+      </li>
+      <li class="step">
+        <span class="step-number" aria-hidden="true">3</span>
+        <h3>On vous appelle</h3>
+        <p>La commande arrive dans votre écran cuisine, avec une sonnerie, et s'imprime sur votre imprimante 80 mm si vous en avez une. Quand c'est prêt, le téléphone du client est prévenu et son numéro s'affiche en grand sur l'écran d'appel. Il récupère son plateau et règle au comptoir.</p>
+      </li>
+    </ol>
+
+    <p class="tagline"><strong>Commandez, on vous appelle.</strong></p>
+    <p class="section-link"><a href="#demo">Tester avec votre carte — demander une démo</a></p>
+  </div>
+</section>
+
+<section id="fonctionnalites" class="section section-alt">
+  <div class="container">
+    <h2>Tout le parcours, du scan au comptoir.</h2>
+    <p class="lead">
+      Chaque brique de Bipcarte sert votre service. Pas de gadget, pas d'option « bientôt disponible » :
+      voilà ce que vous avez dès le premier service.
+    </p>
+
+    <div class="card-grid card-grid-2">
+      <article class="card feature" data-feature="1">
+        <h3>Une carte digitale par table</h3>
+        <p>Un QR code par table : le client scanne, la carte s'ouvre avec le numéro de table. Vous modifiez un plat, un prix ou une photo : la carte est à jour tout de suite, sans rien réimprimer.</p>
+      </article>
+      <article class="card feature" data-feature="2">
+        <h3>Des commandes précises</h3>
+        <p>Options et suppléments (taille, sauce, boisson…), groupes obligatoires ou non, et une note par plat jusqu'à 140 caractères. Le total se met à jour tout seul et la commande arrive en cuisine telle que le client l'a voulue.</p>
+      </article>
+      <article class="card feature" data-feature="3">
+        <h3>Allergènes, calories et labels</h3>
+        <p>Les 14 allergènes, le nombre de calories et les labels (vegan, végétarien, sans gluten, halal) s'affichent sur chaque fiche plat. Le client sait exactement ce qu'il commande.</p>
+      </article>
+      <article class="card feature" data-feature="4">
+        <h3>Un numéro, pas un compte</h3>
+        <p>Pas de nom, pas de téléphone, pas d'inscription. À la validation, le client voit son numéro de commande en très grand, comme chez McDo. Il le retrouve sur son écran de suivi et en re-scannant le QR de sa table.</p>
+      </article>
+      <article class="card feature" data-feature="5">
+        <h3>Suivi de commande et tours multiples</h3>
+        <p>Le client voit en direct : Reçue, En préparation, Prête. Il a oublié une boisson ? Il ajoute un plat depuis son suivi : c'est rattaché au même ticket (Tour 2) et apparaît en cuisine comme le reste.</p>
+      </article>
+      <article class="card feature" data-feature="6">
+        <h3>« Commande prête » : alerte et écran d'appel</h3>
+        <p>Quand le staff passe la commande en Prête, le téléphone du client affiche une bannière, sonne et vibre si son appareil l'autorise. En parallèle, son numéro s'affiche en grand sur l'écran d'appel du restaurant (TV ou tablette).</p>
+      </article>
+      <article class="card feature" data-feature="7">
+        <h3>Un écran cuisine qui sonne</h3>
+        <p><code>/kitchen</code> s'ouvre dans le navigateur d'une tablette, d'un PC ou d'une TV : commandes du jour, la plus récente en tête, sonnerie à chaque nouvelle commande, table, tour, options, notes et allergènes mis en évidence.</p>
+      </article>
+      <article class="card feature" data-feature="8">
+        <h3>Tickets 80 mm par poste</h3>
+        <p>Chaque plat est assigné à un poste (cuisine, bar…). Chaque poste imprime son ticket sur une imprimante 80 mm depuis le navigateur : nom du resto, numéro de ticket, table, tour, lignes, options, notes et allergènes.</p>
+      </article>
+      <article class="card feature" data-feature="9">
+        <h3>Ruptures en un geste</h3>
+        <p>Un plat est épuisé ? Un interrupteur dans votre espace gérant le retire de la carte client tout de suite et bloque sa commande. Les commandes déjà passées ne bougent pas.</p>
+      </article>
+      <article class="card feature" data-feature="10">
+        <h3>Votre carte, prête en une photo</h3>
+        <p>Vous gérez votre carte vous-même : catégories, plats, prix, photos, options, allergènes, calories, labels, postes. Et si vous avez une photo ou un PDF de votre carte papier, Bipcarte la transforme en brouillon structuré : vous relisez, corrigez, puis publiez. Rien n'est publié sans votre validation.</p>
+      </article>
+      <article class="card feature" data-feature="11">
+        <h3>Vos QR codes prêts à imprimer</h3>
+        <p>Bipcarte génère une planche A4 avec les étiquettes « Table N — Scannez pour commander », le nom et le logo de votre restaurant. Vous imprimez, vous posez sur les tables, c'est prêt.</p>
+      </article>
+      <article class="card feature" data-feature="12">
+        <h3>Les clients sans smartphone aussi</h3>
+        <p>Un client n'a pas de téléphone ou n'est pas à l'aise avec le scan ? Le staff prend sa commande sur son écran, pour sa table. Elle part en cuisine exactement comme les autres, avec son numéro et son ticket papier.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="compatibilite" class="section">
+  <div class="container">
+    <h2>Rien à acheter. Votre matériel actuel suffit.</h2>
+    <p class="lead">
+      Bipcarte fonctionne dans le navigateur. Côté client, un simple téléphone fait l'affaire ;
+      côté restaurant, l'écran que vous avez déjà.
+    </p>
+
+    <dl class="compat-list">
+      <div class="compat-row">
+        <dt>Client</dt>
+        <dd>
+          <strong>Un smartphone avec appareil photo</strong>
+          Safari (iPhone) ou Chrome (Android) : le scan ouvre la carte dans le navigateur. Pas d'application, pas de compte.
+        </dd>
+      </div>
+      <div class="compat-row">
+        <dt>Écran cuisine</dt>
+        <dd>
+          <strong>Tablette, PC ou TV avec un navigateur</strong>
+          <code>/kitchen</code> et <code>/display</code> s'ouvrent dans le navigateur, en plein écran si besoin.
+        </dd>
+      </div>
+      <div class="compat-row">
+        <dt>Ticket</dt>
+        <dd>
+          <strong>Imprimante thermique 80 mm (optionnelle)</strong>
+          Impression depuis le navigateur, un ticket par poste. Sans imprimante, l'écran cuisine suffit.
+        </dd>
+      </div>
+      <div class="compat-row">
+        <dt>Réseau</dt>
+        <dd>
+          <strong>Wi-Fi du restaurant ou 4G</strong>
+          La carte s'affiche en moins de 2 secondes en 4G.
+        </dd>
+      </div>
+    </dl>
+
+    <p class="note">
+      Le ticket Bipcarte est un bon de préparation : il n'est pas un justificatif fiscal. La TVA et
+      l'encaissement restent gérés par votre caisse, comme aujourd'hui. Le client règle au comptoir.
+    </p>
+  </div>
+</section>
+
+<section id="pour-qui" class="section section-alt">
+  <div class="container">
+    <h2>Fait pour les indépendants, pas pour les chaînes.</h2>
+    <p class="lead">
+      Bipcarte est pensé pour un restaurant, un vrai, tenu par quelqu'un qui n'a pas de temps à perdre
+      avec de l'informatique.
+    </p>
+
+    <div class="card-grid card-grid-2">
+      <div class="card">
+        <h3>Pour vous si…</h3>
+        <ul class="check-list">
+          <li>Vous tenez un <strong>kebab, une pizzeria, un burger, un tacos, un sushi ou un snack</strong> ;</li>
+          <li>Vous êtes <strong>indépendant</strong> ou une petite équipe, sans service informatique ;</li>
+          <li>Vous voulez <strong>désengorger le comptoir</strong> sans embaucher ni acheter une borne ;</li>
+          <li>Vous voulez <strong>installer en moins d'une heure</strong>, sans changer de caisse.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ce n'est pas pour vous si…</h3>
+        <ul class="cross-list">
+          <li>Vous cherchez une solution <strong>multi-restaurants ou franchise</strong> (pas au programme du MVP) ;</li>
+          <li>Vous voulez <strong>encaisser en ligne</strong> ou remplacer votre caisse (Bipcarte ne fait ni l'un ni l'autre) ;</li>
+          <li>Vous cherchez un <strong>programme de fidélité</strong> ou un outil de réservation.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="section-link"><strong>Vous êtes dans la première catégorie ? Parlons-en 15 minutes.</strong></p>
+  </div>
+</section>
+
+<section id="offre-pilote" class="section">
+  <div class="container">
+    <h2>Offre pilote — nous consulter.</h2>
+    <p class="lead">
+      Bipcarte démarre avec un petit nombre de restaurants pilotes, accompagnés personnellement.
+      Pas de tarif public pour le moment : on regarde ensemble ce qu'il vous faut, et on vous dit
+      clairement ce que comprend l'offre pilote.
+    </p>
+
+    <ul class="check-list">
+      <li>La mise en service de votre carte (import photo/PDF de votre carte papier, relecture et correction avec vous)</li>
+      <li>La génération et l'impression de vos QR codes de tables</li>
+      <li>La configuration de l'écran cuisine et des tickets 80 mm</li>
+      <li>Un accompagnement sur votre premier service réel</li>
+      <li>Une mise en service en moins d'une heure</li>
+    </ul>
+
+    <p><a class="btn btn-primary" href="#demo">Je veux une démo</a></p>
+  </div>
+</section>
+
+<section id="faq" class="section section-alt">
+  <div class="container">
+    <h2>Questions fréquentes.</h2>
+
+    <div class="faq-list">
+      <details>
+        <summary>Il faut acheter du matériel ?</summary>
+        <p>Non. Le client utilise son téléphone, et le restaurant utilise l'écran qu'il a déjà (tablette, PC ou TV avec un navigateur). Une imprimante 80 mm est utile pour les tickets, mais elle est optionnelle : tout s'affiche aussi dans l'écran cuisine.</p>
+      </details>
+      <details>
+        <summary>Mes clients doivent-ils installer une application ?</summary>
+        <p>Non. Ils scannent le QR avec l'appareil photo de leur téléphone : la carte s'ouvre directement dans leur navigateur. Aucun téléchargement, aucun compte à créer.</p>
+      </details>
+      <details>
+        <summary>Et un client qui n'a pas de smartphone ?</summary>
+        <p>Le staff peut prendre sa commande sur son écran, pour sa table. Elle suit exactement le même parcours : même numéro, même écran cuisine, même ticket papier.</p>
+      </details>
+      <details>
+        <summary>Est-ce que ça remplace ma caisse ?</summary>
+        <p>Non. Bipcarte gère la commande à table et l'envoi en cuisine. Le paiement se fait au comptoir, comme aujourd'hui. Le ticket Bipcarte est un bon de préparation et non un justificatif fiscal : la TVA et l'encaissement restent dans votre caisse.</p>
+      </details>
+      <details>
+        <summary>Combien ça coûte ?</summary>
+        <p>Bipcarte est en phase pilote avec un petit nombre de restaurants. Il n'y a pas encore de tarif public : demandez une démo, on vous explique ce que comprend l'offre pilote et on répond à vos questions.</p>
+      </details>
+      <details>
+        <summary>Combien de temps pour installer le service ?</summary>
+        <p>Moins d'une heure pour être prêt : la carte, les QR des tables, l'écran cuisine et les réglages des tickets. Vous envoyez votre carte papier en photo ou en PDF, Bipcarte prépare un brouillon, vous relisez, corrigez et publiez.</p>
+      </details>
+      <details>
+        <summary>Puis-je gérer mes plats épuisés et ma carte moi-même ?</summary>
+        <p>Oui. Dans votre espace gérant, vous modifiez votre carte (plats, prix, photos, options, allergènes, calories, labels) et vous retirez un plat d'un simple interrupteur « épuisé » : il disparaît de la carte client tout de suite et n'est plus commandable.</p>
+      </details>
+      <details>
+        <summary>Mes données et celles de mes clients sont-elles protégées ?</summary>
+        <p>Le client qui commande ne laisse aucune donnée personnelle : pas de nom, pas de téléphone, pas d'e-mail, pas de carte bancaire. Seul un numéro de commande est généré, remis à zéro chaque nuit. La page n'utilise aucun traceur publicitaire ni outil de statistiques externe. Les coordonnées que vous laissez dans le formulaire de démo servent uniquement à vous recontacter — voir les <%= link_to "mentions légales", legal_notice_path %>.</p>
+      </details>
+      <details>
+        <summary>Est-ce que ça marche sur un petit téléphone et en 4G ?</summary>
+        <p>Oui. La carte est conçue d'abord pour mobile (écran de 360 px) et se charge en moins de 2 secondes en 4G. Elle s'ouvre dans Safari sur iPhone et Chrome sur Android.</p>
+      </details>
+      <details>
+        <summary>Vous faites du paiement en ligne, du SMS ou une application ?</summary>
+        <p>Pas aujourd'hui. Bipcarte couvre la commande à table par QR, le suivi, l'alerte « prête » et l'écran cuisine. Le paiement se fait au comptoir. Si ces sujets évoluent, les restaurants pilotes seront prévenus en premier.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="section section-demo">
+  <div class="container">
+    <h2>Je veux une démo</h2>
+    <p class="lead">
+      Laissez-nous vos coordonnées : on vous rappelle sous 1 jour ouvré pour une démo de 15 minutes,
+      avec une carte de votre restaurant si vous le souhaitez.
+    </p>
+
+    <ul class="hero-reassurance">
+      <li>Démo gratuite et sans engagement</li>
+      <li>15 minutes au téléphone ou en visio</li>
+      <li>Aucun matériel à prévoir</li>
+    </ul>
+
+    <div class="flash-slot" aria-live="polite">
+      <% if flash[:notice].present? %>
+        <p class="flash flash-notice" role="status"><%= flash[:notice] %></p>
+      <% elsif flash[:alert].present? %>
+        <p class="flash flash-alert" role="alert"><%= flash[:alert] %></p>
+      <% end %>
+    </div>
+
+    <% unless flash[:notice].present? %>
+      <%= render "demo_requests/form", demo_request: @demo_request || DemoRequest.new %>
+    <% end %>
+  </div>
+</section>
