@@ -1,9 +1,14 @@
 # Vues et ViewComponents — convention d'architecture
 
-> Décision board du 14/12/2026 (COM-68) : les partials réutilisables deviennent des
+> Décision board du 14/12/2026 (COM-68 / COM-69) : les partials réutilisables deviennent des
 > **ViewComponents** (gem `view_component` 4.25, LTS). Stack inchangée : Rails 8, ERB,
 > Hotwire (Turbo + Stimulus), TailwindCSS v4 via `tailwindcss-rails` (COM-47),
 > Propshaft, Importmap, **aucune chaîne Node**.
+>
+> **Règle non négociable (COM-69)** : toute nouvelle UI est un **ViewComponent**
+> (`app/components/ui/<nom>_component.rb`), **jamais un partial**.
+> Un linter bloquant (`bin/lint-views`, règle `Bipcarte/NoViewPartials`, severity `error`)
+> fait échouer le commit, `bin/ci` et la CI si un partial est rendu dans une vue.
 
 ## 1. Où va quoi
 
@@ -12,14 +17,74 @@
 | Composant du design system | `app/components/ui/<nom>_component.rb` + `<nom>_component.html.erb` | `Ui::ButtonComponent` |
 | Composant métier réutilisable | `app/components/<domaine>/<nom>_component.rb` + template frère | `Kitchen::OrderCardComponent` |
 | Test unitaire de composant | `test/components/<chemin>/<nom>_component_test.rb` | `test/components/ui/button_component_test.rb` |
-| Fragment purement local, sans logique, propre à un seul écran | partial `app/views/<écran>/_<fragment>.html.erb` | `admin/menus/_header.html.erb` |
+| Fragment purement local, sans logique, propre à un seul écran | markup inline dans la vue (pas de nouveau partial ; les partials legacy restants sont listés en `Exclude` dans `.rubocop.yml`) | `app/views/home/index.html.erb` |
 
-**Quand faire un composant plutôt qu'un partial** : dès qu'un fragment est réutilisé
-à plus d'un endroit, porte de la logique ou des états (variantes, disabled, loading,
-statut…), ou mérite des tests unitaires isolés. On garde un partial **uniquement** pour
-un fragment de mise en page propre à un seul écran, sans logique ni réutilisation.
+**Aucune nouvelle exception partial** : même un fragment propre à un seul écran sans logique
+reste du markup inline dans la vue, ou devient un ViewComponent s'il est réutilisé, porte
+de la logique ou des états (variantes, disabled, loading, statut…) ou mérite des tests
+unitaires isolés.
 
-## 2. Convention de nommage et d'écriture
+## 2. La règle Bipcarte/NoViewPartials
+
+- Interdit dans `app/views/**/*.erb`, `app/components/**/*.erb`, `app/helpers/**/*.rb` et
+  `app/controllers/**/*.rb` :
+  - `render "chemin/partial"` / `render("chemin/partial", …)` / `render 'form'`
+  - `render partial: "…"`, `render partial: "…", locals: { … }`
+  - `render partial: "…", collection: …`
+  - `render @collection` / `render @record` (rendu implicite de partial)
+- Autorisé :
+  - `render Ui::ButtonComponent.new(label: "…", href: "…")`
+  - `render SomeComponent.new(…)`
+  - `render component_instance` (variable Ruby qui porte un composant)
+  - `yield`, `content_for`, `tag`, `content_tag`
+  - le HTML statique des layouts (`app/views/layouts/*.erb`) — mais **pas** de partial
+    rendu depuis un layout.
+  - contrôleurs : `render "home/index"` (template complet), `render :new`,
+    `render layout: "ticket"`, `render json:` sont acceptés ; `render partial:`,
+    `render collection:` et `render @collection` sont refusés.
+- **Pas d'exception mailers** : les vues de mailers (`app/views/<mailer>/*.erb`) suivent la
+  même règle (un ViewComponent peut produire le corps HTML du mail).
+- **Pas d'exception contrôleurs** : un contrôleur ne fait pas `render partial:`.
+
+Le cop RuboCop maison `Bipcarte/NoViewPartials` (AST `on_send`, `RESTRICT_ON_SEND = %i[render]`)
+bloque les fichiers Ruby (helpers, contrôleurs) avec la severity `error`.
+**RuboCop ne parse pas les `.erb` : `bin/rubocop` ne vérifie donc pas les vues ; seule
+`bin/lint-views` fait foi pour les ERB** (elle lit `Include`/`Exclude` depuis `.rubocop.yml`).
+Les deux volets partagent la même règle et le même message.
+
+## Message d'erreur bloquant
+
+Le linter affiche le message ci-dessous, avec le chemin et la ligne :
+
+```
+app/views/kitchen/index.html.erb:24:9: Bipcarte/NoViewPartials: Partial interdit : utilisez un ViewComponent (app/components/ui/<nom>_component.rb) et appelez render Ui::<Nom>Component.new(...). Voir docs/architecture/vues-viewcomponents.md (COM-68). Si le composant n'existe pas encore, créez-le avec son test unitaire (render_inline).
+  24 | <%= render "kitchen/orders/board", orders: @orders %>
+```
+
+Si le composant n'existe pas encore : **le créer avec son test** dans la même PR.
+Aucun plafond de couverture ne doit baisser (SimpleCov, voir `QUALITE.md`).
+
+## Exclusions legacy (liste strictement décroissante)
+
+Les partials existants avant COM-68/COM-69 sont listés dans `.rubocop.yml`
+(section `Bipcarte/NoViewPartials`, clé `Exclude`) avec un TODO. Ils sont convertis
+par les tickets de migration Nora/Mila (COM-68 et suivants). **Toute nouvelle
+exclusion est interdite sans validation écrite de Théo (CTO).**
+
+## Commandes
+
+```bash
+bin/lint-views                # vérifie app/views, app/components, app/helpers, app/controllers
+bin/lint-views app/views/foo  # cible un fichier ou un dossier (exclusions legacy appliquées)
+bin/lint-views --help
+```
+
+- Le hook overcommit `LintViews` (pre-commit) et la CI (job `lint`) appellent `bin/lint-views`.
+- `bin/ci` inclut l'étape `Style: Vues (ViewComponents)`.
+- Tests du linter : `test/lib/bipcarte/no_view_partials_linter_test.rb` ; test du cop :
+  `test/lib/rubocop/cop/bipcarte/no_view_partials_cop_test.rb`.
+
+## 3. Convention de nommage et d'écriture
 
 - Classe Ruby `Ui::ButtonComponent` dans `app/components/ui/button_component.rb`,
   template sidecar **à plat** dans le même dossier : `app/components/ui/button_component.html.erb`.
@@ -53,7 +118,7 @@ un fragment de mise en page propre à un seul écran, sans logique ni réutilisa
 - Accessibilité : conserver les attributs `aria-*`, `role`, `disabled` des partials
   d'origine ; un composant interactif sans nom accessible est un bug.
 
-## 3. Tester un composant
+## 4. Tester un composant
 
 `test/components/component_test_case.rb` définit `ComponentTestCase`, qui inclut
 `ViewComponent::TestHelpers` : `render_inline` et les matchers Capybara
@@ -92,14 +157,15 @@ Règles :
 - la vérification du rendu des pages réelles reste faite par les tests contrôleur /
   système existants (non-régression) + `/styleguide` pour le design system.
 
-## 4. Migrer un partial vers un composant
+## 5. Migrer un partial vers un composant
 
 1. Créer `app/components/...` + template sidecar, en copiant à l'identique le markup et
    les classes du partial.
 2. Écrire `test/components/...` (rouge → vert).
 3. Remplacer **tous** les appels `render "chemin/partial", ...` par
    `render XxxComponent.new(...)` (vérifier avec `grep -rn 'chemin/partial' app test`).
-4. Supprimer le partial dans le même commit — pas de doublon maintenu.
+4. Supprimer le partial dans le même commit — pas de doublon maintenu — et retirer son
+   entrée de `Exclude` dans `.rubocop.yml`.
 5. Mettre à jour le style guide (`/styleguide`) et le test `styleguide_controller_test`
    qui liste les partials du design system.
 
@@ -108,7 +174,7 @@ une branche en vol, il reste en place. Interdit de le supprimer dans une PR qui 
 migre pas tous ses appelants. Les branches en cours (COM-24/26/34/43/48…) ne sont pas
 percutées : chaque lot de migration est un ticket dédié, mergé après les leurs.
 
-## 5. Inventaire et décisions (COM-68)
+## 6. Inventaire et décisions (COM-68)
 
 ### Design system (`app/views/shared/ui/_*`, livrés par COM-47) → `Ui::*Component`
 
@@ -154,11 +220,11 @@ percutées : chaque lot de migration est un ticket dédié, mergé après les le
 
 - Aucun partial du design system ne reste : tous ont un intérêt de réutilisation et de
   test unitaire.
-- Les fragments propres à un seul écran sans logique (en-têtes de page, blocs de texte
-  statiques des vues `admin/*/index|show`, `customer/*`, `home/*`) restent des partials
-  ou du markup inline dans la vue.
+- Les fragments propres à un seul écran sans logique sont du markup inline dans la vue
+  (pas de nouveau partial). Les partials legacy encore présents sont listés dans
+  `Exclude` de `.rubocop.yml` et migrés par tickets dédiés.
 
-## 6. Configuration
+## 7. Configuration
 
 - `Gemfile` : `gem "view_component", "~> 4.25"`.
 - `test/components/component_test_case.rb` : `require "view_component/test_helpers"` +

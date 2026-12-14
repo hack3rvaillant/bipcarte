@@ -28,6 +28,23 @@ PreCommit:
     enabled: true
     on_warn: fail
 
+  # ViewComponents obligatoires : aucun rendu de partial dans les vues.
+  # Voir docs/architecture/vues-viewcomponents.md (COM-68 / COM-69).
+  LintViews:
+    enabled: true
+    custom: true
+    quiet: false
+    command: ['bin/lint-views']
+    on_warn: fail
+    include:
+      - 'app/views/**/*.erb'
+      - 'app/components/**/*.erb'
+      - 'app/helpers/**/*.rb'
+      - 'lib/bipcarte/no_view_partials_linter.rb'
+      - 'lib/rubocop/cop/bipcarte/no_view_partials.rb'
+      - 'bin/lint-views'
+      - '.rubocop.yml'
+
   # --- Tests : la suite complète doit être verte ---
   RailsTest:
     enabled: true

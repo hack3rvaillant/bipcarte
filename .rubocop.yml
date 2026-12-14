@@ -5,6 +5,7 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 require:
   - ./lib/rubocop/cop/bipcarte/no_unsafe_html
   - ./lib/rubocop/cop/bipcarte/no_sql_string_interpolation
+  - ./lib/rubocop/cop/bipcarte/no_view_partials
 
 Bipcarte/NoUnsafeHtml:
   Enabled: true
@@ -17,3 +18,37 @@ Bipcarte/NoSqlStringInterpolation:
   Include:
     - "app/**/*.rb"
     - "db/**/*.rb"
+
+# ViewComponents obligatoires : aucun rendu de partial dans les vues.
+# RuboCop ne parse pas les .erb : ce cop porte la config et le nom de la règle,
+# l'analyse des vues est faite par `bin/lint-views` (CI + hook overcommit).
+# Voir docs/architecture/vues-viewcomponents.md (COM-68).
+Bipcarte/NoViewPartials:
+  Enabled: true
+  Severity: error
+  Include:
+    - "app/views/**/*.erb"
+    - "app/components/**/*.erb"
+    - "app/helpers/**/*.rb"
+  # TODO(COM-68 / COM-69) : exclusions LEGACY uniquement. Cette liste ne doit
+  # que DÉCROÎTRE, au fil des tickets de conversion Nora/Mila vers les
+  # ViewComponents. Toute nouvelle exclusion exige la validation explicite de Théo (CTO).
+  Exclude:
+    # Admin — formulaires et erreurs partagés (à convertir en ViewComponents)
+    - "app/views/admin/categories/_form.html.erb"
+    - "app/views/admin/categories/edit.html.erb"
+    - "app/views/admin/categories/new.html.erb"
+    - "app/views/admin/menu_imports/show.html.erb"
+    - "app/views/admin/menu_items/_form.html.erb"
+    - "app/views/admin/menu_items/edit.html.erb"
+    - "app/views/admin/menu_items/new.html.erb"
+    - "app/views/admin/option_groups/edit.html.erb"
+    - "app/views/admin/option_groups/new.html.erb"
+    - "app/views/admin/options/edit.html.erb"
+    - "app/views/admin/options/new.html.erb"
+    - "app/views/admin/tables/edit.html.erb"
+    - "app/views/admin/tables/new.html.erb"
+    # Écrans display et cuisine (board/card/ready_orders → ViewComponents)
+    - "app/views/display/index.html.erb"
+    - "app/views/kitchen/index.html.erb"
+    - "app/views/kitchen/orders/_board.html.erb"

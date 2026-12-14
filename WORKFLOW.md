@@ -42,6 +42,9 @@
 - Les hooks `overcommit` (RuboCop, Brakeman, bundler-audit, `bin/rails test`) sont partagés par tous les
   worktrees : chaque commit sur chaque branche passe les mêmes barrières (voir `QUALITE.md`).
 - **Merge sur `main`** seulement quand : tests verts, linters verts, CI verte, couverture ≥ seuils et sans baisse.
+  Linters = `bin/rubocop`, `bin/lint-views` (règle `Bipcarte/NoViewPartials` : aucun partial dans les
+  vues, ViewComponents obligatoires — voir `docs/architecture/vues-viewcomponents.md`), `bin/brakeman`,
+  `bin/bundler-audit`.
   Merge `--no-ff` (historique lisible) : `git merge --no-ff feat/COM-7-tests-qualite`.
   Pour une feature visible : validation board sur `https://staging.bipcarte.fr` avant merge.
 - Worktree supprimé après merge (`git worktree remove`), branche supprimée (`git branch -d`).

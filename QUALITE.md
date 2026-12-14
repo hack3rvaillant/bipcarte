@@ -21,6 +21,7 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
 | Hook | Commande | Bloquant |
 |---|---|---|
 | RuboCop | `bundle exec rubocop -f simple --force-exclusion` | oui (warnings inclus) |
+| LintViews | `bin/lint-views` (règle `Bipcarte/NoViewPartials`, partials interdits → ViewComponents) | oui |
 | Brakeman | `bundle exec brakeman --no-pager -q` | oui |
 | bundler-audit | gems vulnérables | oui |
 | RailsTest | `bundle exec rails test` (suite complète) | oui |
@@ -33,8 +34,12 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
    Toute migration est vérifiée à l'exécution (index non concurrents, changement de type, ajout de colonne avec défaut,
    etc. sont bloqués ou exigent `safety_assured`/`safety_assured { }` avec justification). Ne jamais désactiver le gem.
    **Cops RuboCop maison** (opinions du projet, dans `lib/rubocop/cop/bipcarte/`, chargés par `.rubocop.yml`) :
-   `Bipcarte/NoUnsafeHtml` (interdit `html_safe`/`raw` → XSS) et `Bipcarte/NoSqlStringInterpolation`
-   (interdit l'interpolation dans `where`/`order`/… → injection SQL). N'hésitez pas à en ajouter
+   `Bipcarte/NoUnsafeHtml` (interdit `html_safe`/`raw` → XSS), `Bipcarte/NoSqlStringInterpolation`
+   (interdit l'interpolation dans `where`/`order`/… → injection SQL) et
+   `Bipcarte/NoViewPartials` (interdit tout rendu de partial dans les vues → ViewComponent
+   obligatoire ; RuboCop ne parse pas les `.erb`, l'analyse est faite par `bin/lint-views`,
+   appelé par le hook overcommit, `bin/ci` et la CI ; exclusions legacy dans `.rubocop.yml`,
+   liste strictement décroissante ; voir `docs/architecture/vues-viewcomponents.md`). N'hésitez pas à en ajouter
    pour toute convention importante du projet (nommage, périmètre, sécurité) plutôt que de compter sur la revue humaine.
 
 1. **Test rouge d'abord** : pour toute feature ou correction, écrire le test qui échoue avant le code.
@@ -79,7 +84,7 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
 ## 4. Definition of Done d'une tâche
 
 - [ ] Tests écrits (rouge → vert), suite complète verte ;
-- [ ] `bin/rubocop` vert (0 offense), `bin/brakeman` vert, `bin/bundler-audit` vert ;
+- [ ] `bin/rubocop` vert (0 offense), `bin/lint-views` vert (aucun partial), `bin/brakeman` vert, `bin/bundler-audit` vert ;
 - [ ] SimpleCov : seuils lignes/branches respectés, aucune baisse de couverture ;
 - [ ] CI verte ;
 - [ ] Démo vérifiée sur `https://staging.bipcarte.fr` (compte rendu avec URL / captures) ;
