@@ -319,6 +319,36 @@ class AdminMenuImportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal avant_items, @restaurant.menu_items.count
   end
 
+  test "POST abandon sur un import publié ou déjà abandonné : refusé avec message clair" do
+    sign_in_as
+    publie = draft_import
+    publie.publish!
+
+    post abandon_admin_menu_import_path(publie)
+    assert_redirected_to admin_menu_import_path(publie)
+    assert_match(/ne peut plus être abandonné/, flash[:alert])
+    assert publie.reload.published?
+
+    deja_abandonne = draft_import(status: "abandoned", draft: {})
+    post abandon_admin_menu_import_path(deja_abandonne)
+    assert_redirected_to admin_menu_import_path(deja_abandonne)
+    assert deja_abandonne.reload.abandoned?
+  end
+
+  test "upload PDF de plus de 5 pages ⇒ 422 avec message clair" do
+    sign_in_as
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "long.pdf")
+      pages = (1..6).map { |i| "%PDF-1.4\n#{i} 0 obj << /Type /Page >> endobj\n" }.join
+      File.binwrite(path, "#{pages}%%EOF\n")
+      assert_no_difference -> { MenuImport.count } do
+        post admin_menu_imports_path, params: { file: upload(path, content_type: "application/pdf", filename: "long.pdf") }
+      end
+    end
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", text: /6 pages.*5 maximum/m
+  end
+
   test "scoping restaurant : un import d'un autre restaurant est introuvable (404)" do
     sign_in_as
     autre = draft_import(restaurant: @other_restaurant)

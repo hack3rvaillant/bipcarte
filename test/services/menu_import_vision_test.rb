@@ -231,6 +231,45 @@ class MenuImportVisionTest < ActiveSupport::TestCase
     ENV.delete("VISION_API_KEY")
   end
 
+  test "bornes de sélection invalides ⇒ ValidationError dès l'extraction" do
+    invalid_groups = [
+      { name: "Sauce", required: true, min_sel: 0, max_sel: 1, options: [ { name: "A" } ] },
+      { name: "Sauce", required: false, min_sel: 2, max_sel: 1, options: [ { name: "A" }, { name: "B" } ] },
+      { name: "Sauce", required: false, min_sel: -1, max_sel: 1, options: [ { name: "A" } ] },
+      { name: "Sauce", required: false, min_sel: "abc", max_sel: 1, options: [ { name: "A" } ] },
+      { name: "Sauce", required: false, min_sel: 0, max_sel: 3, options: [ { name: "A" } ] },
+      { name: "Sauce", required: false, min_sel: 0, max_sel: 0, options: [ { name: "A" } ] },
+      { name: "Sauce", required: false, min_sel: 0, max_sel: 1, options: [] }
+    ]
+    invalid_groups.each do |group|
+      client = fake_client(response: { categories: [ { name: "Cat", items: [
+        { name: "Plat", price_cents: 100, options: [ group ] }
+      ] } ] })
+      assert_raises(MenuImportVision::ValidationError, "groupe invalide : #{group.inspect}") do
+        MenuImportVision.new(@import, client: client).call
+      end
+    end
+  end
+
+  test "bornes de sélection par défaut (min 0, max 1) et chaînes de chiffres acceptées" do
+    client = fake_client(response: { categories: [ { name: "Cat", items: [
+      { name: "Plat", price_cents: 100, options: [ { name: "Sauce", options: [ { name: "A" }, { name: "B" } ] } ] }
+    ] } ] })
+    group = MenuImportVision.new(@import, client: client).call["categories"][0]["items"][0]["options"][0]
+    assert_equal 0, group["min_sel"]
+    assert_equal 1, group["max_sel"]
+    assert_equal false, group["required"]
+
+    client2 = fake_client(response: { categories: [ { name: "Cat", items: [
+      { name: "Plat", price_cents: 100, options: [ { name: "Sauce", required: true, min_sel: "1", max_sel: "2",
+                                                     options: [ { name: "A" }, { name: "B" } ] } ] }
+    ] } ] })
+    group2 = MenuImportVision.new(@import, client: client2).call["categories"][0]["items"][0]["options"][0]
+    assert_equal 1, group2["min_sel"]
+    assert_equal 2, group2["max_sel"]
+    assert_equal true, group2["required"]
+  end
+
   test "parse_euros_to_cents accepte les formats courants et refuse les négatifs" do
     assert_equal 850, MenuImportVision.parse_euros_to_cents("8,50")
     assert_equal 850, MenuImportVision.parse_euros_to_cents("8.5")

@@ -37,23 +37,54 @@ class MenuImport < ApplicationRecord
             error_message: user_message_for(error))
   end
 
-  def abandon!
-    transaction do
-      update!(status: "abandoned")
-    end
-    purge_file
+  # Utilisé par MenuImportJob : un abandon (ou une publication) survenu pendant
+  # l'appel vision ne doit jamais être écrasé par un échec.
+  def mark_failed_if_processing!(error)
+    reload
+    return false unless processing?
+
+    mark_failed!(error)
     true
+  end
+
+  ABANDONABLE_STATUSES = %w[pending processing draft failed].freeze
+
+  # N'abandonne qu'un import encore en cours de cycle de vie : un import publié
+  # (ou déjà abandonné) n'est jamais rétrogradé. Retourne false sinon.
+  def abandon!
+    abandoned = false
+    with_lock do
+      if ABANDONABLE_STATUSES.include?(status)
+        update!(status: "abandoned")
+        abandoned = true
+      end
+    end
+    purge_file if abandoned
+    abandoned
   end
 
   # Publie le brouillon dans la carte du restaurant, en transaction : catégories
   # (réutilisées si le nom existe déjà), plats et options. Retourne false et
   # laisse le brouillon intact en cas d'erreur de validation.
+  #
+  # Idempotence concurrente : le statut est relu sous verrou (restaurant.with_lock)
+  # avant toute création. Deux POST « Publier » simultanés (double-tap, deux
+  # onglets) ne créent donc qu'une seule série de plats ; le second appel
+  # échoue sans rien créer.
   def publish!
     return false unless draft?
     return false unless publishable_draft?
 
+    published = false
     transaction do
       restaurant.with_lock do
+        reload
+        unless draft?
+          errors.add(:base, "Cet import a déjà été publié ou n'est plus un brouillon.")
+          next
+        end
+        next unless publishable_draft?
+
         draft_categories.each do |category_data|
           category = find_or_create_category(category_data["name"])
           category_items(category_data).each do |item_data|
@@ -61,8 +92,11 @@ class MenuImport < ApplicationRecord
           end
         end
         update!(status: "published")
+        published = true
       end
     end
+    return false unless published
+
     purge_file
     true
   rescue ActiveRecord::RecordInvalid => e

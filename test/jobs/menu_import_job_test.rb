@@ -128,8 +128,12 @@ class MenuImportJobTest < ActiveJob::TestCase
 
   test "saturation : plusieurs imports en file sont traités séquentiellement sans perte" do
     imports = 4.times.map { create_import }
+    transient_failure_remaining = 1
     @client.handler = lambda do
-      raise MenuImportVision::TransientError, "HTTP 429" if imports.any? { |i| i.reload.pending? && i == imports[2] && @client.calls.size == 3 }
+      if transient_failure_remaining.positive?
+        transient_failure_remaining -= 1
+        raise MenuImportVision::TransientError, "HTTP 429"
+      end
 
       payload
     end
@@ -144,6 +148,7 @@ class MenuImportJobTest < ActiveJob::TestCase
       assert_equal 2, import.draft["categories"][0]["items"].size
     end
     assert_equal 4, @restaurant.menu_imports.count
+    assert_equal 5, @client.calls.size, "4 succès + 1 tentative transitoire rejouée"
   end
 
   test "abandon pendant l'appel vision : le job ne réécrit pas le brouillon" do
@@ -158,6 +163,39 @@ class MenuImportJobTest < ActiveJob::TestCase
     import.reload
     assert import.abandoned?
     assert_equal({}, import.draft)
+  end
+
+  test "abandon pendant l'appel vision puis InvalidResponse : l'import reste abandonné" do
+    import = create_import
+    @client.handler = lambda do
+      import.update!(status: "abandoned")
+      raise MenuImportVision::InvalidResponse, "Réponse d'extraction non-JSON."
+    end
+
+    MenuImportJob.perform_now(import)
+
+    import.reload
+    assert import.abandoned?, "l'échec du job ne doit pas écraser l'abandon"
+    assert_equal({}, import.draft)
+    assert_nil import.error_code
+  end
+
+  test "abandon pendant l'appel vision puis timeout (retries épuisés) : l'import reste abandonné" do
+    import = create_import
+    @client.handler = lambda do
+      import.update!(status: "abandoned")
+      raise MenuImportVision::TimeoutError, "Délai d'extraction dépassé."
+    end
+
+    perform_enqueued_jobs only: MenuImportJob do
+      MenuImportJob.perform_later(import)
+    end
+
+    import.reload
+    assert import.abandoned?, "les retries ne doivent pas écraser l'abandon"
+    assert_equal({}, import.draft)
+    assert_nil import.error_code
+    assert_equal 1, @client.calls.size, "le retry ne retraite pas un import abandonné"
   end
 
   test "un import abandonné ou publié n'est pas retraité par le job" do

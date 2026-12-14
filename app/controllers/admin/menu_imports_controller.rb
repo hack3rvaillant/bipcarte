@@ -51,8 +51,12 @@ module Admin
     end
 
     def abandon
-      @menu_import.abandon!
-      redirect_to admin_menu_path, notice: "Import abandonné : votre carte n'a pas été modifiée."
+      if @menu_import.abandon!
+        redirect_to admin_menu_path, notice: "Import abandonné : votre carte n'a pas été modifiée."
+      else
+        redirect_to admin_menu_import_path(@menu_import),
+                    alert: "Cet import ne peut plus être abandonné (déjà publié ou déjà abandonné)."
+      end
     end
 
     private

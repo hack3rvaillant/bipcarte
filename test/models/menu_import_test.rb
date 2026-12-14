@@ -72,6 +72,21 @@ class MenuImportTest < ActiveSupport::TestCase
     end
   end
 
+  test "publication concurrente (objet en mémoire périmé) : une seule série de plats créée" do
+    # Simule deux POST « Publier » simultanés : `concurrent` a lu le statut draft
+    # avant que `@import` ne publie, puis appelle publish! sous le verrou restaurant.
+    concurrent = MenuImport.find(@import.id)
+    assert @import.publish!
+
+    assert_no_difference -> { @restaurant.categories.count },
+                         -> { @restaurant.menu_items.count } do
+      assert_not concurrent.publish!
+    end
+    assert concurrent.reload.published?
+    assert concurrent.errors[:base].any?
+    assert_equal 2, @restaurant.menu_items.count
+  end
+
   test "publish! refuse un brouillon vide" do
     @import.update!(draft: { "categories" => [] })
     assert_not @import.publish!
@@ -109,8 +124,32 @@ class MenuImportTest < ActiveSupport::TestCase
       assert @import.abandon!
     end
     assert @import.reload.abandoned?
-    perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
+    perform_enqueued_jobs only: ActiveStorage::PurgeJob
     assert_not @import.reload.file.attached?
+  end
+
+  test "abandon! refuse un import déjà publié ou déjà abandonné" do
+    assert @import.publish!
+    assert_not @import.abandon!
+    assert @import.reload.published?, "un import publié ne redevient jamais abandonné"
+
+    @import.update!(status: "abandoned")
+    assert_not @import.abandon!
+    assert @import.reload.abandoned?
+  end
+
+  test "mark_failed_if_processing! ne réécrit pas un import abandonné ou publié" do
+    error = MenuImportVision::TimeoutError.new("Délai dépassé")
+
+    @import.update!(status: "abandoned", draft: {})
+    assert_not @import.mark_failed_if_processing!(error)
+    assert @import.reload.abandoned?
+    assert_equal({}, @import.draft)
+
+    @import.update!(status: "processing")
+    assert @import.mark_failed_if_processing!(error)
+    assert @import.reload.failed?
+    assert_equal "timeout", @import.error_code
   end
 
   test "mark_failed! vide le brouillon et expose manual_entry_required" do

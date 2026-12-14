@@ -11,12 +11,15 @@ class MenuImportJob < ApplicationJob
   retry_on MenuImportVision::TransientError,
            attempts: MAX_ATTEMPTS,
            wait: :polynomially_longer do |job, error|
-    job.arguments.first&.mark_failed!(error)
+    # Retries épuisés : ne marquer `failed` que si l'import est toujours en cours
+    # (un abandon ou une publication pendant l'appel reste prioritaire).
+    job.arguments.first&.mark_failed_if_processing!(error)
   end
 
   discard_on ActiveRecord::RecordNotFound
 
   def perform(menu_import)
+    menu_import.reload
     unless menu_import.pending? || menu_import.processing? || menu_import.failed?
       return
     end
@@ -31,7 +34,8 @@ class MenuImportJob < ApplicationJob
     menu_import.mark_draft!(draft)
   rescue MenuImportVision::NotConfigured, MenuImportVision::InvalidResponse => error
     log_failure(menu_import, error)
-    menu_import.mark_failed!(error)
+    # Même garde que sur le chemin succès : un abandon pendant l'appel n'est pas écrasé.
+    menu_import.mark_failed_if_processing!(error)
   end
 
   private

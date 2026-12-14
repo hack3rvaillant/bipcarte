@@ -1,11 +1,14 @@
 # Valide le fichier uploadé pour l'import de carte (F31) : extension, type MIME
-# déclaré, taille (10 Mo max) et contenu réel (signature binaire du fichier).
+# déclaré, taille (10 Mo max), contenu réel (signature binaire du fichier) et
+# nombre de pages d'un PDF (5 max, comptage des objets /Type /Page).
 # Le HEIC n'est pas décodable côté serveur : message explicite, conversion
 # demandée en JPEG/PNG ou PDF.
 class MenuImportFileValidator
   class InvalidFile < StandardError; end
 
   MAX_BYTES = 10.megabytes
+  MAX_PDF_PAGES = 5
+  PDF_PAGE_OBJECT = /\/Type\s*\/Page(?![a-zA-Z])/n
 
   TYPES = {
     "image/jpeg" => { extensions: %w[.jpg .jpeg], magic: "\xFF\xD8\xFF".b },
@@ -47,10 +50,33 @@ class MenuImportFileValidator
 
     raise InvalidFile, "Le contenu du fichier ne correspond pas à son type déclaré." unless magic_matches?(type)
 
+    validate_pdf_pages! if type[:magic] == "%PDF-".b
+
     true
   end
 
   private
+
+    # Un PDF de carte dépasse rarement 5 pages. Au-delà, on refuse avec un message
+    # actionnable plutôt que d'envoyer un document entier à l'API vision. Le
+    # comptage lit les dictionnaires /Type /Page non compressés : si le PDF utilise
+    # des flux d'objets compressés (comptage nul), on laisse passer (le service
+    # documente alors que toutes les pages sont interprétées par l'API).
+    def validate_pdf_pages!
+      pages = pdf_page_count
+      return if pages.zero? || pages <= MAX_PDF_PAGES
+
+      raise InvalidFile, "Le PDF contient #{pages} pages (#{MAX_PDF_PAGES} maximum) : " \
+                         "découpez votre carte ou importez des photos JPEG/PNG."
+    end
+
+    def pdf_page_count
+      tempfile = @upload.tempfile
+      tempfile.rewind
+      data = tempfile.read.to_s.b
+      tempfile.rewind
+      data.scan(PDF_PAGE_OBJECT).size
+    end
 
     def magic_matches?(type)
       bytes = head_bytes
