@@ -176,6 +176,7 @@ class PlaceOrderTest < ActiveSupport::TestCase
       { "menu_item_id" => @eau.id, "qty" => "2" },
       { "menu_item_id" => @eau.id },
       { "menu_item_id" => @eau.id, "qty" => 1, "note" => 123 },
+      { "menu_item_id" => @eau.id, "qty" => 1, "note" => "a\u0000b" },
       { "menu_item_id" => @kebab.id, "qty" => 1, "option_ids" => [ "#{@normal.id}junk" ] },
       { "menu_item_id" => @kebab.id, "qty" => 1, "option_ids" => [ @normal.id.to_s ] }
     ]

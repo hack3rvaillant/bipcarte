@@ -58,7 +58,9 @@ class PlaceOrder
 
     def parse_note(value)
       return nil if value.nil?
-      raise CartError, "Note invalide." unless value.is_a?(String)
+      # PostgreSQL refuse l'octet NUL dans une colonne text (ArgumentError ⇒ 500) :
+      # on le rejette ici en 422 pour tenir le contrat « toute violation ⇒ CartError ».
+      raise CartError, "Note invalide." unless value.is_a?(String) && !value.include?("\u0000")
 
       if value.length > CartLine::MAX_NOTE_LENGTH
         raise CartError, "La note est trop longue (#{CartLine::MAX_NOTE_LENGTH} caractères maximum)."

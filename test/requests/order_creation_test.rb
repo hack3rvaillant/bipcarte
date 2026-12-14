@@ -141,6 +141,19 @@ class OrderCreationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "POST avec un octet NUL dans la note ⇒ 422 sans création (jamais 500)" do
+    body = { items: [ { menu_item_id: @eau.id, qty: 1, note: "a\u0000b" } ] }.to_json
+
+    assert_no_difference("Order.count") do
+      post "/r/bipcarte/t/token-table-7/orders",
+           params: body,
+           headers: { "Content-Type" => "application/json" }
+    end
+
+    assert_response :unprocessable_entity
+    assert_match(/note invalide/i, response.parsed_body["error"])
+  end
+
   test "POST avec une ligne non-objet dans items ⇒ 422 sans création" do
     assert_no_difference("Order.count") do
       post_order(items: [ { menu_item_id: @eau.id, qty: 1 }, "junk" ])
