@@ -48,12 +48,33 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
    **Cliquet bloquant** : le run échoue si la couverture passe sous **90 % lignes / 60 % branches**
    (variables `COVERAGE_MIN_LINE` / `COVERAGE_MIN_BRANCH`) ou **baisse par rapport au run précédent**
    (`refuse_coverage_drop`). Le seuil se relève au fil des features, il ne se baisse jamais.
+   - La suite tourne en **un seul processus** (`parallelize(workers: 1)`) : les workers parallèles
+     de Rails (`fork` + `exit!`) ne déclenchent pas les hooks `at_exit` de SimpleCov, ce qui
+     ramenait la couverture mesurée à 0 % et cassait le cliquet. Réévaluer au-delà de ~2 min de suite.
+   - En CI, le job `test` publie le résumé de couverture dans le **Step Summary** GitHub
+     (`script/coverage_summary.rb`) et téléverse le rapport HTML en artefact `simplecov-coverage`.
+     Le job `system-test` tourne avec `NO_COVERAGE=1` (couverture partielle des parcours seuls).
+   - Commandes : `bin/rails test` (modèles + contrôleurs + intégration, avec cliquet),
+     `NO_COVERAGE=1 bin/rails test:system` (Capybara/RackTest), ou `bin/rails test:all`
+     (tout, couverture fusionnée) avant de committer/pousser.
 5. **Backpressure applicatif (tests dédiés)** — à écrire dès que la feature existe :
-   - rate-limit commande : 1 commande / 5 s / table (F06/F07) ;
-   - idempotence double-tap : clé d'envoi, une seule commande créée ;
-   - saturation des files Solid Queue / tickets : les jobs n'explosent pas, retries propres ;
-   - timeouts / erreurs des API externes (vision F31) : dégradation vers la saisie manuelle ;
-   - test de charge simple (k6 / ab) avant chaque passage en prod (cible : 20 commandes/minute/restaurant sans erreur, suivi < 500 ms).
+   - rate-limit commande : 1 commande / 5 s / table (F06/F07) → `test/requests/order_rate_limit_test.rb`
+     et test modèle/service associé quand T-08 livre l'endpoint ;
+   - idempotence double-tap : clé d'envoi, une seule commande créée → même fichier de requête
+     (deux POST avec la même `Idempotency-Key` ⇒ une seule commande, même réponse) ;
+   - saturation des files Solid Queue / tickets : les jobs n'explosent pas, retries propres →
+     `test/jobs/` quand les jobs de notification/numérotation existent ;
+   - timeouts / erreurs des API externes (vision F31) : dégradation vers la saisie manuelle →
+     `test/services/menu_import_vision_test.rb` (stub timeout ⇒ brouillon vide + formulaire manuel) ;
+   - test de charge simple (k6 / ab) avant chaque passage en prod (cible : 20 commandes/minute/restaurant
+     sans erreur, suivi < 500 ms) :
+     `script/load_test_k6.js` (parcours complet + scénario commandes idempotent quand F06 est en ligne)
+     et repli `script/load_test_ab.sh` (pages lues, 0 échec, moyenne < 500 ms).
+     Exemple : `BASE_URL=https://staging.bipcarte.fr SLUG=bipcarte TABLE_TOKEN=… \
+     BASIC_AUTH_USER=staging BASIC_AUTH_PASSWORD=… script/load_test_ab.sh`.
+6. **Ces tests de backpressure ne sont pas encore écrits** tant que F06/F07/F31 et les jobs ne sont
+   pas livrés : le squelette M0 n'expose ni création de commande, ni API vision, ni job. Ils sont
+   bloquants pour les tickets T-08, T-11 et T-13 respectivement.
 
 ## 4. Definition of Done d'une tâche
 

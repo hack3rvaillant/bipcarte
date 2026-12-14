@@ -104,6 +104,18 @@ jobs:
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test
 
+      - name: Summarize SimpleCov coverage
+        if: always()
+        run: ruby script/coverage_summary.rb >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SimpleCov coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simplecov-coverage
+          path: coverage/
+          if-no-files-found: ignore
+
   system-test:
     runs-on: ubuntu-latest
 
@@ -139,6 +151,10 @@ jobs:
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          # Les tests système tournent dans leur propre job : la couverture
+          # partielle (parcours seuls) ferait échouer le cliquet SimpleCov.
+          # La couverture complète est mesurée et publiée par le job `test`.
+          NO_COVERAGE: "1"
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test:system

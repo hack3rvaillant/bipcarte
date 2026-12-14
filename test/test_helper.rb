@@ -27,13 +27,11 @@ require "rails/test_help"
 
 module ActiveSupport
   class TestCase
-    # Run tests in parallel with specified workers.
-    # SimpleCov : chaque worker écrit son propre jeu de résultats, fusionné au final
-    # (sans nom de commande distinct, les workers s'écraseraient et la couverture
-    # paraîtrait artificiellement basse).
-    parallelize(workers: :number_of_processors) do |worker|
-      SimpleCov.command_name "Minitest-worker-#{worker}" if defined?(SimpleCov) && ENV["NO_COVERAGE"] != "1"
-    end
+    # Suite exécutée en un seul processus : les workers parallèles de Rails
+    # (fork + exit!) ne déclenchent pas les hooks at_exit de SimpleCov, ce qui
+    # faisait tomber la couverture mesurée à 0 % et cassait le cliquet.
+    # La suite reste rapide (< 2 s) ; réévaluer si elle dépasse ~2 min.
+    parallelize(workers: 1)
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
