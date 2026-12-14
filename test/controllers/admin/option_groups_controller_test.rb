@@ -2,7 +2,7 @@ require "test_helper"
 
 class Admin::OptionGroupsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @restaurant = Restaurant.create!(name: "Test Resto", slug: "admin-option-groups")
+    @restaurant = restaurants(:bipcarte)
     @category = @restaurant.categories.create!(name: "Burgers")
     @item = @restaurant.menu_items.create!(category: @category, name: "Burger", price_cents: 900)
     @groups_path = "/admin/menu/menu_items/#{@item.id}/option_groups"
@@ -55,6 +55,20 @@ class Admin::OptionGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".option-group", text: /Cheddar/
     assert_select ".option-group", text: /0,80/
     assert_includes response.body, cuisson.name
+  end
+
+  test "GET index garde un nombre de requêtes borné quel que soit le nombre d'options" do
+    sign_in_as
+    groupe = @item.option_groups.create!(name: "Sauce", min_sel: 0, max_sel: 3)
+    groupe.options.create!(name: "Blanche", price_delta_cents: 0)
+    petites = count_queries { get @groups_path }
+    assert_response :success
+
+    4.times { |i| groupe.options.create!(name: "Option #{i}", price_delta_cents: 0) }
+    grandes = count_queries { get @groups_path }
+    assert_response :success
+
+    assert_equal petites, grandes, "les options sont préchargées (pas de N+1)"
   end
 
   test "GET new et GET edit affichent les formulaires de groupe" do

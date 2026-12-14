@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class AdminOptionGroupsTest < ApplicationSystemTestCase
   setup do
-    @restaurant = Restaurant.create!(name: "Test Resto", slug: "system-admin-options")
+    @restaurant = restaurants(:bipcarte)
     @category = @restaurant.categories.create!(name: "Burgers")
     @item = @restaurant.menu_items.create!(category: @category, name: "Burger", price_cents: 900)
     @groups_path = "/admin/menu/menu_items/#{@item.id}/option_groups"
@@ -70,6 +70,20 @@ class AdminOptionGroupsTest < ApplicationSystemTestCase
     assert_text "doit être supérieur ou égal à 1 quand le groupe est obligatoire"
   end
 
+  test "depuis /admin/menu, le lien d'aperçu et les liens vers les options d'un plat sont présents" do
+    ui_sign_in_as_admin
+    table = @restaurant.tables.create!(label: "5", active: true)
+
+    visit "/admin/menu"
+    assert_link "Voir la carte client", href: "/r/kebab-admin/t/#{table.token}"
+
+    within("#menu_item_#{@item.id}") { click_link "Options" }
+    assert_current_path @groups_path
+
+    visit "/admin/menu_items/#{@item.id}/edit"
+    assert_link "Groupes d'options et options", href: @groups_path
+  end
+
   test "le lien d'aperçu client dépend de la présence d'une table active" do
     ui_sign_in_as_admin
     visit @groups_path
@@ -81,6 +95,6 @@ class AdminOptionGroupsTest < ApplicationSystemTestCase
     visit @groups_path
 
     assert_no_text "Créez d'abord une table"
-    assert_link "Voir la carte client", href: "/r/system-admin-options/t/#{table.token}"
+    assert_link "Voir la carte client", href: "/r/kebab-admin/t/#{table.token}"
   end
 end

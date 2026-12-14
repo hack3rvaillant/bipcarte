@@ -2,7 +2,7 @@ require "test_helper"
 
 class Admin::OptionsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @restaurant = Restaurant.create!(name: "Test Resto", slug: "admin-options")
+    @restaurant = restaurants(:bipcarte)
     @category = @restaurant.categories.create!(name: "Burgers")
     @item = @restaurant.menu_items.create!(category: @category, name: "Burger", price_cents: 900)
     @group = @item.option_groups.create!(name: "Sauce", required: true, min_sel: 1, max_sel: 2)
