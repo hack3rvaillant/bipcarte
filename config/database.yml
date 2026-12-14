@@ -89,18 +89,18 @@ production:
     <<: *default
     host: <%= ENV.fetch("DB_HOST", "bipcarte-db") %>
     port: <%= ENV.fetch("DB_PORT", 5432) %>
-    database: bipcarte_production
+    database: <%= ENV.fetch("DB_NAME", "bipcarte_production") %>
     username: <%= ENV.fetch("DB_USERNAME", "bipcarte") %>
     password: <%= ENV["BIPCARTE_DATABASE_PASSWORD"] || ENV["POSTGRES_PASSWORD"] %>
   cache:
     <<: *primary_production
-    database: bipcarte_production_cache
+    database: <%= ENV.fetch("DB_NAME", "bipcarte_production") %>_cache
     migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
-    database: bipcarte_production_queue
+    database: <%= ENV.fetch("DB_NAME", "bipcarte_production") %>_queue
     migrations_paths: db/queue_migrate
   cable:
     <<: *primary_production
-    database: bipcarte_production_cable
+    database: <%= ENV.fetch("DB_NAME", "bipcarte_production") %>_cable
     migrations_paths: db/cable_migrate

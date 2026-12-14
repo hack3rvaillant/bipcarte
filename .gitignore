@@ -5,8 +5,12 @@
 /config/master.key
 /config/credentials/*.key
 /.kamal/secrets
+/.kamal/secrets-common
+/.kamal/secrets.staging
 /.kamal/secret_key_base
 /.kamal/postgres_password
+/.kamal/staging_basic_auth_user
+/.kamal/staging_basic_auth_password
 
 # secrets de déploiement (non versionnés)
 
