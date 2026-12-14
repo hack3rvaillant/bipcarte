@@ -1,9 +1,9 @@
-<%= form_with model: [ :admin, @menu_item, @option_group, @option ], class: "form" do |form| %>
-  <% if @option.errors.any? %>
+<%= form_with model: [ :admin, menu_item, option_group, option ], class: "form" do |form| %>
+  <% if option.errors.any? %>
     <div class="form-errors" role="alert">
       <p>L'option n'a pas pu être enregistrée :</p>
       <ul>
-        <% @option.errors.full_messages.each do |message| %>
+        <% option.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
       </ul>
@@ -21,6 +21,6 @@
   </p>
 
   <p>
-    <%= form.submit @option.persisted? ? "Enregistrer" : "Ajouter l'option" %>
+    <%= form.submit option.persisted? ? "Enregistrer" : "Ajouter l'option" %>
   </p>
 <% end %>
