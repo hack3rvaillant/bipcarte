@@ -4,6 +4,25 @@
 > (`/opt/homebrew/bin/herdr`). Le serveur headless tourne (`herdr server`) et un workspace `w1`
 > « Bipcarte » est ouvert sur ce dépôt. Le dashboard humain s'ouvre avec `herdr` (TUI) ou l'app Herdr.
 
+## Rôles
+
+| Agent | Rôle | Responsabilités |
+|---|---|---|
+| **Théo** (CTO) | Qualité, revue, dépôt | Découpe les jalons en tickets, revue de code critique, gardien des hooks/CI/SimpleCov/strong_migrations/RuboCop custom, orchestre les merges `--no-ff` et le staging. **N'implémente plus les features.** |
+| **Nora** (engineer, reportsTo Théo) | Implémentation | Code les tickets assignés en TDD sur une branche worktree dédiée, commente ses preuves, passe le ticket `in_review` à Théo. **Ne merge jamais dans `main`.** |
+| **Camille** (CEO) | Produit / pilotage | Périmètre, priorités, arbitrages. |
+| **Board (humain)** | Décisions | Approuve les décisions structurantes (nom/domaine, embauches, budgets), valide le staging. |
+
+## Pull requests (dépôt GitHub `hack3rvaillant/bipcarte`, privé)
+
+À terme, agents IA **et** humains codent sur ce dépôt : `main` n'accepte aucun commit direct.
+
+1. Chaque branche `feat/COM-<n>-<slug>` est poussée (`git push -u origin feat/...`) et donne lieu à une **pull request** vers `main`.
+2. La **CI GitHub Actions** tourne sur la PR (lint, scan_ruby, scan_js, test, system-test) — elle doit être verte.
+3. **Revue obligatoire de Théo** (au moins un humain ou un autre agent si Théo est l'auteur) : exactitude, périmètre MVP, sécurité, backpressure, tests.
+4. Merge `--no-ff` (squash possible pour les PR humaines) uniquement après CI verte + revue approuvée ; jamais de push direct sur `main`.
+5. Les hooks `overcommit` restent la première barrière locale dans chaque worktree ; la CI est la seconde.
+
 ## Règles
 
 - **`main` est la branche d'intégration** : toujours verte (hooks + tests), c'est elle qui part en staging.
