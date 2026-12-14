@@ -13,7 +13,11 @@ module Admin
     end
 
     def create
-      if (user = User.authenticate_by(params.permit(:email_address, :password)))
+      # Ne jamais appeler authenticate_by avec des paramètres manquants ou vides :
+      # il lèverait ArgumentError (500) au lieu d'un échec d'authentification propre.
+      user = authenticate(params[:email_address], params[:password])
+
+      if user
         start_new_session_for(user)
         redirect_to after_authentication_url
       else
@@ -27,5 +31,14 @@ module Admin
       terminate_session
       redirect_to admin_login_path, status: :see_other
     end
+
+    private
+      def authenticate(email_address, password)
+        email_address = email_address.to_s.strip
+        password = password.to_s
+        return nil if email_address.blank? || password.blank?
+
+        User.authenticate_by(email_address: email_address, password: password)
+      end
   end
 end

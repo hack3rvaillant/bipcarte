@@ -25,6 +25,9 @@ class AdminAuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   test "les routes publiques restent accessibles sans session" do
+    restaurant = Restaurant.create!(name: "Kebab du Coin", slug: "bipcarte")
+    restaurant.tables.create!(label: "Table 12", token: "table-12-abc123", active: true)
+
     get "/up"
     assert_response :success
 

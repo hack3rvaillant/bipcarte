@@ -171,11 +171,12 @@ ActiveRecord::Base.transaction do
 end
 
 # Compte gérant unique (MVP : 1 compte admin par resto) — seed idempotent.
-# Le mot de passe vient de ENV["ADMIN_PASSWORD"] ; en dev/test, défaut documenté
-# dans le README (aucun secret réel n'est commité).
+# Le mot de passe a pour unique source de vérité ENV["ADMIN_PASSWORD"] : le seed
+# l'ÉCRASE à chaque exécution (comportement voulu, rejouable).
+# En dev/test, défaut documenté dans le README (aucun secret réel n'est commité) ;
+# hors dev/test, ADMIN_PASSWORD obligatoire et différent du défaut (voir AdminSeedPassword).
 admin_email = "admin@bipcarte.fr"
-admin_password = ENV.fetch("ADMIN_PASSWORD", "bipcarte-dev-password")
-raise "ADMIN_PASSWORD doit contenir au moins 8 caractères" if admin_password.length < 8
+admin_password = AdminSeedPassword.resolve
 
 admin_user = User.find_or_initialize_by(email_address: admin_email)
 admin_user.update!(password: admin_password, password_confirmation: admin_password)

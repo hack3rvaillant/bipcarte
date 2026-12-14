@@ -57,6 +57,41 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Email ou mot de passe incorrect", response.body
   end
 
+  test "POST sans mot de passe : 422, aucune session, pas d'exception" do
+    assert_no_difference "Session.count" do
+      post admin_login_path, params: { email_address: users(:admin).email_address }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "h1", "Connexion"
+    assert_match "Email ou mot de passe incorrect", response.body
+
+    get "/admin"
+    assert_redirected_to "/admin/login"
+  end
+
+  test "POST sans email : 422, aucune session, pas d'exception" do
+    assert_no_difference "Session.count" do
+      post admin_login_path, params: { password: "password123" }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "h1", "Connexion"
+    assert_match "Email ou mot de passe incorrect", response.body
+
+    get "/admin"
+    assert_redirected_to "/admin/login"
+  end
+
+  test "POST avec email et mot de passe vides : 422, aucune session, pas d'exception" do
+    assert_no_difference "Session.count" do
+      post admin_login_path, params: { email_address: "", password: "" }
+    end
+
+    assert_response :unprocessable_entity
+    assert_match "Email ou mot de passe incorrect", response.body
+  end
+
   test "11e tentative de connexion en moins de 3 minutes : 429" do
     10.times do
       post admin_login_path, params: { email_address: "test@bipcarte.fr", password: "mauvais-password" }
