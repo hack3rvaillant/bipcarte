@@ -121,11 +121,23 @@ class PlaceOrder
   end
 
   def create_records(cart)
+    verify_availability!(cart)
     order = @restaurant.orders.create!(table: @table, status: "received", idempotency_key: @idempotency_key)
     round = order.order_rounds.create!
     cart.lines.each { |line| create_order_item(round, line) }
     order.order_events.create!(from_status: nil, to_status: "received", actor: "client")
     order
+  end
+
+  # F28 — revérification de la disponibilité AU MOMENT de l'insertion, sous verrou de
+  # ligne du plat (SELECT … FOR UPDATE) : si le gérant passe le plat épuisé pendant
+  # l'envoi, la commande est refusée et toute la transaction (Order, OrderRound,
+  # OrderItem, OrderEvent) est annulée. Verrouillage par id croissant (pas de deadlock).
+  def verify_availability!(cart)
+    cart.lines.map(&:menu_item).uniq(&:id).sort_by(&:id).each do |menu_item|
+      menu_item.lock!
+      raise CartError, "« #{menu_item.name} » n'est plus disponible." unless menu_item.available
+    end
   end
 
   def create_order_item(round, line)

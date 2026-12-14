@@ -43,8 +43,15 @@ class AdminMenusControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     within = css_select("li#menu_item_#{epuise.id}")
     assert_includes within.text, "Épuisé"
-    assert_select "li#menu_item_#{epuise.id} form[action='/admin/menu_items/#{epuise.id}/toggle_available']"
+    assert_select "li#menu_item_#{epuise.id} .sold-out", text: "Épuisé"
+    assert_select "li#menu_item_#{epuise.id} form[action='/admin/menu_items/#{epuise.id}/toggle_available?available=true']"
+    assert_select "li#menu_item_#{epuise.id} [aria-label=?]", "Remettre en vente : Kebab épuisé"
     assert_select "li#menu_item_#{epuise.id} a[href='/admin/menu_items/#{epuise.id}/edit']"
+
+    # Plat disponible : la bascule cible explicitement l'état « épuisé » (idempotent).
+    assert_select "li#menu_item_#{@item.id} form[action='/admin/menu_items/#{@item.id}/toggle_available?available=false']"
+    assert_select "li#menu_item_#{@item.id} [aria-label=?]", "Marquer épuisé : Kebab classique"
+    assert_select "li#menu_item_#{@item.id} .sold-out", count: 0
   end
 
   test "le nombre de requêtes SQL de la carte est borné (pas de N+1)" do

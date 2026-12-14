@@ -301,6 +301,42 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     assert @item.reload.available
   end
 
+  # F28 : la bascule explicite (`available=false` / `available=true`) est idempotente :
+  # un double clic sur « Marquer épuisé » laisse le plat épuisé (pas de re-bascule).
+  test "bascule explicite idempotente : double clic sur épuisé laisse le plat épuisé" do
+    sign_in_as
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "false" }
+    assert_redirected_to "/admin/menu"
+    assert_not @item.reload.available
+    assert_equal "Plat marqué épuisé.", flash[:notice]
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "false" }
+    assert_redirected_to "/admin/menu"
+    assert_not @item.reload.available
+    assert_equal "Plat marqué épuisé.", flash[:notice]
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "true" }
+    assert_redirected_to "/admin/menu"
+    assert @item.reload.available
+    assert_equal "Plat remis en vente.", flash[:notice]
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "true" }
+    assert_redirected_to "/admin/menu"
+    assert @item.reload.available
+    assert_equal "Plat remis en vente.", flash[:notice]
+  end
+
+  test "bascule sans paramètre disponible conserve le comportement toggle" do
+    sign_in_as
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available"
+    assert_not @item.reload.available
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "valeur-invalide" }
+    assert @item.reload.available
+  end
+
   test "monter et descendre un plat échangent sa position dans la catégorie" do
     sign_in_as
     frites = @restaurant.menu_items.create!(category: @category, name: "Frites", price_cents: 350, position: 1)

@@ -93,6 +93,95 @@ class PlaceOrderConcurrencyTest < ActiveSupport::TestCase
     assert_equal 1, OrderEvent.where(order_id: @table.orders.first.id).count
   end
 
+  # F28 : le plat était disponible au début de l'envoi (panier construit) puis passe
+  # épuisé avant l'insertion. La revérification sous verrou de ligne du plat refuse la
+  # commande : aucun Order / OrderRound / OrderItem / OrderEvent n'est créé.
+  test "un plat passé épuisé pendant l'envoi est refusé sous verrou, sans aucune commande" do
+    inserted = Queue.new
+    release = Queue.new
+    contender_pid = Queue.new
+
+    holder = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        MenuItem.transaction do
+          @eau.update!(available: false)
+          inserted << :done
+          release.pop
+        end
+      end
+    end
+
+    inserted.pop
+
+    contender = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do |connection|
+        contender_pid << connection.select_value("SELECT pg_backend_pid()")
+        PlaceOrder.new(
+          table: @table,
+          items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ],
+          idempotency_key: "cle-epuise-en-vol"
+        ).call
+      end
+    end
+
+    # Le concurrent lit le plat (ancienne version disponible), puis bloque sur le
+    # verrou de ligne pris par holder avant d'insérer.
+    wait_until_blocked(contender_pid.pop)
+    release << :go
+    holder.join
+    result = contender.value
+
+    assert_not result.success?, "la commande aurait dû être refusée : plat épuisé"
+    assert_match(/plus disponible/, result.error)
+    assert_equal 0, @table.orders.count
+    assert_equal 0, OrderRound.count
+    assert_equal 0, OrderItem.count
+    assert_equal "Eau minérale", @eau.reload.name
+    assert_not @eau.available
+  end
+
+  # Backpressure F28/F06 : deux envois concurrents avec la même clé — le second, bloqué
+  # sur le verrou de table, retrouve la commande créée sous le verrou (rejeu idempotent).
+  test "idempotence sous verrou : le concurrent bloqué récupère la commande existante" do
+    inserted = Queue.new
+    release = Queue.new
+    contender_pid = Queue.new
+
+    holder = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        Order.transaction do
+          @table.lock!
+          @table.orders.create!(restaurant: @restaurant, status: "received",
+                                idempotency_key: "cle-sous-verrou")
+          inserted << :done
+          release.pop
+        end
+      end
+    end
+
+    inserted.pop
+
+    contender = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do |connection|
+        contender_pid << connection.select_value("SELECT pg_backend_pid()")
+        PlaceOrder.new(
+          table: @table,
+          items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ],
+          idempotency_key: "cle-sous-verrou"
+        ).call
+      end
+    end
+
+    wait_until_blocked(contender_pid.pop)
+    release << :go
+    holder.join
+    result = contender.value
+
+    assert result.success?, result.error
+    assert result.reused?
+    assert_equal 1, @table.orders.count
+  end
+
   private
 
   def wait_until_blocked(backend_pid, timeout: 5)
