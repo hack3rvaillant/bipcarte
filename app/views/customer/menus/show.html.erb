@@ -50,7 +50,7 @@
               <span class="item-summary-text flex min-w-0 flex-1 flex-col gap-1">
                 <span class="item-name text-md font-bold text-ink"><%= item.name %></span>
                 <span class="item-meta flex items-baseline gap-2.5">
-                  <%= render "shared/ui/price", amount: item.price_euros, size: :md, class: "item-price" %>
+                  <%= render "shared/ui/price", amount: item.price_cents / 100.0, size: :md, class: "item-price" %>
                   <% if item.kcal.present? %>
                     <span class="item-kcal-summary text-sm text-ink-soft"><%= item.kcal %> kcal</span>
                   <% end %>
@@ -68,7 +68,7 @@
               <% end %>
 
               <p class="item-detail-price m-0 mt-1 font-bold">
-                Prix TTC : <%= render "shared/ui/price", amount: item.price_euros, size: :md %>
+                Prix TTC : <%= render "shared/ui/price", amount: item.price_cents / 100.0, size: :md %>
               </p>
 
               <% if item.kcal.present? %>

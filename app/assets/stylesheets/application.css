@@ -36,6 +36,8 @@ body {
 button {
   cursor: pointer;
   font: inherit;
+  /* Cible tactile ≥ 44 px conservée pour les écrans non encore migrés (admin). */
+  min-height: 44px;
 }
 
 button:focus-visible,
@@ -53,4 +55,16 @@ textarea:focus-visible {
   padding: 10px 12px 12px;
   border: 1px solid var(--bipcarte-border);
   border-radius: 10px;
+}
+
+.admin-option-groups .option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.admin-option-groups .option-name {
+  flex: 1 1 auto;
 }

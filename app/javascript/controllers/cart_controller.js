@@ -98,10 +98,6 @@ export default class extends Controller {
     if (!this.drawerTarget.open) this.drawerTarget.showModal()
   }
 
-  closeDrawer() {
-    this.drawerTarget.close()
-  }
-
   // --- Validation (miroir de CartLine#option_groups_satisfied) ---
 
   validateSheet(sheet) {

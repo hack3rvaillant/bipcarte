@@ -5,6 +5,14 @@ require "test_helper"
 # de test historiques conservés) et que les règles legacy correspondantes ont été
 # supprimées d'application.css (elles sont non-layerées et priment sur Tailwind).
 class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
+  # Sélecteurs legacy de la carte client migrés vers Tailwind (ne doivent plus
+  # être définis dans application.css : règles non-layerées qui priment sur Tailwind).
+  LEGACY_CUSTOMER_SELECTORS = %w[
+    .customer-menu .menu-header .table-badge .active-orders .menu-categories
+    .menu-item .item-summary .item-sheet .cart-toggle .cart-drawer .cart-line
+    .option .note-input .sheet-error .add-button
+  ].freeze
+
   setup do
     @restaurant = Restaurant.create!(name: "Kebab du Coin", slug: "bipcarte")
     @table = @restaurant.tables.create!(label: "Table 7", token: "table-12-abc123", active: true)
@@ -43,7 +51,7 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "dialog#item-sheet-#{@kebab.id}.bottom-sheet[data-cart-sheet][data-item-id='#{@kebab.id}']" \
-                  "[data-item-name='Kebab classique'][data-price-cents='850']"
+                  "[data-item-name='Kebab classique'][data-price-cents='850'][aria-label='Kebab classique']"
     assert_select "dialog#item-sheet-#{@kebab.id} fieldset.option-group.rounded-lg"
     assert_select "dialog#item-sheet-#{@kebab.id} textarea[name='note'][maxlength='140']" \
                   ".bip-focus[data-cart-note][data-action='input->cart#updateNoteCounter']"
@@ -59,16 +67,37 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
     assert_select "dialog#cart-drawer .cart-total-value.bip-nums", text: "0,00 €"
   end
 
-  test "les règles CSS legacy de la carte client sont supprimées d'application.css" do
-    css = File.read(Rails.root.join("app/assets/stylesheets/application.css"))
+  test "les règles CSS legacy de la carte client ne sont plus définies dans application.css" do
+    css = application_css
 
-    %w[
-      .customer-menu .menu-header .table-badge .active-orders .menu-categories
-      .menu-item .item-summary .item-sheet .cart-toggle .cart-drawer .cart-line
-      .option .note-input .sheet-error .add-button
-    ].each do |selector|
+    LEGACY_CUSTOMER_SELECTORS.each do |selector|
       assert_no_match(/^\s*#{Regexp.escape(selector)}[\s,{:]/, css,
         "#{selector} ne doit plus être défini dans application.css (migré vers Tailwind)")
     end
+  end
+
+  test "le socle de règles partagé est conservé dans application.css (écrans non migrés)" do
+    css = application_css
+
+    # Cible tactile ≥ 44 px sur les boutons button_to de l'admin non migré (revue Inès).
+    assert_match(/^\s*button\s*\{[^}]*\bmin-height:\s*44px/m, css,
+      "button { min-height: 44px } doit rester défini pour les écrans non migrés")
+    # Focus visible global du socle.
+    assert_match(/^\s*button:focus-visible,/, css, "le focus visible global doit rester défini")
+    # Stylage admin conservé (lot admin à venir).
+    assert_match(/^\s*\.admin-option-groups \.option-group\s*\{/, css,
+      ".admin-option-groups .option-group doit rester stylé")
+    assert_match(/^\s*\.admin-option-groups \.option\s*\{[^}]*\bdisplay:\s*flex/m, css,
+      ".admin-option-groups .option doit rester stylé (liste des options admin)")
+    assert_match(/^\s*\.admin-option-groups \.option\s*\{[^}]*\bmin-height:\s*44px/m, css,
+      ".admin-option-groups .option doit garder une cible tactile ≥ 44 px")
+    assert_match(/^\s*\.admin-option-groups \.option-name\s*\{[^}]*flex:\s*1 1 auto/m, css,
+      ".admin-option-groups .option-name doit rester stylé")
+  end
+
+  private
+
+  def application_css
+    File.read(Rails.root.join("app/assets/stylesheets/application.css"))
   end
 end
