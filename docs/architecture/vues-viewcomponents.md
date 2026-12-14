@@ -36,7 +36,10 @@ un fragment de mise en page propre à un seul écran, sans logique ni réutilisa
   formatage restent dans `app/helpers` ou dans le modèle.
 - **Pas de HTML concaténé en Ruby** : le markup vit dans le template ERB sidecar ;
   `call` est réservé aux composants sans template. `html_safe`/`raw` restent interdits
-  (cop maison `Bipcarte/NoUnsafeHtml`).
+  (cop maison `Bipcarte/NoUnsafeHtml`). Seule exception : injection d'un HTML généré
+  côté serveur de façon fiable (ex. SVG `TableQrCode` dans `PrintQrSheetA4Component`),
+  dans le template ERB et avec un commentaire de provenance explicite — jamais sur une
+  donnée saisie par l'utilisateur.
 - **Mêmes noms et mêmes classes Tailwind que le design system COM-47** : la conversion
   d'un partial `shared/ui/_button.html.erb` en `Ui::ButtonComponent` conserve
   strictement les mêmes variantes (`primary`, `secondary`, `ghost`, `danger`), tailles
