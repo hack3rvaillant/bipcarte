@@ -42,6 +42,8 @@ env:
     - SMTP_USERNAME
     - SMTP_PASSWORD
   clear:
+    # SEED_DEMO_ORDERS n'est jamais positionné en production : aucune commande
+    # de démo n'est créée (garde DemoOrdersSeeder.enabled?).
     DB_HOST: bipcarte-db
     DB_PORT: "5432"
     DB_NAME: bipcarte_production
