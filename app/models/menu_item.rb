@@ -54,7 +54,7 @@ class MenuItem < ApplicationRecord
 
   # Prix TTC formaté en français : 850 → « 8,50 € ».
   def price_label
-    format("%d,%02d €", price_cents / 100, price_cents % 100)
+    MoneyFormatting.cents_to_euros(price_cents)
   end
 
   # Libellés français des allergènes du plat, dans l'ordre renseigné.

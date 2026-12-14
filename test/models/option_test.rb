@@ -39,4 +39,11 @@ class OptionTest < ActiveSupport::TestCase
   test "groupe avec max_sel négatif refusé" do
     assert_not @item.option_groups.new(name: "Taille", min_sel: 0, max_sel: -1).valid?
   end
+
+  test "price_delta_label formate le supplément en euros, signe + si positif, rien si nul" do
+    assert_equal "0,00 €", @group.options.create!(name: "Blanche", price_delta_cents: 0).price_delta_label
+    assert_equal "+0,80 €", @group.options.create!(name: "Cheddar", price_delta_cents: 80).price_delta_label
+    assert_equal "+2,00 €", @group.options.create!(name: "Extra viande", price_delta_cents: 200).price_delta_label
+    assert_equal "-0,50 €", @group.options.create!(name: "Sans sauce", price_delta_cents: -50).price_delta_label
+  end
 end

@@ -10,6 +10,7 @@ module Customer
 
       @categories = @restaurant.categories.ordered.to_a
       @menu_items_by_category = @restaurant.menu_items.available.ordered
+        .includes(option_groups: :options)
         .where(category_id: @categories.map(&:id))
         .group_by(&:category_id)
       @active_orders = @table.orders.active.order(:ticket_number)
