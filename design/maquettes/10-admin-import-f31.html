@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Import de carte photo/PDF → brouillon (F31) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>/admin/menu/import — import de carte photo/PDF → brouillon (F31)</h1>
+      <p>Le gérant dépose une photo de sa carte papier ou un PDF ; le serveur en extrait un brouillon structuré (catégories, plats, prix), que le gérant relit et corrige. Rien n'est publié sans validation explicite.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Recopier 25 plats dans un formulaire décourage le gérant : l'import transforme sa carte existante en brouillon modifiable. → Parcours en 4 états visibles : 1) dépôt du fichier, 2) extraction en cours (patience honnête, pas de fausse barre à 100 %), 3) relecture/correction (chaque ligne modifiable, les lignes incertaines sont signalées), 4) publication explicite. En cas d'échec : retour à la saisie manuelle (F30), jamais de blocage.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Formats acceptés : JPG, PNG, HEIC, PDF — max 10 Mo ; indication claire avant l'envoi.</li>
+        <li>Brouillon : table catégorie / nom / prix, chaque cellule éditable ; prix en euros TTC ; une ligne « Ignorer » pour les éléments non reconnus.</li>
+        <li>Lignes à vérifier surlignées en ambre (« Prix incertain », « Ajouté à la main »).</li>
+        <li>Aucune publication automatique : le bouton « Publier la carte » est le seul qui rend les plats visibles côté client, et il demande une confirmation.</li>
+        <li>Le brouillon est conservé (même si on quitte l'écran) et clairement identifié « Brouillon — non publié ».</li>
+        <li>Le texte de la carte importée n'est pas exposé publiquement ; l'image est supprimée après validation (RGPD : pas de donnée personnelle, document client du resto).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États</h3>
+      <ul>
+        <li>Dépôt vide : zone en pointillés braise + bouton « Choisir une photo ou un PDF » (aussi bouton appareil photo sur mobile).</li>
+        <li>Extraction : « Lecture de votre carte… environ 30 s », étapes indicatives, bouton « Annuler ».</li>
+        <li>Échec / timeout : « La lecture automatique n'a pas abouti — vous pouvez saisir votre carte à la main. » + « Saisir ma carte » et « Réessayer ».</li>
+        <li>Succès : « 21 plats détectés dans 4 catégories — relisez avant de publier. »</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Étape 1 — dépôt du fichier (mobile)</h2>
+    <div class="m-frames">
+      <div>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="bip-appbar">
+                <a class="bip-iconbtn" href="08-admin-menu.html" aria-label="Retour" style="background:transparent">←</a>
+                <div class="bip-appbar-titles"><p class="bip-appbar-title">Importer ma carte</p><p class="bip-appbar-sub">Étape 1 sur 3</p></div>
+              </header>
+              <div style="padding:16px">
+                <h1 style="margin:0 0 6px;font-size:22px">Photo ou PDF de votre carte</h1>
+                <p style="margin:0 0 8px;color:var(--bip-color-ink-soft)">Prenez en photo votre carte papier ou déposez un PDF. Bipcarte en fait un brouillon à relire.</p>
+                <ul style="margin:0 0 14px;padding-left:18px;font-size:14px;color:var(--bip-color-ink-soft)">
+                  <li>JPG, PNG, HEIC ou PDF — 10 Mo max.</li>
+                  <li>Cadrez bien la carte, lumière correcte.</li>
+                  <li>Rien n'est publié avant votre validation.</li>
+                </ul>
+                <div class="dropzone">
+                  <strong>📷 Déposer un fichier</strong>
+                  <p>Glissez-le ici, ou choisissez une option</p>
+                  <button class="bip-btn bip-btn--primary" type="button">Prendre une photo</button>
+                  <button class="bip-btn bip-btn--secondary" type="button" style="margin-top:8px">Choisir un fichier / PDF</button>
+                </div>
+                <div class="bip-banner bip-banner--error" role="alert" style="margin-top:14px">Ce fichier dépasse 10 Mo. Choisissez une photo plus légère ou un PDF.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Étape 2 — extraction en cours</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="bip-appbar">
+                <div class="bip-appbar-titles"><p class="bip-appbar-title">Lecture de votre carte…</p><p class="bip-appbar-sub">Étape 2 sur 3</p></div>
+              </header>
+              <div style="padding:22px 16px">
+                <div class="bip-empty" style="padding:10px 0">
+                  <span class="bip-empty-icon" aria-hidden="true">🔍</span>
+                  <strong>On lit votre carte…</strong>
+                  <p>Environ 30 secondes. Vous pouvez rester sur cet écran.</p>
+                </div>
+                <ol style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px;font-size:14px">
+                  <li style="color:var(--bip-color-success)">✓ Fichier reçu — carte-printemps.jpg (2,1 Mo)</li>
+                  <li style="color:var(--bip-color-primary-strong)">⟳ Lecture des catégories et des plats…</li>
+                  <li style="color:var(--bip-color-muted)">· Préparation du brouillon</li>
+                </ol>
+                <button class="bip-btn bip-btn--secondary bip-btn--block" type="button" style="margin-top:20px">Annuler</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Étape 2 — échec (repli saisie manuelle)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" style="padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+            <div class="bip-errorstate">
+              <span class="bip-empty-icon" aria-hidden="true">📄</span>
+              <strong style="display:block;font-size:16px">La lecture automatique n'a pas abouti.</strong>
+              <p style="margin:4px 0 0;font-size:14px;color:var(--bip-color-ink-soft)">Ce n'est pas grave : vous pouvez saisir votre carte à la main, ou réessayer avec une photo plus nette.</p>
+            </div>
+            <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Saisir ma carte à la main</button>
+            <button class="bip-btn bip-btn--secondary bip-btn--block" type="button">Réessayer avec un autre fichier</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. Étape 3 — relecture / correction du brouillon (bureau + mobile)</h2>
+    <div class="m-frames">
+      <div style="flex:1;min-width:300px">
+        <div class="m-browser" style="max-width:900px">
+          <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">staging.bipcarte.fr/admin/menu/import/brouillon</span></div>
+          <div class="m-browser-body" style="padding:0">
+            <div class="admin">
+              <nav class="admin-nav" aria-label="Navigation gérant" style="width:160px;flex:0 0 160px">
+                <span class="admin-brand"><span class="bip-appbar-logo" style="width:26px;height:26px;font-size:15px;border-radius:7px" aria-hidden="true">b</span> Bipcarte</span>
+                <a href="08-admin-menu.html">Carte</a>
+                <a href="09-admin-tables-qr.html">Tables &amp; QR</a>
+                <a href="11-admin-commandes.html">Commandes du jour</a>
+              </nav>
+              <main class="admin-main">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+                  <div>
+                    <h1>Brouillon — carte importée</h1>
+                    <p class="admin-sub"><span class="bip-status-pill bip-status-pill--preparing">Brouillon — non publié</span> · 21 plats détectés dans 4 catégories</p>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Abandonner</button>
+                    <button class="bip-btn bip-btn--primary bip-btn--sm" type="button">Publier la carte</button>
+                  </div>
+                </div>
+
+                <div class="bip-banner bip-banner--info" style="margin:12px 0">Relisez les prix et les noms. Les lignes en ambre sont à vérifier. Rien n'est visible par vos clients avant « Publier la carte ».</div>
+
+                <div class="admin-panel">
+                  <div class="admin-cat-head" style="margin-bottom:6px"><span class="grow">🍔 Burgers</span><span style="font-weight:400;font-size:12px;color:var(--bip-color-ink-soft)">6 plats</span></div>
+                  <div class="draft-row"><input class="bip-input" value="Cheeseburger" aria-label="Nom du plat"><input class="bip-input" value="8,50 €" aria-label="Prix TTC" inputmode="decimal"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button" aria-label="Ignorer cette ligne">✕</button></div>
+                  <div class="draft-row" style="background:var(--bip-color-warning-soft);border-radius:8px;padding:8px"><input class="bip-input" value="Double Cheese" aria-label="Nom du plat"><input class="bip-input" value="10,00 €" aria-label="Prix TTC — incertain" inputmode="decimal" style="border-color:var(--bip-color-warning)"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button" aria-label="Ignorer cette ligne">✕</button></div>
+                  <p class="draft-warn">Prix incertain : vérifiez le montant sur la carte d'origine.</p>
+                  <div class="draft-row"><input class="bip-input" value="Burger Végé" aria-label="Nom du plat"><input class="bip-input" value="9,50 €" aria-label="Prix TTC" inputmode="decimal"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button" aria-label="Ignorer cette ligne">✕</button></div>
+                  <div class="draft-row"><input class="bip-input" value="Frites maison" aria-label="Nom du plat"><input class="bip-input" value="2,50 €" aria-label="Prix TTC" inputmode="decimal"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button" aria-label="Ignorer cette ligne">✕</button></div>
+                  <div style="padding-top:8px"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">＋ Ajouter un plat</button></div>
+                </div>
+
+                <div class="admin-panel">
+                  <div class="admin-cat-head" style="margin-bottom:6px"><span class="grow">🥤 Boissons</span><span style="font-weight:400;font-size:12px;color:var(--bip-color-ink-soft)">5 plats</span></div>
+                  <div class="draft-row"><input class="bip-input" value="Coca-Cola 33 cl" aria-label="Nom du plat"><input class="bip-input" value="2,00 €" aria-label="Prix TTC" inputmode="decimal"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button" aria-label="Ignorer cette ligne">✕</button></div>
+                  <div class="draft-row"><input class="bip-input" value="Eau 50 cl" aria-label="Nom du plat"><input class="bip-input" value="1,50 €" aria-label="Prix TTC" inputmode="decimal"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button" aria-label="Ignorer cette ligne">✕</button></div>
+                  <div class="draft-row"><input class="bip-input" value="………" aria-label="Nom du plat — illisible" style="border-color:var(--bip-color-warning);font-style:italic"><input class="bip-input" value="" aria-label="Prix TTC — manquant" placeholder="Prix ?" style="border-color:var(--bip-color-warning)"><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button" aria-label="Ignorer cette ligne">✕</button></div>
+                  <p class="draft-warn">Ligne illisible — complétez-la ou ignorez-la.</p>
+                </div>
+
+                <p class="admin-sub">Ensuite : complétez les photos, allergènes, kcal et postes dans l'éditeur de carte habituel.</p>
+              </main>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>3. Confirmation de publication (mobile)</h2>
+    <div class="m-frames">
+      <div>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div class="bip-sheet-backdrop" style="position:static;height:100%;align-items:center;justify-content:center;background:rgba(20,24,31,.5);padding:16px">
+              <div class="bip-sheet" style="border-radius:20px;max-width:320px" role="alertdialog" aria-label="Confirmer la publication">
+                <p class="bip-sheet-title">Publier la carte ?</p>
+                <p class="bip-sheet-sub" style="margin-top:6px">21 plats deviendront visibles tout de suite par vos clients. Vous pourrez encore les modifier ensuite.</p>
+                <div class="bip-btn-row" style="margin-top:14px">
+                  <button class="bip-btn bip-btn--secondary" type="button">Pas encore</button>
+                  <button class="bip-btn bip-btn--primary" type="button">Publier la carte</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="m-note" style="max-width:380px">
+        <h3>Point à arbitrer (Camille / board)</h3>
+        <ul>
+          <li>Durée d'extraction maximale affichée avant repli saisie manuelle (proposition : 60 s).</li>
+          <li>Conservation de l'image importée après publication (proposition : suppression immédiate après brouillon validé).</li>
+          <li>Le brouillon est-il partagé avec un autre gérant ? (proposition : non, un seul compte par resto au MVP.)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

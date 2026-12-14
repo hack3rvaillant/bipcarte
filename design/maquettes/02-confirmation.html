@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Confirmation plein écran — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>Confirmation plein écran — « Commandez, on vous appelle. »</h1>
+      <p>F06 · F10 — juste après l'envoi de la commande, avant l'écran de suivi.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le client vient de valider : il doit mémoriser <strong>un seul chiffre</strong> et savoir qu'il n'a rien à payer maintenant. → Numéro de commande en très grand (72–144 px, gras, chiffres tabulaires), mot d'ordre de marque au-dessus, mention « à régler au comptoir » en pastille ambre. Aucun autre élément ne concurrence le numéro.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Fond blanc, pas de photo, pas de bannière publicitaire.</li>
+        <li>Numéro = roi : « #042 » au centre, lisible à bout de bras, jamais tronqué.</li>
+        <li>Le mot d'ordre « Commandez, on vous appelle. » est le seul titre.</li>
+        <li>Un seul bouton primaire : « Suivre ma commande », puis secondaire « Commander autre chose » (Tour 2).</li>
+        <li>Le numéro est annoncé en aria-live (lecteur d'écran) et reste visible au rechargement (l'URL de suivi porte l'identifiant de commande).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>Specs</h3>
+      <ul>
+        <li>Mobile 360–430 px, hauteur 100vh, contenu centré verticalement.</li>
+        <li>Numéro : <code>clamp(4.5rem, 22vw, 9rem)</code>, <code>font-variant-numeric: tabular-nums</code>, <code>letter-spacing: -0.03em</code>.</li>
+        <li>État envoi en cours : le bouton « Commander » se fige + libellé « Envoi… » (pas d'écran séparé).</li>
+        <li>Erreur d'envoi : bannière rouge + « Réessayer », panier conservé (voir 01 §4).</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>Écran de confirmation</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Mobile 360 — état nominal (#042)</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <main class="bip-confirm">
+              <p class="bip-confirm-eyebrow">Commande envoyée</p>
+              <h1 class="bip-confirm-claim">Commandez,<br>on vous appelle.</h1>
+              <p class="bip-order-number" aria-live="polite" aria-label="Numéro de commande 42">#042</p>
+              <p class="bip-order-number-caption">C'est votre numéro — gardez-le en tête.</p>
+              <p class="bip-pay-note">💶 À régler au comptoir</p>
+              <div class="bip-confirm-actions">
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="03-suivi.html">Suivre ma commande</a>
+                <a class="bip-btn bip-btn--secondary bip-btn--block" href="01-carte-client.html">Ajouter un plat (Tour 2)</a>
+              </div>
+              <p style="margin:16px 0 0;font-size:12px;color:var(--bip-color-ink-soft)">Table 7 · Le Bistrot du Port · 3 articles</p>
+            </main>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Mobile 360 — envoi en cours (bouton figé)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div style="padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px;height:100%">
+              <div class="bip-cartline"><div class="bip-cartline-body"><p class="bip-cartline-name">Menu Kebab</p><p class="bip-cartline-opts">Normale · Blanche, Samouraï · Coca-Cola 33 cl</p></div><span class="bip-cartline-price">10,90 €</span></div>
+              <div class="bip-cartline"><div class="bip-cartline-body"><p class="bip-cartline-name">Frites maison ×2</p></div><span class="bip-cartline-price">7,00 €</span></div>
+              <div class="bip-total-row"><span>Total TTC</span><span class="bip-price">17,90 €</span></div>
+              <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button" disabled aria-busy="true">Envoi en cours…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Cas limite — numéro à 3 chiffres</h2>
+    <p class="lead">Le numéro reste sur une seule ligne jusqu'à #999 (clamp en vw) ; au-delà de 3 chiffres, réduire la taille plutôt que couper.</p>
+    <div class="m-frames">
+      <div>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <main class="bip-confirm">
+              <p class="bip-confirm-eyebrow">Commande envoyée</p>
+              <h1 class="bip-confirm-claim">Commandez,<br>on vous appelle.</h1>
+              <p class="bip-order-number">#998</p>
+              <p class="bip-order-number-caption">C'est votre numéro — gardez-le en tête.</p>
+              <p class="bip-pay-note">💶 À régler au comptoir</p>
+            </main>
+          </div>
+        </div>
+      </div>
+      <div class="m-note" style="max-width:420px">
+        <h3>Accessibilité</h3>
+        <ul>
+          <li><code>aria-live="polite"</code> sur le numéro : lu une seule fois à l'arrivée.</li>
+          <li>Contraste : encre #14181f sur blanc = 17,8:1 ; pastille ambre #fff4d6/#9a5b00 = 5,4:1.</li>
+          <li>Boutons 52 px de haut, focus visible braise.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

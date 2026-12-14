@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Landing Bipcarte (wireframe mobile + desktop) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>Landing Bipcarte — wireframe mobile + desktop</h1>
+      <p>COM-33 / COM-43 — le copy de référence est celui de Camille (brief landing) ; cette maquette fixe la structure, la hiérarchie visuelle et les composants. Aucune promesse hors des 20 features CŒUR.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Un gérant non technique doit comprendre en 30 secondes ce qu'est Bipcarte, lever l'objection « il faut acheter du matériel ? », et demander une démo. → Hero mobile-first (promesse + 2 boutons + 3 preuves), 3 étapes visuelles, 12 blocs de fonctionnalités groupés, FAQ, formulaire de démo en fin de page. Un seul CTA partout : « Je veux une démo ».</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Mobile-first 360 px, une colonne jusqu'à 720 px, largeur de lecture ~68 caractères.</li>
+        <li>Aucune capture lourde : visuel du hero en HTML/CSS/SVG inline (mock de téléphone + QR stylisé).</li>
+        <li>Aucun jargon (pas de KDS, API, SaaS, PWA) ; aucun prix : « offre pilote », « nous consulter ».</li>
+        <li>Pas de police web externe, pas de tracker, pas d'image tierce.</li>
+        <li>Accessibilité : un seul h1, titres hiérarchisés, lien d'évitement, focus visible, contrastes AA.</li>
+        <li>CTA en-tête collant simplifié sur mobile (bouton « Démo » seul).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>Copy utilisée ici (à valider par Camille)</h3>
+      <p>Titres et accroches repris du brief COM-33 (<code>docs/landing/copy.fr.md</code>, branche <code>docs/landing-brief-copy</code>) : h1, sous-titre, mot d'ordre « Commandez, on vous appelle. », 3 étapes, blocs de features, FAQ, CTA « Je veux une démo ». Le formulaire de démo est un cadre fonctionnel (nom, resto, téléphone, e-mail) — la politique RGPD du formulaire relève de la landing (COM-43), pas du design.</p>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Mobile 360 — wireframe complet (empilement)</h2>
+    <div class="m-frames">
+      <div>
+        <div class="m-phone m-phone--tall" style="height:880px">
+          <div class="m-phone-screen">
+            <div class="lp">
+              <header class="lp-header">
+                <span class="lp-brand"><span class="logo-dot" aria-hidden="true">b</span> Bipcarte</span>
+                <a class="bip-btn bip-btn--primary bip-btn--sm" href="#demo-inline" style="margin-left:auto">Démo</a>
+              </header>
+
+              <!-- 1. HERO -->
+              <section class="lp-hero" style="display:block;padding:22px 16px">
+                <p class="lp-eyebrow">Commande à table par QR code pour les fast-foods indépendants</p>
+                <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
+                <p class="lp-sub">Bipcarte installe une carte digitale derrière un QR code posé sur chaque table. Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande et règle au comptoir.<br><strong>Sans borne. Sans app. Sans matériel.</strong></p>
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="#demo-inline">Je veux une démo</a>
+                <p style="margin:10px 0 0;text-align:center"><a href="#etapes" style="color:var(--bip-color-primary-strong);font-weight:600">Voir comment ça marche ↓</a></p>
+                <ul class="lp-reassure">
+                  <li>Sans borne, sans app, sans matériel à acheter</li>
+                  <li>Mis en service en moins d'une heure</li>
+                  <li>Pensé pour kebab, pizza, burger, tacos, sushi et snacks indépendants</li>
+                </ul>
+                <div class="lp-mock" aria-hidden="true">
+                  <div class="qr-box"></div>
+                  <p style="margin:0;text-align:center;font-weight:700;font-size:14px">Table 7</p>
+                  <p style="margin:2px 0 0;text-align:center;font-size:11px;color:var(--bip-color-ink-soft)">Scannez pour commander</p>
+                </div>
+              </section>
+
+              <!-- 2. PROBLÈME -->
+              <section class="lp-section lp-section--alt">
+                <p class="lp-eyebrow" style="margin-bottom:4px">01 — Le problème</p>
+                <h2>Le comptoir sature, et ce n'est pas votre cuisine le problème.</h2>
+                <p class="lp-lead">À midi et le soir, tout arrive en même temps : commandes à l'oral, questions sur la carte, « c'est prêt ? », clients qui regardent la file et repartent.</p>
+                <div class="lp-grid" style="grid-template-columns:1fr">
+                  <div class="lp-card"><h3>La file au comptoir</h3><p>Prendre chaque commande à l'oral ralentit tout le monde.</p></div>
+                  <div class="lp-card"><h3>Les commandes à l'oral se perdent</h3><p>« Sans oignons », « avec frites » : un détail se glisse toujours.</p></div>
+                  <div class="lp-card"><h3>Des clients renoncent</h3><p>Carte illisible, rupture découverte au comptoir, attente qui n'en finit pas.</p></div>
+                </div>
+              </section>
+
+              <!-- 3. SOLUTION EN 3 ÉTAPES -->
+              <section class="lp-section" id="etapes">
+                <p class="lp-eyebrow" style="margin-bottom:4px">02 — Comment ça marche</p>
+                <h2>Trois étapes, du scan à l'appel.</h2>
+                <p class="lp-lead">Le client fait tout depuis son téléphone. Vous, vous voyez la commande arriver en cuisine.</p>
+                <div class="lp-grid" style="grid-template-columns:1fr">
+                  <div class="lp-card"><span class="step-num" aria-hidden="true">1</span><h3>Scannez</h3><p>Le client scanne le QR de sa table. La carte s'ouvre dans son navigateur, avec le bon numéro de table. Rien à installer, aucun compte.</p></div>
+                  <div class="lp-card"><span class="step-num" aria-hidden="true">2</span><h3>Commandez</h3><p>Il choisit options, suppléments et note, puis envoie. Numéro de commande en grand, avancement Reçue → En préparation → Prête.</p></div>
+                  <div class="lp-card"><span class="step-num" aria-hidden="true">3</span><h3>On vous appelle</h3><p>Commande dans votre écran cuisine avec sonnerie, ticket 80 mm par poste si utile. Prête : le téléphone prévient, le numéro s'affiche en grand sur l'écran d'appel.</p></div>
+                </div>
+                <p style="margin:14px 0 0"><a href="#" style="font-weight:700;color:var(--bip-color-primary-strong)">Tester avec votre carte — demander une démo →</a></p>
+              </section>
+
+              <!-- 4. BANDEAU MOT D'ORDRE -->
+              <div class="lp-band">Commandez, <span class="bip">on vous appelle.</span></div>
+
+              <!-- 5. FONCTIONNALITÉS -->
+              <section class="lp-section lp-section--alt">
+                <p class="lp-eyebrow" style="margin-bottom:4px">03 — Fonctionnalités</p>
+                <h2>Tout le parcours, du scan au comptoir.</h2>
+                <p class="lp-lead">Chaque brique sert votre service. Pas de gadget, pas d'option « bientôt disponible ».</p>
+                <div class="lp-grid" style="grid-template-columns:1fr">
+                  <div class="lp-card"><h3>Une carte digitale par table</h3><p>Un QR par table, la carte à jour tout de suite sans rien réimprimer.</p></div>
+                  <div class="lp-card"><h3>Des commandes précises</h3><p>Options, suppléments, groupes obligatoires, note par plat jusqu'à 140 caractères.</p></div>
+                  <div class="lp-card"><h3>Allergènes, calories et labels</h3><p>Les 14 allergènes, les kcal et les labels (vegan, végétarien, sans gluten, halal) sur chaque fiche.</p></div>
+                  <div class="lp-card"><h3>Un numéro, pas un compte</h3><p>Ni nom, ni téléphone, ni inscription. Un numéro en très grand, comme chez McDo.</p></div>
+                  <div class="lp-card"><h3>Suivi et tours multiples</h3><p>Reçue, En préparation, Prête. Un plat oublié ? « Ajouter » crée le Tour 2 sur le même ticket.</p></div>
+                  <div class="lp-card"><h3>« Commande prête » : alerte et écran d'appel</h3><p>Bannière, son et vibration si l'appareil l'autorise ; numéro en grand sur l'écran d'appel.</p></div>
+                  <div class="lp-card"><h3>Un écran cuisine qui sonne</h3><p>Dans le navigateur d'une tablette, d'un PC ou d'une TV. La plus récente en tête.</p></div>
+                  <div class="lp-card"><h3>Tickets 80 mm par poste</h3><p>Chaque poste imprime son ticket depuis le navigateur.</p></div>
+                  <div class="lp-card"><h3>Ruptures en un geste</h3><p>Un interrupteur retire le plat de la carte client tout de suite.</p></div>
+                  <div class="lp-card"><h3>Votre carte, prête en une photo</h3><p>Photo ou PDF → brouillon à relire et corriger. Rien n'est publié sans votre validation.</p></div>
+                  <div class="lp-card"><h3>Vos QR codes prêts à imprimer</h3><p>Planche A4 « Table N — Scannez pour commander », avec le nom et le logo du resto.</p></div>
+                  <div class="lp-card"><h3>Les clients sans smartphone aussi</h3><p>Le staff prend la commande sur son écran pour la table : elle part en cuisine comme les autres.</p></div>
+                </div>
+              </section>
+
+              <!-- 6. COMPATIBILITÉ -->
+              <section class="lp-section">
+                <p class="lp-eyebrow" style="margin-bottom:4px">04 — Compatibilité</p>
+                <h2>Rien à acheter. Votre matériel actuel suffit.</h2>
+                <p class="lp-lead">Un téléphone pour vos clients, la tablette ou le PC du comptoir pour vous. Une imprimante 80 mm si vous en avez déjà une. Un QR imprimé sur une feuille A4 pour chaque table.</p>
+              </section>
+
+              <!-- 7. POUR QUI / PAS POUR QUI -->
+              <section class="lp-section lp-section--alt">
+                <p class="lp-eyebrow" style="margin-bottom:4px">05 — Pour qui</p>
+                <h2>C'est fait pour les indépendants.</h2>
+                <div class="lp-grid lp-grid--2" style="grid-template-columns:1fr">
+                  <div class="lp-card"><h3>✓ Fait pour vous</h3><p>Kebab, pizza, burger, tacos, sushi, snacks : une petite équipe, des heures de pointe, pas de budget pour une usine à gaz.</p></div>
+                  <div class="lp-card"><h3>✗ Pas pour vous</h3><p>Si vous cherchez une caisse complète, un site de réservation ou une app à télécharger : ce n'est pas Bipcarte.</p></div>
+                </div>
+              </section>
+
+              <!-- 8. OFFRE PILOTE -->
+              <section class="lp-section">
+                <p class="lp-eyebrow" style="margin-bottom:4px">06 — Offre pilote</p>
+                <h2>Offre pilote, accompagnée.</h2>
+                <p class="lp-lead">Mise en service en moins d'une heure, import de votre carte, QR prêts à imprimer. Nous consultons ensemble : <strong>nous consulter</strong>.</p>
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="#demo-inline">Je veux une démo</a>
+              </section>
+
+              <!-- 9. FAQ -->
+              <section class="lp-section lp-section--alt">
+                <p class="lp-eyebrow" style="margin-bottom:4px">07 — Questions fréquentes</p>
+                <h2>Les questions qu'on nous pose le plus.</h2>
+                <details style="background:#fff;border:1px solid var(--bip-color-border);border-radius:14px;padding:12px 14px;margin-bottom:8px">
+                  <summary style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">Faut-il acheter du matériel ?</summary>
+                  <p style="margin:8px 0 0;font-size:14px;color:var(--bip-color-ink-soft)">Non. Vos clients utilisent leur téléphone, vous le vôtre. Une imprimante 80 mm existe déjà ? Elle sert pour les tickets. Sinon, l'écran cuisine suffit.</p>
+                </details>
+                <details style="background:#fff;border:1px solid var(--bip-color-border);border-radius:14px;padding:12px 14px;margin-bottom:8px">
+                  <summary style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">Mes clients doivent-ils installer une app ?</summary>
+                  <p style="margin:8px 0 0;font-size:14px;color:var(--bip-color-ink-soft)">Non. Le QR ouvre la carte dans le navigateur, sans compte, sans téléchargement.</p>
+                </details>
+                <details style="background:#fff;border:1px solid var(--bip-color-border);border-radius:14px;padding:12px 14px;margin-bottom:8px">
+                  <summary style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">Est-ce que ça remplace ma caisse ?</summary>
+                  <p style="margin:8px 0 0;font-size:14px;color:var(--bip-color-ink-soft)">Non. Le client règle au comptoir ; votre caisse reste votre caisse. Le ticket Bipcarte est un bon de préparation.</p>
+                </details>
+                <details style="background:#fff;border:1px solid var(--bip-color-border);border-radius:14px;padding:12px 14px">
+                  <summary style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">Et un client sans smartphone ?</summary>
+                  <p style="margin:8px 0 0;font-size:14px;color:var(--bip-color-ink-soft)">Le personnel prend sa commande sur son écran, pour sa table : elle part en cuisine comme les autres.</p>
+                </details>
+              </section>
+
+              <!-- 10. CTA FINAL + FORMULAIRE -->
+              <section class="lp-section" id="demo-inline">
+                <div class="lp-cta-block">
+                  <h2>Je veux une démo</h2>
+                  <p class="lp-lead">Réponse rapide, démo de 15 minutes, sans engagement.</p>
+                  <div class="admin-field"><label class="bip-field-label" for="lp-nom" style="color:#fff">Nom</label><input class="bip-input" id="lp-nom" placeholder="Votre nom"></div>
+                  <div class="admin-field"><label class="bip-field-label" for="lp-resto" style="color:#fff">Nom du restaurant</label><input class="bip-input" id="lp-resto" placeholder="Ex. Le Bistrot du Port"></div>
+                  <div class="admin-field"><label class="bip-field-label" for="lp-tel" style="color:#fff">Téléphone</label><input class="bip-input" id="lp-tel" type="tel" placeholder="06 12 34 56 78"></div>
+                  <button class="bip-btn bip-btn--lg bip-btn--block" type="button" style="background:#fff;color:var(--bip-color-primary-strong)">Envoyer ma demande de démo</button>
+                  <p style="margin:10px 0 0;font-size:11px;color:#ffe8dc">Vos coordonnées servent uniquement à vous rappeler pour la démo.</p>
+                </div>
+              </section>
+
+              <!-- 11. PIED DE PAGE -->
+              <footer class="lp-footer" style="display:block">
+                <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px">
+                  <span class="lp-brand" style="font-size:16px"><span class="logo-dot" style="width:26px;height:26px;font-size:15px;border-radius:7px" aria-hidden="true">b</span> Bipcarte</span>
+                  <span>Commandez, on vous appelle.</span>
+                </div>
+                <div style="display:flex;gap:14px;flex-wrap:wrap">
+                  <a href="#">Mentions légales</a><a href="#">CGU</a><a href="#">Contact</a><span>© 2026 Bipcarte</span>
+                </div>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. Desktop — wireframe (≥ 1024 px)</h2>
+    <div class="m-browser" style="max-width:1120px">
+      <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">bipcarte.fr</span></div>
+      <div class="m-browser-body">
+        <div class="lp">
+          <header class="lp-header" style="padding:12px 40px">
+            <span class="lp-brand"><span class="logo-dot" aria-hidden="true">b</span> Bipcarte</span>
+            <nav class="lp-nav" aria-label="Navigation principale">
+              <a href="#etapes">Comment ça marche</a><a href="#features">Fonctionnalités</a><a href="#pourquipas">Pour qui</a><a href="#faq">FAQ</a>
+            </nav>
+            <a class="bip-btn bip-btn--primary bip-btn--sm" href="#demo" style="margin-left:auto">Je veux une démo</a>
+          </header>
+
+          <section class="lp-hero" style="padding:44px 40px">
+            <div>
+              <p class="lp-eyebrow">Commande à table par QR code pour les fast-foods indépendants</p>
+              <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
+              <p class="lp-sub">Bipcarte installe une carte digitale derrière un QR code posé sur chaque table. Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande et règle au comptoir.<br><strong>Sans borne. Sans app. Sans matériel.</strong></p>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+                <a class="bip-btn bip-btn--primary bip-btn--lg" href="#demo">Je veux une démo</a>
+                <a class="bip-btn bip-btn--ghost bip-btn--lg" href="#etapes">Voir comment ça marche →</a>
+              </div>
+              <ul class="lp-reassure">
+                <li>Sans borne, sans app, sans matériel à acheter</li>
+                <li>Mis en service en moins d'une heure</li>
+                <li>Pensé pour kebab, pizza, burger, tacos, sushi et snacks indépendants</li>
+              </ul>
+            </div>
+            <div class="lp-mock" aria-hidden="true" style="width:280px;margin:0 auto">
+              <div class="qr-box" style="width:96px;height:96px;margin:0 auto 10px"></div>
+              <p style="margin:0;text-align:center;font-weight:800;font-size:18px">Table 7</p>
+              <p style="margin:2px 0 10px;text-align:center;font-size:12px;color:var(--bip-color-ink-soft)">Scannez pour commander</p>
+              <div style="border-top:1px solid var(--bip-color-border);padding-top:8px;font-size:12px">
+                <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Menu Kebab</span><b>10,90 €</b></div>
+                <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Frites maison ×2</span><b>4,00 €</b></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0 0;border-top:1px solid var(--bip-color-border);margin-top:2px"><b>Total TTC</b><b style="color:var(--bip-color-primary-strong)">14,90 €</b></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="lp-section lp-section--alt" style="padding:36px 40px">
+            <p class="lp-eyebrow" style="margin-bottom:4px">01 — Le problème</p>
+            <h2>Le comptoir sature, et ce n'est pas votre cuisine le problème.</h2>
+            <div class="lp-grid" style="margin-top:14px">
+              <div class="lp-card"><h3>La file au comptoir</h3><p>Prendre chaque commande à l'oral ralentit tout le monde.</p></div>
+              <div class="lp-card"><h3>Les commandes à l'oral se perdent</h3><p>« Sans oignons », « avec frites » : un détail se glisse toujours.</p></div>
+              <div class="lp-card"><h3>Des clients renoncent</h3><p>Carte illisible, rupture, attente : certains préfèrent repartir.</p></div>
+            </div>
+          </section>
+
+          <section class="lp-section" style="padding:36px 40px">
+            <p class="lp-eyebrow" style="margin-bottom:4px">02 — Comment ça marche</p>
+            <h2>Trois étapes, du scan à l'appel.</h2>
+            <div class="lp-grid" style="margin-top:14px">
+              <div class="lp-card"><span class="step-num" aria-hidden="true">1</span><h3>Scannez</h3><p>Le client scanne le QR de sa table. La carte s'ouvre dans son navigateur. Rien à installer, aucun compte.</p></div>
+              <div class="lp-card"><span class="step-num" aria-hidden="true">2</span><h3>Commandez</h3><p>Options, suppléments, note. Numéro de commande en grand, avancement en direct.</p></div>
+              <div class="lp-card"><span class="step-num" aria-hidden="true">3</span><h3>On vous appelle</h3><p>Écran cuisine avec sonnerie, ticket 80 mm par poste, écran d'appel des numéros prêts.</p></div>
+            </div>
+          </section>
+
+          <div class="lp-band">Commandez, <span class="bip">on vous appelle.</span></div>
+
+          <section class="lp-section lp-section--alt" style="padding:36px 40px" id="features">
+            <p class="lp-eyebrow" style="margin-bottom:4px">03 — Fonctionnalités</p>
+            <h2>Tout le parcours, du scan au comptoir.</h2>
+            <p class="lp-lead">Chaque brique sert votre service. Pas de gadget, pas d'option « bientôt disponible ».</p>
+            <div class="lp-grid" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+              <div class="lp-card"><h3>Une carte digitale par table</h3><p>Un QR par table, carte à jour tout de suite.</p></div>
+              <div class="lp-card"><h3>Des commandes précises</h3><p>Options, suppléments, note par plat (140 caractères).</p></div>
+              <div class="lp-card"><h3>Allergènes, calories, labels</h3><p>Les 14 allergènes, kcal, vegan, végétarien, sans gluten, halal.</p></div>
+              <div class="lp-card"><h3>Un numéro, pas un compte</h3><p>Ni nom, ni téléphone, ni inscription. Un numéro en très grand.</p></div>
+              <div class="lp-card"><h3>Suivi et tours multiples</h3><p>Reçue, En préparation, Prête. « Ajouter » crée le Tour 2.</p></div>
+              <div class="lp-card"><h3>« Commande prête » : alerte et écran d'appel</h3><p>Bannière, son, vibration ; numéro en grand sur l'écran d'appel.</p></div>
+              <div class="lp-card"><h3>Un écran cuisine qui sonne</h3><p>Tablette, PC ou TV, dans le navigateur.</p></div>
+              <div class="lp-card"><h3>Tickets 80 mm par poste</h3><p>Un ticket par poste, imprimé depuis le navigateur.</p></div>
+              <div class="lp-card"><h3>Ruptures en un geste</h3><p>Un interrupteur retire le plat de la carte client tout de suite.</p></div>
+              <div class="lp-card"><h3>Votre carte, prête en une photo</h3><p>Photo ou PDF → brouillon à relire avant publication.</p></div>
+              <div class="lp-card"><h3>Vos QR codes prêts à imprimer</h3><p>Planche A4 « Table N — Scannez pour commander ».</p></div>
+              <div class="lp-card"><h3>Les clients sans smartphone aussi</h3><p>Le staff prend la commande pour la table.</p></div>
+            </div>
+          </section>
+
+          <section class="lp-section" style="padding:36px 40px">
+            <p class="lp-eyebrow" style="margin-bottom:4px">07 — Questions fréquentes</p>
+            <h2>Les questions qu'on nous pose le plus.</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+              <div class="lp-card"><h3>Faut-il acheter du matériel ?</h3><p>Non. Vos clients utilisent leur téléphone, vous le vôtre.</p></div>
+              <div class="lp-card"><h3>Mes clients doivent-ils installer une app ?</h3><p>Non. Le QR ouvre la carte dans le navigateur.</p></div>
+              <div class="lp-card"><h3>Est-ce que ça remplace ma caisse ?</h3><p>Non. Le paiement se fait au comptoir, votre caisse reste la vôtre.</p></div>
+              <div class="lp-card"><h3>Et un client sans smartphone ?</h3><p>Le personnel prend sa commande sur son écran.</p></div>
+            </div>
+          </section>
+
+          <section class="lp-section" style="padding:36px 40px" id="demo">
+            <div class="lp-cta-block" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center">
+              <div>
+                <p class="lp-eyebrow" style="color:#ffe8dc;margin-bottom:4px">08 — Offre pilote</p>
+                <h2>Je veux une démo</h2>
+                <p class="lp-lead" style="margin-bottom:0">Démo de 15 minutes, sans engagement. Mise en service en moins d'une heure. Offre pilote, nous consulter.</p>
+              </div>
+              <div>
+                <div class="admin-field"><label class="bip-field-label" for="lp-nom-d" style="color:#fff">Nom</label><input class="bip-input" id="lp-nom-d" placeholder="Votre nom"></div>
+                <div class="admin-field"><label class="bip-field-label" for="lp-resto-d" style="color:#fff">Nom du restaurant</label><input class="bip-input" id="lp-resto-d" placeholder="Ex. Le Bistrot du Port"></div>
+                <div class="admin-field"><label class="bip-field-label" for="lp-tel-d" style="color:#fff">Téléphone</label><input class="bip-input" id="lp-tel-d" type="tel" placeholder="06 12 34 56 78"></div>
+                <button class="bip-btn bip-btn--lg bip-btn--block" type="button" style="background:#fff;color:var(--bip-color-primary-strong)">Envoyer ma demande de démo</button>
+              </div>
+            </div>
+          </section>
+
+          <footer class="lp-footer" style="padding:22px 40px 28px">
+            <span class="lp-brand" style="font-size:16px"><span class="logo-dot" style="width:26px;height:26px;font-size:15px;border-radius:7px" aria-hidden="true">b</span> Bipcarte — Commandez, on vous appelle.</span>
+            <span style="display:flex;gap:14px"><a href="#">Mentions légales</a><a href="#">CGU</a><a href="#">Contact</a><span>© 2026 Bipcarte</span></span>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>3. Étiquette de section et points à trancher avec Camille</h2>
+    <div class="m-note-grid">
+      <div class="m-note">
+        <h3>Hiérarchie</h3>
+        <ul>
+          <li>Hero : 1 seul h1, 1 CTA primaire, 1 lien secondaire.</li>
+          <li>Sections numérotées 01→08 pour le rythme de lecture ; bandeau mot d'ordre entre la solution et les fonctionnalités.</li>
+          <li>Fonctionnalités : 12 cartes (3 colonnes desktop, 1 colonne mobile).</li>
+        </ul>
+      </div>
+      <div class="m-note">
+        <h3>À arbitrer par Camille / board</h3>
+        <ul>
+          <li>Champs du formulaire de démo (nom, restaurant, téléphone, e-mail ?) et mention RGPD associée.</li>
+          <li>Comptes / liens réseaux sociaux éventuels (aucun au MVP proposé).</li>
+          <li>Relecture du copy final par Camille avant intégration COM-43 : cette maquette reprend le brief COM-33, elle ne le remplace pas.</li>
+        </ul>
+      </div>
+      <div class="m-note">
+        <h3>Hors périmètre (ne pas ajouter)</h3>
+        <ul>
+          <li>Tarifs chiffrés, faux témoignages, logos de restaurants fictifs, stats inventées.</li>
+          <li>Vidéo, carrousel, avis clients, chat en ligne, tracker analytique.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

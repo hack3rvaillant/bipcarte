@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — /admin/tables + planche QR A4 (F32) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+<style>
+  /* Aperçu de la planche A4 à l'écran : l'impression réelle utilise @page A4 et 3 colonnes × 4 lignes (12 étiquettes). */
+  @media print {
+    body { background: #fff; }
+    .m-doc-header, .m-note-grid, .m-section > h2, .m-section > p.lead, .m-frame-label, .m-frames > :not(.a4-sheet), .no-print { display: none !important; }
+    .m-doc { max-width: none; padding: 0; }
+    .a4-sheet { box-shadow: none; border: 0; width: 210mm; height: 297mm; max-width: none; aspect-ratio: auto; page-break-after: always; }
+    @page { size: A4 portrait; margin: 0; }
+    .qr-label { border: 1px dashed #c9ced8; }
+  }
+</style>
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>/admin/tables — tables et planche QR A4 (F01, F32)</h1>
+      <p>Créer les tables, retrouver l'URL stable de chaque table, imprimer la planche A4 d'étiquettes « Table N — Scannez pour commander ».</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le gérant doit poser un QR sur chaque table sans comprendre ce qu'est une URL : il crée « Table 7 », imprime une planche A4, découpe, pose. → Liste simple (nom de table + action), bouton « Imprimer les QR (A4) » qui ouvre directement la planche prête à imprimer (8 à 12 étiquettes par page A4, 3 colonnes × 4 lignes), avec le nom et le logo du resto et le texte « Scannez pour commander ».</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>URL de table opaque et stable : <code>/r/bipcarte/t/&lt;token&gt;</code> — re-générer le QR ne casse jamais ceux déjà imprimés.</li>
+        <li>Planche A4 : 3 × 4 = 12 étiquettes max (8 par défaut si le resto a 8 tables), marges 10 mm, zone de découpe en pointillés discrets.</li>
+        <li>Chaque étiquette : QR ≥ 30 mm × 30 mm (scannable à 20–30 cm), « Table N » 16 px gras, « Scannez pour commander » 10 px, nom du resto, petit logo.</li>
+        <li>QR généré côté serveur (gem <code>rqrcode</code>), SVG ou PNG, pas d'API externe, pas de tracker.</li>
+        <li>Impression navigateur (<code>@media print</code>), pas de PDF lourd.</li>
+        <li>Imprimer en noir et blanc reste lisible : le QR n'utilise jamais la couleur braise.</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États</h3>
+      <ul>
+        <li>Vide : « Aucune table. Ajoutez vos tables (1 à 20), puis imprimez leurs QR. »</li>
+        <li>Table désactivée : ligne grisée, QR retiré de la planche.</li>
+        <li>Erreur d'impression (popup bloqué) : message « Autorisez les fenêtres pop-up pour imprimer la planche ».</li>
+        <li>Renommage d'une table : le token ne change pas, les QR imprimés restent valides.</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Liste des tables (bureau)</h2>
+    <div class="m-browser" style="max-width:1000px">
+      <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">staging.bipcarte.fr/admin/tables</span></div>
+      <div class="m-browser-body">
+        <div class="admin">
+          <nav class="admin-nav" aria-label="Navigation gérant">
+            <span class="admin-brand"><span class="bip-appbar-logo" style="width:26px;height:26px;font-size:15px;border-radius:7px" aria-hidden="true">b</span> Bipcarte</span>
+            <a href="08-admin-menu.html">Carte</a>
+            <a href="#" aria-current="page">Tables &amp; QR</a>
+            <a href="11-admin-commandes.html">Commandes du jour</a>
+            <span class="admin-nav-sep">Resto</span>
+            <a href="#">Paramètres</a>
+            <a href="07-admin-login.html">Déconnexion</a>
+          </nav>
+          <main class="admin-main">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+              <div>
+                <h1>Tables &amp; QR codes</h1>
+                <p class="admin-sub">10 tables actives · Le Bistrot du Port</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">＋ Ajouter une table</button>
+                <button class="bip-btn bip-btn--primary bip-btn--sm" type="button">🖨 Imprimer les QR (A4)</button>
+              </div>
+            </div>
+
+            <div class="admin-panel" style="margin-top:14px">
+              <div class="admin-row"><div class="grow"><div class="row-title">Table 1</div><div class="row-sub">/r/bipcarte/t/tk_8f2a…9c</div></div><span class="bip-status-pill bip-status-pill--ready">Active</span><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Voir le QR</button><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Renommer</button></div>
+              <div class="admin-row"><div class="grow"><div class="row-title">Table 2</div><div class="row-sub">/r/bipcarte/t/tk_4b71…e2</div></div><span class="bip-status-pill bip-status-pill--ready">Active</span><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Voir le QR</button><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Renommer</button></div>
+              <div class="admin-row"><div class="grow"><div class="row-title">Table 3</div><div class="row-sub">/r/bipcarte/t/tk_b0d9…41</div></div><span class="bip-status-pill bip-status-pill--ready">Active</span><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Voir le QR</button><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Renommer</button></div>
+              <div class="admin-row" style="opacity:.6"><div class="grow"><div class="row-title">Table 4 <span class="bip-out-badge">Désactivée</span></div><div class="row-sub">/r/bipcarte/t/tk_22ac…f0</div></div><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Réactiver</button></div>
+              <div class="admin-row"><div class="grow"><div class="row-title">Table 7</div><div class="row-sub">/r/bipcarte/t/tk_71fe…8b</div></div><span class="bip-status-pill bip-status-pill--ready">Active</span><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Voir le QR</button><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Renommer</button></div>
+              <div class="admin-row"><div class="grow"><div class="row-title">Table 9</div><div class="row-sub">/r/bipcarte/t/tk_c3a4…d7</div></div><span class="bip-status-pill bip-status-pill--ready">Active</span><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Voir le QR</button><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Renommer</button></div>
+            </div>
+            <p class="admin-sub">Les tokens sont opaques (≥ 128 bits) et ne changent jamais : un QR imprimé reste valable même si vous renommez la table.</p>
+          </main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. Planche A4 imprimable (F32) — aperçu écran</h2>
+    <p class="lead">Format réel : A4 portrait 210 × 297 mm, 3 colonnes × 4 lignes = 12 étiquettes (8 par défaut), marges 10 mm. Un QR réel est généré par le serveur ; ici c'est un motif placeholder.</p>
+    <div class="a4-sheet">
+      <div class="a4-head">
+        <strong>Le Bistrot du Port</strong>
+        <span>Bipcarte — planche QR · 10 tables · A4</span>
+      </div>
+      <div class="qr-grid">
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 1</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 2</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 3</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 4</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 5</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 6</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 7</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 8</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 9</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label"><span class="qr-resto">LE BISTROT DU PORT</span><div class="qr-box" aria-hidden="true"></div><span class="qr-table">Table 10</span><span class="qr-cta">Scannez pour commander</span></div>
+        <div class="qr-label" style="border-style:solid;opacity:.35;justify-content:center;min-height:150px"><span style="font-size:11px;color:var(--bip-color-ink-soft)">Emplacement libre<br>— étiquette suivante</span></div>
+        <div class="qr-label" style="border-style:solid;opacity:.35;justify-content:center;min-height:150px"><span style="font-size:11px;color:var(--bip-color-ink-soft)">Emplacement libre<br>— étiquette suivante</span></div>
+      </div>
+      <div class="a4-foot">Commandez, on vous appelle. · bipcarte.fr</div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Règles d'impression A4 (rappel implémentation)</h2>
+    <div class="m-note">
+      <ul>
+        <li><code>@page { size: A4 portrait; margin: 10mm }</code> ; grille 3 colonnes × 4 lignes, <code>break-inside: avoid</code> sur chaque étiquette.</li>
+        <li>QR : matrice noire (#14181f) sur blanc, taille min 30 mm ; marge blanche (quiet zone) de 4 modules autour.</li>
+        <li>Étiquette : nom du resto (10 px gras braise foncé), « Table N » (16 px noir), « Scannez pour commander » (10 px), QR centré.</li>
+        <li>En-tête de planche : nom du resto + « Bipcarte — planche QR · N tables · A4 » ; pied : « Commandez, on vous appelle. · bipcarte.fr ».</li>
+        <li>Si plus de 12 tables : plusieurs pages, en-tête et pied répétés par page.</li>
+        <li>Aucun fond coloré coûteux en encre ; couleur tolérable en niveaux de gris.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

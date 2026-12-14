@@ -1,0 +1,113 @@
+/*
+ * Design tokens Bipcarte — variables CSS réutilisables (référence : design/brand.md).
+ * Fichier purement déclaratif : aucun sélecteur hors :root, aucune règle visuelle.
+ * Ne remplace pas les variables historiques --bipcarte-* de application.css : il les complète.
+ * Toute valeur documentée dans design/brand.md doit être modifiée ici d'abord.
+ */
+
+:root {
+  /* --- Couleurs de marque --- */
+  --bip-color-primary: #c2410c;          /* Braise — actions principales, prix, liens */
+  --bip-color-primary-strong: #9a3412;   /* Braise foncée — hover/active, texte sur fond clair */
+  --bip-color-primary-soft: #fff6ef;     /* Braise très claire — fonds d'accent */
+  --bip-color-accent: #ffc53d;           /* Bip — accent « pronto », à réserver aux fonds sombres */
+
+  /* --- Neutres --- */
+  --bip-color-ink: #14181f;              /* Texte principal, fonds sombres */
+  --bip-color-ink-soft: #4b5565;         /* Texte secondaire (AA sur blanc : 7,5:1) */
+  --bip-color-muted: #8a94a6;            /* Texte désactivé / icônes uniquement (3:1) */
+  --bip-color-border: #dce0e7;           /* Bordures, séparateurs */
+  --bip-color-surface: #f7f8fa;          /* Fonds de carte / zone secondaire */
+  --bip-color-surface-strong: #eef0f4;   /* Fonds pressés, pistes */
+  --bip-color-bg: #ffffff;
+
+  /* --- États --- */
+  --bip-color-success: #0e7c4a;          /* Prête */
+  --bip-color-success-soft: #e7f6ee;
+  --bip-color-warning: #9a5b00;          /* En préparation */
+  --bip-color-warning-soft: #fff4d6;
+  --bip-color-danger: #b42318;           /* Erreur, rupture */
+  --bip-color-danger-soft: #fdecea;
+  --bip-color-info: #1d4ed8;             /* Reçue */
+  --bip-color-info-soft: #e8efff;
+
+  /* --- Mode sombre (écrans cuisine / display / TV) --- */
+  --bip-dark-bg: #0b0e14;
+  --bip-dark-surface: #151a23;
+  --bip-dark-surface-2: #1e2531;
+  --bip-dark-border: #2a3342;
+  --bip-dark-ink: #f5f7fa;
+  --bip-dark-ink-soft: #a9b3c4;
+
+  /* --- Typographie (pile système, zéro police à télécharger) --- */
+  --bip-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --bip-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --bip-text-xs: 0.75rem;    /* 12 px — mentions légales, compteurs */
+  --bip-text-sm: 0.875rem;   /* 14 px — métadonnées, kcal */
+  --bip-text-md: 1rem;       /* 16 px — texte courant, champs (≥ 16 px = pas de zoom iOS) */
+  --bip-text-lg: 1.125rem;   /* 18 px — noms de plats, sous-titres */
+  --bip-text-xl: 1.375rem;   /* 22 px — titres de section */
+  --bip-text-2xl: 1.75rem;   /* 28 px — titres d'écran */
+  --bip-text-3xl: 2.25rem;   /* 36 px — gros titres */
+  --bip-text-display: clamp(4.5rem, 22vw, 9rem);  /* 72–144 px — numéro de commande */
+  --bip-text-display-xl: clamp(5rem, 12vw, 11rem); /* 80–176 px — numéro sur /display */
+
+  --bip-leading-tight: 1.15;
+  --bip-leading-normal: 1.45;
+  --bip-weight-regular: 400;
+  --bip-weight-medium: 600;
+  --bip-weight-bold: 700;
+  --bip-weight-black: 800;
+
+  /* --- Espacements (base 4 px) --- */
+  --bip-space-1: 4px;
+  --bip-space-2: 8px;
+  --bip-space-3: 12px;
+  --bip-space-4: 16px;
+  --bip-space-5: 20px;
+  --bip-space-6: 24px;
+  --bip-space-8: 32px;
+  --bip-space-10: 40px;
+  --bip-space-12: 48px;
+  --bip-space-16: 64px;
+
+  /* --- Rayons --- */
+  --bip-radius-sm: 6px;
+  --bip-radius-md: 10px;
+  --bip-radius-lg: 14px;
+  --bip-radius-xl: 20px;
+  --bip-radius-pill: 999px;
+
+  /* --- Ombres --- */
+  --bip-shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.08);
+  --bip-shadow-md: 0 4px 14px rgba(20, 24, 31, 0.12);
+  --bip-shadow-sheet: 0 -8px 30px rgba(20, 24, 31, 0.25);
+  --bip-shadow-bar: 0 -4px 16px rgba(20, 24, 31, 0.14);
+
+  /* --- Cibles tactiles, focus, layout --- */
+  --bip-tap-min: 44px;
+  --bip-container: 480px;          /* colonne mobile-first de la carte client */
+  --bip-reading: 68ch;             /* largeur de lecture des textes longs (landing, admin) */
+  --bip-focus-ring: 0 0 0 3px var(--bip-color-bg), 0 0 0 6px var(--bip-color-primary);
+  --bip-border-width: 1px;
+
+  /* --- z-index --- */
+  --bip-z-sticky: 10;
+  --bip-z-bottombar: 20;
+  --bip-z-drawer: 40;
+  --bip-z-overlay: 60;
+  --bip-z-toast: 80;
+
+  /* --- Durées (mouvement sobre, respecte prefers-reduced-motion) --- */
+  --bip-duration-fast: 120ms;
+  --bip-duration-normal: 220ms;
+  --bip-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bip-duration-fast: 0ms;
+    --bip-duration-normal: 0ms;
+  }
+}

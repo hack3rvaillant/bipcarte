@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Carte client /r/bipcarte/t/&lt;token&gt; (mobile 360) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>Carte client — /r/bipcarte/t/&lt;token&gt;</h1>
+      <p>F01 · F02 · F03 · F04 · F05 · F15 · F16 · F28 — mobile 360 px, sans compte, sans app.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le client est debout en salle, en plein soleil, souvent pressé : il doit comprendre en 2 secondes qu'il est sur la carte de <strong>sa</strong> table et qu'il n'a rien à installer. → En-tête collant « Table 7 · Le Bistrot du Port », catégories collantes, prix TTC en gros, bouton « Ajouter » plein et cible ≥ 44 px.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Colonne max 480 px, marges 16 px, conteneur 360 px minimum.</li>
+        <li>Table = pastille noire en haut à droite, toujours visible (jamais un champ à saisir).</li>
+        <li>Prix TTC avec centimes, jamais masqué par le panier.</li>
+        <li>Plat épuisé (F28) : carte à 55 % d'opacité + badge « Épuisé », non cliquable, jamais supprimé.</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>Specs & états</h3>
+      <ul>
+        <li>Chargement : squelette de 3 cartes (photo + 2 lignes), pas de spinner plein écran.</li>
+        <li>Vide : « La carte n'est pas encore disponible. » + nom du resto.</li>
+        <li>Erreur / token invalide : page 404 claire « Ce QR n'est plus actif — demandez au comptoir ».</li>
+        <li>Panier vide : « Votre panier est vide. » + « Voir la carte ».</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Carte — navigation catégories et liste de plats</h2>
+    <p class="lead">En-tête collant, catégories horizontales (défilables), plats en liste avec photo 84 px, prix TTC et kcal. Barre panier flottante en bas dès 1 article.</p>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Mobile 360 — carte (état nominal)</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="bip-appbar">
+                <span class="bip-appbar-logo" aria-hidden="true">b</span>
+                <div class="bip-appbar-titles">
+                  <p class="bip-appbar-title">Le Bistrot du Port</p>
+                  <p class="bip-appbar-sub">Kebab · Burgers · Tacos</p>
+                </div>
+                <span class="bip-table-pill">Table <b>7</b></span>
+              </header>
+              <nav class="bip-catnav" aria-label="Catégories">
+                <a class="bip-catpill bip-catpill--active" href="#" aria-current="true">Menus</a>
+                <a class="bip-catpill" href="#">Burgers</a>
+                <a class="bip-catpill" href="#">Tacos</a>
+                <a class="bip-catpill" href="#">Boissons</a>
+                <a class="bip-catpill" href="#">Desserts</a>
+              </nav>
+              <div class="bip-menu">
+                <h2 class="bip-cat-title">Menus</h2>
+
+                <a class="bip-dish" href="#">
+                  <span class="bip-dish-photo" aria-hidden="true">🍔</span>
+                  <span class="bip-dish-body">
+                    <span class="bip-dish-name">Menu Kebab</span>
+                    <span class="bip-dish-desc">Kebab galette, frites maison, boisson 33 cl au choix</span>
+                    <span class="bip-dish-meta"><span class="bip-price">10,90 €</span><span class="bip-kcal">820 kcal</span></span>
+                    <span class="bip-tags"><span class="bip-tag">Halal</span></span>
+                  </span>
+                </a>
+
+                <a class="bip-dish" href="#">
+                  <span class="bip-dish-photo" aria-hidden="true">🍔</span>
+                  <span class="bip-dish-body">
+                    <span class="bip-dish-name">Menu Burger Classique</span>
+                    <span class="bip-dish-desc">Burger bœuf, cheddar, salade, frites, boisson 33 cl</span>
+                    <span class="bip-dish-meta"><span class="bip-price">11,50 €</span><span class="bip-kcal">910 kcal</span></span>
+                  </span>
+                </a>
+
+                <a class="bip-dish bip-dish--out" href="#" aria-disabled="true">
+                  <span class="bip-dish-photo" aria-hidden="true">🌯</span>
+                  <span class="bip-dish-body">
+                    <span class="bip-dish-name">Menu Tacos XL</span>
+                    <span class="bip-dish-desc">Tacos 3 viandes, frites, boisson 50 cl</span>
+                    <span class="bip-dish-meta"><span class="bip-price">12,50 €</span><span class="bip-out-badge">Épuisé</span></span>
+                  </span>
+                </a>
+
+                <h2 class="bip-cat-title">Burgers</h2>
+                <a class="bip-dish" href="#">
+                  <span class="bip-dish-photo" aria-hidden="true">🥬</span>
+                  <span class="bip-dish-body">
+                    <span class="bip-dish-name">Burger Végé</span>
+                    <span class="bip-dish-desc">Galette de pois chiches, roquette, sauce yaourt-menthe</span>
+                    <span class="bip-dish-meta"><span class="bip-price">9,50 €</span><span class="bip-kcal">640 kcal</span></span>
+                    <span class="bip-tags"><span class="bip-tag bip-tag--vegan">Végétarien</span></span>
+                  </span>
+                </a>
+              </div>
+              <div class="bip-cartbar" role="region" aria-label="Panier">
+                <span class="bip-cartbar-count">2</span>
+                <span class="bip-cartbar-label">Voir le panier</span>
+                <span class="bip-cartbar-total">21,80 €</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Mobile 360 — fiche plat (avant ouverture de la feuille d'options)</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <div class="bip-sheet-head" style="padding-top:12px">
+                <a class="bip-iconbtn" href="#" aria-label="Retour à la carte">←</a>
+                <span class="bip-table-pill">Table <b>7</b></span>
+              </div>
+              <div class="bip-hero-photo" aria-hidden="true">🍔</div>
+              <div style="padding:16px">
+                <h1 style="margin:0;font-size:24px;line-height:1.15">Menu Kebab</h1>
+                <p style="margin:6px 0 0;color:var(--bip-color-ink-soft)">Kebab galette, frites maison, boisson 33 cl au choix.</p>
+                <p style="margin:10px 0 0;display:flex;align-items:baseline;gap:12px"><span class="bip-price bip-price--lg">10,90 €</span><span class="bip-kcal">820 kcal · prix TTC</span></p>
+                <ul class="bip-tags" aria-label="Labels">
+                  <li class="bip-tag">Halal</li>
+                  <li class="bip-tag">Sur place</li>
+                </ul>
+
+                <div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bip-color-warning-soft)">
+                  <h2 style="margin:0 0 4px;font-size:14px;color:var(--bip-color-warning);text-transform:uppercase;letter-spacing:.06em">Allergènes</h2>
+                  <p style="margin:0;font-size:15px;font-weight:600;color:#5c3a00">Gluten · Lait · Œufs · Sésame</p>
+                  <p style="margin:4px 0 0;font-size:12px;color:#7a5200">14 allergènes INCO déclarés par le restaurant. En cas d'allergie sévère, demandez au comptoir.</p>
+                </div>
+
+                <div style="margin-top:14px">
+                  <h2 style="margin:0 0 6px;font-size:16px">Options</h2>
+                  <p style="margin:0;font-size:14px;color:var(--bip-color-ink-soft)">Taille de la galette (obligatoire), sauces, extra fromage, boisson.</p>
+                </div>
+              </div>
+              <div style="padding:0 16px 16px">
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Ajouter · Choisir les options</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. Bottom sheet options (F04) + note (F05)</h2>
+    <p class="lead">Panneau natif <code>&lt;dialog&gt;</code> monté du bas, max 88 % de hauteur, poignée visible, fond assombri. Groupes obligatoires marqués d'un badge « Obligatoire » et compteur « 1 choix max » ; les options cochées s'affichent en surbrillance braise. Note ≤ 140 caractères avec compteur ; bouton « Ajouter au panier » désactivé tant que les groupes obligatoires ne sont pas satisfaits (état erreur en rouge, sous le groupe).</p>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Options : état valide, 2 options cochées + note</p>
+        <div class="m-phone m-phone--tall">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <div class="bip-sheet-head" style="padding-top:12px">
+                <a class="bip-iconbtn" href="#" aria-label="Retour à la carte">←</a>
+                <span class="bip-table-pill">Table <b>7</b></span>
+              </div>
+              <div class="bip-hero-photo" style="height:120px;font-size:44px" aria-hidden="true">🍔</div>
+              <div style="padding:16px 16px 0">
+                <h1 style="margin:0;font-size:22px">Menu Kebab</h1>
+                <p style="margin:2px 0 0"><span class="bip-price bip-price--lg">10,90 €</span></p>
+              </div>
+              <div class="bip-sheet-backdrop" style="position:absolute;inset:0;align-items:flex-end">
+                <div class="bip-sheet" role="dialog" aria-label="Options du plat">
+                  <div class="bip-sheet-handle"></div>
+                  <div class="bip-sheet-head" style="padding:0 0 6px">
+                    <div>
+                      <p class="bip-sheet-title">Menu Kebab</p>
+                      <p class="bip-sheet-sub">10,90 € · 820 kcal</p>
+                    </div>
+                    <button class="bip-iconbtn" type="button" aria-label="Fermer">✕</button>
+                  </div>
+
+                  <fieldset class="bip-optgroup">
+                    <legend class="bip-optgroup-head">
+                      <span class="bip-optgroup-name">Taille de la galette</span>
+                      <span class="bip-optgroup-req">Obligatoire</span>
+                      <span class="bip-optgroup-hint">1 choix</span>
+                    </legend>
+                    <label class="bip-opt bip-opt--checked"><span class="bip-opt-mark">✓</span><span class="bip-opt-name">Normale</span><span class="bip-opt-delta">Inclus</span></label>
+                    <label class="bip-opt"><span class="bip-opt-mark"></span><span class="bip-opt-name">XL</span><span class="bip-opt-delta">+2,00 €</span></label>
+                  </fieldset>
+
+                  <fieldset class="bip-optgroup">
+                    <legend class="bip-optgroup-head">
+                      <span class="bip-optgroup-name">Sauces</span>
+                      <span class="bip-optgroup-hint">2 choix max</span>
+                    </legend>
+                    <label class="bip-opt bip-opt--checked"><span class="bip-opt-mark bip-opt-mark--square">✓</span><span class="bip-opt-name">Blanche</span><span class="bip-opt-delta">Inclus</span></label>
+                    <label class="bip-opt"><span class="bip-opt-mark bip-opt-mark--square"></span><span class="bip-opt-name">Harissa</span><span class="bip-opt-delta">Inclus</span></label>
+                    <label class="bip-opt bip-opt--checked"><span class="bip-opt-mark bip-opt-mark--square">✓</span><span class="bip-opt-name">Samouraï</span><span class="bip-opt-delta">Inclus</span></label>
+                  </fieldset>
+
+                  <fieldset class="bip-optgroup">
+                    <legend class="bip-optgroup-head">
+                      <span class="bip-optgroup-name">Boisson</span>
+                      <span class="bip-optgroup-req">Obligatoire</span>
+                      <span class="bip-optgroup-hint">1 choix</span>
+                    </legend>
+                    <label class="bip-opt bip-opt--checked"><span class="bip-opt-mark">✓</span><span class="bip-opt-name">Coca-Cola 33 cl</span><span class="bip-opt-delta">Inclus</span></label>
+                    <label class="bip-opt"><span class="bip-opt-mark"></span><span class="bip-opt-name">Oasis 33 cl</span><span class="bip-opt-delta">Inclus</span></label>
+                    <label class="bip-opt"><span class="bip-opt-mark"></span><span class="bip-opt-name">Eau 50 cl</span><span class="bip-opt-delta">Inclus</span></label>
+                  </fieldset>
+
+                  <div>
+                    <label class="bip-field-label" for="note-maquette">Note pour ce plat (facultatif)</label>
+                    <textarea class="bip-textarea" id="note-maquette" maxlength="140" placeholder="Ex. : sans oignons, sauce à part…">Sans oignons</textarea>
+                    <p class="bip-counter">12/140</p>
+                  </div>
+
+                  <div class="bip-btn-row" style="margin-top:8px">
+                    <button class="bip-btn bip-btn--secondary" type="button" style="flex:0 0 auto">Fermer</button>
+                    <button class="bip-btn bip-btn--primary bip-btn--lg" type="button">Ajouter · 10,90 €</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Options : état erreur (groupe obligatoire manquant)</p>
+        <div class="m-phone m-phone--tall">
+          <div class="m-phone-screen">
+            <div class="bip-app" style="position:relative">
+              <div class="bip-sheet-backdrop" style="position:absolute;inset:0;align-items:flex-end">
+                <div class="bip-sheet" role="dialog" aria-label="Options du plat">
+                  <div class="bip-sheet-handle"></div>
+                  <div class="bip-sheet-head" style="padding:0 0 6px">
+                    <div>
+                      <p class="bip-sheet-title">Menu Kebab</p>
+                      <p class="bip-sheet-sub">10,90 € · 820 kcal</p>
+                    </div>
+                    <button class="bip-iconbtn" type="button" aria-label="Fermer">✕</button>
+                  </div>
+
+                  <fieldset class="bip-optgroup">
+                    <legend class="bip-optgroup-head">
+                      <span class="bip-optgroup-name">Taille de la galette</span>
+                      <span class="bip-optgroup-req">Obligatoire</span>
+                      <span class="bip-optgroup-hint">1 choix</span>
+                    </legend>
+                    <label class="bip-opt"><span class="bip-opt-mark"></span><span class="bip-opt-name">Normale</span><span class="bip-opt-delta">Inclus</span></label>
+                    <label class="bip-opt"><span class="bip-opt-mark"></span><span class="bip-opt-name">XL</span><span class="bip-opt-delta">+2,00 €</span></label>
+                    <p class="bip-error-text" role="alert">Choisissez une taille pour continuer.</p>
+                  </fieldset>
+
+                  <fieldset class="bip-optgroup">
+                    <legend class="bip-optgroup-head">
+                      <span class="bip-optgroup-name">Sauces</span>
+                      <span class="bip-optgroup-hint">2 choix max</span>
+                    </legend>
+                    <label class="bip-opt"><span class="bip-opt-mark bip-opt-mark--square"></span><span class="bip-opt-name">Blanche</span><span class="bip-opt-delta">Inclus</span></label>
+                    <label class="bip-opt"><span class="bip-opt-mark bip-opt-mark--square"></span><span class="bip-opt-name">Harissa</span><span class="bip-opt-delta">Inclus</span></label>
+                  </fieldset>
+
+                  <div>
+                    <label class="bip-field-label" for="note-vide">Note pour ce plat (facultatif)</label>
+                    <textarea class="bip-textarea" id="note-vide" maxlength="140" placeholder="Ex. : sans oignons, sauce à part…"></textarea>
+                    <p class="bip-counter">0/140</p>
+                  </div>
+
+                  <div class="bip-btn-row" style="margin-top:8px">
+                    <button class="bip-btn bip-btn--secondary" type="button" style="flex:0 0 auto">Fermer</button>
+                    <button class="bip-btn bip-btn--primary bip-btn--lg" type="button" disabled aria-disabled="true">Ajouter · 10,90 €</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>3. Panier — quantités ± et « Commander »</h2>
+    <p class="lead">Le panier est un tiroir plein écran bas monté au-dessus de la carte. Chaque ligne : nom, options, note en ambre, prix de ligne, stepper ± (44×44 px), « Retirer ». Total TTC en gros. Bouton « Commander » pleine largeur, 52 px, et mention « Paiement au comptoir » — aucun paiement dans l'app (F10). Ligne désactivée si le plat est passé épuisé entre-temps (F28).</p>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Panier — 3 lignes</p>
+        <div class="m-phone m-phone--tall">
+          <div class="m-phone-screen">
+            <div class="bip-app" style="padding:0 16px 0;min-height:100%">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px">
+                <h1 style="margin:0;font-size:22px">Votre panier</h1>
+                <button class="bip-iconbtn" type="button" aria-label="Fermer le panier">✕</button>
+              </div>
+              <p style="margin:0 0 4px;font-size:14px;color:var(--bip-color-ink-soft)">Table 7 · Le Bistrot du Port</p>
+
+              <div class="bip-cartline">
+                <div class="bip-cartline-body">
+                  <p class="bip-cartline-name">Menu Kebab</p>
+                  <p class="bip-cartline-opts">Normale · Blanche, Samouraï · Coca-Cola 33 cl</p>
+                  <p class="bip-cartline-note">Note : sans oignons</p>
+                  <div class="bip-qty">
+                    <button class="bip-qty-btn" type="button" aria-label="Retirer un Menu Kebab">−</button>
+                    <span class="bip-qty-val">1</span>
+                    <button class="bip-qty-btn" type="button" aria-label="Ajouter un Menu Kebab">+</button>
+                  </div>
+                </div>
+                <span class="bip-cartline-price">10,90 €</span>
+              </div>
+
+              <div class="bip-cartline">
+                <div class="bip-cartline-body">
+                  <p class="bip-cartline-name">Menu Burger Classique</p>
+                  <p class="bip-cartline-opts">Sans salade · Frites en supplément</p>
+                  <div class="bip-qty">
+                    <button class="bip-qty-btn" type="button" aria-label="Retirer un Menu Burger Classique">−</button>
+                    <span class="bip-qty-val">1</span>
+                    <button class="bip-qty-btn" type="button" aria-label="Ajouter un Menu Burger Classique">+</button>
+                  </div>
+                </div>
+                <span class="bip-cartline-price">13,50 €</span>
+              </div>
+
+              <div class="bip-cartline">
+                <div class="bip-cartline-body">
+                  <p class="bip-cartline-name">Frites maison</p>
+                  <p class="bip-cartline-opts">Grande portion</p>
+                  <div class="bip-qty">
+                    <button class="bip-qty-btn" type="button" aria-label="Retirer une portion de frites">−</button>
+                    <span class="bip-qty-val">2</span>
+                    <button class="bip-qty-btn" type="button" aria-label="Ajouter une portion de frites">+</button>
+                  </div>
+                </div>
+                <span class="bip-cartline-price">7,00 €</span>
+              </div>
+
+              <div style="margin-top:auto;padding-top:8px">
+                <div class="bip-total-row"><span>Total TTC</span><span class="bip-price">31,40 €</span></div>
+                <p class="bip-mention">Paiement au comptoir — aucune carte saisie dans l'application.</p>
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button" style="margin:10px 0 6px">Commander · 31,40 €</button>
+                <p style="margin:0 0 16px;text-align:center;font-size:12px;color:var(--bip-color-ink-soft)">Double-tap protégé : un seul envoi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Panier vide · chargement · rupture</p>
+        <div class="m-phone m-phone--short" style="margin-bottom:20px">
+          <div class="m-phone-screen" style="display:flex;flex-direction:column;justify-content:center">
+            <div class="bip-empty">
+              <span class="bip-empty-icon" aria-hidden="true">🛒</span>
+              <strong>Votre panier est vide.</strong>
+              <p>Ajoutez un plat depuis la carte, on s'occupe du reste.</p>
+              <button class="bip-btn bip-btn--secondary" type="button" style="margin-top:8px">Voir la carte</button>
+            </div>
+          </div>
+        </div>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="bip-appbar">
+                <span class="bip-appbar-logo" aria-hidden="true">b</span>
+                <div class="bip-appbar-titles">
+                  <p class="bip-appbar-title">Le Bistrot du Port</p>
+                  <p class="bip-appbar-sub">Chargement de la carte…</p>
+                </div>
+                <span class="bip-table-pill">Table <b>7</b></span>
+              </header>
+              <div class="bip-menu" aria-busy="true" aria-label="Chargement en cours">
+                <div class="bip-skeleton bip-skeleton--line" style="width:42%;height:20px;margin:14px 0"></div>
+                <div class="bip-dish"><div class="bip-skeleton bip-skeleton--photo"></div><div style="flex:1"><div class="bip-skeleton bip-skeleton--line" style="width:70%"></div><div class="bip-skeleton bip-skeleton--line" style="width:95%"></div><div class="bip-skeleton bip-skeleton--line" style="width:35%"></div></div></div>
+                <div class="bip-dish"><div class="bip-skeleton bip-skeleton--photo"></div><div style="flex:1"><div class="bip-skeleton bip-skeleton--line" style="width:55%"></div><div class="bip-skeleton bip-skeleton--line" style="width:85%"></div><div class="bip-skeleton bip-skeleton--line" style="width:30%"></div></div></div>
+                <div class="bip-dish"><div class="bip-skeleton bip-skeleton--photo"></div><div style="flex:1"><div class="bip-skeleton bip-skeleton--line" style="width:65%"></div><div class="bip-skeleton bip-skeleton--line" style="width:75%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>4. États d'erreur et cas limites</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">QR / table invalide (404)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" style="display:flex;align-items:center;justify-content:center">
+            <div class="bip-empty">
+              <span class="bip-empty-icon" aria-hidden="true">📷</span>
+              <strong>Ce QR code n'est plus actif.</strong>
+              <p>Demandez au comptoir, on vous donnera la bonne table.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="m-frame-label">Envoi de commande impossible (réseau)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" style="padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+            <div class="bip-banner bip-banner--error" role="alert">La commande n'est pas partie. Vérifiez votre connexion, votre panier est conservé.</div>
+            <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Réessayer</button>
+            <button class="bip-btn bip-btn--secondary bip-btn--block" type="button">Revenir au panier</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="m-frame-label">Carte sans aucun plat (vide)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" style="padding:16px;display:flex;align-items:center;justify-content:center">
+            <div class="bip-empty">
+              <span class="bip-empty-icon" aria-hidden="true">📋</span>
+              <strong>La carte n'est pas encore disponible.</strong>
+              <p>Le restaurant la publie bientôt. Patientez un instant ou demandez au comptoir.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Comportement Stimulus attendu (rappel pour l'implémentation)</h2>
+    <div class="m-note">
+      <ul>
+        <li><code>cart#openSheet</code> ouvre <code>&lt;dialog&gt;</code> du plat, <code>cart#groupChanged</code> recalcule le compteur et la validité, <code>cart#addToCart</code> ajoute la ligne et met à jour le compteur panier (sticky bar).</li>
+        <li>Persistance locale (sessionStorage) : le rechargement ne vide pas le panier (F06).</li>
+        <li>Le total affiché est indicatif : le serveur recalcule le prix au POST « Commander ».</li>
+        <li>Clé d'idempotence générée au premier tap, réutilisée au retry — voir écran 02.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

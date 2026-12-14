@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — /kitchen (écran cuisine) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>/kitchen — écran cuisine (KDS)</h1>
+      <p>F22 · F23 · F27 — tablette / TV / PC dans le navigateur, plein écran, mode sombre.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>En coup de feu, le personnel lit l'écran de loin avec des mains occupées : il doit voir les nouvelles commandes sans chercher et faire avancer un statut en un tap. → 3 colonnes Nouvelles / En préparation / Prêtes, la plus récente en tête, cartes contrastées sur fond sombre, numéro de ticket en très grand, allergènes et notes en évidence (blocs colorés), un bouton d'action par carte.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Fond #0b0e14, cartes #151a23, texte #f5f7fa ; jamais de gris faible pour une info utile.</li>
+        <li>Chaque carte : n° de ticket (28 px gras), table, tour (badge braise), lignes avec quantité, options, note (ambre), allergènes (rouge), postes concernés (cuisine / bar).</li>
+        <li>Bord gauche coloré = statut : braise (nouvelle), jaune (en préparation), vert (prête).</li>
+        <li>Sonnerie sur nouvelle commande (fichier local court, jouée après le premier geste utilisateur — exigence navigateur).</li>
+        <li>Action en un tap : « En préparation » → « Prête » → « Servie / retirée » ; chaque transition est horodatée (F27).</li>
+        <li>Impression : « Imprimer les tickets » ouvre la vue 80 mm par poste (voir 13-impression-tickets-80mm.html).</li>
+        <li>Cibles tactiles ≥ 48 px sur tablette.</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États</h3>
+      <ul>
+        <li>Chargement : squelette de colonnes (3 cartes grises pulsées).</li>
+        <li>Vide : « Aucune commande en cours — on attend celle du prochain client. »</li>
+        <li>Rupture WebSocket : bandeau discret « Reconnexion… (repli toutes les 3 s) ».</li>
+        <li>Nouvelle commande : la carte glisse en tête de colonne + flash jaune 2 s + sonnerie.</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>Écran cuisine — tablette / TV (16:9, min 1024 px)</h2>
+    <div class="m-browser" style="max-width:1080px">
+      <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">staging.bipcarte.fr/kitchen</span></div>
+      <div class="m-browser-body">
+        <div class="kds">
+          <header class="kds-head">
+            <span class="bip-appbar-logo" aria-hidden="true" style="width:36px;height:36px">b</span>
+            <h1>Le Bistrot du Port · Cuisine</h1>
+            <span class="kds-sound">🔔 Sonnerie activée</span>
+            <span class="kds-clock">12:41</span>
+          </header>
+          <div class="kds-board">
+            <section aria-label="Nouvelles commandes">
+              <h2 class="kds-col-head kds-col-head--new">Nouvelles <span class="count">2</span></h2>
+
+              <article class="kds-ticket">
+                <div class="kds-ticket-head">
+                  <span class="kds-ticket-num">#043</span>
+                  <span class="kds-ticket-table">Table 12</span>
+                  <span class="kds-ticket-age">à l'instant</span>
+                </div>
+                <div class="kds-ticket-sub">
+                  <span class="kds-chip kds-chip--round">Tour 1</span>
+                  <span class="kds-chip">🖨 Cuisine + Bar</span>
+                </div>
+                <div class="kds-line"><span class="kds-qty">1×</span><span class="kds-line-name">Menu Kebab</span></div>
+                <p class="kds-line-opts">Normale · Blanche, Samouraï · Coca-Cola 33 cl</p>
+                <p class="kds-note">📝 Sans oignons</p>
+                <p class="kds-allergen"><strong>⚠ Allergènes :</strong> Gluten · Lait · Œufs · Sésame</p>
+                <div class="kds-line" style="margin-top:6px"><span class="kds-qty">2×</span><span class="kds-line-name">Frites maison</span></div>
+                <div class="kds-actions">
+                  <button class="bip-btn bip-btn--primary" type="button">En préparation</button>
+                  <button class="bip-btn" type="button" style="background:var(--bip-dark-surface-2);color:var(--bip-dark-ink);border-color:var(--bip-dark-border)">🖨 Tickets</button>
+                </div>
+              </article>
+
+              <article class="kds-ticket">
+                <div class="kds-ticket-head">
+                  <span class="kds-ticket-num">#042</span>
+                  <span class="kds-ticket-table">Table 7</span>
+                  <span class="kds-ticket-age">il y a 1 min</span>
+                </div>
+                <div class="kds-ticket-sub">
+                  <span class="kds-chip kds-chip--round">Tour 2</span>
+                  <span class="kds-chip">🖨 Cuisine</span>
+                </div>
+                <div class="kds-line"><span class="kds-qty">1×</span><span class="kds-line-name">Menu Burger Classique</span></div>
+                <p class="kds-line-opts">Sans salade · Frites en supplément (+1,50 €)</p>
+                <div class="kds-actions">
+                  <button class="bip-btn bip-btn--primary" type="button">En préparation</button>
+                  <button class="bip-btn" type="button" style="background:var(--bip-dark-surface-2);color:var(--bip-dark-ink);border-color:var(--bip-dark-border)">🖨 Tickets</button>
+                </div>
+              </article>
+            </section>
+
+            <section aria-label="En préparation">
+              <h2 class="kds-col-head">En préparation <span class="count">1</span></h2>
+              <article class="kds-ticket kds-ticket--prep">
+                <div class="kds-ticket-head">
+                  <span class="kds-ticket-num">#041</span>
+                  <span class="kds-ticket-table">Table 3</span>
+                  <span class="kds-ticket-age">il y a 4 min</span>
+                </div>
+                <div class="kds-ticket-sub"><span class="kds-chip kds-chip--round">Tour 1</span><span class="kds-chip">🖨 Cuisine + Bar</span></div>
+                <div class="kds-line"><span class="kds-qty">2×</span><span class="kds-line-name">Tacos 2 viandes</span></div>
+                <p class="kds-line-opts">Taille L · Sauce algérienne, sauce fromagère</p>
+                <div class="kds-line"><span class="kds-qty">1×</span><span class="kds-line-name">Oasis 33 cl</span></div>
+                <div class="kds-actions">
+                  <button class="bip-btn bip-btn--success" type="button">Prête</button>
+                  <button class="bip-btn" type="button" style="background:var(--bip-dark-surface-2);color:var(--bip-dark-ink);border-color:var(--bip-dark-border)">🖨 Tickets</button>
+                </div>
+              </article>
+            </section>
+
+            <section aria-label="Prêtes">
+              <h2 class="kds-col-head kds-col-head--ready">Prêtes <span class="count">1</span></h2>
+              <article class="kds-ticket kds-ticket--ready">
+                <div class="kds-ticket-head">
+                  <span class="kds-ticket-num">#040</span>
+                  <span class="kds-ticket-table">Table 9</span>
+                  <span class="kds-ticket-age">prête à 12:37</span>
+                </div>
+                <div class="kds-ticket-sub"><span class="kds-chip kds-chip--round">Tour 1</span></div>
+                <div class="kds-line"><span class="kds-qty">1×</span><span class="kds-line-name">Menu Burger Classique</span></div>
+                <div class="kds-actions">
+                  <button class="bip-btn bip-btn--dark" type="button" style="border-color:var(--bip-dark-border)">Servie / retirée</button>
+                </div>
+              </article>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>États</h2>
+    <div class="m-frames">
+      <div style="flex:1;min-width:280px">
+        <p class="m-frame-label">Vide (début de service)</p>
+        <div class="kds" style="border-radius:14px;min-height:300px">
+          <header class="kds-head"><span class="bip-appbar-logo" aria-hidden="true" style="width:32px;height:32px;font-size:18px">b</span><h1>Le Bistrot du Port · Cuisine</h1><span class="kds-clock">11:58</span></header>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center">
+            <div class="bip-empty bip-empty--dark">
+              <span class="bip-empty-icon" aria-hidden="true">🍽️</span>
+              <strong>Aucune commande en cours.</strong>
+              <p>On attend celle du prochain client. La sonnerie est prête.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:280px">
+        <p class="m-frame-label">Chargement + reconnexion</p>
+        <div class="kds" style="border-radius:14px;min-height:300px">
+          <header class="kds-head"><span class="bip-appbar-logo" aria-hidden="true" style="width:32px;height:32px;font-size:18px">b</span><h1>Le Bistrot du Port · Cuisine</h1><span class="kds-clock">12:01</span></header>
+          <div style="padding:10px 16px 0"><div class="bip-banner bip-banner--warn" role="status">⟳ Reconnexion… mise à jour toutes les 3 s.</div></div>
+          <div class="kds-board" aria-busy="true">
+            <div><div class="bip-skeleton" style="height:22px;width:50%;margin-bottom:10px"></div><div class="bip-skeleton" style="height:150px;border-radius:10px"></div><div class="bip-skeleton" style="height:120px;border-radius:10px;margin-top:10px"></div></div>
+            <div><div class="bip-skeleton" style="height:22px;width:60%;margin-bottom:10px"></div><div class="bip-skeleton" style="height:130px;border-radius:10px"></div></div>
+            <div><div class="bip-skeleton" style="height:22px;width:40%;margin-bottom:10px"></div><div class="bip-skeleton" style="height:100px;border-radius:10px"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Règles d'impression — tickets par poste (F23)</h2>
+    <div class="m-note">
+      <ul>
+        <li>Un ticket par poste ne contenant que ses lignes (ex. « CUISINE », « BAR ») — imprimante thermique 80 mm via le navigateur (<code>@media print</code>, <code>@page { size: 80mm auto; margin: 2mm }</code>).</li>
+        <li>En-tête : nom du resto, <strong>n° de ticket</strong> (très grand : 32 px mini), « Table 7 » ou « À emporter », « Tour 2 », poste.</li>
+        <li>Corps : quantité × nom, options entre parenthèses, note en gras encadrée, allergènes en majuscules.</li>
+        <li>Pas de logo couleur lourd, pas de fond sombre, texte noir sur blanc, police ≥ 13 px. Voir 13-impression-tickets-80mm.html.</li>
+        <li>Le ticket est un bon de préparation (pas un justificatif fiscal, la TVA reste à la caisse).</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>
