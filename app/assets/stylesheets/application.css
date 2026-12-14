@@ -47,15 +47,15 @@ body {
     /* Cible tactile ≥ 44 px conservée pour les écrans non encore migrés (admin). */
     min-height: 44px;
   }
-}
 
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--bipcarte-accent);
-  outline-offset: 2px;
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--bipcarte-accent);
+    outline-offset: 2px;
+  }
 }
 
 /* Admin (non encore migré) : stylage conservé du composant .option-group. */
