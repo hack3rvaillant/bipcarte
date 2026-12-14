@@ -1,0 +1,263 @@
+#!/usr/bin/env bash
+# Sauvegarde PostgreSQL chiffrée de Bipcarte (runbook : docs/ops/backup_restore.md).
+#
+# Usage : bin/ops/pg_backup <environnement> <base>
+#   ex.  : bin/ops/pg_backup production bipcarte_production
+#          bin/ops/pg_backup staging    bipcarte_staging
+#
+# Produit dans $BACKUP_DIR/<environnement>/daily/ :
+#   <base>-YYYYMMDD-HHMMSS.sql.gz.enc   (dump SQL compressé gzip PUIS chiffré AES-256)
+#   <base>-YYYYMMDD-HHMMSS.sql.gz.enc.sha256
+# et, le dimanche (UTC) ou le 1er du mois, une copie hebdomadaire dans weekly/.
+#
+# Garanties :
+# - refuse de produire un backup en clair : BACKUP_ENCRYPTION_KEY obligatoire ;
+# - umask 077 (aucun fichier lisible par les autres utilisateurs), le dump en
+#   clair ne vit que dans un répertoire temporaire supprimé à la sortie ;
+# - vérifie dump non vide, `gzip -t`, taille ≥ BACKUP_MIN_BYTES ;
+# - rotation : 7 quotidiennes + 4 hebdomadaires (paramétrable), rejouable le
+#   même jour sans doublon ;
+# - tout échec ⇒ exit non-zéro + alerte (webhook OPS_ALERT_WEBHOOK_URL et/ou
+#   ping healthchecks.io BACKUP_PING_URL start/fail) ; jamais de secret loggé.
+#
+# Variables d'environnement :
+#   BACKUP_ENCRYPTION_KEY   obligatoire (jamais commitée)
+#   BACKUP_DIR              défaut /srv/bipcarte-backups
+#   PGHOST / PGPORT / PGUSER / PGPASSWORD   connexion PostgreSQL (défauts pg_dump)
+#   BACKUP_DOCKER_CONTAINER optionnel : exécute pg_dump dans ce conteneur (docker exec)
+#   BACKUP_MIN_BYTES        défaut 1024
+#   BACKUP_DAILY_KEEP       défaut 7
+#   BACKUP_WEEKLY_KEEP      défaut 4
+#   BACKUP_PING_URL         optionnel : URL healthchecks.io (start / success / fail)
+#   OPS_ALERT_WEBHOOK_URL   optionnel : webhook JSON {"text": "..."} en cas d'échec
+#   PG_DUMP_BIN             défaut pg_dump (surcharge pour les tests)
+#   BACKUP_NOW              optionnel YYYYMMDD-HHMMSS (horodatage forcé, tests)
+
+set -euo pipefail
+
+umask 077
+
+SCRIPT_NAME="pg_backup"
+
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2; }
+
+sha256_of() {
+  local file="$1"
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$file" | awk '{print $1}'
+  else
+    shasum -a 256 "$file" | awk '{print $1}'
+  fi
+}
+
+write_checksum() {
+  local file="$1"
+  local digest
+  digest="$(sha256_of "$file")"
+  printf '%s  %s\n' "$digest" "$(basename "$file")" > "${file}.sha256"
+}
+
+# Ping healthchecks.io (best effort, jamais bloquant, URL token jamais affichée).
+ping_healthchecks() {
+  local suffix="$1"
+  [ -n "${BACKUP_PING_URL:-}" ] || return 0
+  command -v curl >/dev/null 2>&1 || { log "ping healthchecks ignoré (curl absent)"; return 0; }
+  local target="${BACKUP_PING_URL%/}"
+  [ -n "$suffix" ] && target="${target}/${suffix}"
+  if curl -fsS -m 5 -o /dev/null "$target" >/dev/null 2>&1; then
+    log "ping healthchecks envoyé (${suffix:-success})"
+  else
+    log "ping healthchecks échoué (${suffix:-success})"
+  fi
+  return 0
+}
+
+# Alerte webhook optionnelle en cas d'échec (best effort, aucune exception).
+alert_failure() {
+  local message="$1"
+  send_webhook_alert "$message" || true
+}
+
+send_webhook_alert() {
+  local message="$1"
+  [ -n "${OPS_ALERT_WEBHOOK_URL:-}" ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  local payload
+  payload=$(printf '[CRITICAL] Sauvegarde PostgreSQL Bipcarte en échec\n%s\nservice=bipcarte env=%s source=pg_backup time=%s' \
+    "$message" "${ENVIRONMENT:-unknown}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
+  # Échappement JSON minimal (guillemets, antislash, retours ligne) sans dépendre de jq.
+  payload=${payload//\\/\\\\}
+  payload=${payload//\"/\\\"}
+  payload=${payload//$'\n'/\\n}
+  curl -fsS -m 5 -o /dev/null -X POST -H "Content-Type: application/json" \
+    --data "{\"text\":\"${payload}\"}" "$OPS_ALERT_WEBHOOK_URL" >/dev/null 2>&1 || true
+  return 0
+}
+
+fail() {
+  local message="$1"
+  log "ECHEC ${message}"
+  alert_failure "$message"
+  ping_healthchecks "fail"
+  exit 1
+}
+
+TMP_DIR=""
+cleanup() {
+  if [ -n "$TMP_DIR" ] && [ -d "$TMP_DIR" ]; then
+    rm -rf "$TMP_DIR"
+  fi
+}
+trap cleanup EXIT
+
+# --- Validation des entrées -------------------------------------------------
+if [ "$#" -ne 2 ]; then
+  log "Usage : $SCRIPT_NAME <environnement> <base>"
+  exit 2
+fi
+
+ENVIRONMENT="$1"
+DATABASE="$2"
+
+case "$ENVIRONMENT" in
+  production|staging) ;;
+  *) log "ECHEC environnement invalide : '$ENVIRONMENT' (attendu production ou staging)"; exit 2 ;;
+esac
+
+case "$DATABASE" in
+  *[!A-Za-z0-9_]*|"") log "ECHEC nom de base invalide : '$DATABASE'"; exit 2 ;;
+esac
+
+if [ -z "${BACKUP_ENCRYPTION_KEY:-}" ]; then
+  log "ECHEC BACKUP_ENCRYPTION_KEY absente ou vide : refus de produire une sauvegarde en clair"
+  exit 2
+fi
+
+BACKUP_DIR="${BACKUP_DIR:-/srv/bipcarte-backups}"
+BACKUP_MIN_BYTES="${BACKUP_MIN_BYTES:-1024}"
+BACKUP_DAILY_KEEP="${BACKUP_DAILY_KEEP:-7}"
+BACKUP_WEEKLY_KEEP="${BACKUP_WEEKLY_KEEP:-4}"
+PG_DUMP_BIN="${PG_DUMP_BIN:-pg_dump}"
+
+case "$BACKUP_MIN_BYTES" in *[!0-9]*|"") log "ECHEC BACKUP_MIN_BYTES invalide"; exit 2 ;; esac
+case "$BACKUP_DAILY_KEEP" in *[!0-9]*|"") log "ECHEC BACKUP_DAILY_KEEP invalide"; exit 2 ;; esac
+case "$BACKUP_WEEKLY_KEEP" in *[!0-9]*|"") log "ECHEC BACKUP_WEEKLY_KEEP invalide"; exit 2 ;; esac
+
+DAILY_DIR="${BACKUP_DIR%/}/${ENVIRONMENT}/daily"
+WEEKLY_DIR="${BACKUP_DIR%/}/${ENVIRONMENT}/weekly"
+
+NOW="${BACKUP_NOW:-$(date -u +%Y%m%d-%H%M%S)}"
+DATE_STAMP="${NOW%%-*}"
+
+day_of_week() {
+  local stamp="$1"
+  date -u -d "$stamp" +%w 2>/dev/null || date -u -j -f "%Y%m%d" "$stamp" "+%w" 2>/dev/null
+}
+
+day_of_month() {
+  local stamp="$1"
+  date -u -d "$stamp" +%d 2>/dev/null || date -u -j -f "%Y%m%d" "$stamp" "+%d" 2>/dev/null
+}
+
+ping_healthchecks "start"
+
+if ! mkdir -p "$DAILY_DIR" "$WEEKLY_DIR"; then
+  fail "impossible de créer les répertoires de sauvegarde sous ${BACKUP_DIR}"
+fi
+
+if ! TMP_DIR="$(mktemp -d "${BACKUP_DIR%/}/.tmp-backup.XXXXXX")"; then
+  fail "impossible de créer le répertoire temporaire de sauvegarde"
+fi
+
+RAW_GZ="${TMP_DIR}/${DATABASE}.sql.gz"
+ENCRYPTED="${TMP_DIR}/${DATABASE}.sql.gz.enc"
+
+# --- Dump + compression -----------------------------------------------------
+log "dump de ${DATABASE} (${ENVIRONMENT})"
+if [ -n "${BACKUP_DOCKER_CONTAINER:-}" ]; then
+  if ! docker exec -e "PGPASSWORD=${PGPASSWORD:-}" "$BACKUP_DOCKER_CONTAINER" \
+      pg_dump -U "${PGUSER:-bipcarte}" --no-owner --no-privileges --clean --if-exists -d "$DATABASE" \
+      | gzip -c > "$RAW_GZ"; then
+    fail "pg_dump (docker exec ${BACKUP_DOCKER_CONTAINER}) a échoué pour ${DATABASE}"
+  fi
+else
+  if ! "$PG_DUMP_BIN" --no-owner --no-privileges --clean --if-exists -d "$DATABASE" \
+      | gzip -c > "$RAW_GZ"; then
+    fail "pg_dump a échoué pour ${DATABASE}"
+  fi
+fi
+
+# --- Vérifications du dump --------------------------------------------------
+[ -s "$RAW_GZ" ] || fail "dump vide pour ${DATABASE}"
+gzip -t "$RAW_GZ" 2>/dev/null || fail "dump gzip corrompu pour ${DATABASE}"
+
+RAW_SIZE="$(wc -c < "$RAW_GZ" | tr -d ' ')"
+if [ "$RAW_SIZE" -lt "$BACKUP_MIN_BYTES" ]; then
+  fail "dump trop petit pour ${DATABASE} (${RAW_SIZE} octets < ${BACKUP_MIN_BYTES})"
+fi
+
+# --- Chiffrement (jamais de backup en clair) --------------------------------
+if ! openssl enc -aes-256-cbc -pbkdf2 -salt \
+    -pass env:BACKUP_ENCRYPTION_KEY -in "$RAW_GZ" -out "$ENCRYPTED"; then
+  fail "chiffrement AES-256 échoué pour ${DATABASE}"
+fi
+rm -f "$RAW_GZ"
+[ -s "$ENCRYPTED" ] || fail "fichier chiffré vide pour ${DATABASE}"
+
+# --- Nommage + idempotence du jour ------------------------------------------
+# Rejouer le script le même jour remplace la sauvegarde quotidienne du jour
+# au lieu d'en accumuler plusieurs.
+for old in "${DAILY_DIR}/${DATABASE}-${DATE_STAMP}-"*.sql.gz.enc; do
+  [ -e "$old" ] || continue
+  rm -f "$old" "${old}.sha256"
+done
+
+FINAL_DAILY="${DAILY_DIR}/${DATABASE}-${NOW}.sql.gz.enc"
+mv "$ENCRYPTED" "$FINAL_DAILY"
+write_checksum "$FINAL_DAILY"
+log "sauvegarde quotidienne : ${FINAL_DAILY} (${RAW_SIZE} octets décompressés)"
+
+# --- Copie hebdomadaire (dimanche UTC ou 1er du mois) -----------------------
+WEEKDAY="$(day_of_week "$DATE_STAMP" || true)"
+DAY_OF_MONTH="$(day_of_month "$DATE_STAMP" || true)"
+if [ "$WEEKDAY" = "0" ] || [ "$DAY_OF_MONTH" = "01" ] || [ "${BACKUP_FORCE_WEEKLY:-}" = "1" ]; then
+  for old in "${WEEKLY_DIR}/${DATABASE}-weekly-${DATE_STAMP}"*.sql.gz.enc; do
+    [ -e "$old" ] || continue
+    rm -f "$old" "${old}.sha256"
+  done
+  FINAL_WEEKLY="${WEEKLY_DIR}/${DATABASE}-weekly-${NOW}.sql.gz.enc"
+  cp -p "$FINAL_DAILY" "$FINAL_WEEKLY"
+  write_checksum "$FINAL_WEEKLY"
+  log "sauvegarde hebdomadaire : ${FINAL_WEEKLY}"
+fi
+
+# --- Rotation / rétention ---------------------------------------------------
+# Supprime les plus anciennes (tri par nom = tri chronologique) au-delà du quota.
+prune_dir() {
+  local dir="$1"
+  local keep="$2"
+  local pattern="$3"
+  local count=0
+  local files=()
+  local file
+  for file in "$dir"/$pattern; do
+    [ -e "$file" ] || continue
+    files+=("$file")
+  done
+  count="${#files[@]}"
+  if [ "$count" -gt "$keep" ]; then
+    local to_delete=$((count - keep))
+    local index=0
+    while [ "$index" -lt "$to_delete" ]; do
+      rm -f "${files[$index]}" "${files[$index]}.sha256"
+      index=$((index + 1))
+    done
+  fi
+}
+
+prune_dir "$DAILY_DIR" "$BACKUP_DAILY_KEEP" "${DATABASE}-*.sql.gz.enc"
+prune_dir "$WEEKLY_DIR" "$BACKUP_WEEKLY_KEEP" "${DATABASE}-weekly-*.sql.gz.enc"
+
+ping_healthchecks ""
+log "OK sauvegarde ${DATABASE} (${ENVIRONMENT}) terminée"
+exit 0
