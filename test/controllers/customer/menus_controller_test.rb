@@ -91,8 +91,11 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
   test "affiche les numéros des commandes actives de la table avec un lien vers le suivi" do
     recue = @restaurant.orders.create!(table: @table)
     prete = @restaurant.orders.create!(table: @table)
+    prete.transition_to!("preparing", actor: "staff")
     prete.transition_to!("ready", actor: "staff")
     servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
     servie.transition_to!("served", actor: "staff")
 
     get "/r/bipcarte/t/table-12-abc123"
@@ -107,7 +110,10 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "n'affiche pas le bloc commandes en cours quand la table n'en a aucune" do
-    @restaurant.orders.create!(table: @table).transition_to!("served", actor: "staff")
+    servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
+    servie.transition_to!("served", actor: "staff")
 
     get "/r/bipcarte/t/table-12-abc123"
 

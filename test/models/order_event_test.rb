@@ -27,7 +27,7 @@ class OrderEventTest < ActiveSupport::TestCase
   end
 
   test "transition vers un statut invalide laisse la commande intacte" do
-    assert_raises(ActiveRecord::RecordInvalid) do
+    assert_raises(Order::InvalidTransition) do
       @order.transition_to!("perdue", actor: "staff")
     end
     assert_equal "received", @order.reload.status
