@@ -4,6 +4,11 @@
 !.env.example
 /config/master.key
 /config/credentials/*.key
+/.kamal/secrets
+/.kamal/secret_key_base
+/.kamal/postgres_password
+
+# secrets de déploiement (non versionnés)
 
 # Ruby / Rails
 /log/*

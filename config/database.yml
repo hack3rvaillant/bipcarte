@@ -87,9 +87,11 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    host: <%= ENV.fetch("DB_HOST", "bipcarte-db") %>
+    port: <%= ENV.fetch("DB_PORT", 5432) %>
     database: bipcarte_production
-    username: bipcarte
-    password: <%= ENV["BIPCARTE_DATABASE_PASSWORD"] %>
+    username: <%= ENV.fetch("DB_USERNAME", "bipcarte") %>
+    password: <%= ENV["BIPCARTE_DATABASE_PASSWORD"] || ENV["POSTGRES_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: bipcarte_production_cache

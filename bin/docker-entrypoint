@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+# Only run the database preparation tasks when starting the web server.
+if [ "$1" = "./bin/thrust" ] || [ "$1" = "./bin/rails" ] && [ "$2" = "server" ]; then
+  ./bin/rails db:prepare
+  if [ "$RUN_SEED" = "true" ]; then
+    ./bin/rails db:seed
+  fi
+fi
+
+exec "$@"

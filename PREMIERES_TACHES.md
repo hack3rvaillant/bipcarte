@@ -41,9 +41,9 @@ Source de vérité du périmètre : `MVP_SPEC.md` + `decisions.json`. Chaque tâ
 - Seed (`db/seeds.rb`) : 1 resto fictif « Kebab du Coin », 10 tables, carte réaliste 25 plats (menus, sandwichs, sides, boissons, desserts) avec options, allergènes, postes cuisine/bar.
 - **Do** : `db:migrate` appliqué, seed rejouable, tests de lecture des plats.
 
-### T-04 — Préprod
-- Déploiement sur un VPS Linux (Kamal 2 + Docker, fournis avec Rails 8) sur un sous-domaine temporaire ; secrets dans `.env` non versionné ; URL partagée à l'humain.
-- **Do** : URL publique qui répond, seed visible.
+### T-04 — Staging (puis prod)
+- VPS : `root@187.124.40.70` (Ubuntu 24.04, Docker installé, clé SSH autorisée). **Staging d'abord** : destination Kamal `staging` (`config/deploy.staging.yml`, service `bipcarte-staging`, base `bipcarte_staging`, host `staging.187.124.40.70.sslip.io`), HTTP Basic + `noindex`, seed chargée. La prod (`config/deploy.yml`, `bipcarte.fr`) ne part qu'après validation du board du staging.
+- **Do** : `https://staging.187.124.40.70.sslip.io/up` → 200, `/` répond, `/admin` protégé, seed visible.
 
 ---
 
