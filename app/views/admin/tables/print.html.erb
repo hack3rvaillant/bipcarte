@@ -1,0 +1,29 @@
+<% content_for :title, "QR codes des tables — #{@restaurant.name} — Bipcarte" %>
+<main class="print-sheet">
+  <div class="print-toolbar no-print">
+    <%= link_to "← Retour aux tables", admin_tables_path %>
+    <button type="button" class="print-button" onclick="window.print()">Imprimer</button>
+  </div>
+
+  <% if @tables.empty? %>
+    <p class="print-empty">Aucune table active. Activez au moins une table pour générer la planche de QR codes.</p>
+  <% else %>
+    <div class="qr-grid">
+      <% @tables.each do |table| %>
+        <article class="qr-label" data-table-id="<%= table.id %>" data-qr-url="<%= qr_url_for(table) %>">
+          <header class="qr-label-header">
+            <% if @restaurant.logo_url.present? %>
+              <%= image_tag @restaurant.logo_url, alt: "Logo #{@restaurant.name}", class: "sheet-logo" %>
+            <% end %>
+            <p class="qr-restaurant"><%= @restaurant.name %></p>
+          </header>
+
+          <%# SVG généré localement par rqrcode (TableQrCode) : aucun contenu utilisateur n'y est recopié. %>
+          <div class="qr-code"><%= raw @qr_codes[table.id] %></div>
+
+          <p class="qr-caption"><%= table.label %> — Scannez pour commander</p>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+</main>

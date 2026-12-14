@@ -27,6 +27,10 @@ Rails.application.routes.draw do
     get "login", to: "sessions#new", as: :login
     post "login", to: "sessions#create"
     delete "logout", to: "sessions#destroy", as: :logout
+
+    resources :tables, only: %i[ index new create edit update destroy ] do
+      collection { get :print }
+    end
     get "*path", to: "dashboard#index", as: :catch_all
   end
 end

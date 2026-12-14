@@ -31,6 +31,9 @@ gem "solid_cable"
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# Generate QR codes (F32) locally, no external QR API [https://github.com/whomwah/rqrcode]
+gem "rqrcode", "~> 2.2"
+
 # Catch unsafe migrations at development time [https://github.com/ankane/strong_migrations]
 gem "strong_migrations"
 

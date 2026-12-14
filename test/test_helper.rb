@@ -49,3 +49,17 @@ module ActiveSupport
     end
   end
 end
+
+# Comptage de requêtes SQL (backpressure : borne les N+1).
+module QueryCountTestHelper
+  def count_queries
+    count = 0
+    callback = lambda do |*, payload|
+      count += 1 unless payload[:name] == "SCHEMA" || payload[:cached]
+    end
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+    count
+  end
+end
+
+ActiveSupport::TestCase.include QueryCountTestHelper

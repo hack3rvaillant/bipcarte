@@ -1,0 +1,28 @@
+<%= form_with model: [ :admin, table ], local: true do |form| %>
+  <% if table.errors.any? %>
+    <div class="error-messages">
+      <ul>
+        <% table.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-field">
+    <%= form.label :label, "Libellé" %>
+    <%= form.text_field :label, required: true, maxlength: 60, autofocus: true %>
+    <p class="form-hint">Ce libellé apparaît sur l'étiquette imprimée (ex. « Table 7 »).</p>
+  </div>
+
+  <div class="form-field form-field-checkbox">
+    <%= form.check_box :active %>
+    <%= form.label :active, "Table active" %>
+    <p class="form-hint">Une table inactive disparaît de la planche de QR codes et son lien ne peut plus commander.</p>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit table.persisted? ? "Enregistrer" : "Créer la table" %>
+    <%= link_to "Annuler", admin_tables_path %>
+  </div>
+<% end %>
