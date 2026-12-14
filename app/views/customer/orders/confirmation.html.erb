@@ -1,0 +1,10 @@
+<% content_for :title, "Commande #{@order.ticket_label} — Bipcarte" %>
+<%= tag.meta "http-equiv": "refresh", content: "5;url=#{customer_order_path(@restaurant.slug, @order.id)}" %>
+<main class="order-confirmation" data-slug="<%= @restaurant.slug %>" data-order-id="<%= @order.id %>"
+      data-ticket-label="<%= @order.ticket_label %>">
+  <p class="confirmation-kicker">Commande enregistrée</p>
+  <p class="confirmation-ticket-number" aria-label="Numéro de commande"><%= @order.ticket_label %></p>
+  <p class="confirmation-tagline">Commandez, on vous appelle.</p>
+  <p class="confirmation-payment-note">Paiement : à régler au comptoir</p>
+  <%= link_to "Voir le suivi", customer_order_path(@restaurant.slug, @order.id), class: "confirmation-link" %>
+</main>

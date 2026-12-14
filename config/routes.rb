@@ -19,6 +19,12 @@ Rails.application.routes.draw do
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 
+  # Envoi d'une commande depuis le panier local (F06, COM-22)
+  post "r/:slug/t/:token/orders", to: "customer/orders#create", as: :customer_table_orders
+
+  # Écran de confirmation plein écran (numéro en très grand), puis suivi (F06/F10)
+  get "r/:slug/o/:order_id/confirmation", to: "customer/orders#confirmation", as: :customer_order_confirmation
+
   # Suivi de commande client : /r/:slug/o/:order_id
   get "r/:slug/o/:order_id", to: "customer/orders#show", as: :customer_order
 

@@ -170,15 +170,16 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea[name='note'][maxlength='140']", count: @restaurant.menu_items.available.count
   end
 
-  test "le panier local est rendu vide avec un total initial à 0,00 € et aucun bouton Commander actif" do
+  test "le panier local est rendu vide avec un total initial à 0,00 € et un bouton Commander désactivé" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
     assert_select ".cart-toggle", text: /Panier \(0\)/
     assert_select ".cart-total-value", "0,00 €"
     assert_select "#cart-drawer"
-    # Aucune balise active de commande (le bouton « Commander » arrive avec T-08 / F06).
-    assert_select "button, a, input[type='submit']", text: /Commander/, count: 0
+    # Le bouton « Commander » (T-08 / F06) est désactivé tant que le panier est vide ;
+    # l'envoi se fait en fetch JSON (aucun formulaire POST en dur dans la carte).
+    assert_select "button.cart-submit[data-cart-target='submit'][disabled]", text: "Commander"
     assert_select "form[method='post']", count: 0
   end
 

@@ -160,10 +160,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
     t.string "status", default: "received", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "idempotency_key"
     t.index ["restaurant_id", "created_at"], name: "index_orders_on_restaurant_id_and_created_at", order: { created_at: :desc }
     t.index ["restaurant_id", "status"], name: "index_orders_on_restaurant_id_and_status"
     t.index ["restaurant_id", "ticket_date", "ticket_number"], name: "index_orders_on_restaurant_date_ticket", unique: true
     t.index ["restaurant_id"], name: "index_orders_on_restaurant_id"
+    t.index ["table_id", "idempotency_key"], name: "index_orders_on_table_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["table_id"], name: "index_orders_on_table_id"
   end
 

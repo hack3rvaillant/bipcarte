@@ -1,6 +1,5 @@
 class Order < ApplicationRecord
   STATUSES = %w[received preparing ready served].freeze
-
   STATUS_LABELS = {
     "received" => "Reçue",
     "preparing" => "En préparation",
@@ -26,6 +25,7 @@ class Order < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :ticket_number, numericality: { only_integer: true, greater_than: 0 }
   validates :ticket_number, uniqueness: { scope: [ :restaurant_id, :ticket_date ] }
+  validates :idempotency_key, uniqueness: { scope: :table_id }, allow_nil: true
 
   before_validation :assign_ticket_number, on: :create
   after_create_commit :enqueue_order_broadcast

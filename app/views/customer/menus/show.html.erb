@@ -160,8 +160,10 @@
     <p class="cart-empty" data-cart-target="empty">Votre panier est vide.</p>
     <ul class="cart-lines" data-cart-target="lines"></ul>
     <p class="cart-total">Total TTC : <span class="cart-total-value" data-cart-target="total">0,00 €</span></p>
-
-    <%# T-08 (F06) : emplacement réservé au bouton « Commander » et à l'envoi POST de la commande.
-        Hors périmètre COM-14 : aucun envoi, aucune route POST, aucun bouton actif ici. %>
+    <p class="cart-error" data-cart-error role="alert"></p>
+    <div class="cart-actions">
+      <button type="button" class="button-primary cart-submit" data-cart-target="submit"
+              data-action="cart#submitOrder" disabled>Commander</button>
+    </div>
   </dialog>
 </main>
