@@ -12,7 +12,10 @@ class RoutesSkeletonTest < ActionDispatch::IntegrationTest
   end
 
   test "customer menu route responds" do
-    get "/r/bipcarte/t/table-12-abc123"
+    restaurant = Restaurant.create!(name: "Kebab du Coin", slug: "bipcarte-route")
+    restaurant.tables.create!(label: "Table 1", token: "table-route-abc123", active: true)
+
+    get "/r/bipcarte-route/t/table-route-abc123"
     assert_response :success
   end
 

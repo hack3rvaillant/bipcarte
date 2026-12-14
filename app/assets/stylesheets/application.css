@@ -8,3 +8,241 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* --- Carte client mobile-first (Bipcarte) : cible 360 px, cibles tactiles >= 44 px --- */
+:root {
+  color-scheme: light;
+  --bipcarte-ink: #111827;
+  --bipcarte-muted: #4b5563;
+  --bipcarte-accent: #b91c1c;
+  --bipcarte-border: #d1d5db;
+  --bipcarte-bg: #ffffff;
+  --bipcarte-surface: #f9fafb;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--bipcarte-ink);
+  background: var(--bipcarte-bg);
+  line-height: 1.45;
+}
+
+.customer-menu {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 12px 48px;
+}
+
+.menu-header {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--bipcarte-border);
+}
+
+.menu-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.menu-restaurant-name {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.table-badge {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bipcarte-ink);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.active-orders {
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid var(--bipcarte-accent);
+  border-radius: 12px;
+  background: var(--bipcarte-surface);
+}
+
+.active-orders h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.active-orders ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--bipcarte-accent);
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.menu-categories {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--bipcarte-border);
+  border-radius: 999px;
+  color: var(--bipcarte-ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu-category {
+  margin-top: 16px;
+}
+
+.menu-category h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.menu-item {
+  border: 1px solid var(--bipcarte-border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: var(--bipcarte-bg);
+}
+
+.item-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.item-summary::-webkit-details-marker {
+  display: none;
+}
+
+.item-photo {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.item-summary-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.item-meta {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.item-price {
+  color: var(--bipcarte-accent);
+  font-weight: 700;
+}
+
+.item-kcal-summary {
+  color: var(--bipcarte-muted);
+  font-size: 0.875rem;
+}
+
+.item-detail {
+  padding: 0 12px 14px;
+  border-top: 1px solid var(--bipcarte-border);
+}
+
+.item-detail-photo {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-top: 12px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.item-description {
+  margin: 12px 0 8px;
+}
+
+.item-detail-price {
+  margin: 4px 0;
+  font-weight: 700;
+}
+
+.item-kcal {
+  margin: 4px 0;
+  color: var(--bipcarte-muted);
+}
+
+.item-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-label {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #14532d;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.item-allergens {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.not-found {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.not-found h1 {
+  font-size: 1.5rem;
+}
