@@ -37,7 +37,9 @@ failures=0
 run_ab() {
   local label="$1" url="$2" output avg failed
 
-  output="$(ab -q "${AB_AUTH[@]}" -n "$REQUESTS" -c "$CONCURRENCY" "$url" 2>&1)"
+  # bash 3.2 (macOS) + set -u : développer un tableau vide est une erreur,
+  # d'où la garde `${arr[@]+...}`.
+  output="$(ab -q ${AB_AUTH[@]+"${AB_AUTH[@]}"} -n "$REQUESTS" -c "$CONCURRENCY" "$url" 2>&1)"
   avg="$(echo "$output" | awk '/^Time per request/ {print $4; exit}')"
   failed="$(echo "$output" | awk '/^Failed requests/ {print $3; exit}')"
 

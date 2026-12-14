@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # check=skip=SecretsUsedInArgOrEnv
 
-FROM ruby:3.4.2-slim AS base
+FROM ruby:3.4.13-slim AS base
 
 WORKDIR /rails
 
