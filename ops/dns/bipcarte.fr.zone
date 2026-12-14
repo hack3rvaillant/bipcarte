@@ -1,0 +1,15 @@
+; Zone DNS Bipcarte — bipcarte.fr
+; Générée le 2026-12-14. Cible : VPS de staging/prod (Hostinger) 187.124.40.70
+; TTL 300 s pour faciliter la propagation et les changements au démarrage.
+;
+; À saisir dans Hostinger (hPanel > Domaines > bipcarte.fr > DNS / Zone DNS)
+; ou à importer si l'outil le permet (format BIND).
+
+$TTL 300
+
+@       IN  A      187.124.40.70      ; apex bipcarte.fr -> VPS (prod Kamal)
+www     IN  A      187.124.40.70      ; www.bipcarte.fr -> VPS (redirigé vers l'apex)
+staging IN  A      187.124.40.70      ; staging.bipcarte.fr -> VPS (destination Kamal staging)
+
+; Autorisation Let's Encrypt (TLS auto de kamal-proxy) ; optionnel mais recommandé
+@       IN  CAA    0 issue "letsencrypt.org"
