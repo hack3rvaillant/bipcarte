@@ -1,8 +1,19 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
-# Overwrite or add rules to create your own house style
-#
-# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
-# Layout/SpaceInsideArrayLiteralBrackets:
-#   Enabled: false
+# Cops maison (opinions du projet) — voir lib/rubocop/cop/bipcarte/
+require:
+  - ./lib/rubocop/cop/bipcarte/no_unsafe_html
+  - ./lib/rubocop/cop/bipcarte/no_sql_string_interpolation
+
+Bipcarte/NoUnsafeHtml:
+  Enabled: true
+  Include:
+    - "app/**/*.rb"
+    - "lib/**/*.rb"
+
+Bipcarte/NoSqlStringInterpolation:
+  Enabled: true
+  Include:
+    - "app/**/*.rb"
+    - "db/**/*.rb"

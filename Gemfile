@@ -31,6 +31,9 @@ gem "solid_cable"
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# Catch unsafe migrations at development time [https://github.com/ankane/strong_migrations]
+gem "strong_migrations"
+
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
 gem "kamal", require: false
 
@@ -66,4 +69,7 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+
+  # Code coverage with an enforced minimum [https://github.com/simplecov-ruby/simplecov]
+  gem "simplecov", require: false
 end

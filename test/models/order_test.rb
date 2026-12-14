@@ -60,4 +60,43 @@ class OrderTest < ActiveSupport::TestCase
       note: "a" * 141)
     assert_not item.valid?
   end
+
+  test "ticket_label est formaté sur 3 chiffres" do
+    order = @restaurant.orders.create!(table: @table)
+    assert_equal "#001", order.ticket_label
+  end
+
+  test "scope active exclut les commandes servies" do
+    recue = @restaurant.orders.create!(table: @table)
+    prete = @restaurant.orders.create!(table: @table)
+    prete.transition_to!("ready", actor: "staff")
+    servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("served", actor: "staff")
+
+    assert_equal [ recue.id, prete.id ].sort, @restaurant.orders.active.pluck(:id).sort
+  end
+
+  test "scope for_day filtre sur ticket_date" do
+    today = @restaurant.orders.create!(table: @table)
+    @restaurant.orders.create!(table: @table, ticket_date: Date.yesterday)
+
+    assert_equal [ today ], @restaurant.orders.for_day.to_a
+  end
+
+  test "refuse un statut inconnu et un numéro de ticket nul" do
+    assert_not @restaurant.orders.new(table: @table, status: "perdue").valid?
+    assert_not @restaurant.orders.new(table: @table, ticket_number: 0).valid?
+  end
+
+  test "l'index unique protège la séquence journalière en cas de collision" do
+    first = @restaurant.orders.create!(table: @table)
+    doublon = @restaurant.orders.new(table: @table, ticket_number: first.ticket_number, ticket_date: first.ticket_date)
+
+    assert_not doublon.valid?
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      Order.insert_all!([ { restaurant_id: @restaurant.id, table_id: @table.id,
+        ticket_number: first.ticket_number, ticket_date: first.ticket_date, status: "received",
+        created_at: Time.current, updated_at: Time.current } ])
+    end
+  end
 end

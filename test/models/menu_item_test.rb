@@ -39,4 +39,29 @@ class MenuItemTest < ActiveSupport::TestCase
   test "les 14 allergènes INCO sont exposés" do
     assert_equal 14, MenuItem::ALLERGENS.size
   end
+
+  test "price_euros formate le prix en euros à deux décimales" do
+    item = @restaurant.menu_items.create!(category: @category, name: "Kebab", price_cents: 850, station: "cuisine")
+    assert_equal "8.50", item.price_euros
+    assert_equal "0.00", @restaurant.menu_items.create!(category: @category, name: "Offert", price_cents: 0).price_euros
+  end
+
+  test "refuse un label inconnu et accepte les labels autorisés" do
+    assert_not @restaurant.menu_items.new(category: @category, name: "Plat", price_cents: 500,
+      labels: %w[vegan bio]).valid?
+
+    assert @restaurant.menu_items.new(category: @category, name: "Plat", price_cents: 500,
+      labels: %w[vegan vegetarien sans_gluten halal]).valid?
+  end
+
+  test "refuse un prix négatif ou non entier et un kcal négatif" do
+    assert_not @restaurant.menu_items.new(category: @category, name: "Plat", price_cents: -1).valid?
+    assert_not @restaurant.menu_items.new(category: @category, name: "Plat", price_cents: 4.5).valid?
+    assert_not @restaurant.menu_items.new(category: @category, name: "Plat", price_cents: 500, kcal: -1).valid?
+    assert @restaurant.menu_items.new(category: @category, name: "Plat", price_cents: 500, kcal: nil).valid?
+  end
+
+  test "refuse un nom vide" do
+    assert_not @restaurant.menu_items.new(category: @category, name: "", price_cents: 500).valid?
+  end
 end

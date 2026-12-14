@@ -31,3 +31,6 @@
 .DS_Store
 .idea/
 .vscode/
+
+# couverture de tests
+/coverage/

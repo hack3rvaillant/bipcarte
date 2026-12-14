@@ -1,7 +1,7 @@
 # Configuration Kamal 2 — Bipcarte
 # Staging : `bin/kamal deploy -d staging` (config/deploy.staging.yml, host staging.bipcarte.fr).
 # Prod : ce fichier (host bipcarte.fr), préparé mais PAS déployé tant que le board n'a pas validé staging.
-# Registre local Kamal (registry:3 sur 127.0.0.1:5000 du VPS) : aucun compte registry, zéro secret commité.
+# Registre local Kamal (registry:3 sur 127.0.0.1:5001 du VPS) : aucun compte registry, zéro secret commité.
 service: bipcarte
 image: bipcarte
 
@@ -14,7 +14,7 @@ proxy:
   host: bipcarte.fr
 
 registry:
-  server: localhost:5000
+  server: localhost:5001
 
 env:
   secret:
