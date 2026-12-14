@@ -30,12 +30,22 @@ class AlertNotifier
   class << self
     def notify(title:, body: "", severity: :warning, source: DEFAULT_SOURCE, async: false)
       if async
-        AlertDeliveryJob.perform_later(title: title, body: body, severity: severity.to_s, source: source.to_s)
-        return true
+        enqueue_alert(title: title, body: body, severity: severity, source: source)
+      else
+        new.notify(title: title, body: body, severity: severity, source: source)
       end
-
-      new.notify(title: title, body: body, severity: severity, source: source)
     end
+
+    private
+      # Mettre l'alerte en file ne doit jamais lever vers l'appelant (file Solid
+      # Queue indisponible, base saturée, etc.) : seule la classe d'erreur est loggée.
+      def enqueue_alert(title:, body:, severity:, source:)
+        AlertDeliveryJob.perform_later(title: title, body: body, severity: severity.to_s, source: source.to_s)
+        true
+      rescue StandardError => error
+        Rails.logger.warn("AlertNotifier: échec de mise en file de l'alerte (#{error.class.name})")
+        false
+      end
   end
 
   def initialize(transport: nil, http_factory: nil, logger: nil)
@@ -56,7 +66,11 @@ class AlertNotifier
     elsif ENV["OPS_ALERT_EMAIL"].to_s.strip.present?
       deliver_email
     else
-      @logger.info("AlertNotifier: aucun canal d'alerte configuré, alerte #{@severity} ignorée (#{@source})")
+      if @severity == "critical"
+        @logger.warn("AlertNotifier: aucun canal d'alerte configuré, alerte critical non envoyée (#{@source})")
+      else
+        @logger.info("AlertNotifier: aucun canal d'alerte configuré, alerte #{@severity} ignorée (#{@source})")
+      end
       false
     end
   rescue StandardError => error

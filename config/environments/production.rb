@@ -66,11 +66,15 @@ Rails.application.configure do
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.smtp_settings = {
       address: ENV["SMTP_ADDRESS"],
-      port: Integer(ENV.fetch("SMTP_PORT", "587")),
-      user_name: ENV["SMTP_USERNAME"],
-      password: ENV["SMTP_PASSWORD"],
+      port: Integer(ENV["SMTP_PORT"].to_s.strip.presence || "587", exception: false) || 587,
+      user_name: ENV["SMTP_USERNAME"].presence,
+      password: ENV["SMTP_PASSWORD"].presence,
       authentication: :plain,
-      enable_starttls_auto: true
+      enable_starttls_auto: true,
+      # Timeouts courts : un SMTP lent ne doit pas bloquer la requête appelante
+      # pendant les 30 s / 60 s par défaut de Net::SMTP (voir docs/ops/uptime.md).
+      open_timeout: 5,
+      read_timeout: 5
     }
   end
 

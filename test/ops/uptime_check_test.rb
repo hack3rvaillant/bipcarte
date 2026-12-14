@@ -137,6 +137,32 @@ class UptimeCheckTest < ActiveSupport::TestCase
     assert_includes err, "ECHEC"
   end
 
+  test "UPTIME_TIMEOUT invalide (0, abc) ⇒ repli sur 10 s sans crash" do
+    with_server(->(_m, _p) { http_response }) do |server|
+      [ "0", "abc", "-3" ].each do |value|
+        out, err, status = run_check("UPTIME_URL" => server.url("/up"), "UPTIME_TIMEOUT" => value)
+        assert_equal 0, status.exitstatus, "UPTIME_TIMEOUT=#{value} : #{err}"
+        assert_includes out, "OK"
+      end
+    end
+  end
+
+  test "aucune nouvelle tentative HTTP automatique (max_retries = 0)" do
+    closed_once = false
+    responder = lambda do |_m, _p|
+      next http_response if closed_once
+
+      closed_once = true
+      nil # ferme la connexion sans réponse
+    end
+    with_server(responder) do |server|
+      _out, err, status = run_check("UPTIME_URL" => server.url("/up"))
+
+      assert_equal 1, status.exitstatus, "une seule requête attendue : #{err}"
+      assert_equal [ [ "GET", "/up" ] ], server.requests
+    end
+  end
+
   test "URL invalide ⇒ exit 2 (erreur de configuration)" do
     _out, err, status = run_check("UPTIME_URL" => "pas-une-url")
 

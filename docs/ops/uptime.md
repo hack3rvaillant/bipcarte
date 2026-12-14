@@ -39,6 +39,43 @@ toute la supervision est serveur/externe.
    - pour la sonde VPS : `OPS_UPTIME_PING_URL` = URL de ping du check
      healthchecks.io (`https://hc-ping.com/<uuid>`), optionnelle mais
      recommandée (elle prouve que le cron tourne).
+
+   **Injection dans les conteneurs (Kamal)** — `config/deploy.yml` (prod) et
+   `config/deploy.staging.yml` (staging) listent déjà ces clés dans
+   `env.secret` : `OPS_ALERT_WEBHOOK_URL`, `OPS_ALERT_EMAIL`, `OPS_ALERT_FROM`,
+   `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`. Poser les
+   valeurs dans `.kamal/secrets` (prod) et `.kamal/secrets.staging` (staging),
+   qui sont des scripts shell ignorés par git — ajouter exactement :
+
+   ```bash
+   OPS_ALERT_WEBHOOK_URL=${OPS_ALERT_WEBHOOK_URL:-}
+   OPS_ALERT_EMAIL=${OPS_ALERT_EMAIL:-}
+   OPS_ALERT_FROM=${OPS_ALERT_FROM:-}
+   SMTP_ADDRESS=${SMTP_ADDRESS:-}
+   SMTP_PORT=${SMTP_PORT:-587}
+   SMTP_USERNAME=${SMTP_USERNAME:-}
+   SMTP_PASSWORD=${SMTP_PASSWORD:-}
+   ```
+
+   Une clé listée dans `env.secret` mais absente de `.kamal/secrets` fait
+   **échouer `kamal deploy`** : ces lignes avec défaut vide permettent de
+   déployer avant que le board fournisse les valeurs (AlertNotifier est alors
+   un no-op silencieux, `SMTP_PORT` vide retombe sur 587). Une fois les vraies
+   valeurs connues, les renseigner dans `.kamal/secrets` / `.kamal/secrets.staging`
+   (ou via l'environnement du shell).
+
+   **Vérification post-déploiement** (sans jamais afficher les valeurs) :
+
+   ```bash
+   ./bin/kamal app exec -d staging 'bin/rails runner %q{%w[OPS_ALERT_WEBHOOK_URL OPS_ALERT_EMAIL OPS_ALERT_FROM SMTP_ADDRESS SMTP_PORT SMTP_USERNAME SMTP_PASSWORD].each { |k| puts "#{k}=#{ENV[k].to_s.empty? ? "ABSENT" : "PRESENT"}" }}'
+   ./bin/kamal app exec -d staging 'bin/rails runner %q{puts AlertNotifier.notify(title: "Test alerte Bipcarte", body: "Validation du canal ops", severity: :warning, source: "ops")}'
+   ```
+
+   La première commande doit afficher `PRESENT` pour au moins
+   `OPS_ALERT_WEBHOOK_URL` (canal prioritaire) ; la seconde doit afficher
+   `true` et l'alerte doit arriver sur le canal humain. Remplacer `-d staging`
+   par rien (prod) le moment venu.
+
 5. **Installer la sonde sur le VPS** (section 4 ci-dessous) : création du
    fichier cron ou des units systemd, puis vérification manuelle.
 
@@ -52,14 +89,21 @@ AlertNotifier.notify(title: "Disque 82 %", severity: :warning, source: "ops", as
 - Ordre des canaux : `OPS_ALERT_WEBHOOK_URL` (POST JSON `{"text": "..."}` avec
   titre, corps, sévérité, `service=bipcarte`, `env`, `source`, horodatage UTC)
   → sinon `OPS_ALERT_EMAIL` (SMTP) → sinon no-op silencieux (log info, retour `false`).
-- Timeout HTTP : ouverture 3 s, lecture 5 s, écriture 5 s (≤ 5 s). Aucune
-  exception n'est propagée à l'appelant : les échecs sont loggés (classe
-  d'erreur uniquement) et la méthode retourne `false`.
+- Timeout HTTP : ouverture 3 s, lecture 5 s, écriture 5 s (≤ 5 s). SMTP :
+  `open_timeout: 5` s et `read_timeout: 5` s (au lieu des défauts Net::SMTP
+  30 s / 60 s, `config/environments/production.rb`), pour qu'un SMTP lent ne
+  bloque pas la requête appelante. Aucune exception n'est propagée à
+  l'appelant : les échecs sont loggés (classe d'erreur uniquement) et la
+  méthode retourne `false`.
 - Aucun secret loggé : ni l'URL, ni le token, ni le mot de passe SMTP.
 - Aucune PII ajoutée : seuls le titre, le corps fournis par l'appelant et les
   métadonnées service/env/source/horodatage sont envoyés.
 - `async: true` enfile `AlertDeliveryJob` (Solid Queue) pour ne pas retarder
   une requête appelante ; par défaut l'envoi est synchrone et borné à 5 s.
+  Si la mise en file échoue (Solid Queue indisponible), l'erreur est absorbée
+  (log warn de la classe seule, jamais d'URL/token) et la méthode retourne `false`.
+- Sans aucun canal configuré : log info et `false`, sauf en `severity: :critical`
+  où un log **warn** explicite est émis (alerte critique non envoyée).
 - Retour : `true` si délivré, `false` sinon (jamais d'exception).
 
 ## 3. Test local (sans réseau externe)
@@ -93,7 +137,10 @@ Script Ruby stdlib (pas de boot Rails : il détecte aussi une panne totale de
 l'application). Comportement :
 
 - `GET $UPTIME_URL` (défaut `https://bipcarte.fr/up`) avec `UPTIME_TIMEOUT`
-  (défaut 10 s) ;
+  (défaut 10 s ; valeur absente, vide, non numérique ou ≤ 0 ⇒ repli sur 10 s
+  sans crash) ; une seule requête HTTP par sonde (`Net::HTTP#max_retries = 0`,
+  pas de nouvelle tentative automatique qui masquerait un échec ou doublerait
+  le délai) ;
 - sortie **0** uniquement si HTTP **200** ; **1** si non-200, timeout ou erreur
   réseau ; **2** si `UPTIME_URL` est invalide ;
 - si `OPS_UPTIME_PING_URL` est défini : ping de cette URL en cas de succès, ping

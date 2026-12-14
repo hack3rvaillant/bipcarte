@@ -30,6 +30,17 @@ env:
     - SECRET_KEY_BASE
     - POSTGRES_PASSWORD
     - ADMIN_PASSWORD
+    # Canal d'alerte ops (AlertNotifier, docs/ops/uptime.md). Ces clés sont
+    # injectées dans le conteneur web ; dans .kamal/secrets, les définir avec
+    # une valeur par défaut vide (${VAR:-}) tant que le board n'a pas fourni
+    # les valeurs, sinon kamal deploy échoue sur clé manquante.
+    - OPS_ALERT_WEBHOOK_URL
+    - OPS_ALERT_EMAIL
+    - OPS_ALERT_FROM
+    - SMTP_ADDRESS
+    - SMTP_PORT
+    - SMTP_USERNAME
+    - SMTP_PASSWORD
   clear:
     DB_HOST: bipcarte-db
     DB_PORT: "5432"
