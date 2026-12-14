@@ -1,18 +1,21 @@
-# dépendances & build
-node_modules/
-.next/
-out/
-dist/
-build/
-
 # secrets & environnement
 .env
 .env.*
 !.env.example
+/config/master.key
+/config/credentials/*.key
 
-# uploads & fichiers locaux
-uploads/
-public/uploads/
+# Ruby / Rails
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/public/assets
+/public/uploads/
+/vendor/bundle
+.bundle/
 *.log
 
 # OS / éditeurs

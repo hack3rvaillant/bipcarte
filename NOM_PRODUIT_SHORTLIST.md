@@ -56,4 +56,4 @@ Court, rassure (pas d'app, pas de borne), annonce le bip. Variante par nom si le
 1. Choisir un nom dans la shortlist (ou demander une nouvelle itération).
 2. Vérification INPI classes 9, 42, 43 sur le nom retenu.
 3. Achat du `.fr` (et `.com` quand il est libre).
-4. Reporter le nom choisi dans `MVP_SPEC.md`, le slug `/r/{slug}` et le package npm.
+4. Reporter le nom choisi dans `MVP_SPEC.md`, le slug `/r/{slug}` et le nom de l'app Rails `bipcarte`.

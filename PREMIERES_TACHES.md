@@ -29,20 +29,20 @@ Source de vérité du périmètre : `MVP_SPEC.md` + `decisions.json`. Chaque tâ
 
 ---
 
-## M0 — Socle
+## M0 — Socle (décision du 14/12/2026 : Ruby on Rails uniquement — pas de Next.js ni React)
 
-### T-02 — Dépôt + squelette applicatif
-- `git init` (le dossier existe déjà avec spec + decisions), `.gitignore` (node_modules, .env, .next, uploads).
-- Next.js App Router + TypeScript + Tailwind, PWA manifest, squelette de routes `/r/[slug]/t/[token]`, `/kitchen`, `/display`, `/admin/*`.
-- **Do** : `pnpm dev` démarre, une page blanche par route, lint + build passent.
+### T-02 — Dépôt + squelette applicatif Rails
+- Dépôt déjà initialisé ; `.gitignore` : `vendor/bundle`, `.env`, `log/`, `tmp/`, `storage/`, `public/uploads/`.
+- **Ruby on Rails 8** (`rails new bipcarte --database=postgresql --css=propshaft --javascript=importmap --skip-javascript-bundling` ou équivalent), Hotwire de série (Turbo + Stimulus), PWA manifest sans build, squelette de routes `/r/:slug/t/:token`, `/kitchen`, `/display`, `/admin/*`.
+- **Do** : `bin/dev` (ou `bin/rails server`) démarre, une page blanche par route, `bin/rails test` et `bin/rubocop` passent. Aucun `package.json`, aucun `node_modules`, aucun JSX.
 
 ### T-03 — Schéma de données + seed
-- Implémenter les tables de la spec §7 (Postgres + Prisma ou Drizzle, au choix du CTO).
-- Seed : 1 resto fictif « Kebab du Coin », 10 tables, carte réaliste 25 plats (menus, sandwichs, sides, boissons, desserts) avec options, allergènes, postes cuisine/bar.
-- **Do** : migration appliquée, seed rejouable, tests de lecture des plats.
+- Implémenter les tables de la spec §7 en migrations ActiveRecord + modèles (Postgres).
+- Seed (`db/seeds.rb`) : 1 resto fictif « Kebab du Coin », 10 tables, carte réaliste 25 plats (menus, sandwichs, sides, boissons, desserts) avec options, allergènes, postes cuisine/bar.
+- **Do** : `db:migrate` appliqué, seed rejouable, tests de lecture des plats.
 
 ### T-04 — Préprod
-- Déploiement Vercel + Neon (ou VPS) sur un sous-domaine temporaire ; variable secrète ; URL partagée à l'humain.
+- Déploiement sur un VPS Linux (Kamal 2 + Docker, fournis avec Rails 8) sur un sous-domaine temporaire ; secrets dans `.env` non versionné ; URL partagée à l'humain.
 - **Do** : URL publique qui répond, seed visible.
 
 ---

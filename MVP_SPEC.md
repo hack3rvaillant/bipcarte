@@ -4,7 +4,7 @@
 
 - **Version** : 1.1 — 14 décembre 2026
 - **Statut** : nom retenu par le board (Bipcarte, rang 1 de la shortlist T-01) ; périmètre validé (19 features CŒUR). Prêt à découper en tâches Paperclip.
-- **Identité** : nom produit **Bipcarte** · domaine cible `bipcarte.fr` (+ `bipcarte.com`) · slug `/r/bipcarte` · package npm `bipcarte` · mot d'ordre écran de confirmation « Commandez, on vous appelle. »
+- **Identité** : nom produit **Bipcarte** · domaine cible `bipcarte.fr` (+ `bipcarte.com`) · slug `/r/bipcarte` · application Rails `bipcarte` · mot d'ordre écran de confirmation « Commandez, on vous appelle. »
 - **Reste humain (T-01)** : vérification INPI classes 9/42/43 et achat des domaines `bipcarte.fr` / `bipcarte.com`.
 - **Décisions sources** : `decisions.json` (même dossier) — F26 en attente de décision, hors spec.
 - **Concurrents de référence** : ChoiceQR, sunday, OKO, MenuDoro, Menuthere, UpMenu, Zenchef (relevé pages publiques, déc. 2026).
@@ -135,17 +135,22 @@ order_events(id, order_id, from_status, to_status, created_at, actor)
 
 ---
 
-## 8. Architecture technique proposée
+## 8. Architecture technique — décision du 14/12/2026 : Ruby on Rails
 
-- **App** : Next.js (App Router, PWA mobile-first) + Tailwind, TypeScript. Un seul déploiement, un seul repo.
-- **Base** : PostgreSQL managé (Neon/Supabase) ou Postgres du VPS ; accès via Prisma ou Drizzle.
-- **Temps réel / suivi** : polling HTTP toutes les 3 s au MVP (pas de websocket à exploiter) ; `GET /api/orders/:id/status`.
-- **QR** : génération via lib `qrcode` côté serveur, planche A4 en HTML imprimable (pas de génération PDF lourde).
-- **Tickets** : page `/kitchen/ticket/[orderId]?station=...` en CSS `@media print` (format 80 mm), impression navigateur ; pas de pilote d'imprimante thermo au MVP.
-- **Import de carte (F31)** : envoi photo/PDF → appel API de vision (modèle multimodal) → JSON brouillon → écran de relecture. En cas d'échec : saisie manuelle (F30 couvre le CRUD).
-- **Auth admin** : email + mot de passe, session cookie HttpOnly ; un seul compte par resto.
-- **Hébergement pilote** : VPS 1 vCPU / 2 Go (~5 €/mois) ou Vercel + Neon (gratuit) — à trancher avant le pilote.
-- **Stockage photos** : stockage local S3-compatible (ou upload dans `/public/uploads` sur VPS) au MVP.
+**Contrainte non négociable du board : toute l'application est une application web Ruby on Rails. Pas de Next.js, pas de React, pas de SPA, pas de build JavaScript/Node.**
+
+- **App** : **Ruby on Rails 8** (monolithe unique, rendu serveur), Ruby 3.4.2 via rbenv, gem `rails` 8.1.2 déjà installée sur la machine. Nom de l'app : `bipcarte`.
+- **Front** : **Hotwire** — Turbo Drive, Turbo Frames, Turbo Streams + **Stimulus** pour les rares interactions (panier, bottom sheet options). Vues ERB, CSS servi par **Propshaft** (pas de chaîne Node/Tailwind), JS via **Importmap** (aucun bundler). Léger manifeste PWA + `mobile-web-app-capable` si besoin, sans build.
+- **Base** : PostgreSQL via `pg` + migrations ActiveRecord. En dev : Postgres local (Homebrew `postgresql@14`) et `.env` (`DATABASE_URL` / `TEST_DATABASE_URL`).
+- **Temps réel** : **Turbo Streams** sur Action Cable (Solid Cable, sans Redis obligatoire) pour `/kitchen`, le suivi client et `/display` ; repli polling 3 s (`turbo_frame_tag` + meta refresh) si WebSocket indisponible.
+- **Jobs** : **Solid Queue** (Rails 8 par défaut) — numérotation, timbres, notifications ; **Solid Cache**.
+- **QR (F32)** : gem `rqrcode` côté serveur ; planche A4 en vue ERB imprimable (`@media print`), pas de PDF lourd.
+- **Tickets (F23)** : vue ERB `/kitchen/tickets/:order_round_id?station=...` en CSS `@media print` (80 mm), impression navigateur ; pas de pilote d'imprimante thermo au MVP.
+- **Import de carte (F31)** : upload photo/PDF via ActiveStorage → appel API de vision (modèle multimodal) → JSON brouillon → écran de relecture Stimulus. Échec = saisie manuelle (F30 couvre le CRUD).
+- **Auth admin** : générateur d'auth Rails 8 (`bin/rails generate authentication`) : cookie de session HttpOnly + `has_secure_password` ; un seul compte par resto.
+- **Hébergement pilote** : VPS Linux 1 vCPU / 2 Go (Kamal 2 + Docker, fournis avec Rails 8) ou équivalent — à trancher avant le pilote. **Plus de Vercel ni de Neon.**
+- **Stockage photos** : ActiveStorage sur disque local au MVP (S3-compatible plus tard).
+- **Environnement machine agents** : `~/.rbenv/shims` en tête de `PATH` (Ruby 3.4.2, rails 8.1.2, bundler 2.6), Postgres 14 et Redis via Homebrew ; `libpq` présent pour la gem `pg`.
 
 ---
 
@@ -192,7 +197,7 @@ Un MVP est livré quand, sur un vrai restaurant (ou jeu de données réaliste) :
 
 1. **F26** — prise de commande par le staff sur téléphone : à décider (utile pour les clients qui ne veulent pas scanner).
 2. **Nom du produit et domaine** — TRANCHÉ le 2026-12-14 : **Bipcarte** (slug `/r/bipcarte`, domaines `bipcarte.fr` / `bipcarte.com`). Restent humains : vérification INPI (classes 9, 42, 43) et achat du domaine.
-3. **Hébergement** : VPS (~5 €/mois) vs Vercel + Neon (offre gratuite).
+3. **Hébergement** : VPS Linux 1 vCPU / 2 Go (~5 €/mois, Kamal 2 + Docker) — ou instance équivalente.
 4. **Photos de carte** : le restaurateur fournit-il ses photos, ou on prévoit une séance photo / banque d'images ?
 5. **Alerte prête** : suffisant avec la page ouverte + écran d'appel, ou faut-il un SMS (coût par envoi, donc hors MVP) ?
 6. **Pilote** : quel restaurant en premier, sur quelle durée, quels indicateurs (commandes/jour, erreurs, temps gagné) ?
