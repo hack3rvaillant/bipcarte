@@ -79,6 +79,13 @@ pas de doublon).
    alertes de rafraîchissement (déjà requis par COM-38, voir `uptime.md`), et
    optionnellement `BACKUP_PING_URL` (URL de ping healthchecks.io dédiée au
    cron de sauvegarde) dans `/etc/bipcarte/backup.env`.
+   Limite : le script `pg_backup` exécuté par le cron n'alerte que par
+   `OPS_ALERT_WEBHOOK_URL` et les pings `BACKUP_PING_URL` ; `OPS_ALERT_EMAIL`
+   n'est utilisé que par l'application (`AlertNotifier`). Si seul SMTP est
+   configuré, les échecs du cron restent dans `/var/log/bipcarte-backup.log`
+   et ne sont signalés que par l'alerte de fraîcheur (`BackupFreshnessCheckJob`,
+   qui passe par `AlertNotifier`) au plus tard une heure après. Configurer un
+   webhook (ou healthchecks.io) si une alerte immédiate est requise.
 7. **Choisir le stockage externe** (hors VPS) : copier périodiquement
    `/srv/bipcarte-backups` vers un stockage hors site (S3-compatible, rsync
    vers un autre serveur, ou disque chiffré). Non automatisé au MVP : action
@@ -248,4 +255,7 @@ bin/rails test test/jobs/backup_freshness_check_job_test.rb \
   réel chiffré/compressé/sans clair résiduel/permissions, seuil minimal,
   rotation 7 + 4 avec suppression des plus anciennes, idempotence du jour,
   copie hebdomadaire le dimanche, confirmation obligatoire et refus prod par
-  défaut, restauration réelle avec `--recreate`, refus mauvais checksum / clé.
+  défaut, restauration réelle avec `--recreate`, refus mauvais checksum / clé,
+  alignement de version majeure `pg_dump` / serveur, chemin
+  `BACKUP_DOCKER_CONTAINER` sans mot de passe en argv, refus prod avant toute
+  commande destructive.

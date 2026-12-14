@@ -82,15 +82,20 @@ send_webhook_alert() {
   local message="$1"
   [ -n "${OPS_ALERT_WEBHOOK_URL:-}" ] || return 0
   command -v curl >/dev/null 2>&1 || return 0
-  local payload
+  local payload json
   payload=$(printf '[CRITICAL] Sauvegarde PostgreSQL Bipcarte en échec\n%s\nservice=bipcarte env=%s source=pg_backup time=%s' \
     "$message" "${ENVIRONMENT:-unknown}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
-  # Échappement JSON minimal (guillemets, antislash, retours ligne) sans dépendre de jq.
-  payload=${payload//\\/\\\\}
-  payload=${payload//\"/\\\"}
-  payload=${payload//$'\n'/\\n}
+  if command -v jq >/dev/null 2>&1; then
+    json=$(printf '%s' "$payload" | jq -Rs '{text: .}')
+  else
+    # Repli sans jq : échappement JSON minimal (antislash, guillemets, retours ligne).
+    payload=${payload//\\/\\\\}
+    payload=${payload//\"/\\\"}
+    payload=${payload//$'\n'/\\n}
+    json="{\"text\":\"${payload}\"}"
+  fi
   curl -fsS -m 5 -o /dev/null -X POST -H "Content-Type: application/json" \
-    --data "{\"text\":\"${payload}\"}" "$OPS_ALERT_WEBHOOK_URL" >/dev/null 2>&1 || true
+    --data "$json" "$OPS_ALERT_WEBHOOK_URL" >/dev/null 2>&1 || true
   return 0
 }
 
@@ -175,7 +180,10 @@ ENCRYPTED="${TMP_DIR}/${DATABASE}.sql.gz.enc"
 # --- Dump + compression -----------------------------------------------------
 log "dump de ${DATABASE} (${ENVIRONMENT})"
 if [ -n "${BACKUP_DOCKER_CONTAINER:-}" ]; then
-  if ! docker exec -e "PGPASSWORD=${PGPASSWORD:-}" "$BACKUP_DOCKER_CONTAINER" \
+  # Le mot de passe n'est jamais passé en argv : docker lit PGPASSWORD dans son
+  # propre environnement et le transmet au conteneur via `-e PGPASSWORD`.
+  if [ -n "${PGPASSWORD:-}" ]; then export PGPASSWORD; fi
+  if ! docker exec -e PGPASSWORD "$BACKUP_DOCKER_CONTAINER" \
       pg_dump -U "${PGUSER:-bipcarte}" --no-owner --no-privileges --clean --if-exists -d "$DATABASE" \
       | gzip -c > "$RAW_GZ"; then
     fail "pg_dump (docker exec ${BACKUP_DOCKER_CONTAINER}) a échoué pour ${DATABASE}"
@@ -206,16 +214,26 @@ rm -f "$RAW_GZ"
 
 # --- Nommage + idempotence du jour ------------------------------------------
 # Rejouer le script le même jour remplace la sauvegarde quotidienne du jour
-# au lieu d'en accumuler plusieurs.
+# au lieu d'en accumuler plusieurs. Non destructif : l'ancienne sauvegarde est
+# d'abord déplacée en .old, la nouvelle est installée avec son checksum, puis
+# seulement alors l'ancienne est supprimée (si le mv échoue, l'ancienne reste).
 for old in "${DAILY_DIR}/${DATABASE}-${DATE_STAMP}-"*.sql.gz.enc; do
   [ -e "$old" ] || continue
-  rm -f "$old" "${old}.sha256"
+  mv -f "$old" "${old}.old"
+  if [ -e "${old}.sha256" ]; then
+    mv -f "${old}.sha256" "${old}.old.sha256"
+  fi
 done
 
 FINAL_DAILY="${DAILY_DIR}/${DATABASE}-${NOW}.sql.gz.enc"
 mv "$ENCRYPTED" "$FINAL_DAILY"
 write_checksum "$FINAL_DAILY"
 log "sauvegarde quotidienne : ${FINAL_DAILY} (${RAW_SIZE} octets décompressés)"
+
+for old in "${DAILY_DIR}/${DATABASE}-${DATE_STAMP}-"*.sql.gz.enc.old; do
+  [ -e "$old" ] || continue
+  rm -f "$old" "${old}.sha256"
+done
 
 # --- Copie hebdomadaire (dimanche UTC ou 1er du mois) -----------------------
 WEEKDAY="$(day_of_week "$DATE_STAMP" || true)"

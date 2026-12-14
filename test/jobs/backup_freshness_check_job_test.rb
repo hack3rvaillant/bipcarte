@@ -44,8 +44,12 @@ class BackupFreshnessCheckJobTest < ActiveJob::TestCase
   end
 
   def with_alert_notifier(handler)
+    # Même convention que OrderBroadcastJobTest#with_stub (minitest 6 n'expose
+    # plus Object#stub) : la méthode d'origine est restaurée dans ensure.
     original = AlertNotifier.method(:notify)
-    AlertNotifier.define_singleton_method(:notify) { |**kwargs| handler.call(**kwargs) }
+    AlertNotifier.define_singleton_method(:notify) do |**kwargs|
+      handler.call(**kwargs)
+    end
     yield
   ensure
     AlertNotifier.define_singleton_method(:notify, original)

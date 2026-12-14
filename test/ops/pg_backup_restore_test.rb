@@ -106,6 +106,19 @@ class PgBackupRestoreTest < ActiveSupport::TestCase
     path
   end
 
+  test "le client pg_dump est aligné sur la version majeure du serveur PostgreSQL" do
+    client_output, _err, status = Open3.capture3("pg_dump", "--version")
+    assert status.success?, "pg_dump --version a échoué"
+
+    client_major = client_output[/\(PostgreSQL\)\s+(\d+)/, 1].to_i
+    server_major = psql("postgres", "SHOW server_version").to_i
+    assert_operator client_major, :>, 0, "version pg_dump illisible : #{client_output.strip}"
+    assert_operator server_major, :>, 0, "version serveur illisible"
+    assert_equal server_major, client_major,
+      "pg_dump (#{client_output.strip}) n'est pas de la même version majeure que le serveur " \
+      "(#{server_major}) : installer postgresql-client-#{server_major} ou aligner l'image postgres"
+  end
+
   test "les scripts sont syntaxiquement valides et exécutables" do
     [ BACKUP_SCRIPT, RESTORE_SCRIPT ].each do |script|
       _out, err, status = Open3.capture3("bash", "-n", script.to_s)
@@ -337,14 +350,15 @@ class PgBackupRestoreTest < ActiveSupport::TestCase
     assert_equal 0, status.exitstatus, err
     backup = Dir.glob(File.join(daily_dir, "*.sql.gz.enc")).first
 
-    # Clé incorrecte : le checksum passe mais le déchiffrement échoue.
+    # Clé incorrecte : le checksum passe mais le déchiffrement échoue (ou, très
+    # rarement, le padding CBC passe par hasard et gzip -t détecte le corrompu).
     _out, err, status = run_script(
       RESTORE_SCRIPT,
       [ backup, @target_db, "--confirm", @target_db, "--recreate" ],
       restore_env("BACKUP_ENCRYPTION_KEY" => "mauvaise-cle")
     )
     assert_equal 1, status.exitstatus
-    assert_includes err, "déchiffrement échoué"
+    assert_match(/déchiffrement échoué|gzip corrompue/, err)
     assert_equal "", psql_default_db_listing(@target_db)
 
     # Fichier altéré : le checksum bloque avant déchiffrement.
@@ -356,5 +370,66 @@ class PgBackupRestoreTest < ActiveSupport::TestCase
     )
     assert_equal 1, status.exitstatus
     assert_includes err, "checksum invalide"
+  end
+
+  test "pg_backup avec BACKUP_DOCKER_CONTAINER passe par docker exec sans mot de passe en argv" do
+    fake_bin = File.join(@backup_dir, "fakebin")
+    args_file = File.join(@backup_dir, "docker_args.txt")
+    FileUtils.mkdir_p(fake_bin)
+    docker = File.join(fake_bin, "docker")
+    File.write(docker, <<~SH)
+      #!/usr/bin/env bash
+      printf '%s\\n' "$@" >> "#{args_file}"
+      echo "CREATE TABLE fake_docker(id int);"
+      for i in $(seq 1 40); do echo "-- padding $i"; done
+    SH
+    File.chmod(0o755, docker)
+
+    _out, err, status = run_script(
+      BACKUP_SCRIPT, %w[production bipcarte_production],
+      backup_env(
+        "PATH" => "#{fake_bin}:#{ENV.fetch('PATH')}",
+        "BACKUP_DOCKER_CONTAINER" => "bipcarte-db",
+        "PGUSER" => "bipcarte",
+        "PGPASSWORD" => "mot-de-passe-tres-secret",
+        "BACKUP_NOW" => "20261214-023000"
+      )
+    )
+
+    assert_equal 0, status.exitstatus, "stderr: #{err}"
+    args = File.read(args_file).lines.map(&:chomp)
+    assert_equal [ "-e", "PGPASSWORD", "bipcarte-db" ], args[1, 3], "arguments docker inattendus : #{args.inspect}"
+    refute args.any? { |arg| arg.include?("mot-de-passe-tres-secret") },
+      "le mot de passe ne doit jamais apparaître en argv : #{args.inspect}"
+    assert_equal 1, Dir.glob(File.join(daily_dir, "*.sql.gz.enc")).size
+  end
+
+  test "pg_restore refuse --recreate sur la production avant toute commande destructive" do
+    create_source_database
+    _out, err, status = run_script(
+      BACKUP_SCRIPT, [ "production", @source_db ],
+      backup_env("BACKUP_NOW" => "20261214-023000")
+    )
+    assert_equal 0, status.exitstatus, err
+    backup = Dir.glob(File.join(daily_dir, "*.sql.gz.enc")).first
+
+    marker = File.join(@backup_dir, "destructive_called")
+    fake_bin = File.join(@backup_dir, "fakebin")
+    FileUtils.mkdir_p(fake_bin)
+    %w[dropdb createdb psql].each do |command|
+      path = File.join(fake_bin, command)
+      File.write(path, "#!/usr/bin/env bash\necho #{command} >> \"#{marker}\"\nexit 0\n")
+      File.chmod(0o755, path)
+    end
+
+    _out, err, status = run_script(
+      RESTORE_SCRIPT,
+      [ backup, "bipcarte_production", "--confirm", "bipcarte_production", "--recreate" ],
+      restore_env("PATH" => "#{fake_bin}:#{ENV.fetch('PATH')}")
+    )
+
+    assert_equal 1, status.exitstatus
+    assert_includes err, "ALLOW_PRODUCTION_RESTORE"
+    refute File.exist?(marker), "aucune commande destructive ne doit être lancée avant le refus"
   end
 end

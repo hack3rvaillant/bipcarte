@@ -30,12 +30,16 @@ class BackupFreshnessCheckJob < ApplicationJob
     directory = backup_directory
     return if directory.nil?
 
-    return unless acquire_lock
+    # Une seule connexion louée pour le verrou ET la libération
+    # (pg_try_advisory_lock est lié à la session qui l'a pris).
+    ActiveRecord::Base.with_connection do |connection|
+      next unless acquire_lock(connection)
 
-    begin
-      check_backups(directory)
-    ensure
-      release_lock
+      begin
+        check_backups(directory)
+      ensure
+        release_lock(connection)
+      end
     end
   end
 
@@ -137,16 +141,16 @@ class BackupFreshnessCheckJob < ApplicationJob
       nil
     end
 
-    def acquire_lock
-      locked = ActiveModel::Type::Boolean.new.cast(ActiveRecord::Base.connection.select_value("SELECT pg_try_advisory_lock(#{LOCK_KEY})"))
+    def acquire_lock(connection)
+      locked = ActiveModel::Type::Boolean.new.cast(connection.select_value("SELECT pg_try_advisory_lock(#{LOCK_KEY})"))
       unless locked
         Rails.logger.info("BackupFreshnessCheckJob: verrou déjà détenu, vérification ignorée")
       end
       locked
     end
 
-    def release_lock
-      ActiveRecord::Base.connection.select_value("SELECT pg_advisory_unlock(#{LOCK_KEY})")
+    def release_lock(connection)
+      connection.select_value("SELECT pg_advisory_unlock(#{LOCK_KEY})")
     rescue StandardError => error
       Rails.logger.warn("BackupFreshnessCheckJob: échec de libération du verrou (#{error.class.name})")
     end
