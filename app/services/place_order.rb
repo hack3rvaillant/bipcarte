@@ -104,10 +104,12 @@ class PlaceOrder
 
   def client_rate_limited?
     cutoff = Time.current - RATE_LIMIT_WINDOW
+    staff_orders = OrderEvent.where(actor: "staff", from_status: nil).select(:order_id)
     @table.orders.where("orders.created_at > ?", cutoff)
-      .where.not(id: OrderEvent.where(actor: "staff", from_status: nil).select(:order_id))
+      .where.not(id: staff_orders)
       .exists? ||
       OrderRound.joins(:order).where(orders: { table_id: @table.id })
+        .where.not(orders: { id: staff_orders })
         .where("order_rounds.created_at > ?", cutoff).exists?
   end
 
