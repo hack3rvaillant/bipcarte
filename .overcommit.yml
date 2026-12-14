@@ -1,0 +1,64 @@
+# Courroie de qualité — backpressure sur CHAQUE commit.
+# Géré par la gem `overcommit` (voir Gemfile) : installer une fois avec
+#   bundle exec overcommit --install
+# Règle board : aucun commit sans que les linters ET les tests soient verts.
+# Ne jamais contourner avec `git commit --no-verify` (réservé au board, urgence écrite).
+PreCommit:
+  ALL:
+    exclude:
+      - 'vendor/**/*'
+      - 'node_modules/**/*'
+      - 'tmp/**/*'
+      - 'log/**/*'
+      - 'storage/**/*'
+      - 'public/assets/**/*'
+
+  # --- Linters / analyse statique ---
+  RuboCop:
+    enabled: true
+    on_warn: fail
+    flags: ['-f', 'simple', '--force-exclusion']
+
+  Brakeman:
+    enabled: true
+    flags: ['--no-pager', '-q']
+    on_warn: fail
+
+  BundleAudit:
+    enabled: true
+    on_warn: fail
+
+  # --- Tests : la suite complète doit être verte ---
+  RailsTest:
+    enabled: true
+    custom: true
+    quiet: false
+    command: ['bundle', 'exec', 'rails', 'test']
+    include:
+      - 'app/**/*.rb'
+      - 'app/**/*.erb'
+      - 'config/**/*'
+      - 'db/**/*.rb'
+      - 'lib/**/*.rb'
+      - 'test/**/*.rb'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - 'Rakefile'
+
+  # --- Hygiène de base ---
+  MergeConflicts:
+    enabled: true
+  TrailingWhitespace:
+    enabled: true
+    exclude:
+      - '**/*.md'
+  CaseConflicts:
+    enabled: true
+
+CommitMsg:
+  EmptyMessage:
+    enabled: true
+  MessageFormat:
+    enabled: true
+    pattern: '^[^\s].{3,}'
+    message: 'Le message de commit doit décrire le changement (≥ 4 caractères, pas de préfixe vide).'
