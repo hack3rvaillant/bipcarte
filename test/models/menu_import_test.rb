@@ -174,6 +174,26 @@ class MenuImportTest < ActiveSupport::TestCase
     end
   end
 
+  test "abandon! et publish! sans fichier attaché ne tentent aucune purge" do
+    sans_fichier = @restaurant.menu_imports.create!(status: "draft", draft: draft_payload)
+    assert sans_fichier.abandon!
+    assert sans_fichier.reload.abandoned?
+
+    autre = @restaurant.menu_imports.create!(status: "draft", draft: draft_payload)
+    assert autre.publish!
+    assert autre.reload.published?
+  end
+
+  test "publish! force le poste cuisine quand la station du brouillon est inconnue" do
+    @import.update!(draft: { "categories" => [ { "name" => "Kebabs", "items" => [
+      { "uid" => "u1", "name" => "Plat mystère", "price_cents" => 500, "station" => "plonge" }
+    ] } ] })
+
+    assert @import.publish!
+    plat = @restaurant.menu_items.find_by!(name: "Plat mystère")
+    assert_equal "cuisine", plat.station
+  end
+
   test "les statuts inconnus sont refusés" do
     @import.status = "inconnu"
     assert_not @import.valid?

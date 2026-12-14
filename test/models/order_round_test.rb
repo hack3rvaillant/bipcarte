@@ -34,6 +34,13 @@ class OrderRoundTest < ActiveSupport::TestCase
     assert_equal 5, round.round_number
   end
 
+  test "un tour sans commande associée reste invalide mais reçoit un numéro par défaut" do
+    orphelin = OrderRound.new
+
+    assert_not orphelin.valid?
+    assert_equal 1, orphelin.round_number
+  end
+
   test "ligne de commande : snapshot, quantité et total" do
     round = @order.order_rounds.create!
     item = round.order_items.create!(menu_item: @item, name_snapshot: "Kebab", unit_price_cents: 850, qty: 3,

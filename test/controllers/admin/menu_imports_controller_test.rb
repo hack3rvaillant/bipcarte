@@ -349,6 +349,74 @@ class AdminMenuImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", text: /6 pages.*5 maximum/m
   end
 
+  test "échec d'enregistrement de l'import ⇒ 422 sans job enfilé" do
+    sign_in_as
+    original_save = MenuImport.instance_method(:save)
+    MenuImport.define_method(:save) { false }
+    begin
+      assert_no_difference -> { MenuImport.count } do
+        assert_no_enqueued_jobs only: MenuImportJob do
+          post admin_menu_imports_path, params: { file: jpeg_upload }
+        end
+      end
+    ensure
+      MenuImport.define_method(:save, original_save)
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "form[action='#{admin_menu_imports_path}']"
+  end
+
+  test "PATCH update ignore catégories et plats sans nom et conserve les valides" do
+    sign_in_as
+    import = draft_import
+
+    patch admin_menu_import_path(import), params: { menu_import: { categories: {
+      "0" => { name: "  ", items: { "0" => { name: "Orphelin", price_euros: "5,00", station: "cuisine" } } },
+      "1" => { name: "Kebabs", items: {
+        "0" => { uid: "u1", name: "Kebab classique", price_euros: "8,50", station: "cuisine" },
+        "1" => { name: "  ", price_euros: "5,00", station: "cuisine" }
+      } }
+    } } }
+
+    assert_redirected_to admin_menu_import_path(import)
+    draft = import.reload.draft
+    assert_equal [ "Kebabs" ], draft["categories"].map { |c| c["name"] }
+    assert_equal [ "Kebab classique" ], draft["categories"][0]["items"].map { |i| i["name"] }
+  end
+
+  test "PATCH update sans catégories ni plats fournis ⇒ 422 sans rien modifier" do
+    sign_in_as
+    import = draft_import
+    avant = import.draft
+
+    patch admin_menu_import_path(import), params: { menu_import: { autre: "x" } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", text: /au moins un plat/
+    assert_equal avant, import.reload.draft
+
+    patch admin_menu_import_path(import), params: { menu_import: { categories: { "0" => { name: "Kebabs" } } } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", text: /au moins un plat/
+    assert_equal avant, import.reload.draft
+  end
+
+  test "PATCH update tolère un brouillon existant dont un plat n'a pas d'uid" do
+    sign_in_as
+    import = draft_import(draft: { "categories" => [ { "name" => "Kebabs", "items" => [
+      { "name" => "Ancien plat", "price_cents" => 500, "station" => "cuisine" }
+    ] } ] })
+
+    patch admin_menu_import_path(import), params: { menu_import: { categories: {
+      "0" => { name: "Kebabs", items: {
+        "0" => { uid: "u1", name: "Kebab classique", price_euros: "8,50", station: "cuisine" }
+      } }
+    } } }
+
+    assert_redirected_to admin_menu_import_path(import)
+    assert_equal [ "Kebab classique" ], import.reload.draft["categories"][0]["items"].map { |i| i["name"] }
+  end
+
   test "scoping restaurant : un import d'un autre restaurant est introuvable (404)" do
     sign_in_as
     autre = draft_import(restaurant: @other_restaurant)

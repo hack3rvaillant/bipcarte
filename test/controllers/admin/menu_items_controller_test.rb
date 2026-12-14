@@ -78,6 +78,26 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form input[name='menu_item[category_id]'][value='#{@category.id}']", count: 1
   end
 
+  test "affiche le formulaire de nouveau plat sans catégorie présélectionnée" do
+    sign_in_as
+
+    get "/admin/menu_items/new"
+
+    assert_response :success
+    assert_select "h1", "Nouveau plat"
+  end
+
+  test "supprimer la photo d'un plat qui n'en a pas reste sans effet" do
+    sign_in_as
+
+    assert_no_difference -> { ActiveStorage::Blob.count } do
+      delete "/admin/menu_items/#{@item.id}/photo"
+    end
+
+    assert_redirected_to "/admin/menu"
+    assert_equal "Photo supprimée.", flash[:notice]
+  end
+
   test "affiche le formulaire de modification d'un plat" do
     sign_in_as
 
