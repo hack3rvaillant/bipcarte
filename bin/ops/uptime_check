@@ -1,0 +1,91 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Sonde d'uptime externe de Bipcarte (runbook : docs/ops/uptime.md).
+#
+# - GET sur UPTIME_URL (défaut https://bipcarte.fr/up) avec UPTIME_TIMEOUT (défaut 10 s) ;
+# - exit 0 uniquement si HTTP 200 ; exit 1 sinon (non-200, timeout, erreur réseau) ;
+#   exit 2 si la configuration est invalide ;
+# - si OPS_UPTIME_PING_URL est défini (URL de ping healthchecks.io), la sonde ping
+#   cette URL en cas de succès, ou <URL>/fail en cas d'échec. L'URL de ping (qui
+#   contient un token secret) n'est jamais affichée.
+#
+# Stdlib uniquement (pas de boot Rails) : la sonde doit fonctionner même si
+# l'application Rails ne démarre pas.
+require "net/http"
+require "uri"
+
+DEFAULT_URL = "https://bipcarte.fr/up"
+DEFAULT_TIMEOUT = 10
+PING_TIMEOUT = 5
+
+def env_value(name, default = nil)
+  value = ENV[name].to_s.strip
+  value.empty? ? default : value
+end
+
+def parse_timeout(value)
+  seconds = Integer(value, exception: false)
+  seconds&.positive? ? seconds : DEFAULT_TIMEOUT
+end
+
+def safe_label(uri)
+  "#{uri.scheme}://#{uri.host}:#{uri.port}#{uri.path}"
+end
+
+def http_get(uri, timeout)
+  http = Net::HTTP.new(uri.host, uri.port)
+  http.max_retries = 0
+  http.use_ssl = uri.scheme == "https"
+  http.open_timeout = timeout
+  http.read_timeout = timeout
+  http.write_timeout = timeout
+  http.request(Net::HTTP::Get.new(uri.request_uri))
+end
+
+def ping(ping_url, success)
+  target = success ? ping_url : "#{ping_url.sub(%r{/+\z}, '')}/fail"
+  uri = URI.parse(target)
+  http_get(uri, PING_TIMEOUT)
+  warn "ping healthchecks.io : envoyé (#{success ? 'up' : 'fail'})"
+rescue StandardError => error
+  warn "ping healthchecks.io : échoué (#{error.class.name})"
+end
+
+url = env_value("UPTIME_URL", DEFAULT_URL)
+timeout = parse_timeout(env_value("UPTIME_TIMEOUT", nil))
+begin
+  uri = URI.parse(url)
+rescue URI::InvalidURIError
+  uri = nil
+end
+
+unless uri.is_a?(URI::HTTP) && uri.host
+  warn "ECHEC configuration : UPTIME_URL invalide (attendu http(s)://hote/chemin)"
+  exit 2
+end
+
+ping_url = env_value("OPS_UPTIME_PING_URL")
+started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+begin
+  response = http_get(uri, timeout)
+  elapsed_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
+  if response.code == "200"
+    puts "OK #{safe_label(uri)} HTTP 200 (#{elapsed_ms} ms)"
+    ping(ping_url, true) if ping_url
+    exit 0
+  else
+    warn "ECHEC #{safe_label(uri)} HTTP #{response.code} (#{elapsed_ms} ms)"
+    ping(ping_url, false) if ping_url
+    exit 1
+  end
+rescue Net::OpenTimeout, Net::ReadTimeout, Timeout::Error => error
+  warn "ECHEC #{safe_label(uri)} délai dépassé après #{timeout} s (#{error.class.name})"
+  ping(ping_url, false) if ping_url
+  exit 1
+rescue StandardError => error
+  warn "ECHEC #{safe_label(uri)} erreur réseau (#{error.class.name})"
+  ping(ping_url, false) if ping_url
+  exit 1
+end
