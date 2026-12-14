@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_130010) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_140001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -124,6 +124,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130010) do
     t.index ["slug"], name: "index_restaurants_on_slug", unique: true
   end
 
+  create_table "sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "ip_address"
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
   create_table "tables", force: :cascade do |t|
     t.bigint "restaurant_id", null: false
     t.string "label", null: false
@@ -134,6 +143,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130010) do
     t.index ["restaurant_id", "label"], name: "index_tables_on_restaurant_id_and_label", unique: true
     t.index ["restaurant_id"], name: "index_tables_on_restaurant_id"
     t.index ["token"], name: "index_tables_on_token", unique: true
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email_address", null: false
+    t.string "password_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
   add_foreign_key "categories", "restaurants"
@@ -147,5 +164,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130010) do
   add_foreign_key "order_rounds", "orders"
   add_foreign_key "orders", "restaurants"
   add_foreign_key "orders", "tables"
+  add_foreign_key "sessions", "users"
   add_foreign_key "tables", "restaurants"
 end

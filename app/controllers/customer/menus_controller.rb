@@ -1,5 +1,7 @@
 module Customer
   class MenusController < ApplicationController
+    allow_unauthenticated_access
+
     rescue_from ActiveRecord::RecordNotFound, with: :table_not_found
 
     def show

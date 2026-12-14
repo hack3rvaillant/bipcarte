@@ -1,7 +1,9 @@
 require "test_helper"
 
 class KitchenControllerTest < ActionDispatch::IntegrationTest
-  test "GET /kitchen rend l'écran cuisine" do
+  test "GET /kitchen rend l'écran cuisine une fois connecté" do
+    sign_in_as
+
     get "/kitchen"
 
     assert_response :success

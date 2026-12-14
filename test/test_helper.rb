@@ -24,6 +24,10 @@ end
 
 require_relative "../config/environment"
 require "rails/test_help"
+require_relative "test_helpers/authentication_helper"
+
+# Hachage bcrypt accéléré en test (les fixtures et les créations de User).
+ActiveModel::SecurePassword.min_cost = true
 
 module ActiveSupport
   class TestCase
@@ -36,6 +40,12 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    include AuthenticationHelper
+
+    setup do
+      # Le rate-limit du login s'appuie sur Rails.cache (memory_store en test) :
+      # on repart d'un cache vide pour que les tests soient indépendants.
+      Rails.cache.clear
+    end
   end
 end

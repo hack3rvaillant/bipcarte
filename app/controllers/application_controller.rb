@@ -9,6 +9,11 @@ class ApplicationController < ActionController::Base
   # HTTP Basic sur toute l'application sauf /up (sonde kamal-proxy) + noindex.
   before_action :protect_staging
 
+  # Auth gérant : toutes les routes sont protégées par défaut (302 /admin/login),
+  # les espaces publics déclarent `allow_unauthenticated_access` explicitement.
+  # Déclaré après protect_staging pour que le Basic Auth staging passe en premier.
+  include Authentication
+
   private
     def protect_staging
       return unless ENV["STAGING_PROTECTED"] == "true"

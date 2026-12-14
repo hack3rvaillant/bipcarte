@@ -24,7 +24,8 @@ class RoutesSkeletonTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "kitchen route responds" do
+  test "kitchen route responds once signed in" do
+    sign_in_as
     get "/kitchen"
     assert_response :success
   end
@@ -34,12 +35,14 @@ class RoutesSkeletonTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "admin root responds" do
+  test "admin root responds once signed in" do
+    sign_in_as
     get "/admin"
     assert_response :success
   end
 
-  test "admin nested route responds" do
+  test "admin nested route responds once signed in" do
+    sign_in_as
     get "/admin/menu"
     assert_response :success
   end

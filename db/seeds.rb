@@ -170,6 +170,17 @@ ActiveRecord::Base.transaction do
        "#{OptionGroup.joins(:menu_item).where(menu_items: { restaurant_id: restaurant.id }).count} groupes d'options."
 end
 
+# Compte gérant unique (MVP : 1 compte admin par resto) — seed idempotent.
+# Le mot de passe vient de ENV["ADMIN_PASSWORD"] ; en dev/test, défaut documenté
+# dans le README (aucun secret réel n'est commité).
+admin_email = "admin@bipcarte.fr"
+admin_password = ENV.fetch("ADMIN_PASSWORD", "bipcarte-dev-password")
+raise "ADMIN_PASSWORD doit contenir au moins 8 caractères" if admin_password.length < 8
+
+admin_user = User.find_or_initialize_by(email_address: admin_email)
+admin_user.update!(password: admin_password, password_confirmation: admin_password)
+puts "Compte admin : #{admin_user.email_address} (mot de passe : ENV ADMIN_PASSWORD)."
+
 # Vérifie que les 14 allergènes INCO ont au moins un plat de référence dans la carte.
 missing = MenuItem::ALLERGENS - MenuItem.where(restaurant: Restaurant.find_by(slug: RESTAURANT_SLUG)).pluck(:allergens).flatten.uniq
 puts "Allergènes INCO sans plat associé : #{missing.join(', ')}" if missing.any?
