@@ -17,8 +17,51 @@ export default class extends Controller {
   connect() {
     this.lines = this.readCart()
     this.submitting = false
+    this.availableIds = null
+    this.pendingAvailability = false
     this.linesTarget.addEventListener("click", this.handleLineClick.bind(this))
+    // F28 : réconciliation du panier local avec la liste des plats disponibles (polling).
+    this.menuAvailabilityHandler = this.handleMenuAvailability.bind(this)
+    this.element.addEventListener("bipcarte:menu-availability", this.menuAvailabilityHandler)
     this.render()
+  }
+
+  disconnect() {
+    if (this.menuAvailabilityHandler) {
+      this.element.removeEventListener("bipcarte:menu-availability", this.menuAvailabilityHandler)
+    }
+  }
+
+  // Liste complète des plats disponibles reçue du polling : toute ligne du panier dont
+  // le plat n'y figure pas (épuisé pendant la session ou avant le chargement de la
+  // carte) est retirée et le client est prévenu. Le serveur refusera de toute façon la
+  // commande (422). Pendant l'envoi, la purge est différée (panier figé).
+  handleMenuAvailability(event) {
+    const ids = event.detail && event.detail.availableIds
+    if (!Array.isArray(ids)) return
+    this.availableIds = new Set(ids.map(Number))
+    this.reconcileAvailability()
+  }
+
+  reconcileAvailability() {
+    if (!this.availableIds) return
+    if (this.submitting) {
+      this.pendingAvailability = true
+      return
+    }
+    this.pendingAvailability = false
+
+    const removed = this.lines.filter((line) => !this.availableIds.has(line.menuItemId))
+    if (removed.length === 0) return
+
+    this.lines = this.lines.filter((line) => this.availableIds.has(line.menuItemId))
+    this.save()
+    this.render()
+    const names = removed.map((line) => `« ${line.name} »`).join(", ")
+    const message = removed.length > 1
+      ? `${names} ne sont plus disponibles et ont été retirés de votre panier.`
+      : `${names} n'est plus disponible et a été retiré de votre panier.`
+    this.showDrawerError(message)
   }
 
   // sessionStorage : clé scindée par slug de resto + token de table.
@@ -128,6 +171,8 @@ export default class extends Controller {
   }
 
   openDrawer() {
+    // Réconciliation aussi à l'ouverture du panier (liste de disponibilité déjà connue).
+    this.reconcileAvailability()
     this.render()
     if (!this.drawerTarget.open) this.drawerTarget.showModal()
   }
@@ -241,6 +286,8 @@ export default class extends Controller {
     } finally {
       this.submitting = false
       this.submitTarget.disabled = this.lines.length === 0
+      // Purge différée pendant l'envoi : on la rejoue maintenant que le panier est libre.
+      if (this.pendingAvailability) this.reconcileAvailability()
     }
   }
 

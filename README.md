@@ -29,6 +29,37 @@ Staging et prod tournent sur PostgreSQL 16 ; `StrongMigrations.target_version = 
 `config/initializers/strong_migrations.rb` pour que les contrôles soient évalués pour cette version
 même si le Postgres local de dev est plus ancien.
 
+## Seed & démo (dev et staging uniquement, jamais la prod)
+
+`bin/rails db:seed` est idempotent : il (re)met le restaurant fictif « Kebab du Coin »
+(slug `bipcarte`, 10 tables) à l'état de référence : 6 catégories, 25 plats avec descriptions,
+prix TTC en centimes, kcal, labels, 14 allergènes INCO, postes cuisine/bar, photos placeholder
+locales (`public/menu/*.svg`), groupes d'options (min/max, obligatoires, suppléments) et le compte
+gérant `admin@bipcarte.fr`. Rejouer la seed ne crée aucun doublon et ne touche pas aux autres
+restaurants.
+
+Hors production (`Rails.env.development?`) ou avec `SEED_DEMO_ORDERS=true` (staging), la seed crée
+aussi 4 commandes de démonstration **du jour** pour peupler `/kitchen` et `/display` :
+1 `reçue`, 1 `en préparation` (avec un **tour 2**, F07), 1 `prête` (visible sur `/display`),
+1 `servie` — avec options/suppléments et notes (F05), postes cuisine + bar (F23), aucun identifiant
+client (pas de PII) — et passe le plat « Baklava » **épuisé** (rupture, F28).
+Ces commandes de démo sont marquées par l'acteur `seed-demo` dans `order_events` : rejouer la seed
+supprime uniquement ces commandes puis les recrée datées du jour.
+
+- **Dev** : `bin/rails db:seed` (commandes de démo activées par défaut).
+- **Staging** : `RUN_SEED=true` et `SEED_DEMO_ORDERS=true` dans `config/deploy.staging.yml` ; le
+  seed rejoue à chaque déploiement. Garde : `DemoOrdersSeeder.enabled?` refuse la production sans
+  `STAGING_PROTECTED=true` + `SEED_DEMO_ORDERS=true` ; la prod (`config/deploy.yml`) ne positionne
+  jamais `SEED_DEMO_ORDERS`.
+- **Réinitialiser la démo staging** (commandes du jour + rupture, après un jour sans déploiement) :
+
+```bash
+bin/kamal app exec --reuse -d staging "bin/rails demo:reset"
+```
+
+Cette tâche (`lib/tasks/demo.rake`) est refusée en production réelle (autorisée seulement en
+dev/test ou avec `STAGING_PROTECTED=true`).
+
 ## Déploiement (Kamal)
 
 - Staging : `bin/kamal deploy -d staging` (voir `config/deploy.staging.yml`).

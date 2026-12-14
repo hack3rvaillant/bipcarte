@@ -272,4 +272,97 @@ class PlaceOrderTest < ActiveSupport::TestCase
     assert rejeu.reused?
     assert_equal 1, Order.count
   end
+
+  # Backpressure : la course rare sur l'index unique (course d'idempotence ou de
+  # numérotation de ticket) est rattrapée sans 500 — retry propre puis succès, ou
+  # récupération de la commande existante, ou propagation après 3 tentatives.
+  test "collision d'index unique : retry puis succès au second essai" do
+    service = PlaceOrder.new(table: @table, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ],
+                             idempotency_key: "cle-collision-retry")
+    original = service.method(:persist_order)
+    essais = 0
+    service.define_singleton_method(:persist_order) do |cart|
+      essais += 1
+      raise ActiveRecord::RecordNotUnique, "collision simulée" if essais == 1
+
+      original.call(cart)
+    end
+
+    result = service.call
+
+    assert result.success?, result.error
+    assert_equal 2, essais
+    assert_equal 1, Order.count
+  end
+
+  test "collision d'index unique : une commande déjà présente sous la clé est récupérée" do
+    service = PlaceOrder.new(table: @table, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ],
+                             idempotency_key: "cle-collision-recup")
+    existante = nil
+    service.define_singleton_method(:persist_order) do |_cart|
+      existante = @table.orders.create!(restaurant: @restaurant, status: "received",
+                                        idempotency_key: "cle-collision-recup")
+      raise ActiveRecord::RecordNotUnique, "collision simulée"
+    end
+
+    result = service.call
+
+    assert result.reused?
+    assert_equal existante.id, result.order.id
+    assert_equal 1, @table.orders.count
+  end
+
+  test "collision d'index unique persistante : abandon propre après 3 tentatives (pas de 500 silencieuse)" do
+    service = PlaceOrder.new(table: @table, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ],
+                             idempotency_key: "cle-collision-boucle")
+    essais = 0
+    service.define_singleton_method(:persist_order) do |_cart|
+      essais += 1
+      raise ActiveRecord::RecordNotUnique, "collision simulée"
+    end
+
+    assert_raises(ActiveRecord::RecordNotUnique) { service.call }
+    assert_equal 3, essais
+    assert_equal 0, Order.count
+  end
+
+  # F28 : panier mixte valide + épuisé ⇒ refus transactionnel, aucune ligne créée.
+  test "un plat disponible passé épuisé pendant la constitution du panier ⇒ refus, aucun enregistrement" do
+    @kebab.update!(available: false)
+
+    avant = [ Order.count, OrderRound.count, OrderItem.count, OrderEvent.count ]
+    result = place(items: [
+      { "menu_item_id" => @kebab.id, "qty" => 1, "option_ids" => [ @normal.id ] },
+      { "menu_item_id" => @eau.id, "qty" => 1 }
+    ])
+    assert_equal avant, [ Order.count, OrderRound.count, OrderItem.count, OrderEvent.count ]
+
+    assert_not result.success?
+    assert_match(/#{Regexp.escape(@kebab.name)}.*plus disponible/, result.error)
+  end
+
+  test "accepte à nouveau le plat après remise en vente" do
+    @kebab.update!(available: false)
+    assert_not place.success?
+
+    @kebab.update!(available: true)
+    result = place
+
+    assert result.success?, result.error
+    assert_equal 1, result.order.order_rounds.first.order_items.count
+  end
+
+  test "passage épuisé après coup : les snapshots de la commande existante restent intacts" do
+    order = place.order
+    item = order.order_rounds.first.order_items.first
+    avant = item.attributes.slice("name_snapshot", "unit_price_cents", "qty", "note", "station", "options_snapshot")
+
+    @kebab.update!(available: false)
+    item.reload
+
+    assert_equal avant, item.attributes.slice("name_snapshot", "unit_price_cents", "qty", "note", "station", "options_snapshot")
+    assert_equal @kebab.id, item.menu_item_id
+    assert_equal "received", order.reload.status
+    assert_equal 1, order.order_rounds.count
+  end
 end

@@ -42,6 +42,8 @@ env:
     - SMTP_USERNAME
     - SMTP_PASSWORD
   clear:
+    # SEED_DEMO_ORDERS n'est jamais positionné en production : aucune commande
+    # de démo n'est créée (garde DemoOrdersSeeder.enabled?).
     DB_HOST: bipcarte-db
     DB_PORT: "5432"
     DB_NAME: bipcarte_production
@@ -49,6 +51,8 @@ env:
     SOLID_QUEUE_IN_PUMA: true
     RAILS_LOG_LEVEL: info
     RAILS_SERVE_STATIC_FILES: true
+    BACKUP_DIR: /rails/backups
+    BACKUP_ENV: production
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
@@ -58,6 +62,10 @@ aliases:
 
 volumes:
   - "bipcarte_storage:/rails/storage"
+  # Sauvegardes PostgreSQL de l'hôte (écrites par le cron bin/ops/pg_backup) :
+  # montées en lecture seule pour la surveillance de fraîcheur
+  # BackupFreshnessCheckJob (COM-40, docs/ops/backup_restore.md).
+  - "/srv/bipcarte-backups:/rails/backups:ro"
 
 asset_path: /rails/public/assets
 

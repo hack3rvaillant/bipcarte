@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Restauration d'une sauvegarde PostgreSQL Bipcarte (runbook : docs/ops/backup_restore.md).
+#
+# Usage :
+#   bin/ops/pg_restore <fichier.sql.gz.enc> <base_cible> --confirm <base_cible> [--recreate]
+#
+# Exemple (base jetable de test, jamais la prod) :
+#   BACKUP_ENCRYPTION_KEY=... PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte \
+#     PGPASSWORD=... bin/ops/pg_restore \
+#       /srv/bipcarte-backups/production/daily/bipcarte_production-20261214-023000.sql.gz.enc \
+#       bipcarte_restore_test --confirm bipcarte_restore_test --recreate
+#
+# Sécurités :
+# - vérifie le checksum .sha256 avant de déchiffrer (refuse un fichier altéré) ;
+# - exige une confirmation explicite (`--confirm <base_cible>`) ;
+# - REFUSE par défaut la base de production (bipcarte_production) : toute
+#   restauration en prod exige en plus ALLOW_PRODUCTION_RESTORE=yes et la
+#   confirmation écrite du board (voir le runbook) ;
+# - déchiffre et décompresse dans un répertoire temporaire supprimé à la sortie
+#   (umask 077), avec BACKUP_ENCRYPTION_KEY lue depuis l'environnement ;
+# - `--recreate` supprime puis recrée la base cible (destructif : pour une base
+#   jetable ou staging, jamais la prod).
+#
+# Variables d'environnement :
+#   BACKUP_ENCRYPTION_KEY   obligatoire
+#   PGHOST / PGPORT / PGUSER / PGPASSWORD   connexion PostgreSQL (défauts psql/pg_dump)
+
+set -euo pipefail
+
+umask 077
+
+log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2; }
+
+fail() {
+  log "ECHEC $*"
+  exit 1
+}
+
+usage() {
+  log "Usage : pg_restore <fichier.sql.gz.enc> <base_cible> --confirm <base_cible> [--recreate]"
+  exit 2
+}
+
+sha256_of() {
+  local file="$1"
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$file" | awk '{print $1}'
+  else
+    shasum -a 256 "$file" | awk '{print $1}'
+  fi
+}
+
+TMP_DIR=""
+cleanup() {
+  if [ -n "$TMP_DIR" ] && [ -d "$TMP_DIR" ]; then
+    rm -rf "$TMP_DIR"
+  fi
+}
+trap cleanup EXIT
+
+[ "$#" -ge 4 ] || usage
+
+BACKUP_FILE="$1"
+TARGET_DB="$2"
+shift 2
+CONFIRM=""
+RECREATE=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --confirm)
+      [ "$#" -ge 2 ] || usage
+      CONFIRM="$2"
+      shift 2
+      ;;
+    --recreate)
+      RECREATE=1
+      shift
+      ;;
+    *)
+      log "option inconnue : $1"
+      usage
+      ;;
+  esac
+done
+
+[ -n "$BACKUP_FILE" ] || usage
+[ -n "$TARGET_DB" ] || usage
+[ -f "$BACKUP_FILE" ] || fail "fichier de sauvegarde introuvable : ${BACKUP_FILE}"
+[ -n "${BACKUP_ENCRYPTION_KEY:-}" ] || fail "BACKUP_ENCRYPTION_KEY absente ou vide"
+
+case "$TARGET_DB" in
+  *[!A-Za-z0-9_]*|"") fail "nom de base cible invalide : '${TARGET_DB}'" ;;
+esac
+
+[ -n "$CONFIRM" ] && [ "$CONFIRM" = "$TARGET_DB" ] \
+  || fail "restauration non confirmée : passez --confirm ${TARGET_DB} (confirmation explicite obligatoire)"
+
+if [ "$TARGET_DB" = "bipcarte_production" ] && [ "${ALLOW_PRODUCTION_RESTORE:-}" != "yes" ]; then
+  fail "restauration de la base de production refusée (ALLOW_PRODUCTION_RESTORE=yes + accord écrit du board requis, voir docs/ops/backup_restore.md)"
+fi
+
+# --- Vérification du checksum ------------------------------------------------
+CHECKSUM_FILE="${BACKUP_FILE}.sha256"
+[ -f "$CHECKSUM_FILE" ] || fail "checksum introuvable : ${CHECKSUM_FILE}"
+EXPECTED="$(awk '{print $1}' "$CHECKSUM_FILE")"
+[ -n "$EXPECTED" ] || fail "checksum vide : ${CHECKSUM_FILE}"
+ACTUAL="$(sha256_of "$BACKUP_FILE")"
+[ "$EXPECTED" = "$ACTUAL" ] || fail "checksum invalide pour ${BACKUP_FILE} (fichier altéré ?)"
+
+# --- Déchiffrement + décompression dans un répertoire temporaire ------------
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pg-restore.XXXXXX")"
+SQL_GZ="${TMP_DIR}/restore.sql.gz"
+SQL_FILE="${TMP_DIR}/restore.sql"
+
+if ! openssl enc -d -aes-256-cbc -pbkdf2 -salt \
+    -pass env:BACKUP_ENCRYPTION_KEY -in "$BACKUP_FILE" -out "$SQL_GZ"; then
+  fail "déchiffrement échoué (clé BACKUP_ENCRYPTION_KEY incorrecte ?)"
+fi
+gzip -t "$SQL_GZ" 2>/dev/null || fail "archive gzip corrompue après déchiffrement"
+gzip -dc "$SQL_GZ" > "$SQL_FILE"
+[ -s "$SQL_FILE" ] || fail "dump SQL vide"
+rm -f "$SQL_GZ"
+
+# --- Restauration ------------------------------------------------------------
+if [ "$RECREATE" = "1" ]; then
+  log "suppression de la base cible ${TARGET_DB}"
+  dropdb --if-exists "$TARGET_DB" || fail "dropdb ${TARGET_DB} a échoué"
+  log "création de la base cible ${TARGET_DB}"
+  createdb "$TARGET_DB" || fail "createdb ${TARGET_DB} a échoué"
+fi
+
+log "restauration de ${TARGET_DB} depuis ${BACKUP_FILE}"
+STARTED="$(date +%s)"
+if ! psql -v ON_ERROR_STOP=1 -q -d "$TARGET_DB" -f "$SQL_FILE" >/dev/null; then
+  fail "psql a échoué pendant la restauration de ${TARGET_DB}"
+fi
+ELAPSED=$(( $(date +%s) - STARTED ))
+log "OK restauration de ${TARGET_DB} terminée en ${ELAPSED} s"
+exit 0

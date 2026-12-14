@@ -22,6 +22,9 @@ Rails.application.routes.draw do
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 
+  # Disponibilité des plats pour le retrait à chaud (F28) — polling client ≤ 5 s
+  get "r/:slug/t/:token/menu_availability", to: "customer/menus#menu_availability", as: :customer_menu_availability
+
   # Envoi d'une commande depuis le panier local (F06, COM-22)
   post "r/:slug/t/:token/orders", to: "customer/orders#create", as: :customer_table_orders
 
@@ -39,6 +42,15 @@ Rails.application.routes.draw do
     patch "orders/:id/transition", to: "order_transitions#update", as: :order_transition
     get "tickets/:order_round_id", to: "tickets#show", as: :ticket
   end
+
+  # Prise de commande par le personnel (F26) : protégée par la session gérant (/admin/login)
+  get "staff", to: "staff/orders#new", as: :staff
+  post "staff/orders", to: "staff/orders#create", as: :staff_orders
+  get "staff/orders/:id/confirmation", to: "staff/orders#confirmation", as: :staff_order_confirmation
+  post "staff/cart_items", to: "staff/cart_items#create", as: :staff_cart_items
+  patch "staff/cart_items/:id/increment", to: "staff/cart_items#increment", as: :increment_staff_cart_item
+  patch "staff/cart_items/:id/decrement", to: "staff/cart_items#decrement", as: :decrement_staff_cart_item
+  delete "staff/cart_items/:id", to: "staff/cart_items#destroy", as: :staff_cart_item
 
   # Écran d'appel des commandes prêtes
   get "display", to: "display#index", as: :display

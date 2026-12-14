@@ -1,17 +1,35 @@
-# Création transactionnelle d'une commande client (F06) à partir du panier local.
+# Création transactionnelle d'une commande (F06 / F26) à partir d'un panier.
+#
+# Pipeline PARTAGÉ entre la commande QR du client (`actor: "client"`, défaut) et la
+# prise de commande par le staff (`actor: "staff"`, /staff) : même recalcul serveur,
+# même statut initial `received`, même compteur journalier `ticket_number`, mêmes
+# snapshots (name_snapshot, unit_price_cents, options_snapshot, station, note).
+# Seuls l'acteur de l'OrderEvent initial et la règle de rate-limit diffèrent.
 #
 # Recalcul intégral côté serveur : les prix unitaires, les options et leurs suppléments
-# sont relus en base via MenuItem / CartLine — le panier client n'est jamais cru.
+# sont relus en base via MenuItem / CartLine — le panier transmis n'est jamais cru.
 #
-# - Idempotence double-tap : Idempotency-Key (UUID généré côté client) stockée dans
-#   orders.idempotency_key, index unique (table_id, idempotency_key) WHERE NOT NULL.
-#   Un rejeu de la même clé renvoie la commande déjà créée (même numéro de ticket).
-# - Rate-limit : 1 commande / 5 s / table, vérifié en base (multi-process, aucun cache
-#   partagé requis) ; un rejeu idempotent n'est pas concerné.
+# - Idempotence double-tap : Idempotency-Key (UUID généré côté client / jeton de
+#   formulaire staff) stockée dans orders.idempotency_key, index unique
+#   (table_id, idempotency_key) WHERE NOT NULL. Un rejeu de la même clé renvoie la
+#   commande déjà créée (même numéro de ticket).
+# - Rate-limit client (F06) : 1 commande / 5 s / table, vérifié en base (multi-process,
+#   aucun cache partagé requis) ; un rejeu idempotent n'est pas concerné. Seules les
+#   commandes d'origine client comptent (une commande staff ne bloque pas le client).
+# - Rate-limit staff (F26) : le personnel enchaîne légitimement plusieurs commandes
+#   sur la même table (< 5 s) ; on applique donc un plafond de rafale par restaurant
+#   (STAFF_RATE_LIMIT_MAX commandes staff / minute), suffisant pour le débit normal
+#   (cible de charge : 20 commandes/minute/restaurant) et bloquant un script.
 class PlaceOrder
+  ACTORS = %w[client staff].freeze
+
   RATE_LIMIT_WINDOW = 5.seconds
   MAX_IDEMPOTENCY_KEY_LENGTH = 128
   RATE_LIMIT_MESSAGE = "Veuillez patienter quelques secondes avant de passer une nouvelle commande."
+
+  STAFF_RATE_LIMIT_WINDOW = 1.minute
+  STAFF_RATE_LIMIT_MAX = 30
+  STAFF_RATE_LIMIT_MESSAGE = "Trop de commandes en peu de temps. Veuillez patienter un instant avant de réessayer."
 
   class CartError < StandardError; end
 
@@ -29,11 +47,15 @@ class PlaceOrder
     end
   end
 
-  def initialize(table:, items:, idempotency_key: nil)
+  def initialize(table:, items:, idempotency_key: nil, actor: "client")
+    actor = actor.to_s
+    raise ArgumentError, "Acteur inconnu : #{actor.inspect}" unless ACTORS.include?(actor)
+
     @table = table
     @restaurant = table.restaurant
     @items = items
     @idempotency_key = idempotency_key.to_s.strip.presence
+    @actor = actor
   end
 
   def call
@@ -43,6 +65,8 @@ class PlaceOrder
       existing = @table.orders.find_by(idempotency_key: @idempotency_key)
       return Result.new(order: existing, rejection: :reused) if existing
     end
+
+    return invalid("Cette table n'est pas active.") unless @table.active
 
     # Le panier est validé AVANT le rate-limit : un panier invalide doit renvoyer 422
     # (vraie erreur : plat indisponible, option invalide…) et non 429.
@@ -60,8 +84,26 @@ class PlaceOrder
     Result.new(error: message, rejection: :invalid)
   end
 
+  def client_rate_limited?
+    @table.orders.where("orders.created_at > ?", Time.current - RATE_LIMIT_WINDOW)
+      .where.not(id: OrderEvent.where(actor: "staff", from_status: nil).select(:order_id))
+      .exists?
+  end
+
+  def staff_rate_limited?
+    OrderEvent.where(actor: "staff", from_status: nil)
+      .joins(:order)
+      .where(orders: { restaurant_id: @restaurant.id })
+      .where("orders.created_at > ?", Time.current - STAFF_RATE_LIMIT_WINDOW)
+      .count >= STAFF_RATE_LIMIT_MAX
+  end
+
+  def rate_limit_message
+    @actor == "staff" ? STAFF_RATE_LIMIT_MESSAGE : RATE_LIMIT_MESSAGE
+  end
+
   def rate_limited?
-    @table.orders.where("created_at > ?", Time.current - RATE_LIMIT_WINDOW).exists?
+    @actor == "staff" ? staff_rate_limited? : client_rate_limited?
   end
 
   def build_cart
@@ -102,18 +144,21 @@ class PlaceOrder
     messages.any? ? messages.uniq.join(" ") : "Panier invalide."
   end
 
-  # Transaction unique sérialisée par table : le verrou de ligne (SELECT … FOR UPDATE)
-  # empêche deux process concurrents de passer tous deux le check de rate-limit avant
-  # le commit de l'autre (check-then-act). L'idempotence est revérifiée sous le verrou.
+  # Transaction unique sérialisée : verrou de ligne (SELECT … FOR UPDATE) sur la table
+  # pour le client, sur le restaurant pour le staff (sérialise les rafales toutes tables
+  # confondues). Le verrou empêche deux process concurrents de passer tous deux le check
+  # de rate-limit avant le commit de l'autre (check-then-act). L'idempotence est
+  # revérifiée sous le verrou.
   def persist_order(cart)
     ActiveRecord::Base.transaction do
+      @restaurant.lock! if @actor == "staff"
       @table.lock!
 
       existing = @idempotency_key && @table.orders.find_by(idempotency_key: @idempotency_key)
       if existing
         Result.new(order: existing, rejection: :reused)
       elsif rate_limited?
-        Result.new(error: RATE_LIMIT_MESSAGE, rejection: :rate_limited)
+        Result.new(error: rate_limit_message, rejection: :rate_limited)
       else
         Result.new(order: create_records(cart))
       end
@@ -121,11 +166,23 @@ class PlaceOrder
   end
 
   def create_records(cart)
+    verify_availability!(cart)
     order = @restaurant.orders.create!(table: @table, status: "received", idempotency_key: @idempotency_key)
     round = order.order_rounds.create!
     cart.lines.each { |line| create_order_item(round, line) }
-    order.order_events.create!(from_status: nil, to_status: "received", actor: "client")
+    order.order_events.create!(from_status: nil, to_status: "received", actor: @actor)
     order
+  end
+
+  # F28 — revérification de la disponibilité AU MOMENT de l'insertion, sous verrou de
+  # ligne du plat (SELECT … FOR UPDATE) : si le gérant passe le plat épuisé pendant
+  # l'envoi, la commande est refusée et toute la transaction (Order, OrderRound,
+  # OrderItem, OrderEvent) est annulée. Verrouillage par id croissant (pas de deadlock).
+  def verify_availability!(cart)
+    cart.lines.map(&:menu_item).uniq(&:id).sort_by(&:id).each do |menu_item|
+      menu_item.lock!
+      raise CartError, "« #{menu_item.name} » n'est plus disponible." unless menu_item.available
+    end
   end
 
   def create_order_item(round, line)
