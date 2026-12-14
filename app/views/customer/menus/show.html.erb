@@ -1,4 +1,89 @@
 <% content_for :title, "Carte — Bipcarte" %>
-<main data-slug="<%= @slug %>" data-token="<%= @token %>">
-  <h1>Carte</h1>
+<main class="customer-menu" data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>">
+  <header class="menu-header">
+    <h1>Carte</h1>
+    <p class="menu-restaurant-name"><%= @restaurant.name %></p>
+    <p class="table-badge"><%= @table.label_for_customer %></p>
+  </header>
+
+  <% if @active_orders.any? %>
+    <section class="active-orders" aria-label="Commandes en cours">
+      <h2>Vos commandes en cours</h2>
+      <ul>
+        <% @active_orders.each do |order| %>
+          <li>
+            <%= link_to order.ticket_label, customer_order_path(@restaurant.slug, order.id), class: "order-link" %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if @categories.any? %>
+    <nav class="menu-categories" aria-label="Catégories">
+      <% @categories.each do |category| %>
+        <%= link_to category.name, "#category-#{category.id}", class: "category-link" %>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <% @categories.each do |category| %>
+    <section id="category-<%= category.id %>" class="menu-category">
+      <h2><%= category.name %></h2>
+
+      <% (@menu_items_by_category[category.id] || []).each do |item| %>
+        <article id="item-<%= item.id %>" class="menu-item">
+          <details>
+            <summary class="item-summary">
+              <% if item.photo_url.present? %>
+                <%= tag.img src: item.photo_url, alt: item.name, class: "item-photo", loading: "lazy" %>
+              <% end %>
+              <span class="item-summary-text">
+                <span class="item-name"><%= item.name %></span>
+                <span class="item-meta">
+                  <span class="item-price"><%= item.price_label %></span>
+                  <% if item.kcal.present? %>
+                    <span class="item-kcal-summary"><%= item.kcal %> kcal</span>
+                  <% end %>
+                </span>
+              </span>
+            </summary>
+
+            <div class="item-detail">
+              <% if item.photo_url.present? %>
+                <%= tag.img src: item.photo_url, alt: item.name, class: "item-detail-photo", loading: "lazy" %>
+              <% end %>
+
+              <% if item.description.present? %>
+                <p class="item-description"><%= item.description %></p>
+              <% end %>
+
+              <p class="item-detail-price">Prix TTC : <%= item.price_label %></p>
+
+              <% if item.kcal.present? %>
+                <p class="item-kcal"><%= item.kcal %> kcal</p>
+              <% end %>
+
+              <% if item.label_names.any? %>
+                <ul class="item-labels" aria-label="Labels">
+                  <% item.label_names.each do |label| %>
+                    <li class="item-label"><%= label %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+
+              <p class="item-allergens">
+                Allergènes :
+                <% if item.allergen_labels.any? %>
+                  <%= item.allergen_labels.join(", ") %>
+                <% else %>
+                  aucun allergène renseigné
+                <% end %>
+              </p>
+            </div>
+          </details>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
 </main>
