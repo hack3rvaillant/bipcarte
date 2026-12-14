@@ -9,9 +9,12 @@ Rails.application.routes.draw do
   # Landing Bipcarte
   root "home#index"
 
-  # Pages légales (gabarits à trous, copy §12)
-  get "mentions-legales", to: "legal#mentions_legales", as: :legal_notice
-  get "cgu", to: "legal#terms", as: :terms
+  # Pages légales publiques (COM-35) — servies par l'app Rails, sans JS ni tracker
+  get "mentions-legales", to: "legal#mentions_legales", as: :mentions_legales
+  get "cgv", to: "legal#cgv", as: :cgv
+  get "cgu", to: "legal#cgu", as: :cgu
+  get "politique-confidentialite", to: "legal#politique_confidentialite", as: :politique_confidentialite
+  get "cookies", to: "legal#cookies", as: :cookies
 
   # Formulaire de demande de démo (POST uniquement)
   resources :demo_requests, only: :create

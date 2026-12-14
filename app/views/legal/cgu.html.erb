@@ -1,0 +1,88 @@
+<% content_for :title, "Conditions générales d'utilisation — Bipcarte" %>
+<main class="legal-page">
+  <header class="legal-header">
+    <p class="legal-brand"><%= link_to "Bipcarte", root_path %></p>
+    <h1>Conditions générales d'utilisation (CGU)</h1>
+    <p class="legal-updated">Version du 14 décembre 2026 — document en cours de finalisation.</p>
+  </header>
+
+  <p>Les présentes conditions générales d'utilisation (« CGU ») encadrent l'accès et l'utilisation du site <strong>bipcarte.fr</strong> (et <strong>bipcarte.com</strong>) et du service <strong>Bipcarte</strong> (ensemble, le « Service »), édité par une société en cours de constitution (ci-après « Bipcarte »). Les informations d'identification de l'éditeur figurent dans les <%= link_to "mentions légales", mentions_legales_path %>.</p>
+  <p>Le Service est un outil de commande à table par QR code destiné aux restaurants indépendants. Il est accessible :</p>
+  <ul>
+    <li>aux <strong>visiteurs</strong> du site public (présentation du Service ; formulaire de demande de démonstration « Je veux une démo ») ;</li>
+    <li>aux <strong>clients du restaurant</strong> (personnes physiques qui scannent le QR code d'une table), sans compte ni installation ;</li>
+    <li>au <strong>gérant</strong> du restaurant (compte gérant, espace <code>/admin</code>) et à son <strong>personnel</strong> (espaces <code>/kitchen</code>, <code>/display</code> et <code>/staff</code>).</li>
+  </ul>
+  <p><strong>Important</strong> : les CGU ne régissent pas la vente des repas. Lorsqu'un client commande dans un restaurant via Bipcarte, le contrat de vente est conclu exclusivement entre ce client et le restaurant, qui en est seul responsable (préparation, prix, allergènes, qualité, encaissement). Bipcarte n'est pas le vendeur des produits et n'encaisse aucun paiement.</p>
+  <p>Les conditions commerciales de la relation entre Bipcarte et le restaurant (tarifs, durée, résiliation, responsabilité) sont régies par les <%= link_to "conditions générales de vente (CGV)", cgv_path %>. En cas de contradiction entre les CGU et les CGV pour la relation Bipcarte–restaurant, les CGV prévalent. L'utilisation du Service vaut acceptation des présentes CGU.</p>
+
+  <h2>Article 1 — Accès au Service</h2>
+  <p>Le Service est accessible en ligne, 24 heures sur 24, sous réserve des interruptions de maintenance, de sécurité ou de cas fortuit décrites à l'article 7 des CGV.</p>
+  <p>L'accès à la carte d'une table se fait par un lien propre à la table (QR code), sans création de compte, sans application à installer et sans fourniture de nom, d'adresse e-mail, de numéro de téléphone ou de moyen de paiement.</p>
+  <p>L'accès aux espaces du restaurant (<code>/admin</code>, <code>/kitchen</code>, <code>/display</code> et <code>/staff</code>) est protégé par une authentification (identifiants du gérant ou session du personnel). Le gérant est responsable de la confidentialité de ses identifiants et de l'usage qui est fait de son compte.</p>
+  <p>L'utilisation du Service requiert un navigateur récent et une connexion internet. Les frais d'accès à internet et le matériel (téléphone, tablette, ordinateur, imprimante) sont à la charge de l'utilisateur.</p>
+
+  <h2>Article 2 — Compte gérant</h2>
+  <p>Au stade du MVP, un restaurant dispose d'un compte gérant unique (adresse e-mail et mot de passe), sans rôles fins ni multi-utilisateur. Le gérant s'engage à fournir une adresse e-mail valide et à maintenir ses informations à jour.</p>
+  <p>Le gérant est responsable de toutes les actions réalisées depuis son compte et depuis les écrans accessibles au personnel de son établissement. En cas de perte ou de compromission d'identifiants, il en informe immédiatement Bipcarte et change son mot de passe.</p>
+  <p>Le gérant peut demander la suppression de son compte à tout moment ; la suppression est réalisée dans les conditions prévues par la politique de confidentialité et le contrat en cours.</p>
+
+  <h2>Article 3 — Usage acceptable</h2>
+  <p>Il est interdit à tout utilisateur de :</p>
+  <ul>
+    <li>utiliser le Service à des fins illicites, frauduleuses ou contraires aux présentes CGU ou à la loi ;</li>
+    <li>publier sur sa carte des contenus illégaux, trompeurs, violents, haineux, contrefaisants ou portant atteinte aux droits de tiers ;</li>
+    <li>passer des commandes fictives, diffuser des informations inexactes sur la disponibilité des plats, ou perturber volontairement le service d'un restaurant ;</li>
+    <li>accéder ou tenter d'accéder à des espaces, comptes ou données qui ne lui sont pas destinés, ou contourner les mesures d'authentification ou de limitation de débit ;</li>
+    <li>sonder, scanner, surcharger ou perturber l'infrastructure du Service (notamment par des requêtes automatisées massives), ni extraire le code ou les bases de données par des moyens automatisés ;</li>
+    <li>procéder à la décompilation, à l'ingénierie inverse ou à la réutilisation du code, sauf exceptions légales ;</li>
+    <li>usurper l'identité d'un restaurant ou d'un tiers, ou utiliser le QR code d'un autre établissement.</li>
+  </ul>
+  <p>Le gérant et le personnel du restaurant s'engagent en outre à ne pas utiliser les espaces <code>/kitchen</code>, <code>/display</code> ou <code>/staff</code> en dehors de l'activité de leur établissement.</p>
+
+  <h2>Article 4 — Contenus du restaurant et information alimentaire</h2>
+  <p>Le restaurant est seul responsable de l'exactitude, de la légalité et de la mise à jour des contenus qu'il publie : nom de l'établissement, logo, catégories, plats, descriptions, prix TTC, options, photos, calories, labels et <strong>allergènes</strong>.</p>
+  <p>L'information sur les allergènes (règlement (UE) n° 1169/2011 et réglementation nationale applicable) relève du restaurant. Bipcarte met à disposition un outil d'affichage et de gestion des allergènes et signale les plats pour lesquels aucun allergène n'a été renseigné ; il n'en vérifie pas l'exhaustivité ni l'exactitude.</p>
+  <p>Le restaurant garantit disposer des droits sur les photos, logos et marques qu'il publie et accorde à Bipcarte une licence non exclusive et gratuite d'affichage de ces contenus aux seules fins de fourniture du Service.</p>
+  <p>Bipcarte peut retirer ou suspendre un contenu manifestement illicite ou signalé comme tel, après information du restaurant, sans que cette mesure n'engage sa responsabilité.</p>
+
+  <h2>Article 5 — Propriété intellectuelle</h2>
+  <p>Le Service, son code source, son interface, sa documentation, les textes, graphismes, logos et marques de Bipcarte sont la propriété exclusive de Bipcarte ou de ses concédants. L'utilisateur ne dispose que d'un droit d'utilisation personnel, non exclusif, non transférable et gratuit, dans les limites des présentes CGU.</p>
+  <p>Les éléments fournis par le restaurant (nom, logo, carte, photos, textes) restent sa propriété. La dénomination « Bipcarte » et son logo ne peuvent être utilisés par un tiers sans accord écrit préalable de Bipcarte.</p>
+
+  <h2>Article 6 — Sécurité et protection des données</h2>
+  <p>Bipcarte met en œuvre les mesures techniques et organisationnelles raisonnables pour assurer la sécurité du Service (authentification, protection des sessions, validation serveur des prix et des commandes, limitation du débit des commandes).</p>
+  <p>Le Service ne collecte aucune donnée personnelle des clients du restaurant au stade du MVP : l'identifiant de commande est un numéro journalier, sans nom, téléphone, e-mail ni moyen de paiement. Les logs de commandes sont conservés 30 jours.</p>
+  <p>Les traitements de données à caractère personnel sont décrits dans la <%= link_to "politique de confidentialité", politique_confidentialite_path %> et la <%= link_to "politique de cookies", cookies_path %>. Chaque utilisateur s'engage à ne pas communiquer à Bipcarte de données personnelles inutiles ou sensibles via le Service.</p>
+
+  <h2>Article 7 — Responsabilité</h2>
+  <p>Bipcarte fournit un service selon une obligation de moyens et ne garantit pas une disponibilité ininterrompue ni exempte d'erreurs. Voir l'article 7 des CGV.</p>
+  <p>Bipcarte ne saurait être tenue responsable :</p>
+  <ul>
+    <li>du contenu de la carte, des prix, des allergènes ou de l'information alimentaire publiés par le restaurant ;</li>
+    <li>de la bonne exécution des commandes, de la qualité des produits ou de l'encaissement, qui relèvent du restaurant ;</li>
+    <li>des dysfonctionnements de l'appareil, du navigateur, de l'imprimante ou de la connexion internet de l'utilisateur ;</li>
+    <li>de l'utilisation des identifiants par un tiers en cas de négligence du gérant ou de son personnel ;</li>
+    <li>des dommages indirects, dans les limites permises par la loi.</li>
+  </ul>
+  <p>Le restaurant est responsable des dommages causés à Bipcarte ou à des tiers du fait de son usage du Service ou de ses contenus.</p>
+
+  <h2>Article 8 — Suspension et fermeture d'accès</h2>
+  <p>Bipcarte peut suspendre ou fermer l'accès au Service, après information préalable dans la mesure du possible, en cas de manquement grave ou répété aux présentes CGU ou aux CGV, d'utilisation frauduleuse, d'atteinte à la sécurité ou de perturbation du Service, de défaut de paiement après mise en demeure, d'obligation légale ou de réquisition judiciaire, ou de menace pour l'intégrité du Service ou des autres utilisateurs.</p>
+  <p>Sauf urgence ou contrainte légale, la suspension ou la fermeture définitive de l'accès du gérant prévoit un préavis écrit de 15 jours permettant au restaurant de récupérer ses contenus.</p>
+  <p>À la fermeture définitive, les contenus et données du restaurant sont supprimés ou restitués dans les conditions définies par les CGV et le DPA.</p>
+
+  <h2>Article 9 — Modification des CGU</h2>
+  <p>Bipcarte peut modifier les présentes CGU pour tenir compte d'évolutions légales, réglementaires ou techniques. La version en vigueur est la version publiée sur cette page, avec sa date de mise à jour. Les utilisateurs ne disposant pas de compte sont réputés accepter la version en vigueur à chaque utilisation du Service ; les modifications substantielles affectant le gérant sont notifiées par écrit avant leur entrée en vigueur.</p>
+
+  <h2>Article 10 — Droit applicable et litiges</h2>
+  <p>Les présentes CGU sont soumises au droit français.</p>
+  <p>Les parties étant des professionnels pour la relation Bipcarte–restaurant, les dispositions relatives à la médiation de la consommation ne s'appliquent pas à cette relation. Les clients finaux du restaurant n'ont pas de relation contractuelle avec Bipcarte ; toute réclamation relative à une commande (produit, prix, allergène, service) doit être adressée directement au restaurant.</p>
+  <p>En cas de litige entre Bipcarte et un professionnel, les parties chercheront une solution amiable avant saisine, à défaut, du tribunal de commerce compétent du siège de l'éditeur.</p>
+
+  <h2>Article 11 — Contact</h2>
+  <p>Pour toute question relative aux présentes CGU : les coordonnées de contact seront publiées dans les <%= link_to "mentions légales", mentions_legales_path %> avant l'ouverture du service.</p>
+
+</main>
+
+<%= render "shared/legal_footer" %>
