@@ -42,8 +42,8 @@ Source de vérité du périmètre : `MVP_SPEC.md` + `decisions.json`. Chaque tâ
 - **Do** : `db:migrate` appliqué, seed rejouable, tests de lecture des plats.
 
 ### T-04 — Staging (puis prod)
-- VPS : `root@187.124.40.70` (Ubuntu 24.04, Docker installé, clé SSH autorisée). **Staging d'abord** : destination Kamal `staging` (`config/deploy.staging.yml`, service `bipcarte-staging`, base `bipcarte_staging`, host `staging.187.124.40.70.sslip.io`), HTTP Basic + `noindex`, seed chargée. La prod (`config/deploy.yml`, `bipcarte.fr`) ne part qu'après validation du board du staging.
-- **Do** : `https://staging.187.124.40.70.sslip.io/up` → 200, `/` répond, `/admin` protégé, seed visible.
+- VPS : `root@187.124.40.70` (Ubuntu 24.04, Docker installé, clé SSH autorisée). **Staging d'abord** : destination Kamal `staging` (`config/deploy.staging.yml`, service `bipcarte-staging`, base `bipcarte_staging`, host `staging.bipcarte.fr` (DNS Hostinger posé le 14/12, A → 187.124.40.70, CAA Let's Encrypt)), HTTP Basic + `noindex`, seed chargée. La prod (`config/deploy.yml`, `bipcarte.fr`) ne part qu'après validation du board du staging.
+- **Do** : `https://staging.bipcarte.fr/up` → 200, `/` répond, `/admin` protégé, seed visible.
 
 ---
 
