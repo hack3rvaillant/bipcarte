@@ -1,0 +1,43 @@
+#!/bin/sh
+# Hook Kamal (exécuté en local avant chaque build).
+# Le registre d'images est local au VPS (127.0.0.1:5001). Le builder buildx distant
+# doit donc tourner avec `network=host` pour atteindre ce loopback ; sinon Kamal
+# recrée un builder en réseau bridge qui ne peut pas pousser vers 127.0.0.1:5001.
+# Ce hook garantit qu'un builder conforme existe : il vérifie réellement son nom,
+# son endpoint, son contexte et le réseau de son conteneur, et le recrée sinon.
+set -e
+
+HOST="${KAMAL_HOSTS%%/*}"
+[ -n "$HOST" ] || exit 0
+
+# Nom du builder : reproduit Kamal::Commands::Builder::Remote#remote_builder_name_suffix
+# (Kamal 2.12 : remote.gsub(/[^a-z0-9_-]/, "-"), préfixé "kamal-remote-"), appliqué à
+# remote = ssh://<ssh.user>@<hôte> (builder.remote de config/deploy.yml, ssh.user = root).
+# registry.server (127.0.0.1:5001) n'est pas "local" au sens Kamal (regex ^localhost[:$]),
+# donc pas de suffixe "-local-registry". test/ops/kamal_pre_build_hook_test.rb compare ce
+# nom à celui calculé par la gem Kamal et échoue à la moindre divergence.
+REMOTE="ssh://root@$HOST"
+SAFE_REMOTE=$(printf '%s' "$REMOTE" | sed 's/[^a-z0-9_-]/-/g')
+NAME="kamal-remote-$SAFE_REMOTE"
+CTX="$NAME-context"
+
+builder_matches() {
+  docker buildx inspect "$NAME" 2>/dev/null | grep -q "Endpoint:.*$CTX" || return 1
+  [ "$(docker context inspect "$CTX" --format '{{.Endpoints.docker.Host}}' 2>/dev/null)" = "$REMOTE" ] || return 1
+  [ "$(docker --context "$CTX" inspect --format '{{.HostConfig.NetworkMode}}' "buildx_buildkit_${NAME}0" 2>/dev/null)" = "host" ] || return 1
+}
+
+if builder_matches; then
+  exit 0
+fi
+
+# Builder absent ou non conforme (mauvais endpoint, contexte ou réseau) : on repart propre.
+docker buildx rm "$NAME" >/dev/null 2>&1 || true
+
+if [ "$(docker context inspect "$CTX" --format '{{.Endpoints.docker.Host}}' 2>/dev/null)" != "$REMOTE" ]; then
+  docker context rm "$CTX" >/dev/null 2>&1 || true
+  docker context create "$CTX" --description "$NAME host" --docker "host=$REMOTE" >/dev/null
+fi
+
+docker buildx create --name "$NAME" --driver docker-container --driver-opt network=host "$CTX" >/dev/null
+docker buildx inspect --bootstrap "$NAME" >/dev/null

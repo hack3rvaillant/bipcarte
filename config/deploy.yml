@@ -1,7 +1,7 @@
 # Configuration Kamal 2 — Bipcarte
 # Staging : `bin/kamal deploy -d staging` (config/deploy.staging.yml, host staging.bipcarte.fr).
 # Prod : ce fichier (host bipcarte.fr), préparé mais PAS déployé tant que le board n'a pas validé staging.
-# Registre local Kamal (registry:3 sur 127.0.0.1:5001 du VPS) : aucun compte registry, zéro secret commité.
+# Registre local sur le VPS (bipcarte-registry, 127.0.0.1:5001) : aucun compte registry externe, zéro secret commité.
 service: bipcarte
 image: bipcarte
 
@@ -13,8 +13,16 @@ proxy:
   ssl: true
   host: bipcarte.fr
 
+# Registre local sur le VPS (conteneur `bipcarte-registry`, registry:2 sur 127.0.0.1:5001,
+# restart unless-stopped). Le builder distant (buildkit, network=host) et `docker pull`
+# sur le VPS atteignent directement loopback : ni tunnel SSH ni compte registry externe.
+# Credentials factices (le registre n'a pas d'auth, Docker exige tout de même un login).
 registry:
-  server: localhost:5001
+  server: 127.0.0.1:5001
+  username:
+    - REGISTRY_USERNAME
+  password:
+    - REGISTRY_PASSWORD
 
 env:
   secret:
