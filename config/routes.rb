@@ -1,0 +1,29 @@
+Rails.application.routes.draw do
+  # Health check for load balancers and uptime monitors
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  # PWA manifest / service worker served as ERB, without any Node build
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest, defaults: { format: :json }
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  # Landing Bipcarte
+  root "home#index"
+
+  # Carte client (scan QR de table) : /r/:slug/t/:token
+  get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
+
+  # Suivi de commande client : /r/:slug/o/:order_id
+  get "r/:slug/o/:order_id", to: "customer/orders#show", as: :customer_order
+
+  # Écran cuisine (KDS)
+  get "kitchen", to: "kitchen#index", as: :kitchen
+
+  # Écran d'appel des commandes prêtes
+  get "display", to: "display#index", as: :display
+
+  # Back-office restaurateur
+  namespace :admin do
+    root "dashboard#index"
+    get "*path", to: "dashboard#index", as: :catch_all
+  end
+end
