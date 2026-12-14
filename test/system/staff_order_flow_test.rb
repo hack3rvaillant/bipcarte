@@ -66,6 +66,65 @@ class StaffOrderFlowTest < ApplicationSystemTestCase
     assert_equal "staff", order.order_events.first.actor
   end
 
+  test "la commande staff apparaît dans /kitchen et s'imprime en 80 mm par poste" do
+    eau = @restaurant.menu_items.create!(category: @categories, name: "Eau minérale", price_cents: 200,
+      station: "bar", position: 1)
+    ui_sign_in_as_admin
+
+    visit "/staff"
+    within "#staff-item-#{@kebab.id}" do
+      choose "XXL"
+      check "Cheddar"
+      fill_in "staff-note-#{@kebab.id}", with: "Sans oignons"
+      click_button "Ajouter au panier"
+    end
+    within "#staff-item-#{eau.id}" do
+      click_button "Ajouter au panier"
+    end
+
+    select "Table 7", from: "Table"
+    click_button "Envoyer la commande"
+
+    order = Order.last
+    round = order.order_rounds.first
+
+    # Même pipeline que la commande QR : visible dans /kitchen avec table, tour et lignes.
+    visit "/kitchen"
+    within "#kitchen_order_#{order.id}" do
+      assert_text order.ticket_label
+      assert_text "Table 7"
+      assert_text "Tour 1"
+      assert_text "Kebab classique"
+      assert_text "XXL"
+      assert_text "Cheddar"
+      assert_text "Sans oignons"
+      assert_text "Eau minérale"
+    end
+
+    # Ticket 80 mm par poste : seules les lignes du poste demandé y figurent.
+    visit "/kitchen/tickets/#{round.id}?station=cuisine"
+    assert_selector "main.ticket-sheet"
+    assert_button "Imprimer"
+    assert_text @restaurant.name
+    assert_text order.ticket_label
+    assert_text "Table 7"
+    assert_text "Tour 1"
+    assert_text "Poste : Cuisine"
+    assert_text "1 × Kebab classique"
+    assert_text "XXL"
+    assert_text "Cheddar"
+    assert_text "Sans oignons"
+    assert_text "À régler au comptoir"
+    assert_no_text "Eau minérale"
+
+    visit "/kitchen/tickets/#{round.id}?station=bar"
+    assert_selector "main.ticket-sheet"
+    assert_text "Poste : Bar"
+    assert_text "1 × Eau minérale"
+    assert_no_text "Kebab classique"
+    assert_no_text "Sans oignons"
+  end
+
   test "plat épuisé entre l'ajout et l'envoi : 422, panier conservé et aucune commande créée" do
     ui_sign_in_as_admin
 

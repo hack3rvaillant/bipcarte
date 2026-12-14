@@ -165,6 +165,17 @@ class StaffCartTest < ActiveSupport::TestCase
     assert_operator c.items_payload.sum { |item| item.to_json.bytesize }, :<=, StaffCart::MAX_SESSION_BYTES
   end
 
+  test "une entrée orpheline (plat supprimé) libère sa place dans le plafond" do
+    session = {}
+    c = cart(session)
+    StaffCart::MAX_LINES.times { assert c.add(menu_item_id: @eau.id, qty: 1) }
+
+    @eau.destroy!
+    assert c.add(menu_item_id: @kebab.id, qty: 1, option_ids: [ @normal.id ])
+    assert_equal 1, c.lines.size
+    assert_equal [ @kebab.id ], session[StaffCart::SESSION_KEY].map { |entry| entry["menu_item_id"] }
+  end
+
   test "refuse une note contenant un octet NUL dès l'ajout" do
     c = cart
 

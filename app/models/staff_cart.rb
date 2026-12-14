@@ -5,16 +5,20 @@
 # options, min/max et note ≤ 140 que la carte client (aucune duplication de logique).
 # Le panier ne contient aucun prix : PlaceOrder relit tout en base à l'envoi.
 #
-# Plafonds (session en cookie chiffré, limite Rails 4 Ko) :
+# Plafonds (session en cookie chiffré, limite Rails 4 Ko, en-tête Set-Cookie des
+# navigateurs ~4 Ko avec le percent-encoding) :
 # - MAX_LINES = 10 lignes maximum dans le panier ;
-# - MAX_SESSION_BYTES = 2 000 octets de JSON pour les lignes (notes de 140 caractères
-#   et options comprises). Au-delà, `add` refuse proprement (« Panier plein ») au
-#   lieu de laisser le cookie déborder (500 CookieOverflow, panier inutilisable).
+# - MAX_SESSION_BYTES = 1 500 octets de JSON pour les lignes (notes de 140 caractères
+#   et options comprises) : marge de sécurité de plus de 500 octets sous la limite.
+#   Au-delà, `add` refuse proprement (« Panier plein ») au lieu de laisser le cookie
+#   déborder (500 CookieOverflow, panier inutilisable).
+# Les entrées dont le plat a été supprimé (orphelines) ne consomment pas de place :
+# elles sont purgées à l'ajout suivant.
 class StaffCart
   SESSION_KEY = "staff_cart".freeze
   MAX_LINE_QUANTITY = PlaceOrder::Payload::MAX_QUANTITY
   MAX_LINES = 10
-  MAX_SESSION_BYTES = 2_000
+  MAX_SESSION_BYTES = 1_500
 
   # Ligne du panier prête à afficher : index de session + CartLine revalidée.
   Line = Struct.new(:index, :cart_line, keyword_init: true) do
@@ -83,7 +87,11 @@ class StaffCart
     @lines = nil
     @error = nil
 
+    # Les entrées dont le plat a été supprimé ne consomment ni ligne ni octets.
     entries = raw_entries
+    existing_ids = menu_items_by_id.keys
+    entries = entries.select { |entry| existing_ids.include?(entry["menu_item_id"]) }
+
     return fail!("Panier plein (#{MAX_LINES} lignes maximum).") if entries.size >= MAX_LINES
     return fail!("Note invalide.") if note.to_s.include?("\u0000")
 

@@ -359,17 +359,26 @@ class StaffOrdersTest < ActionDispatch::IntegrationTest
     assert_select ".staff-cart-line", count: StaffCart::MAX_LINES
   end
 
-  test "panier plein de notes longues reste lisible sur GET /staff (pas de dépassement de cookie)" do
+  test "panier plein de notes longues aléatoires reste lisible sur GET /staff (pas de dépassement de cookie)" do
     sign_in_as
+    rng = Random.new(20_261_214)
+    alphabet = [ "\"", "\\", "é", "€", "😀", "a", "Z", "\u0001", " ", "'" ]
+    note = Array.new(140) { alphabet[rng.rand(alphabet.size)] }.join
 
     StaffCart::MAX_LINES.times do
-      # chaque ajout est soit accepté, soit refusé proprement, toujours en redirection
-      add_to_cart(menu_item: @eau, note: "\"" * 140)
+      # chaque ajout est soit accepté (panier plein de taille), soit refusé proprement
+      add_to_cart(menu_item: @eau, note: note)
       assert_response :redirect
+    end
+
+    cookie_headers = Array(response.headers["Set-Cookie"])
+    cookie_headers.each do |header|
+      assert_operator header.bytesize, :<, 4_096, "en-tête Set-Cookie trop volumineux"
     end
 
     get "/staff"
     assert_response :success
+    assert_select ".staff-cart-line", minimum: 1
   end
 
   test "POST /staff/orders sans champ idempotency_key ⇒ clé de session utilisée, une seule commande" do
@@ -384,6 +393,25 @@ class StaffOrdersTest < ActionDispatch::IntegrationTest
       assert_response :unprocessable_entity
     end
     assert_predicate Order.last.idempotency_key, :present?
+  end
+
+  test "rejeu de la même clé d'idempotence avec un panier reconstitué ⇒ commande existante réutilisée" do
+    sign_in_as
+    add_to_cart
+    post_staff_order(key: "rejeu-panier")
+    assert_response :redirect
+    first_location = response.location
+    first_order = Order.last
+
+    # Le personnel a reconstitué un panier (ou un double envoi tardif) avec la même clé.
+    add_to_cart
+    assert_no_difference("Order.count") do
+      post_staff_order(key: "rejeu-panier")
+    end
+    assert_response :redirect
+    assert_equal first_location, response.location
+    assert_equal first_order.id, Order.last.id
+    assert_equal 1, first_order.ticket_number
   end
 
   test "GET /staff après suppression du plat du panier : panier vide et bouton d'envoi désactivé" do
