@@ -68,12 +68,12 @@ class CustomerMenuTest < ApplicationSystemTestCase
       assert_text "+2,50 €"
       assert_selector "input[type='radio']", count: 2
       assert_selector "textarea[name='note'][maxlength='140']"
-      assert_selector ".note-counter", text: "0/140"
+      assert_selector ".bip-counter", text: "0/140"
       assert_button "Ajouter au panier"
     end
 
     # Panier vide : total initial à 0,00 € et aucun bouton « Commander » actif.
-    assert_selector ".cart-total-value", text: "0,00 €"
+    assert_selector "[data-cart-target='total']", text: "0,00 €"
     assert_no_button "Commander"
   end
 end

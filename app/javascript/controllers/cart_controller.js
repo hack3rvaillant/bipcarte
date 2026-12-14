@@ -9,11 +9,12 @@ import { Controller } from "@hotwired/stimulus"
 //   - app/models/concerns/money_formatting.rb : « 8,50 € » (virgule, espace avant €).
 // T-08 recalculera le total côté serveur avec les classes Ruby : ce JS ne sert qu'à l'affichage.
 export default class extends Controller {
-  static targets = ["drawer", "toggle", "count", "lines", "empty", "total"]
+  static targets = ["drawer", "toggle", "count", "lines", "empty", "total", "barTotal"]
 
   connect() {
     this.lines = this.readCart()
     this.linesTarget.addEventListener("click", this.handleLineClick.bind(this))
+    for (const sheet of this.element.querySelectorAll("[data-cart-sheet]")) this.refreshSheet(sheet)
     this.render()
   }
 
@@ -26,6 +27,7 @@ export default class extends Controller {
     const itemId = event.currentTarget.dataset.itemId
     const sheet = this.element.querySelector(`#item-sheet-${itemId}`)
     if (!sheet) return
+    this.refreshSheet(sheet)
     sheet.showModal()
   }
 
@@ -39,23 +41,29 @@ export default class extends Controller {
     if (textarea.value.length > 140) textarea.value = textarea.value.slice(0, 140)
     const counter = textarea.closest("dialog").querySelector("[data-cart-note-counter]")
     counter.textContent = `${textarea.value.length}/140`
+    this.refreshSheet(textarea.closest("dialog"))
   }
 
-  // Limite max_sel des cases à cocher : on décoche l'excédent et on affiche le message clair.
+  // Surbrillance des options cochées (.bip-opt--checked), état erreur des groupes obligatoires
+  // (.bip-error-text sous le groupe + bouton désactivé) et limite max_sel des cases à cocher.
   groupChanged(event) {
     const input = event.target
-    if (!input.matches("input[type='checkbox']")) return
+    if (!input.matches("input[type='checkbox'], input[type='radio']")) return
 
-    const group = input.closest(".option-group")
-    const max = Number(group.dataset.max)
-    const checked = group.querySelectorAll("input[type='checkbox']:checked")
+    const sheet = input.closest("dialog")
+    const group = input.closest(".bip-optgroup")
+    let message = null
 
-    if (checked.length > max) {
-      input.checked = false
-      this.showSheetError(input.closest("dialog"), `« ${group.dataset.groupName} » : ${max} choix maximum`)
-    } else {
-      this.clearSheetError(input.closest("dialog"))
+    if (input.matches("input[type='checkbox']")) {
+      const max = Number(group.dataset.max)
+      if (group.querySelectorAll("input[type='checkbox']:checked").length > max) {
+        input.checked = false
+        message = `« ${group.dataset.groupName} » : ${max} choix maximum`
+      }
     }
+
+    this.refreshSheet(sheet)
+    if (message) this.showSheetError(sheet, message)
   }
 
   addToCart(event) {
@@ -102,19 +110,59 @@ export default class extends Controller {
     this.drawerTarget.close()
   }
 
+  // --- États visuels de la feuille d'options ---
+
+  refreshSheet(sheet) {
+    for (const group of sheet.querySelectorAll(".bip-optgroup")) {
+      for (const label of group.querySelectorAll(".bip-opt")) {
+        const input = label.querySelector("input")
+        label.classList.toggle("bip-opt--checked", Boolean(input && input.checked))
+      }
+
+      const message = this.groupError(group)
+      group.classList.toggle("bip-optgroup--invalid", Boolean(message))
+      const groupError = group.querySelector("[data-group-error]")
+      if (groupError) {
+        groupError.textContent = message || ""
+        groupError.hidden = !message
+      }
+    }
+
+    const firstError = this.firstGroupError(sheet)
+    this.showSheetError(sheet, firstError || "")
+
+    const submit = sheet.querySelector("[data-cart-submit]")
+    if (submit) {
+      submit.disabled = Boolean(firstError)
+      submit.setAttribute("aria-disabled", String(Boolean(firstError)))
+    }
+  }
+
+  groupError(group) {
+    const min = Number(group.dataset.min)
+    const max = Number(group.dataset.max)
+    const required = group.dataset.required === "true"
+    const minimum = required ? Math.max(min, 1) : min
+    const count = group.querySelectorAll("input:checked").length
+
+    if (count > max) return `« ${group.dataset.groupName} » : ${max} choix maximum`
+    if (count < minimum) return `« ${group.dataset.groupName} » : ${minimum} choix minimum`
+    return null
+  }
+
+  firstGroupError(sheet) {
+    for (const group of sheet.querySelectorAll(".bip-optgroup")) {
+      const message = this.groupError(group)
+      if (message) return message
+    }
+    return null
+  }
+
   // --- Validation (miroir de CartLine#option_groups_satisfied) ---
 
   validateSheet(sheet) {
-    for (const group of sheet.querySelectorAll(".option-group")) {
-      const min = Number(group.dataset.min)
-      const max = Number(group.dataset.max)
-      const required = group.dataset.required === "true"
-      const minimum = required ? Math.max(min, 1) : min
-      const count = group.querySelectorAll("input:checked").length
-
-      if (count > max) return `« ${group.dataset.groupName} » : ${max} choix maximum`
-      if (count < minimum) return `« ${group.dataset.groupName} » : ${minimum} choix minimum`
-    }
+    const groupError = this.firstGroupError(sheet)
+    if (groupError) return groupError
 
     const note = sheet.querySelector("[data-cart-note]").value
     if (note.length > 140) return `La note est trop longue (140 caractères maximum)`
@@ -123,14 +171,14 @@ export default class extends Controller {
 
   selectedOptions(sheet) {
     const options = []
-    for (const group of sheet.querySelectorAll(".option-group")) {
+    for (const group of sheet.querySelectorAll(".bip-optgroup")) {
       for (const input of group.querySelectorAll("input:checked")) {
         const label = input.closest("label")
         options.push({
           groupId: Number(group.dataset.groupId),
           groupName: group.dataset.groupName,
           optionId: Number(input.value),
-          name: label.querySelector(".option-name").textContent,
+          name: label.querySelector(".bip-opt-name").textContent,
           priceDeltaCents: Number(input.dataset.priceDeltaCents)
         })
       }
@@ -158,50 +206,57 @@ export default class extends Controller {
       this.linesTarget.appendChild(this.lineElement(line))
     }
 
-    this.totalTarget.textContent = this.formatEuros(this.totalCents())
+    const total = this.formatEuros(this.totalCents())
+    this.totalTarget.textContent = total
+    if (this.hasBarTotalTarget) this.barTotalTarget.textContent = total
   }
 
   lineElement(line) {
     const item = document.createElement("li")
-    item.className = "cart-line"
+    item.className = "bip-cartline"
     item.dataset.lineId = line.lineId
 
+    const body = document.createElement("div")
+    body.className = "bip-cartline-body"
+    item.appendChild(body)
+
     const name = document.createElement("p")
-    name.className = "cart-line-name"
+    name.className = "bip-cartline-name"
     name.textContent = line.name
-    item.appendChild(name)
+    body.appendChild(name)
 
     if (line.options.length > 0) {
       const options = document.createElement("p")
-      options.className = "cart-line-options"
+      options.className = "bip-cartline-opts"
       options.textContent = line.options.map((option) => option.name).join(", ")
-      item.appendChild(options)
+      body.appendChild(options)
     }
 
     if (line.note) {
       const note = document.createElement("p")
-      note.className = "cart-line-note"
+      note.className = "bip-cartline-note"
       note.textContent = `Note : ${line.note}`
-      item.appendChild(note)
+      body.appendChild(note)
     }
 
     const controls = document.createElement("div")
-    controls.className = "cart-line-controls"
+    controls.className = "bip-qty"
 
     const decrement = this.controlButton("−", "Diminuer la quantité", "decrement", line.lineId)
     const qty = document.createElement("span")
-    qty.className = "cart-line-qty"
+    qty.className = "bip-qty-val"
     qty.textContent = String(line.qty)
     const increment = this.controlButton("+", "Augmenter la quantité", "increment", line.lineId)
-    const remove = this.controlButton("Supprimer", `Supprimer ${line.name}`, "remove", line.lineId)
+    const remove = this.controlButton("✕", `Supprimer ${line.name}`, "remove", line.lineId)
+    remove.classList.add("bip-qty-remove")
 
     controls.append(decrement, qty, increment, remove)
-    item.appendChild(controls)
+    body.appendChild(controls)
 
-    const total = document.createElement("p")
-    total.className = "cart-line-total"
-    total.textContent = this.formatEuros(this.lineTotalCents(line))
-    item.appendChild(total)
+    const price = document.createElement("span")
+    price.className = "bip-cartline-price"
+    price.textContent = this.formatEuros(this.lineTotalCents(line))
+    item.appendChild(price)
 
     return item
   }
@@ -209,7 +264,7 @@ export default class extends Controller {
   controlButton(label, ariaLabel, action, lineId) {
     const button = document.createElement("button")
     button.type = "button"
-    button.className = "cart-line-button"
+    button.className = "bip-qty-btn"
     button.textContent = label
     button.setAttribute("aria-label", ariaLabel)
     button.dataset.cartAction = action
@@ -289,7 +344,7 @@ export default class extends Controller {
     for (const input of form.querySelectorAll("input[type='checkbox'], input[type='radio']")) input.checked = false
     const counter = form.querySelector("[data-cart-note-counter]")
     if (counter) counter.textContent = "0/140"
-    this.clearSheetError(form.closest("dialog"))
+    this.refreshSheet(form.closest("dialog"))
   }
 
   newLineId() {
@@ -298,11 +353,13 @@ export default class extends Controller {
   }
 
   showSheetError(sheet, message) {
-    sheet.querySelector("[data-cart-error]").textContent = message
+    const error = sheet.querySelector("[data-cart-error]")
+    if (!error) return
+    error.textContent = message
+    error.hidden = !message
   }
 
   clearSheetError(sheet) {
-    const error = sheet.querySelector("[data-cart-error]")
-    if (error) error.textContent = ""
+    this.showSheetError(sheet, "")
   }
 }

@@ -6,6 +6,8 @@ class AdminAuthenticationTest < ApplicationSystemTestCase
 
     assert_current_path "/admin/login"
     assert_selector "h1", text: "Connexion"
+    assert_selector ".login-card"
+    assert_selector ".login-card .bip-input", count: 2
 
     fill_in "Email", with: users(:admin).email_address
     fill_in "Mot de passe", with: AuthenticationHelper::TEST_PASSWORD

@@ -6,6 +6,11 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Connexion"
+    assert_select ".login-wrap .login-card"
+    assert_select ".login-card .bip-input", count: 2
+    assert_select ".login-card .bip-field-label", count: 2
+    assert_select ".login-card input[type='submit'].bip-btn--primary[value='Se connecter']"
+    assert_select "button", text: "Afficher le mot de passe"
     assert_select "form[action='#{admin_login_path}']" do
       assert_select "input[name='email_address']"
       assert_select "input[name='password']"
@@ -42,6 +47,7 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "h1", "Connexion"
     assert_select "form[action='#{admin_login_path}']"
+    assert_select ".bip-banner--error[role='alert']", text: /Email ou mot de passe incorrect/
     assert_match "Email ou mot de passe incorrect", response.body
 
     get "/admin"

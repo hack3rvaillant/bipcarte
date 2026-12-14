@@ -47,6 +47,36 @@ class AdminMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "li#menu_item_#{epuise.id} a[href='/admin/menu_items/#{epuise.id}/edit']"
   end
 
+  test "la carte admin utilise le design system : interrupteur épuisé, pastille allergènes, état vide" do
+    sign_in_as
+    epuise = @restaurant.menu_items.create!(category: @category, name: "Kebab épuisé", price_cents: 850, available: false)
+    sans_allergene = @restaurant.menu_items.create!(category: @category, name: "Frites", price_cents: 350,
+      allergens: [], available: true)
+
+    get "/admin/menu"
+
+    assert_response :success
+    assert_select "li#menu_item_#{@item.id} .bip-switch input[type='checkbox']"
+    assert_select "li#menu_item_#{epuise.id} .bip-switch input[type='checkbox'][checked]"
+    assert_select "li#menu_item_#{epuise.id} .bip-out-badge", "Épuisé"
+    assert_select "li#menu_item_#{@item.id} .bip-out-badge", count: 0
+    assert_select "li#menu_item_#{sans_allergene.id} .bip-tag--allergen", "Allergènes à vérifier"
+    assert_select ".bip-banner--warn", text: /allergènes/
+  end
+
+  test "carte sans catégorie : état vide avec les actions Importer et Ajouter" do
+    @restaurant.menu_items.destroy_all
+    @restaurant.categories.destroy_all
+    sign_in_as
+
+    get "/admin/menu"
+
+    assert_response :success
+    assert_select ".bip-empty", text: /Votre carte est vide/
+    assert_select ".bip-empty a", text: /Importer/
+    assert_select ".bip-empty a", text: /Ajouter un plat/
+  end
+
   test "le nombre de requêtes SQL de la carte est borné (pas de N+1)" do
     @item.photo.attach(io: File.open(file_fixture("plat.jpg")), filename: "plat.jpg", content_type: "image/jpeg")
     sign_in_as

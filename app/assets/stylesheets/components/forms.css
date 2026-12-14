@@ -1,0 +1,132 @@
+/*
+ * Bipcarte — champs de formulaire, interrupteur « épuisé » (F28), helpers de formulaire.
+ * Textes 16 px (pas de zoom iOS), cibles ≥ 44 px, erreurs explicites.
+ */
+
+.bip-field-label {
+  display: block;
+  margin: 0 0 4px;
+  font-weight: var(--bip-weight-medium);
+  font-size: var(--bip-text-sm);
+  color: var(--bip-color-ink);
+}
+
+.bip-input,
+.bip-textarea,
+.bip-select {
+  width: 100%;
+  min-height: var(--bip-tap-min);
+  padding: 10px 12px;
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-md);
+  font: inherit;
+  font-size: var(--bip-text-md);
+  color: var(--bip-color-ink);
+  background: var(--bip-color-bg);
+}
+
+.bip-input[aria-invalid="true"],
+.bip-textarea[aria-invalid="true"],
+.bip-select[aria-invalid="true"] { border-color: var(--bip-color-danger); }
+
+.bip-textarea { min-height: 68px; resize: vertical; }
+
+.bip-counter {
+  margin: 4px 0 0;
+  text-align: right;
+  font-size: var(--bip-text-xs);
+  color: var(--bip-color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.bip-error-text {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: var(--bip-radius-md);
+  background: var(--bip-color-danger-soft);
+  color: var(--bip-color-danger);
+  font-weight: var(--bip-weight-medium);
+  font-size: var(--bip-text-sm);
+}
+
+.bip-help {
+  margin: 4px 0 0;
+  font-size: var(--bip-text-xs);
+  color: var(--bip-color-ink-soft);
+}
+
+.admin-field { margin-bottom: 12px; }
+
+/* Choix en pastille (labels, allergènes, poste) : case native visible + cible 44 px. */
+.bip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--bip-tap-min);
+  padding: 0 12px;
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-bg);
+  color: var(--bip-color-ink);
+  font-size: var(--bip-text-sm);
+  font-weight: var(--bip-weight-medium);
+  cursor: pointer;
+}
+
+.bip-check input { width: 18px; height: 18px; accent-color: var(--bip-color-primary); }
+.bip-check:has(input:checked) {
+  border-color: var(--bip-color-primary);
+  background: var(--bip-color-primary-soft);
+  color: var(--bip-color-primary-strong);
+}
+
+.bip-check-group { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+
+/* Interrupteur « épuisé » (F28) */
+.bip-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--bip-tap-min);
+  cursor: pointer;
+  font-size: var(--bip-text-sm);
+  font-weight: var(--bip-weight-medium);
+}
+
+.bip-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.bip-switch-track {
+  width: 48px;
+  height: 28px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-surface-strong);
+  border: 1px solid var(--bip-color-border);
+  position: relative;
+  transition: background var(--bip-duration-fast);
+  flex: 0 0 48px;
+}
+
+.bip-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--bip-shadow-sm);
+  transition: transform var(--bip-duration-fast) var(--bip-ease-out);
+}
+
+.bip-switch input:checked + .bip-switch-track { background: var(--bip-color-danger); border-color: var(--bip-color-danger); }
+.bip-switch input:checked + .bip-switch-track::after { transform: translateX(20px); }
+.bip-switch input:focus-visible + .bip-switch-track { outline: 3px solid var(--bip-color-primary); outline-offset: 2px; }
+
+/* Variante « disponible » (formulaire du plat) : coché = en vente, donc succès. */
+.bip-switch--available input:checked + .bip-switch-track { background: var(--bip-color-success); border-color: var(--bip-color-success); }
+
+.bip-switch-state { font-size: var(--bip-text-xs); font-weight: var(--bip-weight-bold); color: var(--bip-color-ink-soft); }
+
+.bip-switch-form { display: inline-flex; margin: 0; }

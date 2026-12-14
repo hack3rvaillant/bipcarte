@@ -78,6 +78,20 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form input[name='menu_item[category_id]'][value='#{@category.id}']", count: 1
   end
 
+  test "le formulaire de plat utilise les composants du design system (.bip-*)" do
+    sign_in_as
+
+    get "/admin/menu_items/new", params: { category_id: @category.id }
+
+    assert_response :success
+    assert_select "form .bip-field-label", minimum: 5
+    assert_select "form .bip-input", minimum: 3
+    assert_select "form .bip-textarea"
+    assert_select "form .bip-switch input[type='checkbox'][name='menu_item[available]']"
+    assert_select "form .bip-btn--primary"
+    assert_select "form .bip-error-text", count: 0
+  end
+
   test "affiche le formulaire de nouveau plat sans catégorie présélectionnée" do
     sign_in_as
 

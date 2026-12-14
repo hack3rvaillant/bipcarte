@@ -1,0 +1,160 @@
+/*
+ * Bipcarte — bottom sheet (options F04 + note F05, panier) : <dialog> natif monté du bas.
+ * Poignée visible, max 88 % de hauteur, fond assombri, focus visible.
+ */
+
+.bip-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--bip-tap-min);
+  height: var(--bip-tap-min);
+  border: 0;
+  border-radius: 50%;
+  background: var(--bip-color-surface-strong);
+  color: var(--bip-color-ink);
+  font-size: 20px;
+  cursor: pointer;
+  text-decoration: none;
+  flex: 0 0 var(--bip-tap-min);
+}
+
+.bip-sheet {
+  width: 100%;
+  max-width: var(--bip-container);
+  max-height: 88vh;
+  margin: 0;
+  padding: 10px 16px 16px;
+  border: 0;
+  border-radius: var(--bip-radius-xl) var(--bip-radius-xl) 0 0;
+  background: var(--bip-color-bg);
+  color: var(--bip-color-ink);
+  box-shadow: var(--bip-shadow-sheet);
+  overflow-y: auto;
+}
+
+dialog.bip-sheet {
+  margin: auto auto 0;
+  inset: auto 0 0 0;
+}
+
+dialog.bip-sheet::backdrop {
+  background: rgba(20, 24, 31, 0.5);
+}
+
+.bip-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bip-color-border);
+  margin: 0 auto 10px;
+}
+
+.bip-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 6px;
+}
+
+.bip-sheet-title { margin: 0; font-size: var(--bip-text-xl); font-weight: var(--bip-weight-bold); line-height: var(--bip-leading-tight); }
+.bip-sheet-sub { margin: 2px 0 0; font-size: var(--bip-text-sm); color: var(--bip-color-ink-soft); }
+
+.bip-optgroup {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.bip-optgroup-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  padding: 0;
+  width: 100%;
+}
+.bip-optgroup-name { font-weight: var(--bip-weight-bold); font-size: var(--bip-text-md); }
+.bip-optgroup-req {
+  padding: 1px 8px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-danger-soft);
+  color: var(--bip-color-danger);
+  font-size: var(--bip-text-xs);
+  font-weight: var(--bip-weight-bold);
+}
+.bip-optgroup-hint {
+  margin-left: auto;
+  font-size: var(--bip-text-xs);
+  color: var(--bip-color-ink-soft);
+}
+
+.bip-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--bip-tap-min);
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--bip-radius-md);
+  cursor: pointer;
+}
+
+/* La case native reste focusable et cliquable (pleine surface du label) mais invisible :
+ * le marqueur .bip-opt-mark porte l'état visuel. */
+.bip-opt input[type="radio"],
+.bip-opt input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.bip-opt--checked { border-color: var(--bip-color-primary); background: var(--bip-color-primary-soft); }
+.bip-opt:has(input:focus-visible) { outline: 3px solid var(--bip-color-primary); outline-offset: 2px; }
+
+.bip-opt-mark {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
+  border: 2px solid var(--bip-color-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: transparent;
+}
+.bip-opt--checked .bip-opt-mark { border-color: var(--bip-color-primary); background: var(--bip-color-primary); color: #fff; }
+.bip-opt-mark--square { border-radius: 6px; }
+
+.bip-opt-name { flex: 1 1 auto; }
+.bip-opt-delta {
+  color: var(--bip-color-ink-soft);
+  font-weight: var(--bip-weight-medium);
+  font-size: var(--bip-text-sm);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bip-optgroup--invalid .bip-opt { border-color: var(--bip-color-danger-soft); }
+
+.bip-sheet-actions { display: flex; gap: 10px; margin-top: 8px; }
+.bip-sheet-actions .bip-btn--primary { flex: 1 1 auto; }
+.bip-sheet-actions .bip-btn--secondary { flex: 0 0 auto; }
+
+.note-field { margin: 4px 0 12px; }
+.note-field .bip-textarea { width: 100%; }
+
+@media (min-width: 500px) {
+  dialog.bip-sheet { margin-bottom: 32px; border-radius: var(--bip-radius-xl); }
+}

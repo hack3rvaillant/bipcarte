@@ -31,21 +31,32 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "main[data-slug=?][data-token=?]", "bipcarte", "table-12-abc123"
     assert_select "h1", "Carte"
     assert_select "title", /Carte/
-    assert_select ".menu-restaurant-name", "Kebab du Coin"
-    assert_select ".table-badge", "Table 7"
+    assert_select ".bip-appbar-sub", "Kebab du Coin"
+    assert_select ".bip-table-pill", text: /Table 7/
 
     # Catégories triées (position, id) et plats disponibles triés (position, id)
-    categories = css_select(".menu-category h2").map(&:text)
+    categories = css_select(".bip-cat-title").map(&:text)
     assert_equal [ "Kebabs", "Boissons" ], categories
-    items = css_select("#category-#{@kebabs.id} .item-name").map(&:text)
+    items = css_select("#category-#{@kebabs.id} .bip-dish-name").map(&:text)
     assert_equal [ "Kebab classique", "Kebab XXL" ], items
+  end
+
+  test "la carte utilise les composants du design system (.bip-*)" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select ".bip-app .bip-appbar"
+    assert_select ".bip-catnav .bip-catpill", count: 2
+    assert_select ".bip-menu .bip-dish", count: 3
+    assert_select ".bip-dish .bip-dish-photo"
+    assert_select ".bip-dish .bip-dish-meta .bip-price"
   end
 
   test "les plats indisponibles sont absents de la carte" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
-    assert_select ".item-name", text: "Kebab épuisé", count: 0
+    assert_select ".bip-dish-name", text: "Kebab épuisé", count: 0
     assert_no_match(/Kebab épuisé/, response.body)
   end
 
@@ -53,14 +64,14 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
-    assert_select "#item-#{@kebab.id} .item-price", "8,50 €"
-    assert_select "#item-#{@eau.id} .item-price", "2,00 €"
+    assert_select "#item-#{@kebab.id} .bip-price", "8,50 €"
+    assert_select "#item-#{@eau.id} .bip-price", "2,00 €"
 
     assert_select "#item-#{@kebab.id} details" do
-      assert_select ".item-description", "Galette, dinde, crudités, sauce."
-      assert_select ".item-kcal", "620 kcal"
-      assert_select ".item-label", text: "Halal"
-      assert_select ".item-allergens", /Gluten, Lait, Moutarde/
+      assert_select ".bip-dish-desc", "Galette, dinde, crudités, sauce."
+      assert_select ".bip-kcal", "620 kcal"
+      assert_select ".bip-tag", text: "Halal"
+      assert_select ".bip-allergens", /Gluten, Lait, Moutarde/
     end
   end
 
@@ -70,6 +81,7 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_select "h1", "Table introuvable"
     assert_select "title", /Table introuvable/
+    assert_select ".bip-empty"
   end
 
   test "404 propre pour un token inconnu" do
@@ -98,12 +110,12 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
-    assert_select ".active-orders a", count: 2
-    assert_select ".active-orders a", text: recue.ticket_label
-    assert_select ".active-orders a[href=?]", "/r/bipcarte/o/#{recue.id}"
-    assert_select ".active-orders a", text: prete.ticket_label
-    assert_select ".active-orders a[href=?]", "/r/bipcarte/o/#{prete.id}"
-    assert_select ".active-orders a", text: servie.ticket_label, count: 0
+    assert_select ".bip-active-orders a", count: 2
+    assert_select ".bip-active-orders a", text: recue.ticket_label
+    assert_select ".bip-active-orders a[href=?]", "/r/bipcarte/o/#{recue.id}"
+    assert_select ".bip-active-orders a", text: prete.ticket_label
+    assert_select ".bip-active-orders a[href=?]", "/r/bipcarte/o/#{prete.id}"
+    assert_select ".bip-active-orders a", text: servie.ticket_label, count: 0
   end
 
   test "n'affiche pas le bloc commandes en cours quand la table n'en a aucune" do
@@ -112,7 +124,7 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
-    assert_select ".active-orders", count: 0
+    assert_select ".bip-active-orders", count: 0
   end
 
   test "échappe le HTML des noms et descriptions de plats (XSS)" do
@@ -124,35 +136,36 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_no_match(/<script>alert\(1\)<\/script>/, response.body)
     assert_no_match(/<img src=x onerror/, response.body)
-    assert_select "#item-#{piege.id} .item-name", text: "<script>alert(1)</script>"
+    assert_select "#item-#{piege.id} .bip-dish-name", text: "<script>alert(1)</script>"
   end
 
   test "la carte rend les groupes d'options de chaque plat (noms, obligatoire, min/max, deltas formatés)" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
-    assert_select "#item-#{@kebab.id} .option-group", count: 2
+    assert_select "#item-#{@kebab.id} .bip-optgroup", count: 2
 
-    assert_select "#item-#{@kebab.id} .option-group[data-group-id=?]", @taille.id do
-      assert_select ".option-group-name", "Taille"
-      assert_select ".option-group-required", "Obligatoire"
-      assert_select ".option-group-constraint", "1 choix"
+    assert_select "#item-#{@kebab.id} .bip-optgroup[data-group-id=?]", @taille.id do
+      assert_select ".bip-optgroup-name", "Taille"
+      assert_select ".bip-optgroup-req", "Obligatoire"
+      assert_select ".bip-optgroup-hint", "1 choix"
       assert_select "input[type='radio']", count: 2
-      assert_select ".option", count: 2
-      assert_select ".option-delta", text: "0,00 €"
-      assert_select ".option-delta", text: "+2,50 €"
+      assert_select ".bip-opt", count: 2
+      assert_select ".bip-opt-delta", text: "0,00 €"
+      assert_select ".bip-opt-delta", text: "+2,50 €"
+      assert_select ".bip-opt-mark", count: 2
     end
 
-    assert_select "#item-#{@kebab.id} .option-group[data-group-id=?]", @supplements.id do
-      assert_select ".option-group-name", "Suppléments"
-      assert_select ".option-group-required", count: 0
-      assert_select ".option-group-constraint", "Jusqu'à 2 choix"
+    assert_select "#item-#{@kebab.id} .bip-optgroup[data-group-id=?]", @supplements.id do
+      assert_select ".bip-optgroup-name", "Suppléments"
+      assert_select ".bip-optgroup-req", count: 0
+      assert_select ".bip-optgroup-hint", "Jusqu'à 2 choix"
       assert_select "input[type='checkbox'][data-max='2']", count: 1
-      assert_select ".option-delta", text: "+0,80 €"
+      assert_select ".bip-opt-delta", text: "+0,80 €"
     end
 
     # Un plat sans options n'affiche aucun groupe d'options.
-    assert_select "#item-#{@eau.id} .option-group", count: 0
+    assert_select "#item-#{@eau.id} .bip-optgroup", count: 0
   end
 
   test "chaque plat a un champ note limité à 140 caractères avec compteur" do
@@ -160,20 +173,34 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#item-#{@kebab.id} textarea[name='note'][maxlength='140']", count: 1
-    assert_select "#item-#{@kebab.id} .note-counter", "0/140"
+    assert_select "#item-#{@kebab.id} .bip-counter", "0/140"
     assert_select "textarea[name='note'][maxlength='140']", count: @restaurant.menu_items.available.count
   end
 
-  test "le panier local est rendu vide avec un total initial à 0,00 € et aucun bouton Commander actif" do
+  test "la barre panier flottante est rendue vide avec un total initial à 0,00 € et aucun bouton Commander actif" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
-    assert_select ".cart-toggle", text: /Panier \(0\)/
-    assert_select ".cart-total-value", "0,00 €"
+    assert_select ".bip-cartbar"
+    assert_select ".bip-cartbar .bip-cartbar-count", "0"
+    assert_select ".bip-cartbar .bip-cartbar-total", "0,00 €"
+    assert_select "#cart-drawer [data-cart-target='total']", "0,00 €"
     assert_select "#cart-drawer"
     # Aucune balise active de commande (le bouton « Commander » arrive avec T-08 / F06).
     assert_select "button, a, input[type='submit']", text: /Commander/, count: 0
     assert_select "form[method='post']", count: 0
+  end
+
+  test "carte vide : état vide explicite avec le nom du restaurant dans l'en-tête" do
+    @restaurant.menu_items.destroy_all
+    @restaurant.categories.destroy_all
+
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select ".bip-empty", text: /La carte n'est pas encore disponible/
+    assert_select ".bip-appbar-sub", "Kebab du Coin"
+    assert_select ".bip-cartbar"
   end
 
   test "aucune route POST n'est exposée sur la carte client" do

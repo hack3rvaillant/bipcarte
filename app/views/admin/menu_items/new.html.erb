@@ -1,11 +1,13 @@
 <% content_for :title, "Nouveau plat — Admin Bipcarte" %>
 
-<h1>Nouveau plat</h1>
+<div class="admin-main">
+  <h1>Nouveau plat</h1>
 
-<% if @menu_item.category.present? %>
-  <p>Catégorie : <%= @menu_item.category.name %></p>
-<% end %>
+  <% if @menu_item.category.present? %>
+    <p class="admin-sub">Catégorie : <%= @menu_item.category.name %></p>
+  <% end %>
 
-<%= render "form", menu_item: @menu_item %>
+  <%= render "form", menu_item: @menu_item %>
 
-<p><%= link_to "Retour à la carte", admin_menu_path %></p>
+  <p><%= link_to "Retour à la carte", admin_menu_path, class: "bip-btn bip-btn--ghost" %></p>
+</div>

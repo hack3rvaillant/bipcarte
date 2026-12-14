@@ -1,22 +1,30 @@
 <% content_for :title, "Connexion — Bipcarte" %>
-<main>
-  <h1>Connexion</h1>
+<main class="login-wrap">
+  <%= form_with url: admin_login_path, method: :post, class: "login-card" do |form| %>
+    <span class="bip-appbar-logo" aria-hidden="true">b</span>
+    <h1>Connexion</h1>
+    <p class="sub">Connectez-vous pour gérer votre carte et vos tables.</p>
 
-  <% if flash[:alert].present? %>
-    <p role="alert"><%= flash[:alert] %></p>
-  <% end %>
+    <% if flash[:alert].present? %>
+      <p class="bip-banner bip-banner--error" role="alert"><%= flash[:alert] %></p>
+    <% end %>
 
-  <%= form_with url: admin_login_path, method: :post do |form| %>
-    <div>
-      <%= form.label :email_address, "Email" %>
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
+    <div class="admin-field">
+      <%= form.label :email_address, "Email", class: "bip-field-label" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+            class: "bip-input", placeholder: "gerant@monresto.fr" %>
     </div>
 
-    <div>
-      <%= form.label :password, "Mot de passe" %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+    <div class="admin-field" data-controller="password-toggle">
+      <%= form.label :password, "Mot de passe", class: "bip-field-label" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password",
+            class: "bip-input", data: { password_toggle_target: "input" } %>
+      <button type="button" class="bip-btn bip-btn--ghost bip-btn--sm"
+              data-action="password-toggle#toggle" data-password-toggle-target="button"
+              aria-pressed="false" aria-controls="password">Afficher le mot de passe</button>
     </div>
 
-    <%= form.submit "Se connecter" %>
+    <%= form.submit "Se connecter", class: "bip-btn bip-btn--primary bip-btn--lg bip-btn--block" %>
+    <p class="login-help">Un souci pour vous connecter ? Contactez Bipcarte.</p>
   <% end %>
 </main>

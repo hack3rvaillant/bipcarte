@@ -6,6 +6,7 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
 
     assert_selector "h1", text: "Suivi de commande"
     assert_selector "main[data-slug='bipcarte'][data-order-id='42']"
+    assert_selector ".bip-tracking-head .bip-order-number", text: "#042"
     assert_title "Suivi de commande — Bipcarte"
   end
 end

@@ -52,10 +52,16 @@ class AdminMenuTest < ApplicationSystemTestCase
     assert_text "Plat « Burger maison » modifié."
     within("#menu_item_#{plat.id}") { assert_text "10,00" }
 
-    # Basculer la disponibilité (épuisé puis remis en vente)
-    within("#menu_item_#{plat.id}") { click_button "Marquer épuisé" }
-    within("#menu_item_#{plat.id}") { assert_text "Épuisé" }
-    within("#menu_item_#{plat.id}") { click_button "Remettre en vente" }
+    # Basculer la disponibilité avec l'interrupteur « Épuisé » (sans JS : case + bouton Mettre à jour).
+    within("#menu_item_#{plat.id}") do
+      find("input#menu_item_epuise_#{plat.id}").check
+      click_button "Mettre à jour"
+    end
+    within("#menu_item_#{plat.id}") { assert_selector ".bip-out-badge", text: "Épuisé" }
+    within("#menu_item_#{plat.id}") do
+      find("input#menu_item_epuise_#{plat.id}").uncheck
+      click_button "Mettre à jour"
+    end
     within("#menu_item_#{plat.id}") { assert_no_text "Épuisé" }
 
     # Deuxième plat puis réordonnancement (le deuxième monte au-dessus du premier)

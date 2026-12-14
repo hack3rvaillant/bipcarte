@@ -1,0 +1,42 @@
+/*
+ * Bipcarte — boutons (design/brand.md §6, design/maquettes/maquettes.css).
+ * Cibles tactiles ≥ 44 px, focus visible global, contraste AA.
+ */
+
+.bip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--bip-tap-min);
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--bip-radius-md);
+  font: inherit;
+  font-size: var(--bip-text-md);
+  font-weight: var(--bip-weight-bold);
+  line-height: var(--bip-leading-tight);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--bip-duration-fast), border-color var(--bip-duration-fast);
+}
+
+.bip-btn--primary { background: var(--bip-color-primary); color: #fff; }
+.bip-btn--primary:hover { background: var(--bip-color-primary-strong); }
+.bip-btn--secondary { background: var(--bip-color-bg); color: var(--bip-color-ink); border-color: var(--bip-color-border); }
+.bip-btn--secondary:hover { background: var(--bip-color-surface); }
+.bip-btn--ghost { background: transparent; color: var(--bip-color-primary-strong); padding: 0 10px; }
+.bip-btn--dark { background: var(--bip-color-ink); color: #fff; }
+.bip-btn--success { background: var(--bip-color-success); color: #fff; }
+.bip-btn--danger { background: var(--bip-color-danger-soft); color: var(--bip-color-danger); }
+
+.bip-btn--lg { min-height: 52px; font-size: var(--bip-text-lg); border-radius: var(--bip-radius-lg); }
+.bip-btn--sm { min-height: var(--bip-tap-min); padding: 0 12px; font-size: var(--bip-text-sm); border-radius: var(--bip-radius-sm); }
+.bip-btn--block { display: flex; width: 100%; }
+
+.bip-btn:disabled,
+.bip-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+
+.bip-btn-row { display: flex; gap: 10px; }
+.bip-btn-row > .bip-btn { flex: 1 1 0; }

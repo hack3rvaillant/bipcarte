@@ -1,4 +1,36 @@
 <% content_for :title, "Suivi de commande — Bipcarte" %>
-<main data-slug="<%= @slug %>" data-order-id="<%= @order_id %>">
-  <h1>Suivi de commande</h1>
+<% numero = @order_id.to_s %>
+<% numero = numero.rjust(3, "0") if numero.match?(/\A\d+\z/) %>
+<main class="bip-app bip-screen" data-slug="<%= @slug %>" data-order-id="<%= @order_id %>">
+  <div class="bip-ready-banner" role="alert" aria-live="assertive" hidden>
+    <span class="bip-pulse" aria-hidden="true"></span>
+    <strong>C'est prêt !</strong>
+    <span>Présentez-vous au comptoir et donnez votre numéro.</span>
+  </div>
+
+  <header class="bip-tracking-head">
+    <h1 class="bip-sr-only">Suivi de commande</h1>
+    <p class="bip-tracking-eyebrow">Commande</p>
+    <p class="bip-order-number" aria-live="polite"><%= "##{numero}" %></p>
+    <p class="bip-tracking-meta">
+      <span class="bip-status-pill bip-status-pill--received">Reçue</span>
+    </p>
+  </header>
+
+  <div class="bip-tracking-body">
+    <ol class="bip-steps" aria-label="Avancement de la commande">
+      <li class="bip-step bip-step--current"><span class="bip-step-bar" aria-hidden="true"></span>Reçue</li>
+      <li class="bip-step"><span class="bip-step-bar" aria-hidden="true"></span>En préparation</li>
+      <li class="bip-step"><span class="bip-step-bar" aria-hidden="true"></span>Prête</li>
+    </ol>
+    <p class="bip-tracking-lead">Votre commande est bien arrivée en cuisine. On commence dans un instant.</p>
+
+    <p class="bip-pay-note">💶 À régler au comptoir</p>
+
+    <%# F07 : le bouton « Ajouter » (Tour 2) est branché par T-10 (COM-24) — aucune logique ici. %>
+    <button type="button" class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" disabled aria-disabled="true">
+      ＋ Ajouter un plat (Tour 2)
+    </button>
+    <p class="bip-tracking-hint">La nouvelle sélection s'ajoute au même ticket, sans changer votre numéro.</p>
+  </div>
 </main>

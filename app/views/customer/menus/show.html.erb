@@ -1,20 +1,23 @@
 <% content_for :title, "Carte — Bipcarte" %>
-<main class="customer-menu" data-controller="cart"
+<main class="bip-app bip-screen" data-controller="cart"
       data-cart-slug="<%= @restaurant.slug %>" data-cart-token="<%= @table.token %>"
       data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>">
-  <header class="menu-header">
-    <h1>Carte</h1>
-    <p class="menu-restaurant-name"><%= @restaurant.name %></p>
-    <p class="table-badge"><%= @table.label_for_customer %></p>
+  <header class="bip-appbar">
+    <span class="bip-appbar-logo" aria-hidden="true">b</span>
+    <div class="bip-appbar-titles">
+      <h1 class="bip-appbar-title">Carte</h1>
+      <p class="bip-appbar-sub"><%= @restaurant.name %></p>
+    </div>
+    <span class="bip-table-pill"><%= @table.label_for_customer %></span>
   </header>
 
   <% if @active_orders.any? %>
-    <section class="active-orders" aria-label="Commandes en cours">
+    <section class="bip-active-orders" aria-label="Commandes en cours">
       <h2>Vos commandes en cours</h2>
       <ul>
         <% @active_orders.each do |order| %>
           <li>
-            <%= link_to order.ticket_label, customer_order_path(@restaurant.slug, order.id), class: "order-link" %>
+            <%= link_to order.ticket_label, customer_order_path(@restaurant.slug, order.id), class: "bip-btn bip-btn--dark" %>
           </li>
         <% end %>
       </ul>
@@ -22,144 +25,171 @@
   <% end %>
 
   <% if @categories.any? %>
-    <nav class="menu-categories" aria-label="Catégories">
+    <nav class="bip-catnav" aria-label="Catégories">
       <% @categories.each do |category| %>
-        <%= link_to category.name, "#category-#{category.id}", class: "category-link" %>
+        <%= link_to category.name, "#category-#{category.id}", class: "bip-catpill" %>
       <% end %>
     </nav>
   <% end %>
 
+  <% if @categories.empty? %>
+    <div class="bip-empty">
+      <span class="bip-empty-icon" aria-hidden="true">📋</span>
+      <strong>La carte n'est pas encore disponible.</strong>
+      <p>Le restaurant la publie bientôt. Patientez un instant ou demandez au comptoir.</p>
+    </div>
+  <% end %>
+
   <% @categories.each do |category| %>
     <section id="category-<%= category.id %>" class="menu-category">
-      <h2><%= category.name %></h2>
+      <div class="bip-menu">
+        <h2 class="bip-cat-title"><%= category.name %></h2>
 
-      <% (@menu_items_by_category[category.id] || []).each do |item| %>
-        <article id="item-<%= item.id %>" class="menu-item">
-          <details>
-            <summary class="item-summary">
-              <% if item.photo_url.present? %>
-                <%= tag.img src: item.photo_url, alt: item.name, class: "item-photo", loading: "lazy" %>
-              <% end %>
-              <span class="item-summary-text">
-                <span class="item-name"><%= item.name %></span>
-                <span class="item-meta">
-                  <span class="item-price"><%= item.price_label %></span>
-                  <% if item.kcal.present? %>
-                    <span class="item-kcal-summary"><%= item.kcal %> kcal</span>
+        <% (@menu_items_by_category[category.id] || []).each do |item| %>
+          <article id="item-<%= item.id %>">
+            <details class="bip-dish-details">
+              <summary class="bip-dish">
+                <span class="bip-dish-photo" aria-hidden="true">
+                  <% if item.photo_url.present? %>
+                    <%= tag.img src: item.photo_url, alt: item.name, loading: "lazy" %>
+                  <% else %>
+                    🍽️
                   <% end %>
                 </span>
-              </span>
-            </summary>
-
-            <div class="item-detail">
-              <% if item.photo_url.present? %>
-                <%= tag.img src: item.photo_url, alt: item.name, class: "item-detail-photo", loading: "lazy" %>
-              <% end %>
-
-              <% if item.description.present? %>
-                <p class="item-description"><%= item.description %></p>
-              <% end %>
-
-              <p class="item-detail-price">Prix TTC : <%= item.price_label %></p>
-
-              <% if item.kcal.present? %>
-                <p class="item-kcal"><%= item.kcal %> kcal</p>
-              <% end %>
-
-              <% if item.label_names.any? %>
-                <ul class="item-labels" aria-label="Labels">
-                  <% item.label_names.each do |label| %>
-                    <li class="item-label"><%= label %></li>
+                <span class="bip-dish-body">
+                  <span class="bip-dish-name"><%= item.name %></span>
+                  <% if item.description.present? %>
+                    <span class="bip-dish-desc"><%= item.description %></span>
                   <% end %>
-                </ul>
-              <% end %>
-
-              <p class="item-allergens">
-                Allergènes :
-                <% if item.allergen_labels.any? %>
-                  <%= item.allergen_labels.join(", ") %>
-                <% else %>
-                  aucun allergène renseigné
-                <% end %>
-              </p>
-
-              <button type="button" class="add-button" data-action="cart#openSheet" data-item-id="<%= item.id %>">
-                Ajouter
-              </button>
-            </div>
-          </details>
-
-          <%# Panneau (bottom sheet) d'options F04 + note F05 : alimente le panier local (JS Stimulus). %>
-          <dialog id="item-sheet-<%= item.id %>" class="item-sheet" data-cart-sheet
-                  data-item-id="<%= item.id %>" data-item-name="<%= item.name %>" data-price-cents="<%= item.price_cents %>"
-                  aria-labelledby="item-sheet-title-<%= item.id %>">
-            <form class="item-sheet-form" data-action="submit->cart#addToCart change->cart#groupChanged">
-              <p class="item-sheet-title" id="item-sheet-title-<%= item.id %>"><%= item.name %></p>
-              <p class="item-sheet-price"><%= item.price_label %></p>
-
-              <% item.option_groups.each do |group| %>
-                <fieldset class="option-group" data-group-id="<%= group.id %>" data-group-name="<%= group.name %>"
-                          data-min="<%= group.min_sel %>" data-max="<%= group.max_sel %>"
-                          data-required="<%= group.required %>">
-                  <legend class="option-group-name"><%= group.name %></legend>
-                  <p class="option-group-meta">
-                    <% if group.required %>
-                      <span class="option-group-required">Obligatoire</span>
+                  <span class="bip-dish-meta">
+                    <span class="bip-price"><%= item.price_label %></span>
+                    <% if item.kcal.present? %>
+                      <span class="bip-kcal"><%= item.kcal %> kcal</span>
                     <% end %>
-                    <span class="option-group-constraint"><%= group.constraint_label %></span>
-                  </p>
-
-                  <% group.options.each do |option| %>
-                    <label class="option" for="option-<%= option.id %>">
-                      <% if group.single_choice? %>
-                        <%= radio_button_tag "item[options][#{group.id}]", option.id, false,
-                              id: "option-#{option.id}", class: "option-input",
-                              data: { group_id: group.id, price_delta_cents: option.price_delta_cents } %>
-                      <% else %>
-                        <%= check_box_tag "item[options][#{group.id}][]", option.id, false,
-                              id: "option-#{option.id}", class: "option-input",
-                              data: { group_id: group.id, max: group.max_sel, price_delta_cents: option.price_delta_cents } %>
+                  </span>
+                  <% if item.label_names.any? %>
+                    <span class="bip-tags" aria-label="Labels">
+                      <% item.label_names.each do |label| %>
+                        <span class="bip-tag <%= item_label_class(label) %>"><%= label %></span>
                       <% end %>
-                      <span class="option-name"><%= option.name %></span>
-                      <span class="option-delta"><%= option.price_delta_label %></span>
-                    </label>
+                    </span>
                   <% end %>
-                </fieldset>
-              <% end %>
+                </span>
+              </summary>
 
-              <div class="note-field">
-                <label for="note-<%= item.id %>">Note pour ce plat (facultatif)</label>
-                <%= text_area_tag "note", "", id: "note-#{item.id}", maxlength: 140, rows: 2,
-                      class: "note-input", data: { cart_note: true, action: "input->cart#updateNoteCounter" } %>
-                <p class="note-counter" data-cart-note-counter>0/140</p>
+              <div class="bip-dish-detail">
+                <div class="bip-allergens">
+                  <strong>Allergènes</strong>
+                  <% if item.allergen_labels.any? %>
+                    <%= item.allergen_labels.join(", ") %>
+                  <% else %>
+                    aucun allergène renseigné
+                  <% end %>
+                </div>
+
+                <button type="button" class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block"
+                        data-action="cart#openSheet" data-item-id="<%= item.id %>">
+                  Ajouter
+                </button>
               </div>
+            </details>
 
-              <p class="sheet-error" data-cart-error role="alert"></p>
+            <%# Panneau (bottom sheet) d'options F04 + note F05 : alimente le panier local (JS Stimulus). %>
+            <dialog id="item-sheet-<%= item.id %>" class="bip-sheet" data-cart-sheet
+                    data-item-id="<%= item.id %>" data-item-name="<%= item.name %>" data-price-cents="<%= item.price_cents %>"
+                    aria-labelledby="item-sheet-title-<%= item.id %>">
+              <div class="bip-sheet-handle" aria-hidden="true"></div>
+              <form data-action="submit->cart#addToCart change->cart#groupChanged">
+                <div class="bip-sheet-head">
+                  <div>
+                    <p class="bip-sheet-title" id="item-sheet-title-<%= item.id %>"><%= item.name %></p>
+                    <p class="bip-sheet-sub">
+                      <%= item.price_label %> · prix TTC<% if item.kcal.present? %> · <%= item.kcal %> kcal<% end %>
+                    </p>
+                  </div>
+                  <button type="button" class="bip-iconbtn" data-action="cart#closeSheet" aria-label="Fermer">✕</button>
+                </div>
 
-              <div class="sheet-actions">
-                <button type="button" class="button-secondary" data-action="cart#closeSheet">Fermer</button>
-                <button type="submit" class="button-primary">Ajouter au panier</button>
-              </div>
-            </form>
-          </dialog>
-        </article>
-      <% end %>
+                <% item.option_groups.each do |group| %>
+                  <fieldset class="bip-optgroup" data-group-id="<%= group.id %>" data-group-name="<%= group.name %>"
+                            data-min="<%= group.min_sel %>" data-max="<%= group.max_sel %>"
+                            data-required="<%= group.required %>">
+                    <legend class="bip-optgroup-head">
+                      <span class="bip-optgroup-name"><%= group.name %></span>
+                      <% if group.required %>
+                        <span class="bip-optgroup-req">Obligatoire</span>
+                      <% end %>
+                      <span class="bip-optgroup-hint"><%= group.constraint_label %></span>
+                    </legend>
+
+                    <% group.options.each do |option| %>
+                      <label class="bip-opt" for="option-<%= option.id %>">
+                        <% if group.single_choice? %>
+                          <%= radio_button_tag "item[options][#{group.id}]", option.id, false,
+                                id: "option-#{option.id}", class: "option-input",
+                                data: { group_id: group.id, price_delta_cents: option.price_delta_cents } %>
+                        <% else %>
+                          <%= check_box_tag "item[options][#{group.id}][]", option.id, false,
+                                id: "option-#{option.id}", class: "option-input",
+                                data: { group_id: group.id, max: group.max_sel, price_delta_cents: option.price_delta_cents } %>
+                        <% end %>
+                        <span class="bip-opt-mark<%= " bip-opt-mark--square" unless group.single_choice? %>" aria-hidden="true">✓</span>
+                        <span class="bip-opt-name"><%= option.name %></span>
+                        <span class="bip-opt-delta"><%= option.price_delta_label %></span>
+                      </label>
+                    <% end %>
+
+                    <p class="bip-error-text" data-group-error hidden></p>
+                  </fieldset>
+                <% end %>
+
+                <div class="note-field">
+                  <label class="bip-field-label" for="note-<%= item.id %>">Note pour ce plat (facultatif)</label>
+                  <%= text_area_tag "note", "", id: "note-#{item.id}", maxlength: 140, rows: 2,
+                        class: "bip-textarea", placeholder: "Ex. : sans oignons, sauce à part…",
+                        data: { cart_note: true, action: "input->cart#updateNoteCounter" } %>
+                  <p class="bip-counter" data-cart-note-counter>0/140</p>
+                </div>
+
+                <p class="bip-error-text" data-cart-error role="alert" hidden></p>
+
+                <div class="bip-sheet-actions">
+                  <button type="button" class="bip-btn bip-btn--secondary" data-action="cart#closeSheet">Fermer</button>
+                  <button type="submit" class="bip-btn bip-btn--primary bip-btn--lg" data-cart-submit>Ajouter au panier</button>
+                </div>
+              </form>
+            </dialog>
+          </article>
+        <% end %>
+      </div>
     </section>
   <% end %>
 
-  <button type="button" class="cart-toggle" data-action="cart#openDrawer" data-cart-target="toggle" aria-controls="cart-drawer">
-    Panier (<span data-cart-target="count">0</span>)
+  <button type="button" class="bip-cartbar" data-action="cart#openDrawer" data-cart-target="toggle"
+          aria-controls="cart-drawer" aria-label="Ouvrir le panier">
+    <span class="bip-cartbar-count" data-cart-target="count">0</span>
+    <span class="bip-cartbar-label">Voir le panier</span>
+    <span class="bip-cartbar-total" data-cart-target="barTotal">0,00 €</span>
   </button>
 
-  <dialog id="cart-drawer" class="cart-drawer" data-cart-target="drawer" aria-labelledby="cart-title">
-    <div class="cart-drawer-header">
-      <h2 id="cart-title">Votre panier</h2>
-      <button type="button" class="button-secondary" data-action="cart#closeDrawer">Fermer</button>
+  <dialog id="cart-drawer" class="bip-sheet bip-cartdrawer" data-cart-target="drawer" aria-labelledby="cart-title">
+    <div class="bip-sheet-handle" aria-hidden="true"></div>
+    <div class="bip-sheet-head">
+      <h2 class="bip-sheet-title" id="cart-title">Votre panier</h2>
+      <button type="button" class="bip-iconbtn" data-action="cart#closeDrawer" aria-label="Fermer le panier">✕</button>
     </div>
+    <p class="bip-sheet-sub"><%= @table.label_for_customer %> · <%= @restaurant.name %></p>
 
-    <p class="cart-empty" data-cart-target="empty">Votre panier est vide.</p>
-    <ul class="cart-lines" data-cart-target="lines"></ul>
-    <p class="cart-total">Total TTC : <span class="cart-total-value" data-cart-target="total">0,00 €</span></p>
+    <div class="bip-empty" data-cart-target="empty">
+      <span class="bip-empty-icon" aria-hidden="true">🛒</span>
+      <p>Votre panier est vide.</p>
+    </div>
+    <ul class="bip-cartlines" data-cart-target="lines"></ul>
+    <div class="bip-total-row">
+      <span>Total TTC</span>
+      <span class="bip-price" data-cart-target="total">0,00 €</span>
+    </div>
+    <p class="bip-mention">Paiement au comptoir — aucune carte saisie dans l'application.</p>
 
     <%# T-08 (F06) : emplacement réservé au bouton « Commander » et à l'envoi POST de la commande.
         Hors périmètre COM-14 : aucun envoi, aucune route POST, aucun bouton actif ici. %>

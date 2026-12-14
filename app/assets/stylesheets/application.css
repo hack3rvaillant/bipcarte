@@ -9,23 +9,40 @@
  * Consider organizing styles into separate files for maintainability.
  */
 
-/* --- Carte client mobile-first (Bipcarte) : cible 360 px, cibles tactiles >= 44 px --- */
+/* --- Alias temporaires des variables historiques vers les tokens Bipcarte (design_tokens.css) ---
+ * Le temps de la migration vue par vue : les vues migrées n'utilisent que les classes .bip-*.
+ * Toute nouvelle valeur doit être ajoutée dans design_tokens.css, jamais ici.
+ */
 :root {
   color-scheme: light;
-  --bipcarte-ink: #111827;
-  --bipcarte-muted: #4b5563;
-  --bipcarte-accent: #b91c1c;
-  --bipcarte-border: #d1d5db;
-  --bipcarte-bg: #ffffff;
-  --bipcarte-surface: #f9fafb;
+  --bipcarte-ink: var(--bip-color-ink);
+  --bipcarte-muted: var(--bip-color-ink-soft);
+  --bipcarte-accent: var(--bip-color-primary);
+  --bipcarte-border: var(--bip-color-border);
+  --bipcarte-bg: var(--bip-color-bg);
+  --bipcarte-surface: var(--bip-color-surface);
+}
+
+[hidden] { display: none !important; }
+
+.bip-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--bip-font-sans);
   color: var(--bipcarte-ink);
   background: var(--bipcarte-bg);
-  line-height: 1.45;
+  line-height: var(--bip-leading-normal);
 }
 
 .customer-menu {
@@ -265,7 +282,8 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--bipcarte-accent);
   outline-offset: 2px;
 }

@@ -1,61 +1,100 @@
 <% content_for :title, "Carte — Admin Bipcarte" %>
 
-<h1>Carte</h1>
+<div class="admin-main">
+  <h1>Carte</h1>
+  <p class="admin-sub"><%= current_restaurant.name %> · mise à jour visible côté client en 5 s.</p>
 
-<div class="admin-menu__preview">
-  <%= client_menu_preview_link(current_restaurant) %>
-</div>
+  <div class="admin-menu__toolbar">
+    <div class="admin-menu__preview">
+      <%= client_menu_preview_link(current_restaurant) %>
+    </div>
+    <%= link_to "Nouvelle catégorie", new_admin_category_path, class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+    <%= link_to "Importer ma carte (photo ou PDF)", new_admin_menu_import_path, class: "bip-btn bip-btn--primary bip-btn--sm" %>
+  </div>
 
-<p><%= link_to "Nouvelle catégorie", new_admin_category_path %></p>
-<p><%= link_to "Importer ma carte (photo ou PDF)", new_admin_menu_import_path %></p>
+  <% sans_allergene = @categories.sum { |category| category.menu_items.count { |item| item.allergens.empty? } } %>
+  <% if sans_allergene.positive? %>
+    <div class="bip-banner bip-banner--warn admin-banner" role="status">
+      ⚠ <%= pluralize(sans_allergene, "plat") %> sans allergènes renseignés — vérifiez-les pour vos clients.
+    </div>
+  <% end %>
 
-<% if @categories.empty? %>
-  <p>Aucune catégorie pour l'instant. Commencez par en créer une.</p>
-<% end %>
+  <% if @categories.empty? %>
+    <div class="bip-empty">
+      <span class="bip-empty-icon" aria-hidden="true">🗒️</span>
+      <strong>Votre carte est vide.</strong>
+      <p>Importez une photo de votre carte papier ou ajoutez votre premier plat.</p>
+      <div class="bip-btn-row admin-empty-actions">
+        <%= link_to "Importer une carte", new_admin_menu_import_path, class: "bip-btn bip-btn--primary" %>
+        <%= link_to "Ajouter un plat", new_admin_menu_item_path, class: "bip-btn bip-btn--secondary" %>
+      </div>
+    </div>
+  <% end %>
 
-<% @categories.each do |category| %>
-  <section id="category_<%= category.id %>" class="category">
-    <h2><%= category.name %></h2>
+  <% @categories.each do |category| %>
+    <section id="category_<%= category.id %>" class="admin-panel category">
+      <div class="admin-cat-head">
+        <span class="grow"><%= category.name %></span>
+        <nav class="admin-cat-actions" aria-label="Actions sur la catégorie <%= category.name %>">
+          <%= link_to "Modifier", edit_admin_category_path(category), class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+          <%= button_to "Monter", move_up_admin_category_path(category), method: :patch, class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+          <%= button_to "Descendre", move_down_admin_category_path(category), method: :patch, class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+          <%= button_to "Supprimer la catégorie", admin_category_path(category), method: :delete, class: "bip-btn bip-btn--danger bip-btn--sm" %>
+        </nav>
+      </div>
 
-    <nav class="category-actions">
-      <%= link_to "Modifier", edit_admin_category_path(category) %>
-      <%= button_to "Monter", move_up_admin_category_path(category), method: :patch %>
-      <%= button_to "Descendre", move_down_admin_category_path(category), method: :patch %>
-      <%= button_to "Supprimer la catégorie", admin_category_path(category), method: :delete %>
-      <%= link_to "Ajouter un plat", new_admin_menu_item_path(category_id: category.id) %>
-    </nav>
-
-    <ul class="menu-items">
-      <% category.menu_items.each do |item| %>
-        <li id="menu_item_<%= item.id %>" class="menu-item">
-          <% if item.photo.attached? %>
-            <%= image_tag url_for(item.photo), alt: "Photo : #{item.name}", width: 64, height: 64 %>
-          <% end %>
-
-          <span class="name"><%= item.name %></span>
-          <span class="price"><%= item.price_euros.tr(".", ",") %> €</span>
-          <% if item.kcal.present? %><span class="kcal"><%= item.kcal %> kcal</span><% end %>
-          <span class="station">Poste : <%= item.station %></span>
-          <% unless item.available %><span class="sold-out">Épuisé</span><% end %>
-          <% if item.labels.any? %><span class="labels"><%= item.labels.join(", ") %></span><% end %>
-          <% if item.allergens.any? %>
-            <span class="allergens">Allergènes : <%= item.allergens.join(", ") %></span>
-          <% end %>
-
-          <nav class="item-actions">
-            <%= link_to "Modifier", edit_admin_menu_item_path(item) %>
-            <%= link_to "Options", admin_menu_item_option_groups_path(item) %>
-            <%= button_to "Monter", move_up_admin_menu_item_path(item), method: :patch %>
-            <%= button_to "Descendre", move_down_admin_menu_item_path(item), method: :patch %>
-            <% if item.available %>
-              <%= button_to "Marquer épuisé", toggle_available_admin_menu_item_path(item), method: :patch %>
-            <% else %>
-              <%= button_to "Remettre en vente", toggle_available_admin_menu_item_path(item), method: :patch %>
+      <ul class="menu-items bip-list-plain">
+        <% category.menu_items.each do |item| %>
+          <li id="menu_item_<%= item.id %>" class="admin-row<%= " admin-row--out" unless item.available %>">
+            <% if item.photo.attached? %>
+              <%= image_tag url_for(item.photo), alt: "Photo : #{item.name}", width: 42, height: 42, class: "bip-admin-thumb" %>
             <% end %>
-            <%= button_to "Supprimer", admin_menu_item_path(item), method: :delete %>
-          </nav>
-        </li>
-      <% end %>
-    </ul>
-  </section>
-<% end %>
+
+            <div class="grow">
+              <div class="row-title">
+                <%= item.name %>
+                <% unless item.available %><span class="bip-out-badge">Épuisé</span><% end %>
+              </div>
+              <div class="row-sub">
+                <%= item.price_label %>
+                <% if item.kcal.present? %> · <%= item.kcal %> kcal<% end %>
+                · Poste : <%= item.station %>
+                <% if item.label_names.any? %> · <%= item.label_names.join(", ") %><% end %>
+                <% if item.allergens.any? %> · Allergènes : <%= item.allergen_labels.join(", ") %><% end %>
+              </div>
+              <% unless item.allergens.any? %>
+                <span class="bip-tag bip-tag--allergen">Allergènes à vérifier</span>
+              <% end %>
+            </div>
+
+            <%# Interrupteur « Épuisé » (F28) : la case coche « épuisé » ; le PATCH existant toggle_available est réutilisé. %>
+            <%= form_with url: toggle_available_admin_menu_item_path(item), method: :patch, class: "bip-switch-form",
+                  data: { controller: "menu-editor", action: "change->menu-editor#toggle" } do %>
+              <label class="bip-switch" for="menu_item_epuise_<%= item.id %>">
+                <%= check_box_tag "epuise", "1", !item.available, id: "menu_item_epuise_#{item.id}",
+                      aria: { label: "Épuisé : #{item.name}" }, data: { menu_editor_target: "checkbox" } %>
+                <span class="bip-switch-track" aria-hidden="true"></span>
+                <span class="bip-switch-state" data-menu-editor-target="state"><%= item.available ? "Disponible" : "Épuisé" %></span>
+              </label>
+              <%= submit_tag "Mettre à jour", class: "bip-sr-only" %>
+            <% end %>
+
+            <nav class="admin-row-actions" aria-label="Actions sur <%= item.name %>">
+              <%= link_to "Modifier", edit_admin_menu_item_path(item), class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+              <%= link_to "Options", admin_menu_item_option_groups_path(item), class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+              <%= button_to "Monter", move_up_admin_menu_item_path(item), method: :patch, class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+              <%= button_to "Descendre", move_down_admin_menu_item_path(item), method: :patch, class: "bip-btn bip-btn--secondary bip-btn--sm" %>
+              <%= button_to "Supprimer", admin_menu_item_path(item), method: :delete, class: "bip-btn bip-btn--danger bip-btn--sm" %>
+            </nav>
+          </li>
+        <% end %>
+      </ul>
+
+      <div class="admin-add-dish">
+        <%= link_to "＋ Ajouter un plat dans « #{category.name} »", new_admin_menu_item_path(category_id: category.id), class: "bip-btn bip-btn--secondary bip-btn--block" %>
+      </div>
+    </section>
+  <% end %>
+
+  <div class="bip-toast" role="status" aria-live="polite" hidden data-menu-editor-toast></div>
+</div>

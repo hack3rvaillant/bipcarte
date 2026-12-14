@@ -1,0 +1,99 @@
+/*
+ * Bipcarte — pastilles et badges : table, statut de commande, labels, rupture, tour, catégories.
+ * La couleur ne porte jamais l'information seule : toujours un libellé texte.
+ */
+
+.bip-table-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-ink);
+  color: #fff;
+  font-weight: var(--bip-weight-bold);
+  font-size: var(--bip-text-sm);
+  white-space: nowrap;
+}
+.bip-table-pill b { font-size: var(--bip-text-lg); }
+
+.bip-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--bip-radius-pill);
+  font-weight: var(--bip-weight-bold);
+  font-size: var(--bip-text-sm);
+}
+.bip-status-pill--received { background: var(--bip-color-info-soft); color: var(--bip-color-info); }
+.bip-status-pill--preparing { background: var(--bip-color-warning-soft); color: var(--bip-color-warning); }
+.bip-status-pill--ready { background: var(--bip-color-success-soft); color: var(--bip-color-success); }
+
+.bip-out-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-danger-soft);
+  color: var(--bip-color-danger);
+  font-size: var(--bip-text-xs);
+  font-weight: var(--bip-weight-bold);
+}
+
+.bip-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.bip-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-success-soft);
+  color: #14532d;
+  font-size: var(--bip-text-xs);
+  font-weight: var(--bip-weight-bold);
+}
+.bip-tag--vegan { background: #e7f6ee; color: #14532d; }
+.bip-tag--spicy { background: var(--bip-color-danger-soft); color: var(--bip-color-danger); }
+.bip-tag--allergen { background: var(--bip-color-warning-soft); color: var(--bip-color-warning); border-radius: var(--bip-radius-sm); }
+
+.bip-round-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-ink);
+  color: #fff;
+  font-size: var(--bip-text-xs);
+  font-weight: var(--bip-weight-bold);
+  vertical-align: middle;
+}
+
+.bip-catnav {
+  position: sticky;
+  top: 61px;
+  z-index: var(--bip-z-sticky);
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px var(--bip-space-4);
+  background: var(--bip-color-bg);
+  border-bottom: 1px solid var(--bip-color-border);
+  scrollbar-width: none;
+}
+.bip-catnav::-webkit-scrollbar { display: none; }
+
+.bip-catpill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--bip-tap-min);
+  padding: 0 14px;
+  border-radius: var(--bip-radius-pill);
+  border: 1px solid var(--bip-color-border);
+  background: var(--bip-color-bg);
+  color: var(--bip-color-ink);
+  font-weight: var(--bip-weight-medium);
+  font-size: var(--bip-text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.bip-catpill[aria-current="true"],
+.bip-catpill--active { background: var(--bip-color-ink); border-color: var(--bip-color-ink); color: #fff; }

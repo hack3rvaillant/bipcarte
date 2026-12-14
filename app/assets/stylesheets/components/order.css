@@ -1,0 +1,159 @@
+/*
+ * Bipcarte — suivi client (F18/F19/F07/F10) : en-tête collant, numéro géant, étapes, bannière prête,
+ * mention « à régler au comptoir ». La logique de statut reste branchée par T-10.
+ */
+
+.bip-tracking-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--bip-z-sticky);
+  padding: 14px 16px 12px;
+  text-align: center;
+  background: var(--bip-color-bg);
+  border-bottom: 1px solid var(--bip-color-border);
+}
+
+.bip-tracking-eyebrow {
+  margin: 0;
+  font-size: var(--bip-text-xs);
+  font-weight: var(--bip-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bip-color-ink-soft);
+}
+
+.bip-order-number {
+  margin: 14px 0 4px;
+  font-size: var(--bip-text-display);
+  font-weight: var(--bip-weight-black);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bip-color-ink);
+}
+.bip-tracking-head .bip-order-number { font-size: clamp(3.5rem, 18vw, 5.5rem); margin: 0; }
+.bip-order-number-caption { margin: 0; font-size: var(--bip-text-md); color: var(--bip-color-ink-soft); }
+
+.bip-tracking-meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--bip-text-sm);
+  color: var(--bip-color-ink-soft);
+}
+
+.bip-tracking-body { flex: 1 1 auto; padding: 14px 16px 24px; }
+
+.bip-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.bip-step {
+  text-align: center;
+  font-size: var(--bip-text-xs);
+  color: var(--bip-color-ink-soft);
+  font-weight: var(--bip-weight-medium);
+}
+.bip-step-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bip-color-surface-strong);
+  margin-bottom: 6px;
+}
+.bip-step--done .bip-step-bar { background: var(--bip-color-success); }
+.bip-step--done { color: var(--bip-color-success); }
+.bip-step--current .bip-step-bar { background: var(--bip-color-primary); }
+.bip-step--current { color: var(--bip-color-primary-strong); font-weight: var(--bip-weight-bold); }
+
+.bip-tracking-lead { margin: 12px 0 0; font-size: 15px; color: var(--bip-color-ink-soft); }
+.bip-tracking-body .bip-btn { margin-top: 16px; }
+.bip-tracking-hint { margin: 8px 0 0; font-size: var(--bip-text-xs); text-align: center; color: var(--bip-color-ink-soft); }
+
+.bip-ready-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 16px;
+  background: var(--bip-color-success);
+  color: #fff;
+  text-align: center;
+}
+.bip-ready-banner strong { font-size: var(--bip-text-2xl); line-height: var(--bip-leading-tight); }
+.bip-ready-banner span { font-size: var(--bip-text-sm); opacity: 0.95; }
+
+.bip-pulse::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 6px;
+  animation: bip-pulse 1.4s ease-out infinite;
+}
+@keyframes bip-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+  100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
+}
+
+.bip-pay-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-warning-soft);
+  color: var(--bip-color-warning);
+  font-weight: var(--bip-weight-bold);
+  font-size: var(--bip-text-sm);
+}
+
+.bip-recap {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-lg);
+  background: var(--bip-color-surface);
+}
+.bip-recap h2 {
+  margin: 0 0 6px;
+  font-size: var(--bip-text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bip-color-ink-soft);
+}
+.bip-recap-line { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: var(--bip-text-md); }
+.bip-recap-line small { display: block; color: var(--bip-color-ink-soft); font-size: var(--bip-text-xs); }
+
+.bip-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 24px 20px 28px;
+  text-align: center;
+}
+.bip-confirm-claim { margin: 0; font-size: var(--bip-text-2xl); font-weight: var(--bip-weight-black); line-height: var(--bip-leading-tight); }
+.bip-confirm-eyebrow {
+  margin: 0 0 8px;
+  font-size: var(--bip-text-sm);
+  font-weight: var(--bip-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bip-color-success);
+}
+.bip-confirm-actions { width: 100%; margin-top: 22px; display: grid; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bip-pulse::before { animation: none; }
+}

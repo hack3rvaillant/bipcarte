@@ -1,0 +1,177 @@
+/*
+ * Bipcarte — écran de carte client : barre d'application, liste des plats, fiche dépliante.
+ * Colonne mobile-first 480 px max, marges 16 px, cibles ≥ 44 px.
+ */
+
+.bip-screen {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--bip-container);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bip-color-bg);
+}
+
+.bip-app { display: flex; flex-direction: column; min-height: 100%; }
+
+.bip-appbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--bip-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--bip-space-3);
+  padding: var(--bip-space-3) var(--bip-space-4);
+  background: var(--bip-color-bg);
+  border-bottom: 1px solid var(--bip-color-border);
+}
+
+.bip-appbar-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--bip-color-primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--bip-weight-black);
+  font-size: 20px;
+  flex: 0 0 34px;
+  position: relative;
+}
+.bip-appbar-logo::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bip-color-accent);
+}
+
+.bip-appbar-titles { flex: 1 1 auto; min-width: 0; }
+.bip-appbar-title {
+  margin: 0;
+  font-size: var(--bip-text-md);
+  font-weight: var(--bip-weight-bold);
+  line-height: var(--bip-leading-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bip-appbar-sub {
+  margin: 1px 0 0;
+  font-size: var(--bip-text-xs);
+  color: var(--bip-color-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bip-menu { padding: var(--bip-space-3) var(--bip-space-4) 96px; }
+.bip-cat-title { margin: var(--bip-space-4) 0 var(--bip-space-2); font-size: var(--bip-text-xl); }
+.bip-cat-title:first-child { margin-top: var(--bip-space-2); }
+
+.bip-dish-details {
+  margin-bottom: var(--bip-space-2);
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-lg);
+  background: var(--bip-color-bg);
+}
+
+.bip-dish {
+  display: flex;
+  gap: var(--bip-space-3);
+  width: 100%;
+  padding: var(--bip-space-3);
+  border-radius: var(--bip-radius-lg);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+.bip-dish::-webkit-details-marker { display: none; }
+.bip-dish--out { opacity: 0.55; }
+.bip-dish-details[open] .bip-dish { padding-bottom: var(--bip-space-1); }
+
+.bip-dish-photo {
+  width: 84px;
+  height: 84px;
+  flex: 0 0 84px;
+  border-radius: var(--bip-radius-md);
+  background: var(--bip-color-surface-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: var(--bip-color-muted);
+  overflow: hidden;
+}
+.bip-dish-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.bip-dish-body { flex: 1 1 auto; min-width: 0; }
+.bip-dish-name {
+  display: block;
+  margin: 0;
+  font-size: var(--bip-text-lg);
+  font-weight: var(--bip-weight-bold);
+  line-height: var(--bip-leading-tight);
+}
+.bip-dish-desc { display: block; margin: 3px 0 0; font-size: var(--bip-text-sm); color: var(--bip-color-ink-soft); }
+.bip-dish-meta { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+.bip-price {
+  font-weight: var(--bip-weight-bold);
+  color: var(--bip-color-primary-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bip-price--lg { font-size: var(--bip-text-xl); }
+.bip-kcal { font-size: var(--bip-text-xs); color: var(--bip-color-ink-soft); font-variant-numeric: tabular-nums; }
+
+.bip-dish-detail {
+  padding: 0 var(--bip-space-3) var(--bip-space-3);
+}
+
+.bip-hero-photo {
+  height: 190px;
+  background: linear-gradient(135deg, #f3e2d5, #e6c7ae);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8a6a51;
+  font-size: 64px;
+}
+
+/* Encadré allergènes (F15) : ambre, lisible AA. */
+.bip-allergens {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--bip-radius-md);
+  background: var(--bip-color-warning-soft);
+  color: var(--bip-color-warning);
+  font-size: var(--bip-text-sm);
+  font-weight: var(--bip-weight-medium);
+}
+.bip-allergens strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--bip-text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Commandes en cours de la table (re-scan QR, F18) */
+.bip-active-orders {
+  margin: var(--bip-space-3) var(--bip-space-4) 0;
+  padding: var(--bip-space-3);
+  border: 1px solid var(--bip-color-primary);
+  border-radius: var(--bip-radius-lg);
+  background: var(--bip-color-primary-soft);
+}
+.bip-active-orders h2 { margin: 0 0 8px; font-size: var(--bip-text-md); }
+.bip-active-orders ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }

@@ -34,54 +34,56 @@ class CustomerCartJsTest < ActionDispatch::SystemTestCase
     sheet = find("#item-sheet-#{@kebab.id}")
     assert_selector "dialog#item-sheet-#{@kebab.id}[open]"
 
-    # Un groupe obligatoire non satisfait bloque l'ajout avec un message clair.
+    # Un groupe obligatoire non satisfait bloque l'ajout : bouton désactivé + état erreur sous le groupe.
     within sheet do
-      click_button "Ajouter au panier"
+      assert_selector "button[type='submit'][disabled]"
       assert_selector "[data-cart-error]", text: /Taille.*1 choix minimum/
     end
-    assert_selector "dialog#item-sheet-#{@kebab.id}[open]"
 
-    # Choix d'une option obligatoire (radio) et d'un supplément (checkbox).
+    # Choix d'une option obligatoire (radio) et d'un supplément (checkbox) : surbrillance .bip-opt--checked.
     within sheet do
       choose "XXL"
+      assert_selector ".bip-opt--checked", text: /XXL/
+      assert_selector "button[type='submit']:not([disabled])"
       check "Cheddar"
+      assert_selector ".bip-opt--checked", count: 2
       fill_in "note-#{@kebab.id}", with: "Sans oignons"
-      assert_selector ".note-counter", text: "12/140"
+      assert_selector ".bip-counter", text: "12/140"
     end
 
     within sheet do
       click_button "Ajouter au panier"
     end
     assert_no_selector "dialog#item-sheet-#{@kebab.id}[open]"
-    assert_selector ".cart-toggle", text: /Panier/
-    assert_selector ".cart-toggle [data-cart-target='count']", text: "1"
+    assert_selector ".bip-cartbar .bip-cartbar-count", text: "1"
 
     # Panier : (8,50 + 2,50 + 0,80) = 11,80 €.
-    find(".cart-toggle").click
+    find(".bip-cartbar").click
     assert_selector "#cart-drawer[open]"
     within "#cart-drawer" do
       assert_text "Kebab classique"
       assert_text "XXL"
       assert_text "Cheddar"
       assert_text "Sans oignons"
-      assert_selector ".cart-total-value", text: "11,80 €"
+      assert_selector "[data-cart-target='total']", text: "11,80 €"
     end
 
     # Rechargement : le panier survit via sessionStorage (clé par slug + token de table).
     page.refresh
-    find(".cart-toggle").click
+    assert_selector ".bip-cartbar .bip-cartbar-count", text: "1"
+    find(".bip-cartbar").click
     within "#cart-drawer" do
       assert_text "Sans oignons"
-      assert_selector ".cart-total-value", text: "11,80 €"
+      assert_selector "[data-cart-target='total']", text: "11,80 €"
     end
 
     # Quantités ± et suppression de ligne.
     find("[data-cart-action='increment']").click
-    assert_selector ".cart-total-value", text: "23,60 €"
+    assert_selector "[data-cart-target='total']", text: "23,60 €"
     find("[data-cart-action='decrement']").click
-    assert_selector ".cart-total-value", text: "11,80 €"
+    assert_selector "[data-cart-target='total']", text: "11,80 €"
     find("[data-cart-action='remove']").click
-    assert_selector ".cart-total-value", text: "0,00 €"
+    assert_selector "[data-cart-target='total']", text: "0,00 €"
     assert_text "Votre panier est vide."
   end
 
@@ -103,5 +105,6 @@ class CustomerCartJsTest < ActionDispatch::SystemTestCase
     end
     # La 3e case est décochée automatiquement : 2 suppléments au maximum restent cochés.
     assert_selector "#item-sheet-#{@kebab.id} input[type='checkbox']:checked", count: 2
+    assert_selector "#item-sheet-#{@kebab.id} .bip-opt--checked", count: 3
   end
 end

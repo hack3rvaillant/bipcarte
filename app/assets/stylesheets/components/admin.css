@@ -1,0 +1,110 @@
+/*
+ * Bipcarte — écrans admin touchés par COM-48 : connexion gérant (.login-card) et éditeur de carte.
+ * Reprend les classes de la maquette 07/08 (design/maquettes/maquettes.css).
+ */
+
+.login-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: var(--bip-color-surface);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 22px 20px;
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-xl);
+  background: var(--bip-color-bg);
+  box-shadow: var(--bip-shadow-md);
+  color: var(--bip-color-ink);
+}
+.login-card h1 { margin: 10px 0 2px; font-size: var(--bip-text-xl); }
+.login-card .sub { margin: 0 0 16px; color: var(--bip-color-ink-soft); font-size: var(--bip-text-sm); }
+.login-card .bip-banner { margin-bottom: 12px; }
+.login-card .bip-btn--block { margin-top: 6px; }
+.login-help { margin: 14px 0 0; font-size: var(--bip-text-xs); text-align: center; color: var(--bip-color-ink-soft); }
+
+.admin-main { max-width: 60rem; padding: 18px 20px 40px; color: var(--bip-color-ink); }
+.admin-main h1 { margin: 0 0 4px; font-size: var(--bip-text-xl); }
+.admin-sub { margin: 0 0 16px; color: var(--bip-color-ink-soft); font-size: var(--bip-text-sm); }
+.admin-banner { margin: 12px 0; }
+.admin-add-dish { padding-top: 10px; }
+.admin-row .bip-tag--allergen { margin-top: 4px; }
+
+.admin-menu__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.admin-menu__preview a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--bip-tap-min);
+  padding: 0 12px;
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-sm);
+  background: var(--bip-color-bg);
+  color: var(--bip-color-ink);
+  font-size: var(--bip-text-sm);
+  font-weight: var(--bip-weight-bold);
+  text-decoration: none;
+}
+
+.admin-panel {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-lg);
+  background: var(--bip-color-bg);
+}
+
+.admin-cat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--bip-color-border);
+  border-radius: var(--bip-radius-md);
+  background: var(--bip-color-surface);
+  font-weight: var(--bip-weight-bold);
+}
+.admin-cat-head .grow { flex: 1 1 auto; }
+.admin-cat-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.admin-cat-actions form { display: inline-flex; margin: 0; }
+
+.bip-list-plain { margin: 0; padding: 0; list-style: none; }
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bip-color-border);
+}
+.admin-row:first-child { border-top: 0; }
+.admin-row .grow { flex: 1 1 180px; min-width: 0; }
+.admin-row .row-title { font-weight: var(--bip-weight-bold); }
+.admin-row .row-sub { font-size: var(--bip-text-xs); color: var(--bip-color-ink-soft); }
+.admin-row--out { opacity: 0.6; }
+.admin-row form { display: inline-flex; margin: 0; }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.bip-admin-thumb {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.admin-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }

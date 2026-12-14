@@ -3,58 +3,68 @@
 
   <%= f.hidden_field :category_id if menu_item.new_record? %>
 
-  <div>
-    <%= f.label :name, "Nom" %>
-    <%= f.text_field :name, required: true %>
+  <div class="admin-field">
+    <%= f.label :name, "Nom", class: "bip-field-label" %>
+    <%= f.text_field :name, required: true, class: "bip-input" %>
   </div>
 
-  <div>
-    <%= f.label :description, "Description" %>
-    <%= f.text_area :description, rows: 3 %>
+  <div class="admin-field">
+    <%= f.label :description, "Description", class: "bip-field-label" %>
+    <%= f.text_area :description, rows: 3, class: "bip-textarea" %>
   </div>
 
-  <div>
-    <%= f.label :price_euros, "Prix (€)" %>
-    <%= f.text_field :price_euros, value: menu_item.price_euros, inputmode: "decimal", required: true %>
+  <div class="admin-field">
+    <%= f.label :price_euros, "Prix (€)", class: "bip-field-label" %>
+    <%= f.text_field :price_euros, value: menu_item.price_euros, inputmode: "decimal", required: true, class: "bip-input" %>
   </div>
 
-  <div>
-    <%= f.label :kcal, "Calories (kcal)" %>
-    <%= f.number_field :kcal, min: 0 %>
+  <div class="admin-field">
+    <%= f.label :kcal, "Calories (kcal)", class: "bip-field-label" %>
+    <%= f.number_field :kcal, min: 0, class: "bip-input" %>
   </div>
 
-  <div>
-    <%= f.label :photo, "Photo" %>
-    <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp" %>
-    <p>JPG, PNG ou WEBP — 5 Mo maximum.</p>
+  <div class="admin-field">
+    <%= f.label :photo, "Photo", class: "bip-field-label" %>
+    <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "bip-input" %>
+    <p class="bip-help">JPG, PNG ou WEBP — 5 Mo maximum.</p>
   </div>
 
-  <div>
-    <%= f.check_box :available %>
-    <%= f.label :available, "Disponible à la vente" %>
+  <div class="admin-field">
+    <label class="bip-switch bip-switch--available" for="menu_item_available">
+      <%= f.check_box :available, data: { menu_item_available: true } %>
+      <span class="bip-switch-track" aria-hidden="true"></span>
+      <span class="bip-switch-state">Disponible à la vente</span>
+    </label>
   </div>
 
-  <fieldset>
-    <legend>Poste</legend>
+  <fieldset class="admin-field bip-check-group">
+    <legend class="bip-field-label">Poste</legend>
     <% MenuItem::STATIONS.each do |station| %>
-      <%= f.radio_button :station, station, id: "menu_item_station_#{station}" %>
-      <%= f.label :station, station.capitalize, for: "menu_item_station_#{station}" %>
+      <label class="bip-check" for="menu_item_station_<%= station %>">
+        <%= f.radio_button :station, station, id: "menu_item_station_#{station}" %>
+        <%= station.capitalize %>
+      </label>
     <% end %>
   </fieldset>
 
-  <fieldset>
-    <legend>Labels</legend>
-    <%= f.collection_check_boxes :labels, MenuItem::LABELS, :to_s, :itself do |b| %>
-      <span><%= b.check_box %><%= b.label %></span>
-    <% end %>
+  <fieldset class="admin-field">
+    <legend class="bip-field-label">Labels</legend>
+    <div class="bip-check-group">
+      <%= f.collection_check_boxes :labels, MenuItem::LABELS, :to_s, :itself do |b| %>
+        <%= b.label(class: "bip-check") { b.check_box + b.text } %>
+      <% end %>
+    </div>
   </fieldset>
 
-  <fieldset>
-    <legend>Allergènes</legend>
-    <%= f.collection_check_boxes :allergens, MenuItem::ALLERGENS, :to_s, :itself do |b| %>
-      <span><%= b.check_box %><%= b.label %></span>
-    <% end %>
+  <fieldset class="admin-field">
+    <legend class="bip-field-label">Allergènes</legend>
+    <div class="bip-check-group">
+      <%= f.collection_check_boxes :allergens, MenuItem::ALLERGENS, :to_s, :itself do |b| %>
+        <%= b.label(class: "bip-check") { b.check_box + b.text } %>
+      <% end %>
+    </div>
   </fieldset>
 
-  <%= f.submit menu_item.persisted? ? "Enregistrer le plat" : "Créer le plat" %>
+  <%= f.submit menu_item.persisted? ? "Enregistrer le plat" : "Créer le plat",
+        class: "bip-btn bip-btn--primary bip-btn--lg bip-btn--block" %>
 <% end %>
