@@ -27,7 +27,7 @@ bin/rails assets:precompile      # appelle automatiquement tailwindcss:build (Do
 bin/rails db:test:prepare test   # idem : tailwindcss:build est enchaîné avant les tests (CI)
 ```
 
-Ce qui est automatique : `assets:precompile` et `test:prepare`/`db:test:prepare` déclenchent `tailwindcss:build` (enhance de la gem). Le `Dockerfile` (étape `build`, `SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile`) et la CI GitHub Actions (`bin/rails db:test:prepare test`) n'ont **pas** eu besoin de modification ; `tailwindcss-ruby` est verrouillé pour `x86_64-linux` et `arm64-darwin`.
+Ce qui est automatique : `assets:precompile` et `test:prepare` déclenchent `tailwindcss:build` (enhance de la gem) — donc `bin/rails test` et `bin/rails test:system` ; `db:test:prepare` seul ne déclenche pas le build (le task `test` dépend de `test:prepare`). Le `Dockerfile` (étape `build`, `SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile`) et la CI GitHub Actions (`bin/rails db:test:prepare test`) n'ont **pas** eu besoin de modification ; `tailwindcss-ruby` est verrouillé pour `x86_64-linux` et `arm64-darwin`.
 
 ### Preflight volontairement omis
 
