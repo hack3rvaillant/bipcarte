@@ -1,6 +1,6 @@
 # Documents juridiques — Bipcarte
 
-> **Statut global : BROUILLONS.** Tous les documents de ce dossier ont été rédigés par Hélène (juriste/conformité, agent IA) sur la base de `MVP_SPEC.md` et `decisions.json` (périmètre MVP : 20 features CŒUR, F26 incluse). Ils ne constituent pas un conseil juridique. **Aucun document ne doit être publié ni signé sans relecture et validation par un avocat et le board.**
+> **Statut global : BROUILLONS.** Tous les documents de ce dossier ont été rédigés par Hélène (juriste/conformité, agent IA) sur la base de `MVP_SPEC.md` et `decisions.json` (périmètre MVP : 19 features CŒUR ; F26 est en `to_decide` dans `decisions.json` et n'est citée qu'au conditionnel, voir ticket COM-32). Ils ne constituent pas un conseil juridique. **Aucun document ne doit être publié ni signé sans relecture et validation par un avocat et le board.**
 
 Dernière mise à jour : 14 décembre 2026.
 
@@ -67,6 +67,23 @@ Les deux textes se renvoient l'un à l'autre et prévoient une règle de priorit
 - Parties au contrat pilote : identité complète du restaurant pilote et de son représentant
 - Accord (oui/non) pour être cité comme restaurant pilote
 
+### 2.4. Valeurs proposées reprises dans les pages HTML en ligne (à confirmer explicitement par le board avant mise en production)
+
+Les pages publiques (`/cgv`, `/cgu`, `/politique-confidentialite`) affichent aujourd'hui ces valeurs par défaut proposées dans les `.md` (`[À COMPLÉTER PAR LE BOARD : … recommandation : X]`) ; elles ne sont pas validées et doivent être confirmées ou corrigées par le board avant publication :
+
+- préavis de révision tarifaire : 30 jours (CGV art. 3) ;
+- pénalités de retard : taux légal + 10 points ; suspension après mise en demeure restée sans effet 8 jours (CGV art. 3) ;
+- durée initiale de l'abonnement : 12 mois, renouvellement tacite (CGV art. 4) ;
+- délai de réparation d'un manquement grave : 15 jours (CGV art. 4) ;
+- préavis de fin de pilote : 7 jours (CGV art. 4) ;
+- période de récupération des contenus après résiliation : 30 jours (CGV art. 4) ;
+- durée de confidentialité post-contractuelle : 2 ans (CGV art. 11) ;
+- résiliation pour force majeure prolongée : 30 jours (CGV art. 12) ;
+- délai de recherche amiable : 30 jours (CGV art. 14) ;
+- faculté de résiliation après modification des CGV : 30 jours (CGV art. 14) ;
+- préavis avant fermeture définitive de l'accès gérant : 15 jours (CGU art. 8) ;
+- conservation des demandes de démonstration : 3 ans à compter du dernier contact (politique de confidentialité).
+
 ## 3. Points sensibles à faire relire par un avocat
 
 1. **Droit de rétractation des professionnels** (CGV art. 14.3) : l'article L. 221-3 du Code de la consommation peut étendre le droit de rétractation de 14 jours à certains professionnels (moins de 6 salariés, contrat hors activité principale). À confirmer et, le cas échéant, adapter la clause.
@@ -87,7 +104,7 @@ Les deux textes se renvoient l'un à l'autre et prévoient une règle de priorit
 ## 4. Périmètre produit pris en compte (vérifié dans `MVP_SPEC.md` et `decisions.json`)
 
 - B2B : restaurants indépendants (fast-foods, kebabs, pizzas, burgers, snacks).
-- MVP = **20 features CŒUR**, F26 incluse (prise de commande par le staff, décision board du 14/12/2026, branche `docs/COM-32-f26-spec-staff`).
+- MVP = **19 features CŒUR** (`decisions.json`, `core_mvp`). F26 (prise de commande par le staff) est listée en `to_decide` dans `decisions.json` sur `main` et hors spec dans `MVP_SPEC.md` ; elle est décidée/en cours de validation côté board (COM-32) et n'est citée qu'au conditionnel dans les textes.
 - Clients finaux : pas de compte, pas de nom, pas de téléphone, pas d'e-mail, pas de carte bancaire ; identifiant = numéro de commande journalier.
 - Logs de commandes conservés **30 jours** ; aucun tracker tiers.
 - Paiement au comptoir du restaurant (aucun paiement dans l'application).
@@ -105,6 +122,8 @@ Les pages publiques correspondantes sont servies par l'application Rails :
 - `/cookies` — politique de cookies
 
 Les pages affichent proprement « information à venir » pour les champs d'identité non encore fournis par le board (aucun crochet `[À COMPLÉTER]` visible). Les liens sont présents dans le pied de page.
+
+Les pages sont rédigées de façon non assertive sur ce qui n'existe pas encore dans l'application : la marque n'est pas présentée comme déposée (seule une vérification d'antériorité est en cours), l'assurance est formulée au conditionnel (« le cas échéant »), l'espace `/staff` et le formulaire de demande de démonstration sont cités au conditionnel (« lorsqu'il sera disponible » / « futur formulaire »).
 
 ## 6. Prochaines étapes
 

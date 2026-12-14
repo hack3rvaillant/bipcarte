@@ -9,9 +9,9 @@
   <p>Les présentes conditions générales d'utilisation (« CGU ») encadrent l'accès et l'utilisation du site <strong>bipcarte.fr</strong> (et <strong>bipcarte.com</strong>) et du service <strong>Bipcarte</strong> (ensemble, le « Service »), édité par une société en cours de constitution (ci-après « Bipcarte »). Les informations d'identification de l'éditeur figurent dans les <%= link_to "mentions légales", mentions_legales_path %>.</p>
   <p>Le Service est un outil de commande à table par QR code destiné aux restaurants indépendants. Il est accessible :</p>
   <ul>
-    <li>aux <strong>visiteurs</strong> du site public (présentation du Service, demande de démonstration) ;</li>
+    <li>aux <strong>visiteurs</strong> du site public (présentation du Service ; demande de démonstration, lorsque ce formulaire sera disponible) ;</li>
     <li>aux <strong>clients du restaurant</strong> (personnes physiques qui scannent le QR code d'une table), sans compte ni installation ;</li>
-    <li>au <strong>gérant</strong> du restaurant (compte gérant, espace <code>/admin</code>) et à son <strong>personnel</strong> (espaces <code>/kitchen</code>, <code>/display</code>, <code>/staff</code>).</li>
+    <li>au <strong>gérant</strong> du restaurant (compte gérant, espace <code>/admin</code>) et à son <strong>personnel</strong> (espaces <code>/kitchen</code>, <code>/display</code> et, lorsqu'il sera disponible, <code>/staff</code>).</li>
   </ul>
   <p><strong>Important</strong> : les CGU ne régissent pas la vente des repas. Lorsqu'un client commande dans un restaurant via Bipcarte, le contrat de vente est conclu exclusivement entre ce client et le restaurant, qui en est seul responsable (préparation, prix, allergènes, qualité, encaissement). Bipcarte n'est pas le vendeur des produits et n'encaisse aucun paiement.</p>
   <p>Les conditions commerciales de la relation entre Bipcarte et le restaurant (tarifs, durée, résiliation, responsabilité) sont régies par les <%= link_to "conditions générales de vente (CGV)", cgv_path %>. En cas de contradiction entre les CGU et les CGV pour la relation Bipcarte–restaurant, les CGV prévalent. L'utilisation du Service vaut acceptation des présentes CGU.</p>
@@ -19,7 +19,7 @@
   <h2>Article 1 — Accès au Service</h2>
   <p>Le Service est accessible en ligne, 24 heures sur 24, sous réserve des interruptions de maintenance, de sécurité ou de cas fortuit décrites à l'article 7 des CGV.</p>
   <p>L'accès à la carte d'une table se fait par un lien propre à la table (QR code), sans création de compte, sans application à installer et sans fourniture de nom, d'adresse e-mail, de numéro de téléphone ou de moyen de paiement.</p>
-  <p>L'accès aux espaces du restaurant (<code>/admin</code>, <code>/kitchen</code>, <code>/display</code>, <code>/staff</code>) est protégé par une authentification (identifiants du gérant ou session du personnel). Le gérant est responsable de la confidentialité de ses identifiants et de l'usage qui est fait de son compte.</p>
+  <p>L'accès aux espaces du restaurant (<code>/admin</code>, <code>/kitchen</code>, <code>/display</code> et, lorsqu'il sera disponible, <code>/staff</code>) est protégé par une authentification (identifiants du gérant ou session du personnel). Le gérant est responsable de la confidentialité de ses identifiants et de l'usage qui est fait de son compte.</p>
   <p>L'utilisation du Service requiert un navigateur récent et une connexion internet. Les frais d'accès à internet et le matériel (téléphone, tablette, ordinateur, imprimante) sont à la charge de l'utilisateur.</p>
 
   <h2>Article 2 — Compte gérant</h2>
@@ -38,7 +38,7 @@
     <li>procéder à la décompilation, à l'ingénierie inverse ou à la réutilisation du code, sauf exceptions légales ;</li>
     <li>usurper l'identité d'un restaurant ou d'un tiers, ou utiliser le QR code d'un autre établissement.</li>
   </ul>
-  <p>Le gérant et le personnel du restaurant s'engagent en outre à ne pas utiliser les espaces <code>/kitchen</code>, <code>/display</code> ou <code>/staff</code> en dehors de l'activité de leur établissement.</p>
+  <p>Le gérant et le personnel du restaurant s'engagent en outre à ne pas utiliser les espaces <code>/kitchen</code>, <code>/display</code> ou, lorsqu'il sera disponible, <code>/staff</code> en dehors de l'activité de leur établissement.</p>
 
   <h2>Article 4 — Contenus du restaurant et information alimentaire</h2>
   <p>Le restaurant est seul responsable de l'exactitude, de la légalité et de la mise à jour des contenus qu'il publie : nom de l'établissement, logo, catégories, plats, descriptions, prix TTC, options, photos, calories, labels et <strong>allergènes</strong>.</p>
@@ -83,5 +83,6 @@
   <h2>Article 11 — Contact</h2>
   <p>Pour toute question relative aux présentes CGU : les coordonnées de contact seront publiées dans les <%= link_to "mentions légales", mentions_legales_path %> avant l'ouverture du service.</p>
 
-  <%= render "shared/legal_footer" %>
 </main>
+
+<%= render "shared/legal_footer" %>

@@ -29,7 +29,7 @@ Ci-après désignées ensemble « **les Parties** ».
 
 Le présent accord a pour objet de définir les conditions dans lesquelles Bipcarte met le service **Bipcarte** (commande à table par QR code, sans borne et sans application) à disposition du Restaurant, à titre de pilote, dans un seul établissement, afin de tester le service en conditions réelles de service et de recueillir les retours du Restaurant.
 
-Le service comprend, dans le périmètre MVP : la carte digitale par table et les QR codes, le panier et l'envoi de commande, le suivi de commande, l'écran cuisine `/kitchen` et les tickets 80 mm par poste, les statuts, l'écran d'appel `/display`, la gestion des ruptures, l'éditeur de carte, l'import initial de la carte (photo/PDF, brouillon validé par le Restaurant) et la prise de commande par le personnel (`/staff`).
+Le service comprend, dans le périmètre MVP : la carte digitale par table et les QR codes, le panier et l'envoi de commande, le suivi de commande, l'écran cuisine `/kitchen` et les tickets 80 mm par poste, les statuts, l'écran d'appel `/display`, la gestion des ruptures, l'éditeur de carte et l'import initial de la carte (photo/PDF, brouillon validé par le Restaurant). La prise de commande par le personnel (`/staff`) n'est incluse que si elle est confirmée par le board (ticket COM-32) et mise à disposition dans le service.
 
 Le service **ne comprend pas** de paiement en ligne : le règlement des commandes s'effectue au comptoir du Restaurant. Le Restaurant demeure seul vendeur des produits et seul responsable de l'encaissement, de la TVA et de l'information alimentaire (dont les allergènes).
 
@@ -159,8 +159,10 @@ Signature :
 
 ## Annexe — Description du service et périmètre MVP
 
-Le service Bipcarte couvre les fonctionnalités suivantes, telles que décrites dans la spécification MVP du 14 décembre 2026 (20 features CŒUR, F26 incluse) :
+Le service Bipcarte couvre les fonctionnalités suivantes, telles que décrites dans la spécification MVP du 14 décembre 2026 (19 features CŒUR) :
 
-- F01 QR unique par table ; F02 accès navigateur sans app ni compte ; F03 carte digitale ; F04 options et suppléments ; F05 note libre par plat ; F06 panier et envoi ; F07 commande en plusieurs fois (tours multiples) ; F10 paiement à la caisse (mention « à régler au comptoir ») ; F15 allergènes (14) par plat ; F16 calories et labels ; F18 suivi de statut client ; F19 alerte « commande prête » et écran `/display` ; F22 écran cuisine `/kitchen` ; F23 tickets imprimés par poste ; F26 prise de commande par le staff ; F27 statuts côté resto ; F28 rupture instantanée ; F30 éditeur de carte ; F31 import initial de la carte ; F32 QR codes imprimables.
+- F01 QR unique par table ; F02 accès navigateur sans app ni compte ; F03 carte digitale ; F04 options et suppléments ; F05 note libre par plat ; F06 panier et envoi ; F07 commande en plusieurs fois (tours multiples) ; F10 paiement à la caisse (mention « à régler au comptoir ») ; F15 allergènes (14) par plat ; F16 calories et labels ; F18 suivi de statut client ; F19 alerte « commande prête » et écran `/display` ; F22 écran cuisine `/kitchen` ; F23 tickets imprimés par poste ; F27 statuts côté resto ; F28 rupture instantanée ; F30 éditeur de carte ; F31 import initial de la carte ; F32 QR codes imprimables.
+
+F26 (prise de commande par le staff) est en attente de décision board (ticket COM-32) : elle n'est incluse que si elle est confirmée et mise à disposition dans le service.
 
 Hors périmètre du MVP : paiement en ligne, SMS, multi-langue, multi-établissements, fidélité, réservation, statistiques avancées, intégration caisse.

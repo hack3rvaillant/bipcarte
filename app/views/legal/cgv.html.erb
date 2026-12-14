@@ -49,7 +49,7 @@
   <ul>
     <li>fournir des informations exactes et disposer des droits nécessaires sur les contenus (photos, logo, marque, textes) qu'il publie ;</li>
     <li>ne pas utiliser le service à des fins illicites ou pour diffuser des contenus contraires à la loi ou aux droits de tiers ;</li>
-    <li>protéger ses identifiants d'accès (compte gérant, accès <code>/kitchen</code> et <code>/staff</code>) et prévenir immédiatement Bipcarte de toute utilisation non autorisée ;</li>
+    <li>protéger ses identifiants d'accès (compte gérant, accès <code>/kitchen</code> et, lorsqu'il sera disponible, <code>/staff</code>) et prévenir immédiatement Bipcarte de toute utilisation non autorisée ;</li>
     <li>informer son personnel de l'utilisation du service et de la confidentialité des accès ;</li>
     <li>désigner un interlocuteur pour le projet et participer aux échanges de suivi du pilote ;</li>
     <li>respecter les spécifications techniques nécessaires à l'impression des tickets et à l'affichage des écrans (navigateur récent, connexion internet).</li>
@@ -82,7 +82,7 @@
   <h2>Article 10 — Données personnelles</h2>
   <p>Dans le cadre du service, le Restaurant est <strong>responsable de traitement</strong> des données liées aux commandes de ses clients et à son personnel (dans la mesure où les logs techniques en contiennent), et Bipcarte agit en qualité de <strong>sous-traitant</strong> pour ces traitements, conformément à l'article 28 du RGPD.</p>
   <p>Au stade du périmètre MVP, le service ne collecte <strong>aucune donnée personnelle des clients du restaurant</strong> : pas de compte, pas de nom, pas de téléphone, pas d'adresse e-mail, pas de moyen de paiement. L'identifiant de commande est un numéro journalier généré par le service. Les logs de commandes sont conservés <strong>30 jours</strong> puis supprimés.</p>
-  <p>Pour les traitements propres à Bipcarte (compte gérant, prospects du formulaire de démonstration, logs techniques de sécurité), Bipcarte est responsable de traitement ; ces traitements sont décrits dans la <%= link_to "politique de confidentialité", politique_confidentialite_path %>. Les modalités de sous-traitance sont détaillées dans l'annexe sur la protection des données (DPA), qui fait partie intégrante des présentes CGV et doit être jointe au contrat.</p>
+  <p>Pour les traitements propres à Bipcarte (compte gérant, prospects issus du futur formulaire de demande de démonstration, logs techniques de sécurité), Bipcarte est responsable de traitement ; ces traitements sont décrits dans la <%= link_to "politique de confidentialité", politique_confidentialite_path %>. Les modalités de sous-traitance sont détaillées dans l'annexe sur la protection des données (DPA), qui fait partie intégrante des présentes CGV et doit être jointe au contrat.</p>
   <p>Le Restaurant s'engage à ne pas transmettre à Bipcarte de données personnelles inutiles ou sensibles, et à traiter son propre site de commande conformément au RGPD.</p>
 
   <h2>Article 11 — Confidentialité</h2>
@@ -94,7 +94,7 @@
   <p>La partie qui invoque la force majeure en informe l'autre dès que possible. Si l'empêchement dure plus de 30 jours, chaque partie peut résilier le contrat de plein droit, sans indemnité, par lettre recommandée avec accusé de réception.</p>
 
   <h2>Article 13 — Assurance</h2>
-  <p>Les polices d'assurance souscrites par l'éditeur (responsabilité civile professionnelle, assureur, montant) sont communiquées au Restaurant sur demande, dans le contrat ou en annexe.</p>
+  <p>Le cas échéant, les polices d'assurance responsabilité civile professionnelle souscrites par l'éditeur (assureur, numéro de police, montant) sont communiquées au Restaurant sur demande, dans le contrat ou en annexe. En l'absence de police souscrite à la date de signature, l'éditeur le confirme par écrit au Restaurant avant la signature du contrat.</p>
 
   <h2>Article 14 — Droit applicable, litiges et médiation</h2>
   <p>Les présentes CGV sont soumises au droit français.</p>
@@ -103,5 +103,6 @@
   <p>En cas de différend, les parties s'efforceront de trouver une solution amiable dans un délai de 30 jours à compter de la notification écrite du désaccord. À défaut d'accord, tout litige sera soumis à la compétence du tribunal de commerce compétent du siège de l'éditeur.</p>
   <p>Les présentes CGV peuvent être modifiées par Bipcarte ; les modifications opposables au Restaurant seront notifiées par écrit avant l'échéance de la période en cours et applicables à compter de cette échéance, le Restaurant conservant pendant 30 jours la faculté de résilier sans frais.</p>
 
-  <%= render "shared/legal_footer" %>
 </main>
+
+<%= render "shared/legal_footer" %>

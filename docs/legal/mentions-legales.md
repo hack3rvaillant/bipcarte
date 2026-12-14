@@ -47,7 +47,7 @@ Toute reproduction, représentation, modification, adaptation, diffusion ou expl
 
 Le restaurant reste titulaire de l'ensemble des droits sur ses contenus (nom, logo, carte, photos de plats, descriptions, prix, allergènes, mentions). Il concède à l'éditeur une licence non exclusive, limitée et gratuite, d'héberger, reproduire et afficher ces contenus aux seules fins de fournir le service au restaurant pendant la durée du contrat.
 
-La marque « Bipcarte » fait l'objet d'une vérification d'antériorité et d'une demande de dépôt auprès de l'INPI (classes 9, 42 et 43) — `[À COMPLÉTER PAR LE BOARD : statut du dépôt INPI, n° de dépôt et date]`.
+La marque « Bipcarte » fait l'objet d'une vérification d'antériorité en cours ; le dépôt auprès de l'INPI (classes 9, 42 et 43) sera effectué avant l'ouverture du service — `[À COMPLÉTER PAR LE BOARD : statut du dépôt INPI, n° de dépôt et date]`.
 
 ## 6. Liens hypertextes
 
@@ -67,7 +67,7 @@ L'éditeur ne peut être tenu responsable des dommages résultant d'une utilisat
 
 Les présentes mentions légales sont soumises au droit français.
 
-Le site et le service Bipcarte étant destinés à des professionnels (restaurateurs), les dispositions relatives à la médiation de la consommation ne s'appliquent pas aux relations entre l'éditeur et le restaurant. Pour les consommateurs finaux, le relation contractuelle de commande se noue exclusivement avec le restaurant, qui demeure responsable de l'accueil, de la préparation, de l'information sur les allergènes et de l'encaissement.
+Le site et le service Bipcarte étant destinés à des professionnels (restaurateurs), les dispositions relatives à la médiation de la consommation ne s'appliquent pas aux relations entre l'éditeur et le restaurant. Pour les consommateurs finaux, la relation contractuelle de commande se noue exclusivement avec le restaurant, qui demeure responsable de l'accueil, de la préparation, de l'information sur les allergènes et de l'encaissement.
 
 En cas de litige, les parties chercheront d'abord une solution amiable. À défaut, le différend relève du tribunal de commerce de `[À COMPLÉTER PAR LE BOARD : ville du siège social de l'éditeur]`.
 

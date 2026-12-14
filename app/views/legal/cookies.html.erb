@@ -12,7 +12,7 @@
 
   <h2>2. Cookies et stockages strictement nécessaires</h2>
   <ul>
-    <li><strong>Cookie de session Rails</strong> (émis par Bipcarte) : maintien de la session authentifiée de l'espace gérant (<code>/admin</code>) et du personnel (<code>/kitchen</code>, <code>/staff</code>), et stockage du jeton de protection CSRF des formulaires. Durée : la session. Consentement non requis (strictement nécessaire).</li>
+    <li><strong>Cookie de session Rails</strong> (émis par Bipcarte) : maintien de la session authentifiée de l'espace gérant (<code>/admin</code>) et du personnel (<code>/kitchen</code> et, lorsqu'il sera disponible, <code>/staff</code>), et stockage du jeton de protection CSRF des formulaires. Durée : la session. Consentement non requis (strictement nécessaire).</li>
     <li><strong>Jeton CSRF</strong> : protection des formulaires et requêtes contre les falsifications de requête intersites. Durée : la session. Consentement non requis.</li>
     <li><strong>Stockage local du panier</strong> (<code>localStorage</code>) : conserver le panier du client du restaurant lors d'un rechargement de page. Effacé à la fin de la commande ou manuellement par l'utilisateur. Consentement non requis (nécessaire au service demandé).</li>
     <li><strong>Stockage de suivi</strong> (<code>sessionStorage</code>) : retrouver l'identifiant de la commande en cours sur la page de suivi. Durée : l'onglet ou la session. Consentement non requis.</li>
@@ -36,5 +36,6 @@
   <h2>6. Contact</h2>
   <p>Pour toute question relative aux cookies : les coordonnées de contact seront publiées dans les <%= link_to "mentions légales", mentions_legales_path %> avant l'ouverture du service.</p>
 
-  <%= render "shared/legal_footer" %>
 </main>
+
+<%= render "shared/legal_footer" %>

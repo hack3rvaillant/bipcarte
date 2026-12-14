@@ -633,6 +633,7 @@ textarea:focus-visible {
 
 .legal-footer a {
   display: inline-block;
+  min-height: 44px;
   padding: 10px 0;
   color: var(--bipcarte-muted);
 }

@@ -37,7 +37,7 @@ Le restaurant peut, de sa propre initiative et sous sa responsabilité, nous tra
 
 ### 2.3. Demande de démonstration (site public)
 
-Formulaire « Je veux une démo » :
+Lorsque le formulaire « Je veux une démo » sera mis en ligne, il collectera :
 
 - nom du restaurant ;
 - ville ;

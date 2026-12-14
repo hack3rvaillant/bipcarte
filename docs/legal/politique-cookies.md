@@ -14,7 +14,7 @@ Seuls sont utilisés des cookies et stockages **strictement nécessaires** au fo
 
 | Nom / type | Émetteur | Finalité | Durée | Consentement |
 |---|---|---|---|---|
-| Cookie de session Rails (`_bipcarte_session` ou nom équivalent) | Bipcarte | Maintenir la session authentifiée de l'espace gérant (`/admin`) et du personnel (`/kitchen`, `/staff`) ; stocker le jeton de protection CSRF des formulaires | Durée de la session / au plus `[À COMPLÉTER PAR LE BOARD : durée technique prévue par l'application, ex. quelques heures]` | Non requis (strictement nécessaire) |
+| Cookie de session Rails (`_bipcarte_session` ou nom équivalent) | Bipcarte | Maintenir la session authentifiée de l'espace gérant (`/admin`) et du personnel (`/kitchen` et, lorsqu'il sera disponible, `/staff`) ; stocker le jeton de protection CSRF des formulaires | Durée de la session / au plus `[À COMPLÉTER PAR LE BOARD : durée technique prévue par l'application, ex. quelques heures]` | Non requis (strictement nécessaire) |
 | Jeton CSRF (`csrf-token`, meta tag / session) | Bipcarte | Protéger les formulaires et requêtes contre les falsifications de requête intersites | Durée de la session | Non requis (strictement nécessaire) |
 | Stockage local du panier (`localStorage`) | Bipcarte | Conserver le panier du client du restaurant lors d'un rechargement de page | Effacé à la fin de la commande ou manuellement par l'utilisateur | Non requis (nécessaire au service demandé) |
 | Stockage de suivi (`sessionStorage`) | Bipcarte | Retrouver l'identifiant de la commande en cours sur la page de suivi | Durée de l'onglet / de la session | Non requis (nécessaire au service demandé) |
