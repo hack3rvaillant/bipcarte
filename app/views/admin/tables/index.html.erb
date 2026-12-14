@@ -1,0 +1,45 @@
+<% content_for :title, "Tables — Bipcarte" %>
+<main class="admin-tables">
+  <header class="admin-tables-header">
+    <h1>Tables</h1>
+    <div class="admin-tables-actions">
+      <%= link_to "Nouvelle table", new_admin_table_path, class: "button" %>
+      <%= link_to "Imprimer les QR (A4)", print_admin_tables_path, class: "button button-secondary" %>
+    </div>
+  </header>
+
+  <%# notice est affiché par le layout admin (COM-9) ; alert est spécifique à cet écran. %>
+  <% if flash[:alert].present? %>
+    <p class="flash-alert" role="alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <% if @tables.empty? %>
+    <p class="empty-state">Aucune table pour le moment. Créez votre première table pour générer son QR code.</p>
+  <% else %>
+    <table class="tables-list">
+      <thead>
+        <tr>
+          <th scope="col">Libellé</th>
+          <th scope="col">Statut</th>
+          <th scope="col">Lien client (stable)</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @tables.each do |table| %>
+          <tr id="table_<%= table.id %>" data-table-id="<%= table.id %>" data-active="<%= table.active %>">
+            <td class="table-label"><%= table.label %></td>
+            <td class="table-status"><%= table.active? ? "Active" : "Inactive" %></td>
+            <td class="table-url"><code><%= table.scan_path %></code></td>
+            <td class="table-actions">
+              <%= link_to "Modifier", edit_admin_table_path(table) %>
+              <%= button_to "Supprimer", admin_table_path(table), method: :delete,
+                    form: { data: { turbo_confirm: "Supprimer cette table ? Son QR ne fonctionnera plus." } },
+                    class: "link-danger" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</main>

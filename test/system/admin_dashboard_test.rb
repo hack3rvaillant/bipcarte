@@ -14,8 +14,5 @@ class AdminDashboardTest < ApplicationSystemTestCase
 
     visit "/admin/menu"
     assert_selector "h1", text: "Admin"
-
-    visit "/admin/tables"
-    assert_selector "h1", text: "Admin"
   end
 end

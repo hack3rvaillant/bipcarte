@@ -1,0 +1,257 @@
+/* Admin — tables et planche de QR codes A4 (COM-12 / F31-F32). */
+
+.admin-tables,
+.admin-login {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1b1b1b;
+}
+
+.admin-tables-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.admin-tables-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.admin-tables .button,
+.admin-tables button,
+.admin-tables input[type="submit"],
+.print-button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #10465c;
+  border-radius: 0.4rem;
+  background: #10465c;
+  color: #fff;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-tables .button-secondary {
+  background: #fff;
+  color: #10465c;
+}
+
+.flash-notice {
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  background: #e5f5ea;
+  color: #14532d;
+}
+
+.flash-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  background: #fdecea;
+  color: #7f1d1d;
+}
+
+.tables-list {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tables-list th,
+.tables-list td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid #e2e2e2;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tables-list .table-url code {
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.tables-list .table-actions {
+  white-space: nowrap;
+}
+
+.tables-list .table-actions form {
+  display: inline;
+}
+
+.link-danger {
+  background: none;
+  border: none;
+  color: #b91c1c;
+  padding: 0;
+  min-height: 0;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.error-messages {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  background: #fdecea;
+  color: #7f1d1d;
+}
+
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.form-field input[type="text"],
+.form-field input[type="password"] {
+  width: 100%;
+  max-width: 28rem;
+  min-height: 44px;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #9a9a9a;
+  border-radius: 0.4rem;
+  font-size: 1rem;
+}
+
+.form-field-checkbox label {
+  display: inline;
+  font-weight: 400;
+}
+
+.form-hint {
+  margin: 0.25rem 0 0;
+  color: #555;
+  font-size: 0.875rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.table-url-note {
+  margin: 0 0 1.25rem;
+  color: #555;
+}
+
+/* --- Planche de QR codes A4 --- */
+
+.print-sheet {
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 8mm 6mm;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #111;
+}
+
+.print-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 8mm;
+}
+
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.qr-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2mm;
+  padding: 5mm 3mm;
+  border: 1px dashed #8a8a8a;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.qr-label-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5mm;
+  min-height: 12mm;
+}
+
+.sheet-logo {
+  max-height: 10mm;
+  max-width: 28mm;
+  object-fit: contain;
+}
+
+.qr-restaurant {
+  margin: 0;
+  font-size: 10pt;
+  font-weight: 700;
+}
+
+.qr-code svg {
+  display: block;
+  width: 100%;
+  max-width: 40mm;
+  height: auto;
+}
+
+.qr-caption {
+  margin: 0;
+  font-size: 11pt;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.print-empty {
+  padding: 1rem;
+  color: #555;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .no-print,
+  .print-toolbar,
+  body > header {
+    display: none !important;
+  }
+
+  .print-sheet {
+    max-width: none;
+    padding: 0;
+  }
+
+  .qr-label {
+    padding: 5mm 3mm;
+    border: 1px dashed #666;
+  }
+
+  .qr-code svg {
+    max-width: 42mm;
+  }
+}

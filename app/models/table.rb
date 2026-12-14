@@ -6,6 +6,7 @@ class Table < ApplicationRecord
 
   validates :label, presence: true, uniqueness: { scope: :restaurant_id }
   validates :token, presence: true, uniqueness: true
+  validate :token_immutable, on: :update
 
   before_validation :generate_token, on: :create
 
@@ -15,9 +16,19 @@ class Table < ApplicationRecord
     label
   end
 
+  # Chemin stable du QR de la table : /r/:slug/t/:token (F01/F32).
+  # Le token n'est jamais régénéré : une étiquette déjà imprimée reste valide.
+  def scan_path
+    Rails.application.routes.url_helpers.customer_menu_path(slug: restaurant.slug, token: token)
+  end
+
   private
 
   def generate_token
     self.token ||= SecureRandom.urlsafe_base64(TOKEN_BYTES)
+  end
+
+  def token_immutable
+    errors.add(:token, "ne peut pas être modifié après création") if token_changed?
   end
 end
