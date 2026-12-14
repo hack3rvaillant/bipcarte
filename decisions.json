@@ -4,11 +4,19 @@
   "product_name": "Bipcarte",
   "domain": "bipcarte.fr (et bipcarte.com)",
   "slug": "bipcarte",
-  "stack": "Ruby on Rails 8 (Hotwire/Turbo/Stimulus, PostgreSQL, Propshaft, Importmap) — pas de Next.js, pas de React",
+  "stack": "Ruby on Rails 8 (Hotwire/Turbo/Stimulus, PostgreSQL, Propshaft, Importmap, Tailwind CSS v4 via tailwindcss-rails sans Node) — pas de Next.js, pas de React",
+  "css": "Tailwind CSS v4 via la gem tailwindcss-rails ~> 4.7 (CLI standalone, sans chaîne Node/npm, aucun package.json) — autorisé pour le CSS ; Propshaft + Importmap + Hotwire inchangés",
   "rails_app": "bipcarte",
   "tagline_confirmation": "Commandez, on vous appelle.",
   "core_mvp": ["F01","F02","F03","F04","F05","F06","F07","F10","F15","F16","F18","F19","F22","F23","F27","F28","F30","F31","F32"],
   "later": ["F08","F09","F11","F12","F13","F14","F17","F20","F24","F25","F33","F34","F35","F36","F37","F38","F39","F40","F41","F42","F43","F44"],
   "rejected": ["F21","F29"],
-  "to_decide": ["F26"]
+  "to_decide": ["F26"],
+  "board_decisions": [
+    {
+      "date": "2026-12-14",
+      "subject": "CSS / Tailwind",
+      "decision": "Tailwind CSS v4 via la gem tailwindcss-rails ~> 4.7 est autorisé pour le CSS (CLI standalone, sans chaîne Node/npm, aucun package.json). Remplace la décision antérieure « Tailwind interdit ». Toujours pas de React/Next.js/SPA ni de build JavaScript/Node ; Propshaft + Importmap + Hotwire inchangés."
+    }
+  ]
 }
