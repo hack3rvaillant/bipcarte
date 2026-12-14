@@ -15,6 +15,17 @@ CATEGORIES = [
 
 # name, description, price_cents, kcal, labels, allergens, station, option_groups
 # option_groups: { group_name => { required:, min_sel:, max_sel:, options: [[name, delta_cents], ...] } }
+# Photos placeholder locales (aucune URL externe) : un visuel par catégorie,
+# servi depuis public/menu/*.svg.
+CATEGORY_PLACEHOLDERS = {
+  "Kebabs & Assiettes" => "/menu/kebabs-assiettes.svg",
+  "Burgers" => "/menu/burgers.svg",
+  "Wraps & Tacos" => "/menu/wraps-tacos.svg",
+  "Accompagnements" => "/menu/accompagnements.svg",
+  "Boissons" => "/menu/boissons.svg",
+  "Desserts" => "/menu/desserts.svg"
+}.freeze
+
 MENU = {
   "Kebabs & Assiettes" => [
     [ "Kebab classique", "Galette ou pain, viande de dinde, salade, tomates, oignons, sauce au choix.", 850, 620, [],
@@ -135,6 +146,7 @@ ActiveRecord::Base.transaction do
         labels: labels_list,
         allergens: allergens,
         station: station,
+        photo_url: CATEGORY_PLACEHOLDERS.fetch(category_name),
         available: true,
         position: item_index
       )
@@ -182,6 +194,19 @@ admin_user = User.find_or_initialize_by(email_address: admin_email)
 admin_user.update!(password: admin_password, password_confirmation: admin_password,
                    restaurant: Restaurant.find_by!(slug: RESTAURANT_SLUG))
 puts "Compte admin : #{admin_user.email_address} (mot de passe : ENV ADMIN_PASSWORD)."
+
+# Démo (dev + staging uniquement, jamais la prod) : commandes fictives dans tous
+# les statuts pour peupler /kitchen et /display, et une rupture « épuisé » (F28).
+# Activation : SEED_DEMO_ORDERS=true (config/deploy.staging.yml) ou dev par défaut ;
+# voir DemoOrdersSeeder.enabled? (garde production).
+restaurant = Restaurant.find_by!(slug: RESTAURANT_SLUG)
+if DemoOrdersSeeder.enabled?
+  DemoOrdersSeeder.mark_sold_out(restaurant)
+  demo_order_count = DemoOrdersSeeder.call(restaurant: restaurant)
+  statuses = DemoOrdersSeeder.demo_orders_for(restaurant).order(:ticket_number).pluck(:status)
+  puts "Démo : #{demo_order_count} commandes (#{statuses.join(', ')}) — " \
+       "rupture « #{DemoOrdersSeeder::SOLD_OUT_ITEM_NAME} » épuisé."
+end
 
 # Vérifie que les 14 allergènes INCO ont au moins un plat de référence dans la carte.
 missing = MenuItem::ALLERGENS - MenuItem.where(restaurant: Restaurant.find_by(slug: RESTAURANT_SLUG)).pluck(:allergens).flatten.uniq

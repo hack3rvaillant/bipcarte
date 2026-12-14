@@ -16,6 +16,9 @@ env:
     DB_USERNAME: bipcarte
     RUN_SEED: "true"
     STAGING_PROTECTED: "true"
+    # Commandes de démo (tous statuts, tour 2, rupture) : staging uniquement,
+    # jamais positionné en production (voir DemoOrdersSeeder.enabled?).
+    SEED_DEMO_ORDERS: "true"
   secret:
     - RAILS_MASTER_KEY
     - SECRET_KEY_BASE
