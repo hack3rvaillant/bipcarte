@@ -23,7 +23,7 @@ Contact pour toute question relative à vos données personnelles : `[À COMPLÉ
 
 La commande se fait sans compte, sans nom, sans téléphone, sans adresse e-mail et sans carte bancaire. Le seul identifiant est un **numéro de commande journalier** (par exemple `#042`), remis à zéro chaque nuit, qui ne contient ni ne permet de déduire une donnée personnelle. Le paiement se règle au comptoir du restaurant ; aucun paiement n'est effectué dans l'application.
 
-Les **logs de commandes** (numéro de commande, table, contenu de la commande, statuts et horodatages) sont conservés **30 jours** dans l'application à des fins de fonctionnement du service (préparation, suivi, tickets), puis supprimés automatiquement ou selon la procédure décrite à l'article 6.
+Les **logs de commandes** (numéro de commande, table, contenu de la commande, statuts et horodatages) sont conservés **30 jours** dans l'application à des fins de fonctionnement du service (préparation, suivi, tickets), à l'issue desquels ils sont supprimés par le dispositif de purge RGPD (voir `README.md`, § 7).
 
 Le restaurant peut, de sa propre initiative et sous sa responsabilité, nous transmettre des notes libres attachées à un plat (champ « note » ≤ 140 caractères). Nous recommandons au restaurant de demander à ses clients de ne pas y inscrire de données personnelles ; le cas échéant, ces notes suivent le même régime et sont conservées 30 jours.
 
@@ -37,12 +37,15 @@ Le restaurant peut, de sa propre initiative et sous sa responsabilité, nous tra
 
 ### 2.3. Demande de démonstration (site public)
 
-Lorsque le formulaire « Je veux une démo » sera mis en ligne, il collectera :
+Le formulaire « Je veux une démo » du site public (`POST /demo_requests`) collecte, au présent :
 
 - nom du restaurant ;
 - ville ;
 - téléphone et/ou adresse e-mail ;
-- message libre.
+- message libre ;
+- case de consentement à être recontacté.
+
+Un champ piège anti-robot est présent dans le formulaire mais n'est jamais enregistré. Les demandes reçues déclenchent une notification par e-mail vers l'adresse de notification du service (si configurée), le cas échéant via un prestataire d'envoi d'e-mails.
 
 ### 2.4. Logs techniques
 

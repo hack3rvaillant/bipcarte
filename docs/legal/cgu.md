@@ -10,9 +10,9 @@ Les présentes conditions générales d'utilisation (ci-après les « **CGU** »
 
 Le Service est un outil de commande à table par QR code destiné aux restaurants indépendants. Il est accessible :
 
-- aux **visiteurs** du site public (présentation du Service ; demande de démonstration, lorsque ce formulaire sera disponible) ;
+- aux **visiteurs** du site public (présentation du Service ; formulaire de demande de démonstration « Je veux une démo ») ;
 - aux **clients du restaurant** (personnes physiques qui scannent le QR code d'une table), sans compte ni installation ;
-- au **gérant** du restaurant (compte gérant, espace `/admin`) et à son **personnel** (espaces `/kitchen`, `/display` et, lorsqu'il sera disponible, `/staff`).
+- au **gérant** du restaurant (compte gérant, espace `/admin`) et à son **personnel** (espaces `/kitchen`, `/display` et `/staff`).
 
 **Important** : les CGU ne régissent pas la vente des repas. Lorsqu'un client commande dans un restaurant via Bipcarte, le contrat de vente est conclu exclusivement entre ce client et le restaurant, qui en est seul responsable (préparation, prix, allergènes, qualité, encaissement). Bipcarte n'est pas le vendeur des produits et n'encaisse aucun paiement.
 
@@ -26,7 +26,7 @@ L'utilisation du Service vaut acceptation des présentes CGU.
 
 1.2. L'accès à la carte d'une table se fait par un lien propre à la table (QR code), sans création de compte, sans application à installer et sans fourniture de nom, d'adresse e-mail, de numéro de téléphone ou de moyen de paiement.
 
-1.3. L'accès aux espaces du restaurant (`/admin`, `/kitchen`, `/display` et, lorsqu'il sera disponible, `/staff`) est protégé par une authentification (identifiants du gérant ou session du personnel). Le gérant est responsable de la confidentialité de ses identifiants et de l'usage qui est fait de son compte.
+1.3. L'accès aux espaces du restaurant (`/admin`, `/kitchen`, `/display` et `/staff`) est protégé par une authentification (identifiants du gérant ou session du personnel). Le gérant est responsable de la confidentialité de ses identifiants et de l'usage qui est fait de son compte.
 
 1.4. L'utilisation du Service requiert un navigateur récent et une connexion internet. Les frais d'accès à internet et le matériel (téléphone, tablette, ordinateur, imprimante) sont à la charge de l'utilisateur.
 
@@ -50,7 +50,7 @@ Il est interdit à tout utilisateur de :
 - procéder à la décompilation, à l'ingénierie inverse ou à la réutilisation du code, sauf exceptions légales ;
 - usurper l'identité d'un restaurant ou d'un tiers, ou utiliser le QR code d'un autre établissement.
 
-Le gérant et le personnel du restaurant s'engagent en outre à ne pas utiliser les espaces `kitchen`, `display` ou, lorsqu'il sera disponible, `staff` en dehors de l'activité de leur établissement.
+Le gérant et le personnel du restaurant s'engagent en outre à ne pas utiliser les espaces `kitchen`, `display` ou `staff` en dehors de l'activité de leur établissement.
 
 ## Article 4 — Contenus du restaurant et responsabilité de l'information alimentaire
 

@@ -72,7 +72,7 @@ Les présentes CGV sont destinées exclusivement à des professionnels. Elles ne
 
 - fournir des informations exactes et disposer des droits nécessaires sur les contenus (photos, logo, marque, textes) qu'il publie ;
 - ne pas utiliser le service à des fins illicites ou pour diffuser des contenus contraires à la loi ou aux droits de tiers ;
-- protéger ses identifiants d'accès (compte gérant, accès `/kitchen` et, lorsqu'il sera disponible, `/staff`) et prévenir immédiatement Bipcarte de toute utilisation non autorisée ;
+- protéger ses identifiants d'accès (compte gérant, accès `/kitchen` et `/staff`) et prévenir immédiatement Bipcarte de toute utilisation non autorisée ;
 - informer son personnel de l'utilisation du service et de la confidentialité des accès ;
 - désigner un interlocuteur pour le projet et participer aux échanges de suivi du pilote ;
 - respecter les spécifications techniques nécessaires à l'impression des tickets et à l'affichage des écrans (navigateur récent, connexion internet).

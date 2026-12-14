@@ -4,7 +4,7 @@ class LegalPagesTest < ApplicationSystemTestCase
   test "un visiteur ouvre une page légale depuis le pied de page de la landing" do
     visit "/"
 
-    within "footer.legal-footer" do
+    within "footer.site-footer" do
       click_link "Mentions légales"
     end
 

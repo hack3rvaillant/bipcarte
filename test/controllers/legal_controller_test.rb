@@ -71,15 +71,17 @@ class LegalControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "la landing renvoie vers les pages légales dans son pied de page" do
+  test "la landing renvoie vers les pages légales dans son pied de page sans être affectée par les styles légaux" do
     get "/"
 
     assert_response :success
-    assert_select "footer.legal-footer a[href='/mentions-legales']"
-    assert_select "footer.legal-footer a[href='/cgv']"
-    assert_select "footer.legal-footer a[href='/cgu']"
-    assert_select "footer.legal-footer a[href='/politique-confidentialite']"
-    assert_select "footer.legal-footer a[href='/cookies']"
+    assert_select "footer.site-footer:not(.legal-footer)", count: 1
+    assert_select "footer.site-footer.legal-footer", count: 0
+    assert_select "footer.site-footer a[href='/mentions-legales']"
+    assert_select "footer.site-footer a[href='/cgv']"
+    assert_select "footer.site-footer a[href='/cgu']"
+    assert_select "footer.site-footer a[href='/politique-confidentialite']"
+    assert_select "footer.site-footer a[href='/cookies']"
   end
 
   test "la mention 30 jours des logs de commandes figure dans la politique de confidentialité" do
@@ -109,33 +111,53 @@ class LegalControllerTest < ActionDispatch::IntegrationTest
     assert_match(/Le cas échéant, les polices d'assurance/i, response.body)
   end
 
-  test "les pages publiques ne présentent ni /staff ni le formulaire de démo comme disponibles" do
-    get "/cgu"
-    assert_staff_always_conditional
-    assert_match(/lorsqu'il sera disponible, <code>\/staff<\/code>/, response.body)
+  test "les pages publiques présentent /staff comme disponible (F26, COM-32/COM-34)" do
+    %w[/cgu /cgv /cookies].each do |path|
+      get path
 
-    get "/cgv"
-    assert_staff_always_conditional
-
-    get "/cookies"
-    assert_staff_always_conditional
-
-    get "/mentions-legales"
-    assert_no_match(/permet de demander une démonstration/, response.body)
-    assert_match(/formulaire de demande de démonstration sera mis en ligne prochainement/, response.body)
-
-    get "/politique-confidentialite"
-    assert_no_match(/Formulaire « Je veux une démo » :/, response.body)
-    assert_match(/Lorsque le formulaire « Je veux une démo » sera mis en ligne/, response.body)
+      assert_response :success
+      assert_no_match(/sera disponible/i, response.body)
+      assert_match(%r{/staff}, response.body)
+    end
   end
 
-  private
+  test "les mentions légales décrivent le formulaire de démonstration actif au présent" do
+    get "/mentions-legales"
 
-  def assert_staff_always_conditional
-    occurrences = response.body.scan(/.{0,40}<code>\/staff<\/code>/)
-    assert_not_empty occurrences
-    occurrences.each do |context|
-      assert_includes context, "sera disponible", "/staff doit être cité au conditionnel : #{context.inspect}"
+    assert_response :success
+    assert_no_match(/sera mis en ligne prochainement/, response.body)
+    assert_match(/formulaire de demande de démonstration/i, response.body)
+    assert_select "a[href='/#demo']"
+  end
+
+  test "la politique de confidentialité décrit le traitement du formulaire de démonstration actif" do
+    get "/politique-confidentialite"
+
+    assert_response :success
+    assert_no_match(/Aucune donnée n'est collectée par ce formulaire/i, response.body)
+    assert_no_match(/sera mis en ligne/i, response.body)
+    assert_no_match(/lorsque le formulaire sera disponible/i, response.body)
+    assert_select "main.legal-page" do |els|
+      text = els.first.text
+      assert_match(/Le formulaire « Je veux une démo » du site public collecte/, text)
+      assert_includes text, "nom du restaurant"
+      assert_includes text, "ville"
+      assert_includes text, "consentement"
+      assert_includes text, "art. 6.1.b"
+      assert_includes text, "art. 6.1.f"
+      assert_includes text, "3 ans"
+      assert_includes text, "adresse de notification du service"
+    end
+  end
+
+  test "les CGU et les CGV ne présentent plus le formulaire de démo comme futur" do
+    [ "/cgu", "/cgv" ].each do |path|
+      get path
+
+      assert_response :success
+      assert_no_match(/futur formulaire/i, response.body)
+      assert_no_match(/sera disponible/i, response.body)
+      assert_match(/formulaire de demande de démonstration/, response.body)
     end
   end
 end

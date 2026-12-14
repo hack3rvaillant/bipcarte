@@ -1,6 +1,6 @@
 # Documents juridiques — Bipcarte
 
-> **Statut global : BROUILLONS.** Tous les documents de ce dossier ont été rédigés par Hélène (juriste/conformité, agent IA) sur la base de `MVP_SPEC.md` et `decisions.json` (périmètre MVP : 19 features CŒUR ; F26 est en `to_decide` dans `decisions.json` et n'est citée qu'au conditionnel, voir ticket COM-32). Ils ne constituent pas un conseil juridique. **Aucun document ne doit être publié ni signé sans relecture et validation par un avocat et le board.**
+> **Statut global : BROUILLONS.** Tous les documents de ce dossier ont été rédigés par Hélène (juriste/conformité, agent IA) sur la base de `MVP_SPEC.md` et `decisions.json`, complétés par la décision board COM-32 « F26 = OUI » (périmètre MVP : 20 features CŒUR, F26 prise de commande par le staff incluse ; implémentée par COM-34). Ils ne constituent pas un conseil juridique. **Aucun document ne doit être publié ni signé sans relecture et validation par un avocat et le board.**
 
 Dernière mise à jour : 14 décembre 2026.
 
@@ -104,7 +104,7 @@ Les pages publiques (`/cgv`, `/cgu`, `/politique-confidentialite`) affichent auj
 ## 4. Périmètre produit pris en compte (vérifié dans `MVP_SPEC.md` et `decisions.json`)
 
 - B2B : restaurants indépendants (fast-foods, kebabs, pizzas, burgers, snacks).
-- MVP = **19 features CŒUR** (`decisions.json`, `core_mvp`). F26 (prise de commande par le staff) est listée en `to_decide` dans `decisions.json` sur `main` et hors spec dans `MVP_SPEC.md` ; elle est décidée/en cours de validation côté board (COM-32) et n'est citée qu'au conditionnel dans les textes.
+- MVP = **20 features CŒUR** : les 19 features listées dans `decisions.json` (`core_mvp`) plus F26 (prise de commande par le staff), décidée « F26 = OUI » par le board (COM-32) et implémentée dans l'application (COM-34, routes `/staff`). `decisions.json` et `MVP_SPEC.md` du dépôt n'ont pas encore été mis à jour pour refléter cette décision ; les textes juridiques présentent `/staff` comme disponible.
 - Clients finaux : pas de compte, pas de nom, pas de téléphone, pas d'e-mail, pas de carte bancaire ; identifiant = numéro de commande journalier.
 - Logs de commandes conservés **30 jours** ; aucun tracker tiers.
 - Paiement au comptoir du restaurant (aucun paiement dans l'application).
@@ -123,11 +123,16 @@ Les pages publiques correspondantes sont servies par l'application Rails :
 
 Les pages affichent proprement « information à venir » pour les champs d'identité non encore fournis par le board (aucun crochet `[À COMPLÉTER]` visible). Les liens sont présents dans le pied de page.
 
-Les pages sont rédigées de façon non assertive sur ce qui n'existe pas encore dans l'application : la marque n'est pas présentée comme déposée (seule une vérification d'antériorité est en cours), l'assurance est formulée au conditionnel (« le cas échéant »), l'espace `/staff` et le formulaire de demande de démonstration sont cités au conditionnel (« lorsqu'il sera disponible » / « futur formulaire »).
+Les pages sont rédigées de façon exacte sur l'état réel du produit : la marque n'est pas présentée comme déposée (seule une vérification d'antériorité est en cours, le dépôt INPI étant annoncé avant l'ouverture du service — COM-30), l'assurance est formulée au conditionnel (« le cas échéant »), l'espace `/staff` est présenté comme disponible (F26 décidée par COM-32, implémentée par COM-34) et le formulaire de demande de démonstration est décrit au présent (COM-43, `POST /demo_requests`).
 
-## 6. Prochaines étapes
+## 6. Conservation 30 jours des logs de commandes — traçabilité
+
+Les textes (politique de confidentialité, CGV, CGU, contrat pilote) annoncent une conservation des logs de commandes de **30 jours** puis leur suppression. La purge automatique correspondante fait l'objet du ticket **COM-41** (PR en cours d'intégration, job `PurgeExpiredOrdersJob`) et n'est pas encore fusionnée dans `main` à la date de ce brouillon. Tant que cette purge n'est pas en production, la suppression effective doit être assurée manuellement ; la mise en production est conditionnée à la validation board du staging (**COM-31**) et au dépôt INPI (**COM-30**).
+
+## 7. Prochaines étapes
 
 1. Le board complète les champs de la section 2 (identité, hébergeur, conditions commerciales).
 2. Un avocat relit les points de la section 3 et valide les textes.
 3. Les pages Rails sont mises à jour avec les informations validées et la date de mise à jour.
-4. Publication en production uniquement après validation board du staging (COM-31) et du dépôt INPI (COM-30).
+4. Fusionner COM-41 (purge RGPD 30 jours) avant toute mise en production.
+5. Publication en production uniquement après validation board du staging (COM-31) et du dépôt INPI (COM-30).
