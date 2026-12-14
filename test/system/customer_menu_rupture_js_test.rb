@@ -31,10 +31,43 @@ class CustomerMenuRuptureJsTest < ActionDispatch::SystemTestCase
     # Le gérant marque le plat épuisé (côté serveur).
     @kebab.update!(available: false)
 
-    # ≤ 5 s : le polling retire la fiche du plat et signale l'indisponibilité.
+    # ≤ 5 s (SLA F28) : le polling retire la fiche du plat et signale l'indisponibilité.
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     assert_no_selector "#item-#{@kebab.id}", wait: 6
+    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+    assert_operator elapsed, :<, 5, "retrait de la carte trop lent : #{elapsed.round(2)} s (SLA ≤ 5 s)"
     assert_selector "[data-menu-availability-target='notice']", text: /Kebab classique.*plus disponible/, wait: 2
     assert_selector ".cart-toggle [data-cart-target='count']", text: "0"
+
+    find(".cart-toggle").click
+    within "#cart-drawer" do
+      assert_no_selector ".cart-line"
+      assert_selector ".cart-error", text: /Kebab classique.*plus disponible et a été retiré de votre panier/
+      assert_text "Votre panier est vide."
+    end
+  end
+
+  # Non-régression revue Inès (constat 2) : le plat était disponible quand le client l'a
+  # ajouté au panier, puis passe épuisé et la carte est rechargée. Le plat épuisé n'est
+  # plus rendu dans le DOM : la réconciliation du panier local avec la liste complète des
+  # plats disponibles (polling) doit tout de même purger la ligne et prévenir le client.
+  test "plat déjà épuisé au chargement de la carte : le panier local est purgé au tick de polling" do
+    visit "/r/bipcarte/t/table-12-abc123"
+
+    within "#item-#{@kebab.id}" do
+      find("summary").click
+      click_button "Ajouter"
+    end
+    within "#item-sheet-#{@kebab.id}" do
+      click_button "Ajouter au panier"
+    end
+    assert_selector ".cart-toggle [data-cart-target='count']", text: "1"
+
+    @kebab.update!(available: false)
+    page.refresh
+
+    assert_no_selector "#item-#{@kebab.id}"
+    assert_selector ".cart-toggle [data-cart-target='count']", text: "0", wait: 6
 
     find(".cart-toggle").click
     within "#cart-drawer" do

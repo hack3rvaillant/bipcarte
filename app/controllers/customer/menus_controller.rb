@@ -18,7 +18,7 @@ module Customer
 
     # F28 — disponibilité des plats pour le retrait à chaud (polling ≤ 5 s).
     # Jamais mis en cache : une bascule « épuisé » admin doit être visible immédiatement.
-    def availability
+    def menu_availability
       @restaurant = Restaurant.find_by!(slug: params[:slug])
       @table = @restaurant.tables.active.find_by!(token: params[:token])
 

@@ -333,8 +333,36 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     patch "/admin/menu_items/#{@item.id}/toggle_available"
     assert_not @item.reload.available
 
-    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "valeur-invalide" }
+    patch "/admin/menu_items/#{@item.id}/toggle_available"
     assert @item.reload.available
+  end
+
+  test "bascule explicite : 0 et 1 acceptés comme false et true" do
+    sign_in_as
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "0" }
+    assert_redirected_to "/admin/menu"
+    assert_not @item.reload.available
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "1" }
+    assert_redirected_to "/admin/menu"
+    assert @item.reload.available
+  end
+
+  test "bascule explicite : valeur invalide ne modifie pas l'état et alerte" do
+    sign_in_as
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "valeur-invalide" }
+    assert_redirected_to "/admin/menu"
+    assert_equal "Valeur de disponibilité invalide.", flash[:alert]
+    assert @item.reload.available
+
+    @item.update!(available: false)
+
+    patch "/admin/menu_items/#{@item.id}/toggle_available", params: { available: "" }
+    assert_redirected_to "/admin/menu"
+    assert_equal "Valeur de disponibilité invalide.", flash[:alert]
+    assert_not @item.reload.available
   end
 
   test "monter et descendre un plat échangent sa position dans la catégorie" do

@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 
   # Disponibilité des plats pour le retrait à chaud (F28) — polling client ≤ 5 s
-  get "r/:slug/t/:token/menu_availability", to: "customer/menus#availability", as: :customer_menu_availability
+  get "r/:slug/t/:token/menu_availability", to: "customer/menus#menu_availability", as: :customer_menu_availability
 
   # Envoi d'une commande depuis le panier local (F06, COM-22)
   post "r/:slug/t/:token/orders", to: "customer/orders#create", as: :customer_table_orders

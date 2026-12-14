@@ -4,10 +4,12 @@ import { Controller } from "@hotwired/stimulus"
 //
 // Interroge l'endpoint de disponibilité toutes les 3 s (intervalle < 5 s, valeur
 // configurable via data-menu-availability-interval-value) : les plats absents de la
-// réponse sont retirés du DOM, le panier local est purgé (événement
-// `bipcarte:menu-items-unavailable` capté par cart_controller) et un message est
-// annoncé (role="status"). Un plat remis en vente déclenche un rechargement de la carte
-// (le panier survit en sessionStorage).
+// réponse sont retirés du DOM, un message est annoncé (role="status"), et la liste
+// complète des plats disponibles est diffusée (`bipcarte:menu-availability`, captée
+// par cart_controller) pour purger aussi les lignes dont le plat n'est déjà plus
+// rendu dans le DOM (épuisé avant le chargement de la carte). Un plat remis en vente
+// déclenche un rechargement de la carte (le panier survit en sessionStorage), différé
+// tant qu'un dialogue (panier, fiche plat) est ouvert pour ne pas interrompre la saisie.
 export default class extends Controller {
   static targets = [ "notice" ]
   static values = { url: String, interval: { type: Number, default: 3000 } }
@@ -15,6 +17,7 @@ export default class extends Controller {
   connect() {
     this.knownIds = new Set(this.domItemIds())
     this.refreshing = false
+    this.refresh()
     this.timer = window.setInterval(() => this.refresh(), this.intervalValue)
   }
 
@@ -54,7 +57,6 @@ export default class extends Controller {
   apply(availableIds) {
     if (!availableIds) return
     const available = new Set(availableIds)
-    const removedIds = []
     const removedNames = []
 
     for (const element of this.domItems()) {
@@ -62,21 +64,24 @@ export default class extends Controller {
       if (available.has(id)) continue
 
       const name = element.querySelector(".item-name")?.textContent?.trim() || "Un plat"
-      removedIds.push(id)
       removedNames.push(name)
       element.remove()
     }
 
-    if (removedIds.length > 0) {
-      this.showNotice(removedNames)
-      this.element.dispatchEvent(new CustomEvent("bipcarte:menu-items-unavailable", {
-        bubbles: true,
-        detail: { ids: removedIds }
-      }))
-    }
+    if (removedNames.length > 0) this.showNotice(removedNames)
+
+    // Liste complète (pas seulement les retraits du DOM) : cart_controller réconcilie
+    // tout le panier local, y compris un plat épuisé avant le chargement de la carte.
+    this.element.dispatchEvent(new CustomEvent("bipcarte:menu-availability", {
+      bubbles: true,
+      detail: { availableIds }
+    }))
 
     const newlyAvailable = availableIds.some((id) => !this.knownIds.has(id))
     if (newlyAvailable) {
+      // Ne pas recharger en pleine saisie (panier ou fiche plat ouverts) : on retentera
+      // au tick suivant, knownIds n'étant pas mis à jour.
+      if (document.querySelector("dialog[open]")) return
       window.location.reload()
       return
     }
