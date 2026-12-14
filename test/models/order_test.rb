@@ -69,8 +69,11 @@ class OrderTest < ActiveSupport::TestCase
   test "scope active exclut les commandes servies" do
     recue = @restaurant.orders.create!(table: @table)
     prete = @restaurant.orders.create!(table: @table)
+    prete.transition_to!("preparing", actor: "staff")
     prete.transition_to!("ready", actor: "staff")
     servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
     servie.transition_to!("served", actor: "staff")
 
     assert_equal [ recue.id, prete.id ].sort, @restaurant.orders.active.pluck(:id).sort
@@ -81,6 +84,29 @@ class OrderTest < ActiveSupport::TestCase
     @restaurant.orders.create!(table: @table, ticket_date: Date.yesterday)
 
     assert_equal [ today ], @restaurant.orders.for_day.to_a
+  end
+
+  test "scope newest_first trie la plus récente en tête" do
+    ancienne = @restaurant.orders.create!(table: @table)
+    recente = @restaurant.orders.create!(table: @table)
+
+    assert_equal [ recente.id, ancienne.id ], @restaurant.orders.for_day.newest_first.pluck(:id)
+  end
+
+  test "table_label expose le libellé de la table et retombe sur À emporter s'il est vide" do
+    assert_equal "Table 1", @restaurant.orders.create!(table: @table).table_label
+
+    order_sans_libelle = Order.new(table: Table.new(label: " "))
+    assert_equal "À emporter", order_sans_libelle.table_label
+  end
+
+  test "status_label traduit les statuts en français" do
+    order = @restaurant.orders.create!(table: @table)
+    assert_equal "Reçue", order.status_label
+    order.transition_to!("preparing", actor: "staff")
+    assert_equal "En préparation", order.status_label
+    order.transition_to!("ready", actor: "staff")
+    assert_equal "Prête", order.status_label
   end
 
   test "refuse un statut inconnu et un numéro de ticket nul" do

@@ -1,4 +1,22 @@
 <% content_for :title, "Cuisine — Bipcarte" %>
-<main>
-  <h1>Cuisine</h1>
+<main class="kitchen" data-controller="kitchen"
+      data-kitchen-poll-interval-value="3000"
+      data-kitchen-restaurant-id="<%= current_restaurant.id %>">
+  <%= turbo_stream_from "kitchen_orders_#{current_restaurant.id}" %>
+
+  <header class="kitchen-header">
+    <h1>Cuisine</h1>
+    <p class="kitchen-restaurant"><%= current_restaurant.name %></p>
+    <audio data-kitchen-target="audio" preload="auto" src="<%= asset_path("bell.wav") %>"></audio>
+  </header>
+
+  <noscript><meta http-equiv="refresh" content="3"></noscript>
+
+  <% if notice.present? %>
+    <p role="status" class="kitchen-notice"><%= notice %></p>
+  <% end %>
+
+  <div id="kitchen_board" class="kitchen-board" data-kitchen-target="board">
+    <%= render "kitchen/orders/board", orders: @orders %>
+  </div>
 </main>

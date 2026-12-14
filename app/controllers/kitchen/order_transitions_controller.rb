@@ -1,0 +1,23 @@
+module Kitchen
+  # F27 — actions staff du KDS : received → preparing → ready → served.
+  # Toute transition invalide (saut d'étape, retour arrière, statut inconnu) répond 422 ;
+  # une commande d'un autre restaurant (ou d'un autre jour) répond 404.
+  class OrderTransitionsController < BaseController
+    def update
+      order = current_restaurant.orders.for_day.find(params[:id])
+      order.transition_to!(params[:status], actor: "staff")
+
+      respond_to do |format|
+        format.html { redirect_to kitchen_path, notice: "Commande #{order.ticket_label} : #{order.status_label}." }
+        format.turbo_stream { head :ok }
+        format.json { render json: { status: order.status, status_label: order.status_label } }
+      end
+    rescue Order::InvalidTransition => error
+      respond_to do |format|
+        format.html { render plain: error.message, status: :unprocessable_entity }
+        format.turbo_stream { head :unprocessable_entity }
+        format.json { render json: { error: error.message }, status: :unprocessable_entity }
+      end
+    end
+  end
+end

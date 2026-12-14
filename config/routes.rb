@@ -18,6 +18,12 @@ Rails.application.routes.draw do
   # Écran cuisine (KDS)
   get "kitchen", to: "kitchen#index", as: :kitchen
 
+  # KDS : transitions de statut (F27) et tickets imprimables par poste (F23)
+  namespace :kitchen do
+    patch "orders/:id/transition", to: "order_transitions#update", as: :order_transition
+    get "tickets/:order_round_id", to: "tickets#show", as: :ticket
+  end
+
   # Écran d'appel des commandes prêtes
   get "display", to: "display#index", as: :display
 

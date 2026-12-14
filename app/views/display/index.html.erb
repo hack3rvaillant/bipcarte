@@ -1,4 +1,12 @@
 <% content_for :title, "Commandes prêtes — Bipcarte" %>
 <main>
   <h1>Commandes prêtes</h1>
+  <% if @restaurant %>
+    <%= turbo_stream_from "display_#{@restaurant.id}" %>
+  <% end %>
+  <div id="display_ready_orders" class="display-ready-orders">
+    <% if @restaurant %>
+      <%= render "display/ready_orders", orders: @restaurant.orders.for_day.where(status: "ready").order(:ticket_number) %>
+    <% end %>
+  </div>
 </main>
