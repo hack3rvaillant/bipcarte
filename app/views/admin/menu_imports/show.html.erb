@@ -1,0 +1,11 @@
+<% content_for :title, "Import de carte — Admin Bipcarte" %>
+
+<h1>Import de carte</h1>
+
+<%= turbo_stream_from current_restaurant, @menu_import %>
+
+<div id="menu_import_state">
+  <%= render "admin/menu_imports/import_state", menu_import: @menu_import %>
+</div>
+
+<p><%= link_to "Retour à la carte", admin_menu_path %></p>

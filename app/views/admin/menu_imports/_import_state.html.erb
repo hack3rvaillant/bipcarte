@@ -1,0 +1,118 @@
+<%# État de l'import : remplacé en direct par Turbo Streams à chaque changement
+    de statut ; le repli JS (status-poll) recharge la page toutes les 3 s. %>
+<% if menu_import.pending? || menu_import.processing? %>
+  <div data-controller="status-poll"
+       data-status-poll-interval-value="3000"
+       data-status-poll-url-value="<%= admin_menu_import_path(menu_import) %>">
+    <p role="status">Analyse de votre carte en cours… Cette page se met à jour automatiquement.</p>
+  </div>
+<% elsif menu_import.failed? %>
+  <div role="alert">
+    <p>L'extraction automatique a échoué.</p>
+    <p><%= menu_import.error_message.presence || "Saisissez votre carte manuellement." %></p>
+    <% if menu_import.file.attached? %>
+      <p>Votre fichier « <%= menu_import.file.filename %> » est conservé.</p>
+    <% end %>
+  </div>
+  <p><%= link_to "Saisir ma carte manuellement", admin_menu_path %></p>
+  <p><%= link_to "Importer un autre fichier", new_admin_menu_import_path %></p>
+<% elsif menu_import.draft? %>
+  <h2>Relire et corriger le brouillon</h2>
+  <p>Rien n'est publié tant que vous n'avez pas cliqué sur « Publier la carte ».</p>
+
+  <%= form_with url: admin_menu_import_path(menu_import), method: :patch, local: true,
+                data: { controller: "menu-import" } do %>
+    <% Array(menu_import.draft["categories"]).each_with_index do |category, ci| %>
+      <section class="category" data-menu-import-category data-category-index="<%= ci %>">
+        <div>
+          <%= label_tag "menu_import_categories_#{ci}_name", "Nom de la catégorie" %>
+          <%= text_field_tag "menu_import[categories][#{ci}][name]", category["name"],
+                             id: "menu_import_categories_#{ci}_name" %>
+          <%= label_tag "menu_import_categories_#{ci}__destroy" do %>
+            <%= check_box_tag "menu_import[categories][#{ci}][_destroy]", "1", false,
+                              id: "menu_import_categories_#{ci}__destroy" %>
+            Supprimer cette catégorie
+          <% end %>
+        </div>
+
+        <div data-menu-import-target="rows">
+          <% Array(category["items"]).each_with_index do |item, ii| %>
+            <% prefix = "menu_import[categories][#{ci}][items][#{ii}]" %>
+            <% dom_id_prefix = "menu_import_categories_#{ci}_items_#{ii}" %>
+            <div class="menu-item" data-menu-import-row>
+              <%= hidden_field_tag "#{prefix}[uid]", item["uid"], id: "#{dom_id_prefix}_uid" %>
+              <%= label_tag "#{dom_id_prefix}_name", "Nom du plat" %>
+              <%= text_field_tag "#{prefix}[name]", item["name"], id: "#{dom_id_prefix}_name" %>
+              <%= label_tag "#{dom_id_prefix}_description", "Description" %>
+              <%= text_field_tag "#{prefix}[description]", item["description"], id: "#{dom_id_prefix}_description" %>
+              <%= label_tag "#{dom_id_prefix}_price_euros", "Prix (€)" %>
+              <%= text_field_tag "#{prefix}[price_euros]",
+                                 format("%.2f", item["price_cents"].to_i / 100.0).tr(".", ","),
+                                 id: "#{dom_id_prefix}_price_euros" %>
+              <%= label_tag "#{dom_id_prefix}_station", "Poste" %>
+              <%= select_tag "#{prefix}[station]",
+                             options_for_select([ [ "Cuisine", "cuisine" ], [ "Bar", "bar" ] ], item["station"] || "cuisine"),
+                             id: "#{dom_id_prefix}_station" %>
+              <%= label_tag "#{dom_id_prefix}__destroy" do %>
+                <%= check_box_tag "#{prefix}[_destroy]", "1", false, id: "#{dom_id_prefix}__destroy" %>
+                Supprimer ce plat
+              <% end %>
+            </div>
+          <% end %>
+
+          <%# Ligne vide (index numérique suivant) : permet d'ajouter un plat même sans JavaScript. %>
+          <% blank_index = Array(category["items"]).size %>
+          <% blank_prefix = "menu_import[categories][#{ci}][items][#{blank_index}]" %>
+          <% blank_dom = "menu_import_categories_#{ci}_items_#{blank_index}" %>
+          <div class="menu-item" data-menu-import-row>
+            <%= label_tag "#{blank_dom}_name", "Ajouter un plat (nom)" %>
+            <%= text_field_tag "#{blank_prefix}[name]", nil, id: "#{blank_dom}_name" %>
+            <%= label_tag "#{blank_dom}_description", "Description" %>
+            <%= text_field_tag "#{blank_prefix}[description]", nil, id: "#{blank_dom}_description" %>
+            <%= label_tag "#{blank_dom}_price_euros", "Prix (€)" %>
+            <%= text_field_tag "#{blank_prefix}[price_euros]", nil, id: "#{blank_dom}_price_euros" %>
+            <%= label_tag "#{blank_dom}_station", "Poste" %>
+            <%= select_tag "#{blank_prefix}[station]",
+                           options_for_select([ [ "Cuisine", "cuisine" ], [ "Bar", "bar" ] ], "cuisine"),
+                           id: "#{blank_dom}_station" %>
+          </div>
+        </div>
+
+        <template data-menu-import-target="template">
+          <div class="menu-item" data-menu-import-row>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___name", "Nom du plat" %>
+            <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][name]", nil,
+                               id: "menu_import_categories_#{ci}_items___INDEX___name" %>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___description", "Description" %>
+            <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][description]", nil,
+                               id: "menu_import_categories_#{ci}_items___INDEX___description" %>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___price_euros", "Prix (€)" %>
+            <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][price_euros]", nil,
+                               id: "menu_import_categories_#{ci}_items___INDEX___price_euros" %>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___station", "Poste" %>
+            <%= select_tag "menu_import[categories][#{ci}][items][__INDEX__][station]",
+                           options_for_select([ [ "Cuisine", "cuisine" ], [ "Bar", "bar" ] ], "cuisine"),
+                           id: "menu_import_categories_#{ci}_items___INDEX___station" %>
+          </div>
+        </template>
+
+        <button type="button" data-action="menu-import#addRow">Ajouter un plat</button>
+      </section>
+    <% end %>
+
+    <%= submit_tag "Enregistrer le brouillon" %>
+  <% end %>
+
+  <div class="import-actions">
+    <%= button_to "Publier la carte", publish_admin_menu_import_path(menu_import), method: :post,
+                  form: { data: { turbo_confirm: "Publier cette carte ? Les catégories et plats du brouillon seront ajoutés à votre carte." } } %>
+    <%= button_to "Abandonner", abandon_admin_menu_import_path(menu_import), method: :post,
+                  form: { data: { turbo_confirm: "Abandonner cet import ? Votre carte ne sera pas modifiée." } } %>
+  </div>
+<% elsif menu_import.abandoned? %>
+  <p role="status">Cet import a été abandonné : votre carte n'a pas été modifiée.</p>
+  <p><%= link_to "Importer un autre fichier", new_admin_menu_import_path %></p>
+<% elsif menu_import.published? %>
+  <p role="status">Cet import a été publié dans votre carte.</p>
+  <p><%= link_to "Voir la carte", admin_menu_path %></p>
+<% end %>

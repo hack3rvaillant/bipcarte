@@ -49,6 +49,10 @@ Rails.application.configure do
   # Annotate rendered view with file names.
   # config.action_view.annotate_rendered_view_with_filenames = true
 
-  # Raise error when a before_action's only/except options reference missing actions.
+  # Raise error when a before_action's only/except options reference missing actions
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Capybara tourne en rack_test (sans JavaScript) : aucun <turbo-cable-stream-source>
+  # ne se connecte, on désactive donc l'attente de connexion de turbo-rails.
+  config.turbo.test_connect_after_actions = []
 end
