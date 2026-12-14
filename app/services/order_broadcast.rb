@@ -22,8 +22,7 @@ class OrderBroadcast
       Turbo::StreamsChannel.broadcast_update_to(
         "kitchen_orders_#{@restaurant.id}",
         target: "kitchen_board",
-        partial: "kitchen/orders/board",
-        locals: { orders: kitchen_orders }
+        renderable: Kitchen::BoardComponent.new(orders: kitchen_orders)
       )
     end
 
@@ -31,8 +30,7 @@ class OrderBroadcast
       Turbo::StreamsChannel.broadcast_update_to(
         "order_#{@order.id}",
         target: "order_status_#{@order.id}",
-        partial: "customer/orders/status",
-        locals: { order: @order }
+        renderable: Customer::OrderStatusComponent.new(order: @order)
       )
     end
 
@@ -42,8 +40,7 @@ class OrderBroadcast
       Turbo::StreamsChannel.broadcast_update_to(
         "display_#{@restaurant.id}",
         target: "display_ready_orders",
-        partial: "display/ready_orders",
-        locals: { orders: ready_orders }
+        renderable: Display::ReadyOrdersComponent.new(orders: ready_orders)
       )
     end
 

@@ -21,6 +21,6 @@
   <% end %>
 
   <div id="kitchen_board" class="kitchen-board" data-kitchen-target="board">
-    <%= render "kitchen/orders/board", orders: @orders %>
+    <%= render Kitchen::BoardComponent.new(orders: @orders) %>
   </div>
 </main>

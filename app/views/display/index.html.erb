@@ -6,7 +6,7 @@
   <% end %>
   <div id="display_ready_orders" class="display-ready-orders">
     <% if @restaurant %>
-      <%= render "display/ready_orders", orders: @restaurant.orders.for_day.where(status: "ready").order(:ticket_number) %>
+      <%= render Display::ReadyOrdersComponent.new(orders: @restaurant.orders.for_day.where(status: "ready").order(:ticket_number)) %>
     <% end %>
   </div>
 </main>

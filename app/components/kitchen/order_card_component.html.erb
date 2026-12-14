@@ -1,0 +1,25 @@
+<article class="kitchen-card" id="kitchen_order_<%= order.id %>"
+         data-kitchen-order-id="<%= order.id %>" data-order-status="<%= order.status %>">
+  <header class="kitchen-card-header">
+    <p class="kitchen-ticket-number"><%= order.ticket_label %></p>
+    <p class="kitchen-table"><%= order.table_label %></p>
+  </header>
+
+  <% rounds.each do |round| %>
+    <%= round %>
+  <% end %>
+
+  <footer class="kitchen-card-actions">
+    <% case order.status %>
+    <% when "received" %>
+      <%= button_to "En préparation", kitchen_order_transition_path(order),
+            method: :patch, params: { status: "preparing" }, class: "kitchen-action kitchen-action-preparing" %>
+    <% when "preparing" %>
+      <%= button_to "Prête", kitchen_order_transition_path(order),
+            method: :patch, params: { status: "ready" }, class: "kitchen-action kitchen-action-ready" %>
+    <% when "ready" %>
+      <%= button_to "Servie / retirée", kitchen_order_transition_path(order),
+            method: :patch, params: { status: "served" }, class: "kitchen-action kitchen-action-served" %>
+    <% end %>
+  </footer>
+</article>
