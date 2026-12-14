@@ -24,7 +24,6 @@ end
 
 require_relative "../config/environment"
 require "rails/test_help"
-require "view_component/test_helpers"
 require_relative "test_helpers/authentication_helper"
 
 # Hachage bcrypt accéléré en test (les fixtures et les créations de User).
@@ -42,9 +41,6 @@ module ActiveSupport
     fixtures :all
 
     include AuthenticationHelper
-    # Tests unitaires de ViewComponents : render_inline + matchers Capybara
-    # (voir docs/architecture/vues-viewcomponents.md).
-    include ViewComponent::TestHelpers
 
     setup do
       # Le rate-limit du login s'appuie sur Rails.cache (memory_store en test) :

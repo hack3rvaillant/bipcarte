@@ -1,9 +1,9 @@
-require "test_helper"
+require "components/component_test_case"
 
 # Socle ViewComponent (décision board du 14/12/2026, COM-68) :
 # vérifie que `render_inline` et les matchers Capybara sont disponibles dans
 # les tests de composants. Voir docs/architecture/vues-viewcomponents.md.
-class ViewComponentSetupTest < ActiveSupport::TestCase
+class ViewComponentSetupTest < ComponentTestCase
   class GreetingComponent < ViewComponent::Base
     def call
       tag.p("Bonjour", class: "bip-greeting")
