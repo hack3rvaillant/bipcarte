@@ -1,0 +1,14 @@
+<%# Exemple de planche QR A4 (F32) — 12 étiquettes (3 × 4) sur A4 portrait, impression seule
+    Locals : labels (Array de { table:, url:, svg: }) — svg = balise <svg> déjà rendue par le helper QR local %>
+<%
+  labels = local_assigns.fetch(:labels, [])
+%>
+<section class="bip-sheet-a4 mx-auto grid grid-cols-3 gap-3">
+  <% labels.each do |label| %>
+    <article class="flex break-inside-avoid flex-col items-center justify-center gap-1 rounded-sm border border-dashed border-black p-2 text-center">
+      <p class="m-0 text-sm font-black"><%= label[:table] %></p>
+      <div class="size-24"><%= label[:svg] %></div>
+      <p class="m-0 max-w-full truncate text-[9px]"><%= label[:url] %></p>
+    </article>
+  <% end %>
+</section>

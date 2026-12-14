@@ -1,0 +1,30 @@
+<%# Bottom sheet mobile-first (options du plat, panier) — <dialog> natif : Échap + focus gérés par le navigateur
+    Locals : id (String), title (String), subtitle (String), open (Bool), class (String)
+    Usage : render "shared/ui/bottom_sheet", id: "options-1", title: "Options" do ... end %>
+<%
+  sheet_id = local_assigns.fetch(:id, "bottom-sheet")
+  title = local_assigns.fetch(:title, nil)
+  subtitle = local_assigns[:subtitle]
+  open = local_assigns.fetch(:open, false)
+  inline = local_assigns.fetch(:inline, false)
+  extra_class = local_assigns.fetch(:class, "")
+%>
+<dialog id="<%= sheet_id %>" class="bottom-sheet <%= inline ? 'bottom-sheet--inline' : 'fixed inset-x-0 bottom-0 m-auto' %> w-full max-w-client max-h-[88vh] overflow-y-auto rounded-t-xl border-0 bg-bg p-0 text-ink shadow-sheet <%= open ? 'open' : '' %> <%= extra_class %>">
+  <div class="sticky top-0 z-10 border-b border-border bg-bg px-4 pt-3 pb-3">
+    <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden="true"></div>
+    <% if title.present? %>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="m-0 text-xl font-bold text-ink"><%= title %></h2>
+          <% if subtitle.present? %><p class="m-0 mt-0.5 text-sm text-ink-soft"><%= subtitle %></p><% end %>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="bip-focus inline-flex size-11 items-center justify-center rounded-md text-xl text-ink-soft hover:bg-surface" aria-label="Fermer">✕</button>
+        </form>
+      </div>
+    <% end %>
+  </div>
+  <div class="px-4 py-4">
+    <%= yield if block_given? %>
+  </div>
+</dialog>

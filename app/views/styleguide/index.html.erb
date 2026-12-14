@@ -1,0 +1,355 @@
+<% content_for :title, "Style guide — Bipcarte" %>
+<%
+  sections = [
+    ["identite", "Identité & marque"],
+    ["couleurs", "Couleurs & tokens"],
+    ["typographie", "Typographie"],
+    ["boutons", "Boutons"],
+    ["badges", "Badges & statuts"],
+    ["prix-numero", "Prix & numéro de commande"],
+    ["cartes", "Cartes, alertes & états"],
+    ["formulaires", "Formulaires"],
+    ["navigation", "Topbar & onglets"],
+    ["tableaux", "Tableaux"],
+    ["dialogues", "Bottom sheet & modale"],
+    ["impression", "Impression (80 mm & A4)"]
+  ]
+%>
+<div class="min-h-screen">
+  <header class="border-b border-border bg-bg">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5">
+      <div class="flex items-center gap-3">
+        <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "Bipcarte", width: 186, height: 48, class: "h-12 w-auto" %>
+        <div>
+          <p class="m-0 text-xl font-bold leading-tight text-ink">Style guide</p>
+          <p class="m-0 text-sm text-ink-soft">Design system léger — Tailwind CSS v4, zéro build Node</p>
+        </div>
+      </div>
+      <p class="m-0 max-w-xs text-xs text-ink-soft">
+        « Commandez, on vous appelle. » · mobile-first 360 px · cibles tactiles ≥ 44 px · contrastes AA
+      </p>
+    </div>
+  </header>
+
+  <div class="mx-auto grid max-w-5xl gap-8 px-4 py-8 lg:grid-cols-[220px_1fr]">
+    <nav aria-label="Sommaire du style guide" class="h-fit rounded-lg border border-border bg-bg p-4 lg:sticky lg:top-4">
+      <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Sommaire</p>
+      <ol class="m-0 list-none space-y-1 p-0 text-sm">
+        <% sections.each do |anchor, label| %>
+          <li>
+            <a href="#<%= anchor %>" class="bip-focus inline-flex min-h-11 items-center rounded-sm px-2 font-semibold text-ink no-underline hover:bg-primary-soft hover:text-primary-strong"><%= label %></a>
+          </li>
+        <% end %>
+      </ol>
+    </nav>
+
+    <main class="flex min-w-0 flex-col gap-12">
+      <section id="identite" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Identité & marque</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft">Le logo existe en variante claire (fonds clairs) et sombre (KDS, display). Le symbole seul sert de favicon et d'icône PWA.</p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="flex items-center justify-center rounded-lg border border-border bg-bg p-6">
+            <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "Bipcarte — variante claire", width: 248, height: 64, class: "h-16 w-auto" %>
+          </div>
+          <div class="flex items-center justify-center rounded-lg border border-night-border bg-night p-6">
+            <%= image_tag "brand/bipcarte-logo-sombre.svg", alt: "Bipcarte — variante sombre", width: 248, height: 64, class: "h-16 w-auto" %>
+          </div>
+          <div class="flex items-center gap-4 rounded-lg border border-border bg-bg p-4">
+            <%= image_tag "brand/bipcarte-mark.svg", alt: "Symbole Bipcarte", width: 64, height: 64, class: "size-12" %>
+            <p class="m-0 text-sm text-ink-soft">Symbole 48 px — en-tête carte client, planche QR.</p>
+          </div>
+          <div class="flex items-center gap-4 rounded-lg border border-border bg-bg p-4">
+            <%= image_tag "brand/bipcarte-favicon.svg", alt: "Favicon Bipcarte", width: 32, height: 32, class: "size-8" %>
+            <%= image_tag "brand/bipcarte-icone-pwa.svg", alt: "Icône PWA Bipcarte", width: 64, height: 64, class: "size-16 rounded-lg" %>
+            <p class="m-0 text-sm text-ink-soft">Favicon 32 px et icône PWA maskable 512 px.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="couleurs" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Couleurs & tokens</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft">Tokens déclarés dans <code class="font-mono text-xs">app/assets/tailwind/application.css</code> (<code class="font-mono text-xs">@theme</code>), générant les utilitaires <code class="font-mono text-xs">bg-primary</code>, <code class="font-mono text-xs">text-ink</code>, etc.</p>
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <% [["Primaire", "#c2410c", "bg-primary text-white"], ["Primaire foncé", "#9a3412", "bg-primary-strong text-white"], ["Primaire doux", "#fff6ef", "bg-primary-soft text-primary-strong"], ["Accent « bip »", "#ffc53d", "bg-accent text-ink"]].each do |name, hex, classes| %>
+            <div class="overflow-hidden rounded-lg border border-border">
+              <div class="flex h-20 items-end p-2 text-xs font-bold <%= classes %>"><%= name %></div>
+              <div class="bg-bg p-2 text-xs text-ink-soft"><code class="font-mono"><%= hex %></code></div>
+            </div>
+          <% end %>
+          <% [["Succès", "#0e7c4a", "bg-success-soft text-success"], ["Alerte", "#9a5b00", "bg-warning-soft text-warning"], ["Erreur", "#b42318", "bg-danger-soft text-danger"], ["Info", "#1d4ed8", "bg-info-soft text-info"]].each do |name, hex, classes| %>
+            <div class="overflow-hidden rounded-lg border border-border">
+              <div class="flex h-14 items-end p-2 text-xs font-bold <%= classes %>"><%= name %></div>
+              <div class="bg-bg p-2 text-xs text-ink-soft"><code class="font-mono"><%= hex %></code></div>
+            </div>
+          <% end %>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-3 text-sm">
+          <span class="rounded-md border border-border bg-bg px-3 py-2 text-ink">Texte <code class="font-mono text-xs">text-ink</code></span>
+          <span class="rounded-md border border-border bg-bg px-3 py-2 text-ink-soft">Secondaire <code class="font-mono text-xs">text-ink-soft</code></span>
+          <span class="rounded-md border border-border bg-surface px-3 py-2 text-ink-soft">Surface <code class="font-mono text-xs">bg-surface</code></span>
+          <span class="rounded-md border border-night-border bg-night px-3 py-2 text-night-ink">Mode sombre <code class="font-mono text-xs">bg-night</code></span>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">
+          <% [["rounded-sm", "Rayon sm — 6 px"], ["rounded-md", "Rayon md — 10 px"], ["rounded-lg", "Rayon lg — 14 px"]].each do |rounded, label| %>
+            <div class="<%= rounded %> border border-border bg-bg p-4 text-sm text-ink-soft shadow-card"><%= label %></div>
+          <% end %>
+        </div>
+      </section>
+
+      <section id="typographie" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Typographie</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft">Pile système uniquement (0 Ko de police, pas de FOUT). Nombres en tabular-nums (<code class="font-mono text-xs">bip-nums</code>).</p>
+        <div class="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-bg p-5">
+          <p class="m-0 text-display font-black leading-none text-primary-strong">#042</p>
+          <p class="m-0 text-3xl font-bold leading-tight">Titre 3xl — 36 px</p>
+          <p class="m-0 text-2xl font-bold leading-tight">Titre d'écran 2xl — 28 px</p>
+          <p class="m-0 text-xl font-semibold leading-tight">Titre de section xl — 22 px</p>
+          <p class="m-0 text-lg font-semibold">Nom de plat lg — 18 px</p>
+          <p class="m-0 text-md">Texte courant md — 16 px (champs compris : pas de zoom iOS).</p>
+          <p class="m-0 text-sm text-ink-soft">Métadonnée sm — 14 px (kcal, aides).</p>
+          <p class="m-0 text-xs text-ink-soft">Mention xs — 12 px (compteurs, mentions légales).</p>
+        </div>
+      </section>
+
+      <section id="boutons" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Boutons</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><code class="font-mono text-xs">shared/ui/_button</code> — variantes primary / secondary / ghost / danger, tailles sm / md / lg, état disabled / loading, lien via <code class="font-mono text-xs">href</code>. Hauteur minimale 44 px dans toutes les tailles.</p>
+        <div class="mt-4 flex flex-col gap-6 rounded-lg border border-border bg-bg p-5">
+          <div>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Variantes (md)</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <%= render "shared/ui/button", label: "Commander", variant: :primary %>
+              <%= render "shared/ui/button", label: "Ajouter un plat", variant: :secondary %>
+              <%= render "shared/ui/button", label: "Retour", variant: :ghost %>
+              <%= render "shared/ui/button", label: "Supprimer", variant: :danger %>
+            </div>
+          </div>
+          <div>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Tailles</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <%= render "shared/ui/button", label: "Petit", size: :sm %>
+              <%= render "shared/ui/button", label: "Moyen", size: :md %>
+              <%= render "shared/ui/button", label: "Grand", size: :lg %>
+            </div>
+          </div>
+          <div>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">États</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <%= render "shared/ui/button", label: "Désactivé", disabled: true %>
+              <%= render "shared/ui/button", label: "Envoi…", loading: true %>
+              <%= render "shared/ui/button", label: "Voir la carte", href: "#boutons", variant: :secondary %>
+              <%= render "shared/ui/button", label: "Sans bordure ni focus souris : survolez-moi", variant: :ghost %>
+            </div>
+            <p class="m-0 mt-2 text-xs text-ink-soft">Focus clavier : contour braise 3 px, offset 2 px (classe <code class="font-mono">bip-focus</code>).</p>
+          </div>
+          <div class="max-w-sm">
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Pleine largeur (mobile)</p>
+            <%= render "shared/ui/button", label: "Commander — 24,90 €", block: true, size: :lg %>
+          </div>
+        </div>
+      </section>
+
+      <section id="badges" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Badges & statuts</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft">La couleur ne porte jamais l'information seule : chaque statut affiche son libellé en texte.</p>
+        <div class="mt-4 flex flex-col gap-5 rounded-lg border border-border bg-bg p-5">
+          <div>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Statuts de commande (<code class="font-mono">_status_pill</code>)</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <% %i[received preparing ready served].each do |status| %>
+                <%= render "shared/ui/status_pill", status: status %>
+              <% end %>
+              <%= render "shared/ui/status_pill", status: :preparing, size: :sm %>
+            </div>
+          </div>
+          <div>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Badges génériques (<code class="font-mono">_badge</code>)</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <%= render "shared/ui/badge", label: "Neutre" %>
+              <%= render "shared/ui/badge", label: "Populaire", tone: :primary, dot: true %>
+              <%= render "shared/ui/badge", label: "Vegan", tone: :success %>
+              <%= render "shared/ui/badge", label: "Halal", tone: :info %>
+              <%= render "shared/ui/badge", label: "Sans gluten", tone: :warning %>
+              <%= render "shared/ui/badge", label: "Épuisé", tone: :danger %>
+              <%= render "shared/ui/badge", label: "Petit", size: :sm %>
+            </div>
+          </div>
+          <div>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Score de complétion de carte (A / B / C)</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <%= render "shared/ui/badge", label: "Score A", tone: :success %>
+              <%= render "shared/ui/badge", label: "Score B", tone: :warning %>
+              <%= render "shared/ui/badge", label: "Score C", tone: :danger %>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="prix-numero" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Prix & numéro de commande</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft">Prix toujours en TTC avec centimes ; numéro de commande « numéro McDo » très grand, lisible de loin.</p>
+        <div class="mt-4 grid gap-4 lg:grid-cols-2">
+          <div class="flex flex-col gap-3 rounded-lg border border-border bg-bg p-5">
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft">Prix (<code class="font-mono">_price</code>)</p>
+            <div class="flex flex-wrap items-baseline gap-4">
+              <%= render "shared/ui/price", amount: 10.9, size: :sm %>
+              <%= render "shared/ui/price", amount: 10.9, size: :md %>
+              <%= render "shared/ui/price", amount: 10.9, size: :lg, ttc: true %>
+              <%= render "shared/ui/price", amount: 24.5, size: :xl, ttc: true %>
+            </div>
+            <p class="m-0 text-sm text-ink-soft">« À régler au comptoir » — mention obligatoire sur panier et confirmation.</p>
+          </div>
+          <div class="flex flex-col items-center gap-3 rounded-lg border border-border bg-bg p-5">
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft">Numéro de commande (<code class="font-mono">_order_number</code>)</p>
+            <%= render "shared/ui/order_number", number: "042" %>
+          </div>
+          <div class="flex flex-col items-center gap-3 rounded-lg border border-night-border bg-night p-5">
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-night-ink-soft">Numéro sur /display (mode sombre, <code class="font-mono">size: :xl</code>)</p>
+            <%= render "shared/ui/order_number", number: "042", size: :xl, dark: true, label: "Prête" %>
+          </div>
+          <div class="flex flex-col gap-3 rounded-lg border border-border bg-bg p-5">
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft">Bannière « prête » (F19)</p>
+            <div role="alert" class="flex items-center gap-3 rounded-md bg-success-soft px-4 py-3 font-bold text-success">
+              <span aria-hidden="true" class="text-2xl">🔔</span>
+              <span>Commande #042 prête !</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cartes" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Cartes, alertes & états</h2>
+        <div class="mt-4 grid gap-4 lg:grid-cols-2">
+          <div class="flex flex-col gap-4">
+            <%= render "shared/ui/card", title: "Table 7", subtitle: "Carte du Kebab du Coin" do %>
+              <p class="m-0 text-sm text-ink-soft">Le corps de la carte est passé en bloc ERB.</p>
+            <% end %>
+            <%= render "shared/ui/empty_state", title: "Aucune commande en cours", description: "Commandez depuis la carte : on vous appelle dès que c'est prêt.", icon: "🍽️", action_label: "Voir la carte", action_href: "#cartes" %>
+          </div>
+          <div class="flex flex-col gap-3">
+            <%= render "shared/ui/alert", variant: :info, title: "Information", message: "Votre commande est reçue." %>
+            <%= render "shared/ui/alert", variant: :success, title: "Commande envoyée", message: "Commandez, on vous appelle." %>
+            <%= render "shared/ui/alert", variant: :warning, title: "À régler au comptoir", message: "Le paiement se fait au comptoir, aucune carte n'est demandée ici." %>
+            <%= render "shared/ui/alert", variant: :danger, title: "Il manque une option", message: "Choisissez au moins une taille pour continuer." %>
+            <%= render "shared/ui/flash", notice: "Carte mise à jour.", alert: "Impossible d'enregistrer : vérifiez le nom du plat." %>
+            <div class="flex items-center gap-4 rounded-lg border border-border bg-bg p-4">
+              <%= render "shared/ui/spinner", size: :sm, label: "Chargement" %>
+              <%= render "shared/ui/spinner", size: :md, label: "Chargement" %>
+              <%= render "shared/ui/spinner", size: :lg, label: "Chargement" %>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="formulaires" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Formulaires</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft">Champs 16 px, hauteur ≥ 44 px, label visible, aide et erreur associées par ARIA.</p>
+        <div class="mt-4 grid gap-5 rounded-lg border border-border bg-bg p-5 lg:grid-cols-2">
+          <%= render "shared/ui/input", name: "dish_name", label: "Nom du plat", value: "Kebab galette", hint: "Tel qu'il apparaît sur la carte." %>
+          <%= render "shared/ui/input", name: "price", label: "Prix TTC (€)", value: "10,90", inputmode: "decimal", error: "Indiquez un prix avec deux décimales." %>
+          <%= render "shared/ui/input", name: "slug", label: "Adresse (lecture seule)", value: "/r/kebab-du-coin", disabled: true, hint: "Champ désactivé." %>
+          <%= render "shared/ui/select", name: "station", label: "Poste", options: [["Grillade", "grill"], ["Friture", "fry"], ["Boissons", "drinks"]], selected: "grill", include_blank: "Choisir un poste" %>
+          <%= render "shared/ui/textarea", name: "description", label: "Description", value: "Galette, viande marinée, crudités, sauce au choix.", hint: "120 caractères maximum.", rows: 3 %>
+          <%= render "shared/ui/textarea", name: "note", label: "Note pour la cuisine", error: "La note dépasse 140 caractères.", rows: 2 %>
+          <div class="flex flex-col gap-4">
+            <%= render "shared/ui/checkbox", name: "allergens_checked", label: "Allergènes vérifiés (F15)", checked: true, hint: "Obligatoire avant mise en ligne." %>
+            <%= render "shared/ui/checkbox", name: "accept_terms", label: "J'accepte les conditions", error: "Cochez cette case pour continuer." %>
+            <%= render "shared/ui/switch", name: "sold_out", label: "Épuisé aujourd'hui (F28)", hint: "Le plat reste visible mais ne peut plus être commandé." %>
+            <%= render "shared/ui/switch", name: "featured", label: "Mis en avant", checked: true %>
+          </div>
+          <div class="flex flex-col gap-4">
+            <div>
+              <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Quantité (<code class="font-mono">_quantity_stepper</code>)</p>
+              <div class="flex flex-wrap items-center gap-4">
+                <%= render "shared/ui/quantity_stepper", name: "quantity", value: 1, min: 1, max: 9, label: "Quantité" %>
+                <%= render "shared/ui/quantity_stepper", name: "quantity_disabled", value: 1, disabled: true, label: "Quantité (désactivé)" %>
+              </div>
+            </div>
+            <div>
+              <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Chargement d'un formulaire</p>
+              <%= render "shared/ui/button", label: "Enregistrer", loading: true %>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="navigation" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Topbar & onglets</h2>
+        <div class="mt-4 flex flex-col gap-5">
+          <div class="overflow-hidden rounded-lg border border-border">
+            <%= render "shared/ui/topbar", title: "Carte", subtitle: "Kebab du Coin · Table 7", back_href: "#navigation", sticky: false %>
+            <div class="bg-bg p-4 text-sm text-ink-soft">Contenu de l'écran sous la topbar.</div>
+          </div>
+          <div class="overflow-hidden rounded-lg border border-night-border">
+            <%= render "shared/ui/topbar", title: "Cuisine", subtitle: "12 commandes en cours", dark: true, sticky: false %>
+          </div>
+          <div>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Contrôle segmenté (<code class="font-mono">_tabs</code>)</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <%= render "shared/ui/tabs", label: "Période des commandes", items: [ { label: "Aujourd'hui", href: "#navigation", active: true }, { label: "Hier", href: "#navigation" } ] %>
+              <%= render "shared/ui/tabs", label: "Postes", size: :sm, items: [ { label: "Tous", href: "#navigation", active: true }, { label: "Grillade", href: "#navigation" }, { label: "Friture", href: "#navigation" } ] %>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tableaux" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Tableaux</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><code class="font-mono text-xs">shared/ui/_table</code> — listes admin simples, défilement horizontal sur mobile, état vide intégré.</p>
+        <div class="mt-4 flex flex-col gap-4">
+          <%= render "shared/ui/table", caption: "Commandes du jour", headers: ["Numéro", "Table", "Statut", "Total"], rows: [["#042", "Table 7", "Prête", "24,50 €"], ["#041", "Table 3", "En préparation", "12,90 €"], ["#040", "Table 1", "Servie", "10,90 €"]] %>
+          <%= render "shared/ui/table", headers: ["Plat", "Prix"], rows: [], empty_title: "Aucun plat dans cette catégorie", empty_text: "Ajoutez un plat depuis l'éditeur de carte." %>
+        </div>
+      </section>
+
+      <section id="dialogues" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Bottom sheet & modale</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><code class="font-mono text-xs">&lt;dialog&gt;</code> natif : Échap et focus gérés par le navigateur. Aperçu statique ci-dessous (<code class="font-mono text-xs">inline: true</code>).</p>
+        <div class="mt-4 grid gap-6 lg:grid-cols-2">
+          <div class="rounded-lg border border-border bg-surface-strong p-4">
+            <%= render "shared/ui/bottom_sheet", id: "sg-sheet", title: "Kebab galette", subtitle: "10,90 €", open: true, inline: true do %>
+              <fieldset class="m-0 mb-4 rounded-md border border-border p-3">
+                <legend class="px-1 text-sm font-bold text-ink">Taille <span class="text-danger">*</span></legend>
+                <label class="flex min-h-11 items-center gap-3 text-md"><input type="radio" name="sg-size" class="bip-focus size-5 accent-primary" checked> Normale</label>
+                <label class="flex min-h-11 items-center gap-3 text-md"><input type="radio" name="sg-size" class="bip-focus size-5 accent-primary"> Grande <span class="text-sm font-semibold text-ink-soft">+2,00 €</span></label>
+              </fieldset>
+              <div class="mb-4">
+                <%= render "shared/ui/textarea", name: "sg-note", label: "Note pour la cuisine", placeholder: "Sans oignons, sauce à part…", rows: 2, maxlength: 140 %>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <%= render "shared/ui/quantity_stepper", name: "sg-qty", value: 1, min: 1, max: 9, label: "Quantité" %>
+                <%= render "shared/ui/button", label: "Ajouter — 10,90 €", size: :lg %>
+              </div>
+            <% end %>
+          </div>
+          <div class="rounded-lg border border-border bg-surface-strong p-4">
+            <%= render "shared/ui/modal", id: "sg-modal", title: "Retirer ce plat ?", description: "Le plat sera retiré de la carte publique immédiatement.", open: true, inline: true do %>
+              <div class="flex justify-end gap-3">
+                <%= render "shared/ui/button", label: "Annuler", variant: :secondary %>
+                <%= render "shared/ui/button", label: "Retirer", variant: :danger %>
+              </div>
+            <% end %>
+            <p class="m-0 mt-4 text-xs text-ink-soft">La modale se ferme via le bouton ✕ ou Échap (comportement natif de <code class="font-mono">&lt;dialog&gt;</code>).</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="impression" class="scroll-mt-4">
+        <h2 class="m-0 text-2xl font-bold text-ink">Impression (80 mm & A4)</h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft">Utilitaires <code class="font-mono text-xs">print:</code> et classes <code class="font-mono text-xs">bip-ticket-80mm</code> / <code class="font-mono text-xs">bip-sheet-a4</code> (page 80 mm auto, page A4 portrait). <code class="font-mono text-xs">.print-hidden</code> masque un élément à l'impression, <code class="font-mono text-xs">.print-area</code> l'isole.</p>
+        <div class="mt-4 grid gap-6 lg:grid-cols-2">
+          <div class="overflow-x-auto rounded-lg border border-border bg-surface-strong p-4">
+            <p class="m-0 mb-3 text-xs font-bold uppercase tracking-tight text-ink-soft">Ticket cuisine 80 mm (F23)</p>
+            <%= render "shared/ui/print_ticket_80mm", order_number: "042", table_label: "Table 7", round_label: "Tour 1", station: "Grillade", lines: [ { qty: 1, name: "Kebab galette", options: ["Grande", "Sauce algérienne"], note: "Sans oignons" }, { qty: 2, name: "Frites", options: [], note: "" } ] %>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-border bg-surface-strong p-4">
+            <p class="m-0 mb-3 text-xs font-bold uppercase tracking-tight text-ink-soft">Planche QR A4 — extrait (F32)</p>
+            <div class="origin-top-left scale-75">
+              <%= render "shared/ui/print_qr_sheet_a4", labels: [ { table: "Table 1", url: "/r/bipcarte/t/abc123" }, { table: "Table 2", url: "/r/bipcarte/t/def456" }, { table: "Table 3", url: "/r/bipcarte/t/ghi789" } ] %>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

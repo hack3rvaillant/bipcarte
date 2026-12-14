@@ -12,7 +12,7 @@ Vérifié sur `main` (commit `a0a7aa8`) :
 
 | Zone | Fichier existant | Constat |
 |---|---|---|
-| Layout public | `app/views/layouts/application.html.erb` | Pas de `<html lang="fr">` sur le layout principal (admin l'a). `stylesheet_link_tag :app` inclut déjà tous les CSS de `app/assets/stylesheets/` — **`design_tokens.css` est donc chargé automatiquement**, sans modification de layout. |
+| Layout public | `app/views/layouts/application.html.erb` | Pas de `<html lang="fr">` sur le layout principal (admin l'a). `stylesheet_link_tag "tailwind"` (feuille compilée du design system) + `stylesheet_link_tag :app` sont inclus dans le layout (mise à jour COM-47). |
 | Carte client | `app/views/customer/menus/show.html.erb` + `application.css` (545 l.) | Fonctionnel (F03/F04/F05/F15/F16) mais styles locaux hétérogènes : `--bipcarte-*` (6 variables) vs nouveaux `--bip-*`, boutons `.button-primary`, pas de distinction visuelle des statuts d'occupation. `tables.css` gère la planche QR. |
 | Confirmation | — | Pas de vue dédiée : la confirmation fait partie du flux F06/T-08 (à créer côté Nora). |
 | Suivi client | `app/views/customer/orders/show.html.erb` | Coquille vide (`<h1>Suivi de commande</h1>` + data attributs) — maquette 03 prête. |
@@ -21,7 +21,7 @@ Vérifié sur `main` (commit `a0a7aa8`) :
 | `/staff` (F26) | — | Aucune vue (ticket COM-34 en cours). Maquette 06 prête. |
 | Admin | `app/views/admin/**`, `app/views/layouts/admin.html.erb` | Vues existantes (login, menu, tables, import, CRUD) avec styles minimaux ; pas de classes de composants partagées. Maquettes 07–11 = cible visuelle. |
 | Landing | `app/views/home/index.html.erb` | Placeholder — maquette 12 prête (copy Camille/Brief COM-33, intégration COM-43). |
-| Tokens | `app/assets/stylesheets/design_tokens.css` | **Nouveau dans cette PR** : variables `--bip-*` uniquement (`:root`), aucun sélecteur visuel → zéro impact sur les tests, Brakeman et RuboCop (fichiers `.rb` uniquement). |
+| Tokens | `app/assets/tailwind/application.css` | **Migré en COM-47** : tokens `--bip-*` dans `@layer base` + alias Tailwind `@theme inline`, composants/partials dans `app/views/shared/ui/`, style guide sur `/styleguide` (cf. `design/style-guide.md`). |
 
 ---
 
@@ -31,7 +31,9 @@ Vérifié sur `main` (commit `a0a7aa8`) :
 - `design/brand.md` — charte (palette, typo, grille, ton de voix, accessibilité).
 - `design/maquettes/*.html` + `maquettes.css` — 13 écrans + sommaire, autonomes (zéro appel externe).
 - `design/handoff.md` — ce document.
-- `app/assets/stylesheets/design_tokens.css` — tokens `--bip-*` (couleurs, typo, espacements, rayons, ombres, z-index). **Prêt à intégrer tel quel** ; les vues existantes ne l'utilisent pas encore (aucun risque de régression).
+- `app/assets/tailwind/application.css` — tokens `--bip-*` + thème Tailwind v4 (remplace `design_tokens.css`, supprimé pour éviter le doublon).
+- `app/views/shared/ui/_*.html.erb` — 23 partials du design system (boutons, badges, formulaires, dialogues, impression…).
+- `/styleguide` — style guide vivant (dev/staging ; 404 en production sauf gérant connecté) + `design/style-guide.md`.
 - Aucune vue ERB modifiée dans cette PR → **aucun refactoring fonctionnel**, tests et RuboCop inchangés (suite relancée, cf. commentaire COM-46).
 
 ---
@@ -138,7 +140,7 @@ Les classes ci-dessous existent déjà dans `design/maquettes/maquettes.css` et 
 
 **Contenu proposé (à copier dans le ticket)** :
 - Lire `design/brand.md` et `design/handoff.md` (section 3).
-- Ajouter les feuilles `app/assets/stylesheets/components/{buttons,forms,pills,menu,sheet,cart,order,states}.css` en reprenant les classes `.bip-*` de `design/maquettes/maquettes.css` (ne pas réimplémenter les valeurs : elles viennent de `design_tokens.css`).
+- Ajouter les feuilles `app/assets/stylesheets/components/{buttons,forms,pills,menu,sheet,cart,order,states}.css` en reprenant les classes `.bip-*` de `design/maquettes/maquettes.css` (ne pas réimplémenter les valeurs : elles viennent de `app/assets/tailwind/application.css`). Depuis COM-47, préférer les partials `app/views/shared/ui/` (Tailwind) plutôt que ces feuilles.
 - Alias temporaires dans `application.css` : `--bipcarte-ink: var(--bip-color-ink)` etc., puis migrer les vues une par une.
 - Vues cibles : `customer/menus/show` (émettre `bip-status`/épuisé), `customer/orders/show`, `admin/sessions/new`, `admin/menus/show`, `admin/menu_items/*`.
 - Respecter les maquettes `design/maquettes/01`, `03`, `07`, `08` ; **aucune modification fonctionnelle** (routes, params, logique métier inchangés).
@@ -157,3 +159,13 @@ Les classes ci-dessous existent déjà dans `design/maquettes/maquettes.css` et 
 4. **Landing** : champs du formulaire de démo et mention RGPD (hors design, à trancher avec Camille/Hélène en COM-43).
 5. **Icônes PWA/favicon** : remplacer `/icon.png` et `/icon.svg` par les SVG `design/logo/` (gain de netteté, même poids) — à faire côté Théo/Nora.
 6. **Sonnerie / son « prête »** : fichiers audio locaux libres de droits à fournir (proposition : un « bip » court ≤ 10 Ko, à intégrer dans `app/assets/audios/` — pas de licence payante).
+
+---
+
+## 8. Mise à jour COM-47 — design system Tailwind v4 (partials + style guide)
+
+- **Setup** : gem `tailwindcss-rails ~> 4.7` (Tailwind v4 CSS-first, aucun Node), entrée `app/assets/tailwind/application.css` (tokens `--bip-*` + `@theme inline`), sortie `app/assets/builds/tailwind.css` (ignorée par git), chargée par `stylesheet_link_tag "tailwind"` dans les layouts `application`, `admin` et `styleguide`.
+- **Partials prêts à l'emploi** dans `app/views/shared/ui/` : `_button`, `_badge`, `_status_pill`, `_card`, `_alert`, `_flash`, `_empty_state`, `_spinner`, `_input`, `_textarea`, `_select`, `_checkbox`, `_switch`, `_quantity_stepper`, `_bottom_sheet`, `_modal`, `_tabs`, `_topbar`, `_price`, `_order_number`, `_table`, `_print_ticket_80mm`, `_print_qr_sheet_a4`. Exemples et états : `design/style-guide.md` et `/styleguide`.
+- **Style guide vivant** : `GET /styleguide` (dev/staging ; 404 en prod sauf gérant connecté).
+- **Intégration progressive (Nora, ordonnancement Théo)** : convertir écran par écran en remplaçant les classes legacy par les partials, puis supprimer les règles legacy correspondantes. Attention : `application.css`/`tables.css` sont non-layerées et priment sur les utilitaires Tailwind tant qu'elles existent. Priorités : (1) nouveaux écrans F26 `/staff`, import F31, landing COM-43 → partials obligatoires ; (2) carte client + suivi + confirmation ; (3) `/kitchen` + `/display` (mode sombre `bg-night`, `_order_number dark: true`) ; (4) admin.
+- **Docs** : `design/brand.md` et `design/maquettes/` pointent désormais vers `app/assets/tailwind/application.css` (`design_tokens.css` supprimé). Reste à Théo : `MVP_SPEC.md` §8 + `decisions.json`.

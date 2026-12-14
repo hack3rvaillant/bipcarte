@@ -1,0 +1,29 @@
+<%# Modale centrée — <dialog> natif, fermeture par Échap et bouton
+    Locals : id (String), title (String), description (String), open (Bool), size (:sm|:md), class (String)
+    Usage : render "shared/ui/modal", id: "confirm-1", title: "Confirmer" do ... end %>
+<%
+  modal_id = local_assigns.fetch(:id, "modal")
+  title = local_assigns.fetch(:title, nil)
+  description = local_assigns[:description]
+  open = local_assigns.fetch(:open, false)
+  inline = local_assigns.fetch(:inline, false)
+  size = local_assigns.fetch(:size, :md).to_sym
+  extra_class = local_assigns.fetch(:class, "")
+  width_class = size == :sm ? "max-w-sm" : "max-w-lg"
+%>
+<dialog id="<%= modal_id %>" class="bip-modal <%= inline ? 'bip-modal--inline' : 'fixed inset-0 m-auto' %> w-[calc(100%-2rem)] <%= width_class %> rounded-xl border border-border bg-bg p-0 text-ink shadow-modal <%= open ? 'open' : '' %> <%= extra_class %>">
+  <div class="p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <% if title.present? %><h2 class="m-0 text-xl font-bold text-ink"><%= title %></h2><% end %>
+        <% if description.present? %><p class="m-0 mt-1 text-sm text-ink-soft"><%= description %></p><% end %>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="bip-focus inline-flex size-11 items-center justify-center rounded-md text-xl text-ink-soft hover:bg-surface" aria-label="Fermer">✕</button>
+      </form>
+    </div>
+    <div class="mt-4">
+      <%= yield if block_given? %>
+    </div>
+  </div>
+</dialog>

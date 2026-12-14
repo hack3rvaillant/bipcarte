@@ -1,0 +1,41 @@
+<%# Zone de texte — mêmes conventions que _input
+    Locals : name, label, id, value, hint, error, rows (3), maxlength, placeholder, required, disabled, class %>
+<%
+  name = local_assigns.fetch(:name, "")
+  label = local_assigns.fetch(:label, nil)
+  field_id = local_assigns.fetch(:id, name.to_s.tr("_", "-"))
+  value = local_assigns[:value].to_s
+  hint = local_assigns[:hint]
+  error = local_assigns[:error]
+  rows = local_assigns.fetch(:rows, 3)
+  maxlength = local_assigns[:maxlength]
+  placeholder = local_assigns[:placeholder]
+  required = local_assigns.fetch(:required, false)
+  disabled = local_assigns.fetch(:disabled, false)
+  extra_class = local_assigns.fetch(:class, "")
+  hint_id = hint.present? ? "#{field_id}-hint" : nil
+  error_id = error.present? ? "#{field_id}-error" : nil
+  described_by = [ hint_id, error_id ].compact.join(" ").presence
+  area_class = [
+    "bip-focus block w-full rounded-md border bg-bg px-3 py-2 text-md text-ink placeholder:text-muted",
+    error.present? ? "border-danger" : "border-border",
+    (disabled ? "opacity-60 cursor-not-allowed bg-surface" : ""),
+    extra_class
+  ].reject(&:blank?).join(" ")
+%>
+<div class="flex flex-col gap-1.5">
+  <% if label.present? %>
+    <label for="<%= field_id %>" class="text-sm font-semibold text-ink">
+      <%= label %><% if required %><span class="text-danger" aria-hidden="true"> *</span><% end %>
+    </label>
+  <% end %>
+  <%= content_tag :textarea, value, name: name, id: field_id, rows: rows, placeholder: placeholder,
+        maxlength: maxlength, required: required, disabled: disabled, class: area_class,
+        aria: { invalid: (error.present? ? "true" : nil), describedby: described_by }.compact %>
+  <% if hint.present? %>
+    <p id="<%= hint_id %>" class="m-0 text-xs text-ink-soft"><%= hint %></p>
+  <% end %>
+  <% if error.present? %>
+    <p id="<%= error_id %>" class="m-0 text-xs font-semibold text-danger"><%= error %></p>
+  <% end %>
+</div>

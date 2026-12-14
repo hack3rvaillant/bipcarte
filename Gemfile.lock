@@ -363,6 +363,15 @@ GEM
       railties (>= 6.0.0)
     strong_migrations (3.0.0)
       activerecord (>= 8)
+    tailwindcss-rails (4.7.0)
+      railties (>= 7.0.0)
+      tailwindcss-ruby (~> 4.0)
+    tailwindcss-ruby (4.3.5)
+    tailwindcss-ruby (4.3.5-aarch64-linux-gnu)
+    tailwindcss-ruby (4.3.5-aarch64-linux-musl)
+    tailwindcss-ruby (4.3.5-arm64-darwin)
+    tailwindcss-ruby (4.3.5-x86_64-linux-gnu)
+    tailwindcss-ruby (4.3.5-x86_64-linux-musl)
     thor (1.5.0)
     thruster (0.1.28)
     thruster (0.1.28-aarch64-linux)
@@ -430,6 +439,7 @@ DEPENDENCIES
   solid_queue
   stimulus-rails
   strong_migrations
+  tailwindcss-rails (~> 4.7)
   thruster
   turbo-rails
   tzinfo-data

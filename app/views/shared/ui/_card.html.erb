@@ -1,0 +1,19 @@
+<%# Carte de contenu — accepte un bloc pour le corps
+    Locals : title (String), subtitle (String), padding (:sm|:md|:lg), class (String)
+    Usage : render "shared/ui/card", title: "Titre" do ... end %>
+<%
+  title = local_assigns[:title]
+  subtitle = local_assigns[:subtitle]
+  padding = local_assigns.fetch(:padding, :md).to_sym
+  extra_class = local_assigns.fetch(:class, "")
+  paddings = { sm: "p-3", md: "p-4", lg: "p-6" }
+%>
+<section class="rounded-lg border border-border bg-bg shadow-card <%= paddings.fetch(padding, paddings[:md]) %> <%= extra_class %>">
+  <% if title.present? || subtitle.present? %>
+    <header class="mb-3">
+      <% if title.present? %><h3 class="m-0 text-lg font-bold text-ink"><%= title %></h3><% end %>
+      <% if subtitle.present? %><p class="m-0 mt-1 text-sm text-ink-soft"><%= subtitle %></p><% end %>
+    </header>
+  <% end %>
+  <%= yield if block_given? %>
+</section>

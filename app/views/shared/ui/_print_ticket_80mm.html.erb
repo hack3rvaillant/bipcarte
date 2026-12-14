@@ -1,0 +1,29 @@
+<%# Exemple de ticket cuisine 80 mm (F23) — maquette d'impression, pas de logique métier
+    Locals : order_number, table_label, round_label, station, lines (Array de { qty:, name:, options: [], note: }) %>
+<%
+  order_number = local_assigns.fetch(:order_number, "042")
+  table_label = local_assigns.fetch(:table_label, "Table 7")
+  round_label = local_assigns.fetch(:round_label, "Tour 1")
+  station = local_assigns.fetch(:station, "Grillade")
+  lines = local_assigns.fetch(:lines, [])
+%>
+<article class="bip-ticket-80mm mx-auto">
+  <header class="mb-2 border-b-2 border-black pb-2 text-center">
+    <p class="m-0 text-2xl font-black">#<%= order_number %></p>
+    <p class="m-0 text-base font-bold"><%= table_label %> · <%= round_label %></p>
+    <p class="m-0 text-sm"><%= station %></p>
+  </header>
+  <ul class="m-0 list-none p-0">
+    <% lines.each do |line| %>
+      <li class="mb-2 border-b border-dashed border-black pb-1">
+        <p class="m-0 text-base font-bold"><%= line[:qty] %> × <%= line[:name] %></p>
+        <% Array(line[:options]).each do |option| %>
+          <p class="m-0 pl-4 text-sm">+ <%= option %></p>
+        <% end %>
+        <% if line[:note].present? %>
+          <p class="m-0 pl-4 text-sm font-bold">NOTE : <%= line[:note] %></p>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</article>

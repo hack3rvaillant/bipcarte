@@ -1,0 +1,319 @@
+/*
+ * Bipcarte — feuille d'entrée Tailwind CSS v4 (CSS-first, gem tailwindcss-rails).
+ * Build : bin/rails tailwindcss:build → app/assets/builds/tailwind.css (aucune chaîne Node).
+ *
+ * 1. Tokens de marque (source de vérité : design/brand.md) dans @theme : ils génèrent
+ *    les variables --bip-* ET les utilitaires Tailwind (bg-primary, text-ink, rounded-lg…).
+ * 2. Preflight volontairement omis : les écrans existants gardent leur rendu tant qu'ils
+ *    ne sont pas migrés vers les partials app/views/shared/ui/.
+ * 3. Couche « components » : helpers print (ticket 80 mm, planche QR A4) + focus visible.
+ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../../views";
+@source "../../helpers";
+@source "../../javascript";
+@source "../../../lib";
+
+/* ---------------------------------------------------------------------------
+ * Tokens Bipcarte — repris de design/brand.md et de l'ancien design_tokens.css.
+ * Les noms --bip-* restent la référence de la charte ; les noms Tailwind
+ * (--color-*, --radius-*, …) sont des alias « inline » qui pointent dessus.
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  /* Couleurs de marque */
+  --color-primary: var(--bip-color-primary);
+  --color-primary-strong: var(--bip-color-primary-strong);
+  --color-primary-soft: var(--bip-color-primary-soft);
+  --color-accent: var(--bip-color-accent);
+
+  /* Neutres */
+  --color-ink: var(--bip-color-ink);
+  --color-ink-soft: var(--bip-color-ink-soft);
+  --color-muted: var(--bip-color-muted);
+  --color-border: var(--bip-color-border);
+  --color-surface: var(--bip-color-surface);
+  --color-surface-strong: var(--bip-color-surface-strong);
+  --color-bg: var(--bip-color-bg);
+
+  /* États */
+  --color-success: var(--bip-color-success);
+  --color-success-soft: var(--bip-color-success-soft);
+  --color-warning: var(--bip-color-warning);
+  --color-warning-soft: var(--bip-color-warning-soft);
+  --color-danger: var(--bip-color-danger);
+  --color-danger-soft: var(--bip-color-danger-soft);
+  --color-info: var(--bip-color-info);
+  --color-info-soft: var(--bip-color-info-soft);
+
+  /* Mode sombre (cuisine, display) */
+  --color-night: var(--bip-dark-bg);
+  --color-night-surface: var(--bip-dark-surface);
+  --color-night-surface-2: var(--bip-dark-surface-2);
+  --color-night-border: var(--bip-dark-border);
+  --color-night-ink: var(--bip-dark-ink);
+  --color-night-ink-soft: var(--bip-dark-ink-soft);
+
+  /* Typographie */
+  --font-sans: var(--bip-font-sans);
+  --font-mono: var(--bip-font-mono);
+
+  --text-xs: var(--bip-text-xs);
+  --text-xs--line-height: var(--bip-leading-normal);
+  --text-sm: var(--bip-text-sm);
+  --text-sm--line-height: var(--bip-leading-normal);
+  --text-md: var(--bip-text-md);
+  --text-md--line-height: var(--bip-leading-normal);
+  --text-lg: var(--bip-text-lg);
+  --text-lg--line-height: var(--bip-leading-normal);
+  --text-xl: var(--bip-text-xl);
+  --text-xl--line-height: var(--bip-leading-tight);
+  --text-2xl: var(--bip-text-2xl);
+  --text-2xl--line-height: var(--bip-leading-tight);
+  --text-3xl: var(--bip-text-3xl);
+  --text-3xl--line-height: var(--bip-leading-tight);
+  --text-display: var(--bip-text-display);
+  --text-display--line-height: 1;
+  --text-display-xl: var(--bip-text-display-xl);
+  --text-display-xl--line-height: 1;
+
+  /* Rayons */
+  --radius-sm: var(--bip-radius-sm);
+  --radius-md: var(--bip-radius-md);
+  --radius-lg: var(--bip-radius-lg);
+  --radius-xl: var(--bip-radius-xl);
+
+  /* Ombres */
+  --shadow-card: var(--bip-shadow-sm);
+  --shadow-modal: var(--bip-shadow-md);
+  --shadow-sheet: var(--bip-shadow-sheet);
+  --shadow-bar: var(--bip-shadow-bar);
+
+  /* Divers */
+  --container-client: var(--bip-container);
+  --tracking-tight: -0.01em;
+}
+
+/* Valeurs brutes des tokens --bip-* (source de vérité, cf. design/brand.md) */
+@layer base {
+  :root {
+    /* Couleurs de marque */
+    --bip-color-primary: #c2410c;
+    --bip-color-primary-strong: #9a3412;
+    --bip-color-primary-soft: #fff6ef;
+    --bip-color-accent: #ffc53d;
+
+    /* Neutres */
+    --bip-color-ink: #14181f;
+    --bip-color-ink-soft: #4b5565;
+    --bip-color-muted: #8a94a6;
+    --bip-color-border: #dce0e7;
+    --bip-color-surface: #f7f8fa;
+    --bip-color-surface-strong: #eef0f4;
+    --bip-color-bg: #ffffff;
+
+    /* États */
+    --bip-color-success: #0e7c4a;
+    --bip-color-success-soft: #e7f6ee;
+    --bip-color-warning: #9a5b00;
+    --bip-color-warning-soft: #fff4d6;
+    --bip-color-danger: #b42318;
+    --bip-color-danger-soft: #fdecea;
+    --bip-color-info: #1d4ed8;
+    --bip-color-info-soft: #e8efff;
+
+    /* Mode sombre */
+    --bip-dark-bg: #0b0e14;
+    --bip-dark-surface: #151a23;
+    --bip-dark-surface-2: #1e2531;
+    --bip-dark-border: #2a3342;
+    --bip-dark-ink: #f5f7fa;
+    --bip-dark-ink-soft: #a9b3c4;
+
+    /* Typographie (pile système, zéro police à télécharger) */
+    --bip-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --bip-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+    --bip-text-xs: 0.75rem;
+    --bip-text-sm: 0.875rem;
+    --bip-text-md: 1rem;
+    --bip-text-lg: 1.125rem;
+    --bip-text-xl: 1.375rem;
+    --bip-text-2xl: 1.75rem;
+    --bip-text-3xl: 2.25rem;
+    --bip-text-display: clamp(4.5rem, 22vw, 9rem);
+    --bip-text-display-xl: clamp(5rem, 12vw, 11rem);
+
+    --bip-leading-tight: 1.15;
+    --bip-leading-normal: 1.45;
+    --bip-weight-regular: 400;
+    --bip-weight-medium: 600;
+    --bip-weight-bold: 700;
+    --bip-weight-black: 800;
+
+    /* Espacements (base 4 px = échelle Tailwind par défaut) */
+    --bip-space-1: 4px;
+    --bip-space-2: 8px;
+    --bip-space-3: 12px;
+    --bip-space-4: 16px;
+    --bip-space-5: 20px;
+    --bip-space-6: 24px;
+    --bip-space-8: 32px;
+    --bip-space-10: 40px;
+    --bip-space-12: 48px;
+    --bip-space-16: 64px;
+
+    /* Rayons */
+    --bip-radius-sm: 6px;
+    --bip-radius-md: 10px;
+    --bip-radius-lg: 14px;
+    --bip-radius-xl: 20px;
+    --bip-radius-pill: 999px;
+
+    /* Ombres */
+    --bip-shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.08);
+    --bip-shadow-md: 0 4px 14px rgba(20, 24, 31, 0.12);
+    --bip-shadow-sheet: 0 -8px 30px rgba(20, 24, 31, 0.25);
+    --bip-shadow-bar: 0 -4px 16px rgba(20, 24, 31, 0.14);
+
+    /* Cibles tactiles, focus, layout */
+    --bip-tap-min: 44px;
+    --bip-container: 480px;
+    --bip-reading: 68ch;
+    --bip-focus-ring: 0 0 0 3px var(--bip-color-bg), 0 0 0 6px var(--bip-color-primary);
+    --bip-border-width: 1px;
+
+    /* z-index */
+    --bip-z-sticky: 10;
+    --bip-z-bottombar: 20;
+    --bip-z-drawer: 40;
+    --bip-z-overlay: 60;
+    --bip-z-toast: 80;
+
+    /* Mouvement */
+    --bip-duration-fast: 120ms;
+    --bip-duration-normal: 220ms;
+    --bip-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --bip-duration-fast: 0ms;
+      --bip-duration-normal: 0ms;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Composants transverses (helpers) — le reste du design system vit dans les
+ * partials app/views/shared/ui/ via les utilitaires Tailwind.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  /* Focus visible : contour braise 3 px, offset 2 px (design/brand.md §5). */
+  .bip-focus {
+    outline: none;
+  }
+
+  .bip-focus:focus-visible {
+    outline: 3px solid var(--bip-color-primary);
+    outline-offset: 2px;
+  }
+
+  .bip-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Ticket cuisine 80 mm (F23) : colonne étroite, texte noir sur blanc, sans ombre. */
+  .bip-ticket-80mm {
+    width: 80mm;
+    padding: 4mm;
+    font-family: var(--bip-font-mono);
+    font-size: 11pt;
+    line-height: 1.3;
+    color: #000;
+    background: #fff;
+  }
+
+  /* Dialogues natifs : bottom sheet mobile-first et modale centrée. */
+  .bottom-sheet[open] {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    margin: 0 auto;
+  }
+
+  .bottom-sheet::backdrop,
+  .bip-modal::backdrop {
+    background: rgba(20, 24, 31, 0.5);
+  }
+
+  .bip-modal[open] {
+    display: block;
+  }
+
+  /* Aperçu statique dans le style guide (pas de superposition à l'écran). */
+  .bottom-sheet--inline[open],
+  .bip-modal--inline[open] {
+    position: static;
+    inset: auto;
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    max-height: none;
+    margin: 0;
+  }
+
+  /* Planche QR A4 (F32) : 8–12 étiquettes sur une feuille A4 portrait. */
+  .bip-sheet-a4 {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 10mm;
+    background: #fff;
+    color: #000;
+  }
+}
+
+@media print {
+  /* Par défaut, on n'imprime que la zone de l'écran marquée « imprimable » :
+     <body class="print:hidden"> n'est pas pratique → helper .print-only / .print-area. */
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-area {
+    display: block !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bip-ticket-80mm {
+    page: ticket;
+    width: 80mm;
+    margin: 0;
+  }
+
+  .bip-sheet-a4 {
+    width: 210mm;
+    padding: 10mm;
+  }
+
+  @page ticket {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  @page sheet {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  .bip-sheet-a4 {
+    page: sheet;
+  }
+}

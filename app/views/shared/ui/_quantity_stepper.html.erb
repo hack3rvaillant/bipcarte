@@ -1,0 +1,24 @@
+<%# Sélecteur de quantité — boutons ± 44 px, champ lisible, aria-labels français
+    Locals : name (String), value (Integer, 1), min (0), max (99), label (String, ex. « Quantité »),
+             id, disabled (Bool), data (Hash) %>
+<%
+  name = local_assigns.fetch(:name, "quantity")
+  value = local_assigns.fetch(:value, 1)
+  min = local_assigns.fetch(:min, 0)
+  max = local_assigns.fetch(:max, 99)
+  label = local_assigns.fetch(:label, "Quantité")
+  field_id = local_assigns.fetch(:id, name.to_s.tr("_", "-"))
+  disabled = local_assigns.fetch(:disabled, false)
+  data = local_assigns.fetch(:data, {})
+  btn = "bip-focus inline-flex size-11 items-center justify-center rounded-md border border-border bg-bg text-xl font-bold text-ink hover:bg-surface active:bg-surface-strong disabled:opacity-50 disabled:cursor-not-allowed"
+%>
+<div class="inline-flex items-center gap-2" role="group" aria-label="<%= label %>">
+  <%= content_tag :button, "−", type: "button", class: btn, disabled: (disabled || value <= min),
+        aria: { label: "Diminuer la quantité" }, data: data.merge(action: local_assigns.fetch(:decrement_action, nil)) %>
+  <%= content_tag :input, type: "number", name: name, id: field_id, value: value, min: min, max: max,
+        disabled: disabled, inputmode: "numeric",
+        class: "bip-nums bip-focus h-11 w-14 rounded-md border border-border bg-bg text-center text-lg font-bold text-ink",
+        aria: { label: label }, data: data %>
+  <%= content_tag :button, "+", type: "button", class: btn, disabled: (disabled || value >= max),
+        aria: { label: "Augmenter la quantité" }, data: data.merge(action: local_assigns.fetch(:increment_action, nil)) %>
+</div>

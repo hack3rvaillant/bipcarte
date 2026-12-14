@@ -1,0 +1,14 @@
+<%# Indicateur de chargement — Locals : size (:sm|:md|:lg), label (String, texte sr-only), class %>
+<%
+  size = local_assigns.fetch(:size, :md).to_sym
+  label = local_assigns.fetch(:label, "Chargement…")
+  extra_class = local_assigns.fetch(:class, "")
+  sizes = { sm: "size-4", md: "size-6", lg: "size-10" }
+%>
+<span class="inline-flex items-center gap-2 <%= extra_class %>" role="status">
+  <svg class="animate-spin motion-reduce:animate-none <%= sizes.fetch(size, sizes[:md]) %>" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"></circle>
+    <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+  </svg>
+  <span class="<%= label.present? ? '' : 'sr-only' %>"><%= label.presence || "Chargement…" %></span>
+</span>

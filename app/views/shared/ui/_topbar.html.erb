@@ -1,0 +1,23 @@
+<%# Barre supérieure d'écran — Locals : title (String), subtitle (String), back_href (String),
+    back_label (String, « Retour »), right (String, texte court) ou bloc pour la zone droite,
+    dark (Bool, écrans cuisine/display), sticky (Bool, true) %>
+<%
+  title = local_assigns.fetch(:title, "Bipcarte")
+  subtitle = local_assigns[:subtitle]
+  back_href = local_assigns[:back_href]
+  back_label = local_assigns.fetch(:back_label, "Retour")
+  dark = local_assigns.fetch(:dark, false)
+  sticky = local_assigns.fetch(:sticky, true)
+  surface = dark ? "bg-night-surface border-night-border text-night-ink" : "bg-bg border-border text-ink"
+  soft = dark ? "text-night-ink-soft" : "text-ink-soft"
+%>
+<header class="<%= sticky ? 'sticky top-0 z-10' : '' %> flex items-center gap-3 border-b px-4 py-3 <%= surface %>">
+  <% if back_href.present? %>
+    <%= link_to back_href, class: "bip-focus inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-lg no-underline #{soft} hover:bg-surface" , aria: { label: back_label } do %>←<% end %>
+  <% end %>
+  <div class="min-w-0 flex-1">
+    <p class="m-0 truncate text-lg font-bold leading-tight"><%= title %></p>
+    <% if subtitle.present? %><p class="m-0 truncate text-sm <%= soft %>"><%= subtitle %></p><% end %>
+  </div>
+  <%= yield if block_given? %>
+</header>
