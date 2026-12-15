@@ -1,0 +1,6 @@
+id,restaurant,ville,slug,gerant,telephone,email,canal_support,statut,date_signature,date_contact_24h,date_planification,date_j0,carte_recue,photos_recues,checklist_j0,kpi_depart_commandes_jour,kpi_depart_panier_eur,kpi_depart_methode,suivi_j1,suivi_j7,suivi_j14,suivi_j30,derniere_maj,prochaine_action,echeance,risque,note
+P-01,,,,,,,,signe,,,,,,,,,,,,,,,,,,,
+P-02,,,,,,,,signe,,,,,,,,,,,,,,,,,,,
+P-03,,,,,,,,signe,,,,,,,,,,,,,,,,,,,
+P-04,,,,,,,,signe,,,,,,,,,,,,,,,,,,,
+P-05,,,,,,,,signe,,,,,,,,,,,,,,,,,,,
