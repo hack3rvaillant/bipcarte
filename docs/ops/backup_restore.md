@@ -39,6 +39,15 @@ pas de doublon).
      /srv/bipcarte-backups/production/weekly \
      /srv/bipcarte-backups/staging/daily /srv/bipcarte-backups/staging/weekly
    ```
+   **Le conteneur web tourne en uid 1000 (`rails`)** : le volume est monté en
+   lecture seule pour `BackupFreshnessCheckJob`, qui doit pouvoir lister le
+   répertoire et lire le `.sha256`. Avec des répertoires `700 root`, le job
+   alerte « Répertoire introuvable » alors que la sauvegarde existe. Créer un
+   utilisateur hôte d'uid 1000 (s'il est libre) et lui donner le volume :
+   ```bash
+   sudo useradd -u 1000 -M -d /nonexistent -s /usr/sbin/nologin bipcarte-backup
+   sudo chown -R 1000:1000 /srv/bipcarte-backups
+   ```
 2. **Générer la clé de chiffrement** (jamais commitée, jamais dans un ticket) et
    la poser dans `/etc/bipcarte/backup.env` (lisible uniquement par root) :
    ```bash
@@ -57,13 +66,17 @@ pas de doublon).
    ```
    `pg_dump`, `psql`, `dropdb`, `createdb` (client PostgreSQL 16) et `curl`
    doivent être installés sur l'hôte (`apt-get install -y postgresql-client curl`).
-4. **Installer le cron** :
+4. **Installer le cron** (exécution des scripts en uid 1000 pour que les
+   fichiers produits restent lisibles par le conteneur `rails`, cf. §2.1) :
    ```cron
    SHELL=/bin/bash
    PATH=/usr/local/bin:/usr/bin:/bin
-   30 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production >> /var/log/bipcarte-backup.log 2>&1
-   45 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5433 PGUSER=bipcarte /opt/bipcarte-ops/bin/ops/pg_backup staging bipcarte_staging >> /var/log/bipcarte-backup.log 2>&1
+   30 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte setpriv --reuid=1000 --regid=1000 --clear-groups /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production >> /var/log/bipcarte-backup.log 2>&1
+   45 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5433 PGUSER=bipcarte setpriv --reuid=1000 --regid=1000 --clear-groups /opt/bipcarte-ops/bin/ops/pg_backup staging bipcarte_staging >> /var/log/bipcarte-backup.log 2>&1
    ```
+   La ligne `production` ne s'active qu'au déploiement de la prod (le port 5434
+   n'écoute pas avant) : la laisser en commentaire dans `/etc/cron.d/bipcarte-backup`
+   d'ici là.
    Avec : `sudo install -m 0600 /dev/null /etc/cron.d/bipcarte-backup`, y coller
    les 4 lignes, `sudo touch /var/log/bipcarte-backup.log && sudo chmod 0600
    /var/log/bipcarte-backup.log`, puis `sudo systemctl restart cron`.
