@@ -74,8 +74,9 @@ class MenuItemTest < ActiveSupport::TestCase
       "lupin" => "Lupin", "mollusques" => "Mollusques"
     }
 
-    assert_equal attendu, MenuItem::ALLERGEN_LABELS
-    assert_equal MenuItem::ALLERGENS.sort, MenuItem::ALLERGEN_LABELS.keys.sort
+    assert_equal attendu, MenuItem.allergen_labels
+    assert_equal MenuItem::ALLERGENS.sort, MenuItem.allergen_labels.keys.sort
+    assert_equal I18n.t("bipcarte.models.menu_item.allergens.gluten"), MenuItem.allergen_labels["gluten"]
   end
 
   test "allergen_labels renvoie les libellés français dans l'ordre du plat" do
@@ -90,6 +91,7 @@ class MenuItemTest < ActiveSupport::TestCase
       station: "cuisine", labels: %w[vegan vegetarien sans_gluten halal])
 
     assert_equal [ "Vegan", "Végétarien", "Sans gluten", "Halal" ], item.label_names
+    assert_equal I18n.t("bipcarte.models.menu_item.labels.vegetarien"), MenuItem.label_names["vegetarien"]
   end
 
   test "price_label formate le prix TTC en français avec espace et euro" do

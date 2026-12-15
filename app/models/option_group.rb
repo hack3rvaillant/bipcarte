@@ -6,13 +6,14 @@ class OptionGroup < ApplicationRecord
 
   scope :ordered, -> { order(:position, :id) }
 
-  validates :name, presence: { message: "doit être rempli" }
+  validates :name,
+            presence: { message: ->(*) { I18n.t("bipcarte.models.option_group.name_required") } }
   validates :position,
             numericality: { only_integer: true, greater_than_or_equal_to: 0,
-                            message: "doit être un entier supérieur ou égal à 0" }
+                            message: ->(*) { I18n.t("bipcarte.models.option_group.non_negative_integer") } }
   validates :min_sel, :max_sel,
             numericality: { only_integer: true, greater_than_or_equal_to: 0,
-                            message: "doit être un entier supérieur ou égal à 0" }
+                            message: ->(*) { I18n.t("bipcarte.models.option_group.non_negative_integer") } }
   validate :max_sel_at_least_min_sel
   validate :required_group_allows_at_least_one_choice
 
@@ -25,11 +26,11 @@ class OptionGroup < ApplicationRecord
   # Contrainte affichée au client : « 1 choix », « Jusqu'à 3 choix », « De 1 à 2 choix »…
   def constraint_label
     if min_sel == max_sel
-      "#{min_sel} choix"
+      I18n.t("bipcarte.models.option_group.constraints.exact", count: min_sel)
     elsif min_sel.zero?
-      "Jusqu'à #{max_sel} choix"
+      I18n.t("bipcarte.models.option_group.constraints.up_to", count: max_sel)
     else
-      "De #{min_sel} à #{max_sel} choix"
+      I18n.t("bipcarte.models.option_group.constraints.range", min: min_sel, max: max_sel)
     end
   end
 
@@ -42,13 +43,13 @@ class OptionGroup < ApplicationRecord
   def max_sel_at_least_min_sel
     return if min_sel.nil? || max_sel.nil?
 
-    errors.add(:max_sel, "doit être supérieur ou égal à min_sel") if max_sel < min_sel
+    errors.add(:max_sel, I18n.t("bipcarte.models.option_group.max_sel_gte_min_sel")) if max_sel < min_sel
   end
 
   def required_group_allows_at_least_one_choice
     return unless required?
     return if min_sel.nil? || min_sel >= 1
 
-    errors.add(:min_sel, "doit être supérieur ou égal à 1 quand le groupe est obligatoire")
+    errors.add(:min_sel, I18n.t("bipcarte.models.option_group.min_sel_required_group"))
   end
 end

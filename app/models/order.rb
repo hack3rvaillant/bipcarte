@@ -82,14 +82,16 @@ class Order < ApplicationRecord
   def transition_to!(new_status, actor: nil)
     new_status = new_status.to_s
     event = TRANSITION_EVENTS.fetch(new_status) do
-      raise InvalidTransition, "Transition invalide : #{status} → #{new_status}."
+      raise InvalidTransition,
+        I18n.t("bipcarte.models.order.errors.invalid_transition", from: status, to: new_status)
     end
 
     aasm.fire!(event, actor: actor)
     enqueue_order_broadcast
     self
   rescue AASM::InvalidTransition
-    raise InvalidTransition, "Transition invalide : #{status} → #{new_status}."
+    raise InvalidTransition,
+      I18n.t("bipcarte.models.order.errors.invalid_transition", from: status, to: new_status)
   end
 
   # F07 : un nouveau tour arrive sur la commande. Au MVP, le statut de la commande
@@ -100,7 +102,7 @@ class Order < ApplicationRecord
     transaction do
       lock!
       return self if status == "received"
-      raise InvalidTransition, "Cette commande est terminée." if status == "served"
+      raise InvalidTransition, I18n.t("bipcarte.models.order.errors.closed") if status == "served"
 
       from = status
       update!(status: "received")

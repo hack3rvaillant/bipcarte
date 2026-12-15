@@ -92,15 +92,17 @@ class StaffCart
     existing_ids = menu_items_by_id.keys
     entries = entries.select { |entry| existing_ids.include?(entry["menu_item_id"]) }
 
-    return fail!("Panier plein (#{MAX_LINES} lignes maximum).") if entries.size >= MAX_LINES
-    return fail!("Note invalide.") if note.to_s.include?("\u0000")
+    return fail!(I18n.t("bipcarte.models.staff_cart.full_lines", max_lines: MAX_LINES)) if entries.size >= MAX_LINES
+    return fail!(I18n.t("bipcarte.models.staff_cart.invalid_note")) if note.to_s.include?("\u0000")
 
     menu_item = @restaurant.menu_items.find_by(id: menu_item_id)
-    return fail!("Plat introuvable.") unless menu_item
-    return fail!("« #{menu_item.name} » n'est plus disponible.") unless menu_item.available
+    return fail!(I18n.t("bipcarte.models.staff_cart.menu_item_not_found")) unless menu_item
+    unless menu_item.available
+      return fail!(I18n.t("bipcarte.models.staff_cart.menu_item_unavailable", name: menu_item.name))
+    end
 
     unless qty.is_a?(Integer) && qty.between?(1, MAX_LINE_QUANTITY)
-      return fail!("Quantité invalide (entier entre 1 et #{MAX_LINE_QUANTITY} attendu).")
+      return fail!(I18n.t("bipcarte.models.staff_cart.invalid_quantity", max: MAX_LINE_QUANTITY))
     end
 
     cart_line = CartLine.new(menu_item: menu_item, option_ids: option_ids, note: note, quantity: qty)
@@ -113,7 +115,7 @@ class StaffCart
       "note" => note.to_s
     }
     if serialized_size(entries) > MAX_SESSION_BYTES
-      return fail!("Panier plein (limite de taille du panier atteinte).")
+      return fail!(I18n.t("bipcarte.models.staff_cart.full_size"))
     end
 
     write_entries(entries)
@@ -153,7 +155,7 @@ class StaffCart
 
   def cart_line_error(cart_line)
     messages = cart_line.errors.full_messages
-    messages.any? ? messages.uniq.join(" ") : "Ligne de panier invalide."
+    messages.any? ? messages.uniq.join(" ") : I18n.t("bipcarte.models.staff_cart.invalid_line")
   end
 
   def raw_entries

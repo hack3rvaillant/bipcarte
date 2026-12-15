@@ -54,7 +54,8 @@ class DemoRequestTest < ActiveSupport::TestCase
     assert_not record.valid?
     assert_includes record.errors[:restaurant_name], "Le nom du restaurant dépasse 120 caractères."
     assert_includes record.errors[:city], "La ville dépasse 120 caractères."
-    assert_includes record.errors[:contact], DemoRequest::CONTACT_INVALID_MESSAGE
+    assert_includes record.errors[:contact],
+      I18n.t("bipcarte.models.demo_request.contact_invalid")
     assert_includes record.errors[:message], "Votre message dépasse 1000 caractères."
   end
 
@@ -88,7 +89,8 @@ class DemoRequestTest < ActiveSupport::TestCase
     ].each do |invalid_contact|
       record = DemoRequest.new(valid_attributes(contact: invalid_contact))
       assert_not record.valid?, "#{invalid_contact.inspect} aurait dû être refusé"
-      assert_includes record.errors[:contact], DemoRequest::CONTACT_INVALID_MESSAGE
+      assert_includes record.errors[:contact],
+        I18n.t("bipcarte.models.demo_request.contact_invalid")
     end
   end
 

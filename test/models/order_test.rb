@@ -119,11 +119,13 @@ class OrderTest < ActiveSupport::TestCase
     assert_equal "Table 1", @restaurant.orders.create!(table: @table).table_label
 
     order_sans_libelle = Order.new(table: Table.new(label: " "))
+    assert_equal I18n.t("bipcarte.orders.takeaway"), order_sans_libelle.table_label
     assert_equal "À emporter", order_sans_libelle.table_label
   end
 
   test "status_label traduit les statuts en français" do
     order = @restaurant.orders.create!(table: @table)
+    assert_equal I18n.t("bipcarte.orders.statuses.received"), order.status_label
     assert_equal "Reçue", order.status_label
     order.transition_to!("preparing", actor: "staff")
     assert_equal "En préparation", order.status_label
