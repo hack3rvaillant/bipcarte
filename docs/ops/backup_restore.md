@@ -86,17 +86,18 @@ pas de doublon).
    ```cron
    SHELL=/bin/bash
    PATH=/usr/local/bin:/usr/bin:/bin
-   30 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte setpriv --reuid=1000 --regid=1000 --clear-groups /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production >> /var/log/bipcarte-backup.log 2>&1
+   # 30 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte setpriv --reuid=1000 --regid=1000 --clear-groups /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production >> /var/log/bipcarte-backup.log 2>&1
    45 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5433 PGUSER=bipcarte setpriv --reuid=1000 --regid=1000 --clear-groups /opt/bipcarte-ops/bin/ops/pg_backup staging bipcarte_staging >> /var/log/bipcarte-backup.log 2>&1
    ```
-   La ligne `production` ne s'active qu'au déploiement de la prod (le port 5434
-   n'écoute pas avant) : la laisser en commentaire dans `/etc/cron.d/bipcarte-backup`
-   d'ici là.
+   La ligne `production` est **commentée** dans le bloc ci-dessus : elle ne
+   s'active qu'au déploiement de la prod (le port 5434 n'écoute pas avant).
    Avec : `sudo install -m 0600 /dev/null /etc/cron.d/bipcarte-backup`, y coller
-   les 4 lignes, `sudo touch /var/log/bipcarte-backup.log && sudo chmod 0600
+   les 4 lignes telles quelles, `sudo touch /var/log/bipcarte-backup.log && sudo chmod 0600
    /var/log/bipcarte-backup.log`, puis `sudo systemctl restart cron`.
-   Ligne de log attendue dans `/var/log/bipcarte-backup.log` après le run :
-   `[...] sauvegarde OK` (et côté Rails, `BackupFreshnessCheckJob: sauvegarde OK (<fichier>, <âge> h, <octets> octets)`).
+   Ligne de log attendue dans `/var/log/bipcarte-backup.log` après le run
+   (sortie de `bin/ops/pg_backup`, préfixée par l'horodatage UTC) :
+   `2026-12-15T02:45:01Z OK sauvegarde bipcarte_staging (staging) terminée`
+   (et côté Rails, `BackupFreshnessCheckJob: sauvegarde OK (<fichier>, <âge> h, <octets> octets)`).
    Les ports 5434 (prod) et 5433 (staging) sont ceux exposés en loopback par
    les accessoires Kamal `db` (`config/deploy*.yml`).
 5. **Brancher la surveillance dans l'application** : monter le volume hôte en
@@ -134,10 +135,18 @@ pas de doublon).
 | `BACKUP_MIN_BYTES` | cron + application | taille minimale du dump compressé (défaut 1024) ; une sauvegarde plus petite est considérée anormale |
 | `BACKUP_DAILY_KEEP` / `BACKUP_WEEKLY_KEEP` | cron | quotas de rétention (défaut 7 / 4) |
 | `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` | `/etc/bipcarte/backup.env` | connexion PostgreSQL (`127.0.0.1:5434` prod, `127.0.0.1:5433` staging, utilisateur `bipcarte`) |
-| `BACKUP_DOCKER_CONTAINER` | cron (option) | alternative : exécute `pg_dump` dans le conteneur (`docker exec`) au lieu de l'hôte. **Incompatible avec l'exécution en uid 1000 sans groupe `docker`** : `docker exec` échoue en permission refusée ; soit ajouter l'utilisateur au groupe `docker` (`usermod -aG docker ...`, à éviter : accès root équivalent), soit lancer cette variante en root (les fichiers produits seront alors `root:root`, donc illisibles par le conteneur : préférer la voie hôte) |
+| `BACKUP_DOCKER_CONTAINER` | cron (option) | alternative `docker exec` (voir note ci-dessous) ; incompatible avec l'exécution en uid 1000 |
 | `BACKUP_PING_URL` | cron (option) | URL de ping healthchecks.io : ping `/start`, puis l'URL en succès ou `/fail` en échec |
 | `OPS_ALERT_WEBHOOK_URL` | cron + application | webhook d'alerte (même canal que `AlertNotifier`, voir `uptime.md`) |
 | `ALLOW_PRODUCTION_RESTORE` | restauration prod uniquement | `yes` + accord écrit du board pour autoriser `pg_restore` sur `bipcarte_production` |
+
+`BACKUP_DOCKER_CONTAINER` (option) : exécute `pg_dump` dans le conteneur
+(`docker exec`) au lieu de l'hôte. **Incompatible avec l'exécution en uid 1000
+sans groupe `docker`** : `docker exec` échoue en permission refusée. Soit
+ajouter l'utilisateur au groupe `docker` (`usermod -aG docker ...`, à éviter :
+accès root équivalent), soit lancer cette variante en root — mais les fichiers
+produits seraient alors `root:root`, donc illisibles par le conteneur (job en
+`Errno::EACCES`). Préférer la voie hôte (sans `BACKUP_DOCKER_CONTAINER`).
 
 Aucune de ces valeurs n'est commitée dans le dépôt.
 
@@ -152,10 +161,15 @@ sudo bash -c 'set -a; . /etc/bipcarte/backup.env; set +a; \
   setpriv --reuid=1000 --regid=1000 --clear-groups \
   /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production'; echo "exit=$?"
 
-# vérifier les fichiers produits (propriétaire 1000:1000 attendu)
+# vérifier les fichiers produits (propriétaire 1000:1000 attendu) et leur
+# lisibilité côté uid 1000 (comme le conteneur)
 ls -l /srv/bipcarte-backups/production/daily/ | tail -5
+sudo setpriv --reuid=1000 --regid=1000 --clear-groups \
+  ls -l /srv/bipcarte-backups/production/daily
 # vérification côté applicatif (ligne « BackupFreshnessCheckJob: sauvegarde OK (...) » attendue)
-bin/kamal app exec 'bin/rails runner "BackupFreshnessCheckJob.perform_now"'
+# destination explicite : -d production (défaut) ou -d staging pour un run staging
+./bin/kamal app exec -d production 'bin/rails runner "BackupFreshnessCheckJob.perform_now"'
+./bin/kamal app exec -d staging 'bin/rails runner "BackupFreshnessCheckJob.perform_now"'  # run staging
 cat /srv/bipcarte-backups/production/daily/bipcarte_production-<horodatage>.sql.gz.enc.sha256
 sha256sum -c <(sudo cat /srv/bipcarte-backups/production/daily/bipcarte_production-<horodatage>.sql.gz.enc.sha256) \
   # (ou : shasum -a 256 <fichier> et comparer la première colonne)
