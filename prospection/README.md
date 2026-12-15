@@ -6,11 +6,24 @@ Suivi de la prospection **sans CRM externe** : deux CSV + un script Python stdli
 
 | Fichier | Rôle |
 |---|---|
+| `saint-medard-en-jalles/...` | Dossier pilote (50 établissements qualifiés, 33160). |
+| `bordeaux-bacalan/...` | Dossier Bordeaux Bacalan / Bassins à flot (46 établissements qualifiés, 33300). |
+| `bordeaux-ginko/...` | Dossier Bordeaux Ginko / Le Lac (53 établissements qualifiés, 33300). |
 | `saint-medard-en-jalles/restaurants-cibles.csv` | Référentiel des 50 établissements qualifiés (sourcé, non modifié par le script). |
 | `saint-medard-en-jalles/suivi-prospects.csv` | **Suivi des prospects** : une ligne par établissement (même clé `nom`), statut, étape, interactions, prochaine action. |
 | `saint-medard-en-jalles/pipeline.md` | Tableau de bord **généré** (ne pas éditer à la main) : compteurs, conversions, actions du jour/en retard, top 10 à appeler, journal. |
 | `saint-medard-en-jalles/kit-approche.md` | Script d'appel, email/WhatsApp, scénario de démo staging, objections, critères de qualification. |
+| `PROTOCOLE_ENVOI_EMAILS.md` | **Protocole d'envoi des emails** : brouillon Hostinger + carte d'approbation Paperclip, jamais d'envoi direct. |
+| `scripts/gestion_brouillons_mail_hostinger.py` | Crée le brouillon Hostinger, notifie Paperclip, envoie seulement après approbation humaine (`creer` / `notifier` / `envoyer` / `verifier` / `lister`). |
+| `scripts/test_gestion_brouillons_mail_hostinger.py` | Tests locaux sans envoi réel (faux serveur HTTP). |
 | `scripts/maj_pipeline.py` | Recalcule `pipeline.md` et vérifie l'intégrité du suivi. |
+
+## Envoi d'emails de prospection
+
+Aucun email ne part directement. Voir `PROTOCOLE_ENVOI_EMAILS.md` : brouillon dans `demo@bipcarte.fr` via l'API
+Hostinger Mail, carte `request_confirmation` (human_only) dans Paperclip, puis envoi uniquement après accord
+humain sur ce brouillon précis. Les brouillons sont suivis dans `prospection/<commune>/brouillons/<id>.json`
+(statuts : `brouillon` → `en_attente_approbation` → `approuve` → `envoye`, ou `refuse` / `expire`).
 
 ## Commandes
 
