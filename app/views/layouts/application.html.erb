@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for(:title) || "Bipcarte" %></title>
+    <title><%= content_for(:title) || t("bipcarte.layouts.application.title") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#c2410c">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Bipcarte">
+    <meta name="application-name" content="<%= t("bipcarte.brand.name") %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>

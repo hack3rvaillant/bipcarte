@@ -1,9 +1,9 @@
-Nouvelle demande de démo Bipcarte #<%= @demo_request.id %>
+<%= t("bipcarte.mailers.demo_request.notify.heading", id: @demo_request.id) %>
 
-Restaurant : <%= @demo_request.restaurant_name %>
-Ville : <%= @demo_request.city %>
-Contact : <%= @demo_request.contact %>
-Message :
-<%= @demo_request.message.presence || "—" %>
+<%= t("bipcarte.mailers.demo_request.notify.restaurant", value: @demo_request.restaurant_name) %>
+<%= t("bipcarte.mailers.demo_request.notify.city", value: @demo_request.city) %>
+<%= t("bipcarte.mailers.demo_request.notify.contact", value: @demo_request.contact) %>
+<%= t("bipcarte.mailers.demo_request.notify.message_label") %>
+<%= @demo_request.message.presence || t("bipcarte.mailers.demo_request.notify.empty_message") %>
 
-Date de la demande : <%= @demo_request.created_at&.strftime("%d/%m/%Y à %H:%M") %>
+<%= t("bipcarte.mailers.demo_request.notify.date", value: @demo_request.created_at&.strftime(t("bipcarte.mailers.demo_request.notify.date_format"))) %>
