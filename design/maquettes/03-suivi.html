@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Suivi de commande client — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>Suivi de commande client — /r/bipcarte/o/&lt;orderId&gt;</h1>
+      <p>F18 · F19 · F07 · F10 — numéro persistant en en-tête, 3 statuts, bannière « Prête », bouton « Ajouter ».</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le client s'est levé, regarde son téléphone de temps en temps : il doit retrouver son numéro immédiatement, sans scroller ni recharger. → En-tête collant avec le numéro en très grand (toujours visible), 3 étapes Reçue / En préparation / Prête, et à « Prête » une bannière verte plein écran + son + vibration si le téléphone l'autorise (F19).</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Le numéro reste en en-tête tant que la commande est active (même après rechargement).</li>
+        <li>Statuts : <span class="bip-status-pill bip-status-pill--received">Reçue</span> <span class="bip-status-pill bip-status-pill--preparing">En préparation</span> <span class="bip-status-pill bip-status-pill--ready">Prête</span> — texte ET couleur (jamais la couleur seule).</li>
+        <li>Mise à jour ≤ 5 s (Turbo Stream Action Cable, repli polling 3 s) ; pas de flash de page.</li>
+        <li>« Ajouter » crée un Tour 2 sur le même ticket (F07) : le numéro ne change pas, le tour est marqué sur chaque ligne.</li>
+        <li>« À régler au comptoir » toujours visible, jamais de bouton de paiement.</li>
+        <li>Après « servie », l'en-tête passe en « Commande terminée » avec le numéro conservé.</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>Specs & états</h3>
+      <ul>
+        <li>Bannère prête : fond #0e7c4a blanc, plein écran au-dessus de l'en-tête, bouton « J'ai compris » pour la ranger (le numéro reste).</li>
+        <li>Son : fichier court local (≤ 10 Ko, audio libre), joué après le premier geste utilisateur ; vibration <code>navigator.vibrate([200,100,200])</code> si autorisée.</li>
+        <li>Chargement : squelette de l'en-tête (numéro grisé) + 1 ligne.</li>
+        <li>Erreur réseau : bannière « Reconnexion… », dernière valeur affichée conservée.</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Reçue — En préparation — Prête</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">État « Reçue »</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="bip-tracking-head">
+                <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bip-color-ink-soft)">Commande</p>
+                <p class="bip-order-number">#042</p>
+                <p class="bip-tracking-meta"><span>Table 7</span> · <span class="bip-status-pill bip-status-pill--received">Reçue</span></p>
+              </header>
+              <div style="padding:14px 16px 20px">
+                <ol class="bip-steps" aria-label="Avancement de la commande">
+                  <li class="bip-step bip-step--current">Reçue</li>
+                  <li class="bip-step">En préparation</li>
+                  <li class="bip-step">Prête</li>
+                </ol>
+                <p style="margin:12px 0 0;font-size:15px;color:var(--bip-color-ink-soft)">Votre commande est bien arrivée en cuisine. On commence dans un instant.</p>
+
+                <div class="bip-recap">
+                  <h2>Votre commande</h2>
+                  <div class="bip-recap-line"><span>Menu Kebab<br><small>Normale · Blanche, Samouraï · Coca-Cola · sans oignons</small></span><span class="bip-price">10,90 €</span></div>
+                  <div class="bip-recap-line"><span>Frites maison ×2 <span class="bip-round-tag">Tour 1</span></span><span class="bip-price">7,00 €</span></div>
+                  <div class="bip-recap-line" style="border-top:1px solid var(--bip-color-border);margin-top:4px;padding-top:8px"><strong>Total TTC</strong><strong class="bip-price">17,90 €</strong></div>
+                </div>
+
+                <p class="bip-pay-note" style="margin-top:4px;display:inline-flex">💶 À régler au comptoir</p>
+
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="01-carte-client.html" style="margin-top:16px">＋ Ajouter un plat (Tour 2)</a>
+                <p style="margin:8px 0 0;font-size:12px;text-align:center;color:var(--bip-color-ink-soft)">La nouvelle sélection s'ajoute au même ticket, sans changer votre numéro.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">État « En préparation »</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="bip-tracking-head">
+                <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bip-color-ink-soft)">Commande</p>
+                <p class="bip-order-number">#042</p>
+                <p class="bip-tracking-meta"><span>Table 7</span> · <span class="bip-status-pill bip-status-pill--preparing">En préparation</span></p>
+              </header>
+              <div style="padding:14px 16px 20px">
+                <ol class="bip-steps" aria-label="Avancement de la commande">
+                  <li class="bip-step bip-step--done">Reçue</li>
+                  <li class="bip-step bip-step--current">En préparation</li>
+                  <li class="bip-step">Prête</li>
+                </ol>
+                <p style="margin:12px 0 0;font-size:15px;color:var(--bip-color-ink-soft)">C'est en cours. Restez à proximité, on vous appelle dès que c'est prêt.</p>
+
+                <div class="bip-recap">
+                  <h2>Votre commande</h2>
+                  <div class="bip-recap-line"><span>Menu Kebab<br><small>Normale · Blanche, Samouraï · Coca-Cola · sans oignons</small></span><span class="bip-price">10,90 €</span></div>
+                  <div class="bip-recap-line"><span>Menu Burger Classique <span class="bip-round-tag">Tour 2</span><br><small>Sans salade · Frites en supplément</small></span><span class="bip-price">13,50 €</span></div>
+                  <div class="bip-recap-line" style="border-top:1px solid var(--bip-color-border);margin-top:4px;padding-top:8px"><strong>Total TTC</strong><strong class="bip-price">24,40 €</strong></div>
+                </div>
+
+                <p class="bip-pay-note" style="margin-top:4px">💶 À régler au comptoir</p>
+                <a class="bip-btn bip-btn--secondary bip-btn--block" href="01-carte-client.html" style="margin-top:14px">＋ Ajouter un plat (Tour 2)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">État « Prête » — bannière F19 + son + vibration</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <div class="bip-ready-banner" role="alert" aria-live="assertive">
+                <span class="bip-pulse" aria-hidden="true"></span>
+                <strong>C'est prêt !</strong>
+                <span>Présentez-vous au comptoir et donnez votre numéro.</span>
+              </div>
+              <header class="bip-tracking-head" style="position:static">
+                <p class="bip-order-number" style="color:var(--bip-color-success)">#042</p>
+                <p class="bip-tracking-meta"><span>Table 7</span> · <span class="bip-status-pill bip-status-pill--ready">Prête</span></p>
+              </header>
+              <div style="padding:14px 16px 20px">
+                <ol class="bip-steps" aria-label="Avancement de la commande">
+                  <li class="bip-step bip-step--done">Reçue</li>
+                  <li class="bip-step bip-step--done">En préparation</li>
+                  <li class="bip-step bip-step--current">Prête</li>
+                </ol>
+                <p style="margin:12px 0 0;font-size:15px;color:var(--bip-color-ink-soft)">Votre numéro s'affiche aussi sur l'écran du restaurant.</p>
+
+                <div class="bip-recap">
+                  <h2>Votre commande</h2>
+                  <div class="bip-recap-line"><span>Menu Kebab<br><small>Normale · Blanche, Samouraï · Coca-Cola · sans oignons</small></span><span class="bip-price">10,90 €</span></div>
+                  <div class="bip-recap-line"><span>Frites maison ×2 <span class="bip-round-tag">Tour 1</span></span><span class="bip-price">7,00 €</span></div>
+                  <div class="bip-recap-line" style="border-top:1px solid var(--bip-color-border);margin-top:4px;padding-top:8px"><strong>Total TTC</strong><strong class="bip-price">17,90 €</strong></div>
+                </div>
+
+                <p class="bip-pay-note" style="margin-top:4px">💶 À régler au comptoir</p>
+                <button class="bip-btn bip-btn--secondary bip-btn--block" type="button" style="margin-top:14px">J'ai compris</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. États : chargement, reconnexion, commande terminée</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Chargement (squelette)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" aria-busy="true">
+            <header class="bip-tracking-head">
+              <div class="bip-skeleton bip-skeleton--line" style="width:40%;margin:0 auto 8px"></div>
+              <div class="bip-skeleton" style="width:62%;height:56px;margin:0 auto 8px"></div>
+              <div class="bip-skeleton bip-skeleton--line" style="width:30%;margin:0 auto"></div>
+            </header>
+            <div style="padding:14px 16px">
+              <div class="bip-skeleton bip-skeleton--line"></div>
+              <div class="bip-skeleton bip-skeleton--line" style="width:80%"></div>
+              <div class="bip-skeleton" style="height:110px;margin-top:14px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="m-frame-label">Reconnexion (la dernière valeur reste affichée)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div class="bip-banner bip-banner--warn" role="status" style="border-radius:0">⟳ Reconnexion… votre commande est conservée.</div>
+            <header class="bip-tracking-head">
+              <p class="bip-order-number">#042</p>
+              <p class="bip-tracking-meta"><span>Table 7</span> · <span class="bip-status-pill bip-status-pill--preparing">En préparation</span></p>
+            </header>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="m-frame-label">Commande servie (fin de parcours)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <header class="bip-tracking-head">
+              <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bip-color-ink-soft)">Commande terminée</p>
+              <p class="bip-order-number" style="color:var(--bip-color-ink-soft)">#042</p>
+              <p class="bip-tracking-meta"><span>Table 7</span> · <span class="bip-status-pill bip-status-pill--ready">Servie</span></p>
+            </header>
+            <div style="padding:16px;text-align:center">
+              <p style="margin:0 0 12px;font-size:15px;color:var(--bip-color-ink-soft)">Bon appétit ! Une autre envie ?</p>
+              <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="01-carte-client.html">Commander autre chose</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

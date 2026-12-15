@@ -12,6 +12,16 @@ bin/rails db:prepare db:seed
 bin/dev
 ```
 
+`bin/setup` installe les gems et compile Tailwind CSS (`bin/rails tailwindcss:build`, CLI standalone
+de `tailwindcss-rails`, aucun Node requis). `bin/dev` lance le serveur Rails et le watcher Tailwind
+(`bin/rails tailwindcss:watch`, cf. `Procfile.dev`) ; sans lui, un clone neuf répond 500 sur
+`tailwind.css` manquant. Le CSS compilé n'est pas versionné : ne jamais lancer `bin/rails server`
+seul après un clone frais sans avoir construit au préalable.
+
+Design system : composants dans `app/views/shared/ui/`, documentation dans `design/style-guide.md`,
+aperçu vivant sur `/styleguide` (libre en dev/test/staging, 404 anonyme en production, accessible
+au gérant connecté).
+
 ## Espace gérant
 
 `/admin` et `/kitchen` sont protégés par une session gérant (redirection 302 vers `/admin/login`).

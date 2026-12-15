@@ -108,7 +108,7 @@ class MenuImport < ApplicationRecord
 
     def broadcast_status_update
       broadcast_replace_to [ restaurant, self ], target: "menu_import_state",
-        partial: "admin/menu_imports/import_state", locals: { menu_import: self }
+        renderable: Admin::MenuImportStateComponent.new(menu_import: self)
     end
 
     def purge_file

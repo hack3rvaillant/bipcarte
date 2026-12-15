@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — /display (écran d'appel des numéros prêts) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc" style="background:#0b0e14">
+  <header class="m-doc-header" style="color:#f5f7fa">
+    <div>
+      <h1 style="color:#f5f7fa">/display — écran d'appel des numéros prêts</h1>
+      <p style="color:#a9b3c4">F19 — TV ou tablette du restaurant, lisible à 5–10 m, mode sombre permanent.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note" style="background:#151a23;border-color:#2a3342;color:#f5f7fa">
+      <h3 style="color:#ffc53d">Problème → solution</h3>
+      <p style="color:#a9b3c4">Le client est attablé au fond de la salle : il doit lire son numéro depuis sa place en une seconde. → Fond presque noir, numéros en jaune « bip » sur grille, taille pilotée par la largeur (176 px max), 3 à 6 numéros visibles sans défilement, aucun autre texte que l'en-tête et les numéros.</p>
+    </div>
+    <div class="m-note" style="background:#151a23;border-color:#2a3342;color:#f5f7fa">
+      <h3 style="color:#ffc53d">Règles d'écran</h3>
+      <ul style="color:#a9b3c4">
+        <li>Contraste numéros : #ffc53d sur #0b0e14 = 12,2:1 (AAA).</li>
+        <li>Nums triés du plus récent (en tête, bordure jaune 1,5 s à l'arrivée) au plus ancien ; expirés après « servie / retirée » côté cuisine.</li>
+        <li>Aucun clic sur cet écran (pas de tactile requis) : lecture seule, temps réel.</li>
+        <li>Bandeau bas : « Commandez à table · Scannez le QR » + nom du resto.</li>
+        <li>Version 16:9 TV (1920×1080) et tablette 10" paysage (1280×800) : même grille, auto-fit.</li>
+      </ul>
+    </div>
+    <div class="m-note" style="background:#151a23;border-color:#2a3342;color:#f5f7fa">
+      <h3 style="color:#ffc53d">États</h3>
+      <ul style="color:#a9b3c4">
+        <li>Vide : « Aucun numéro en attente — les commandes prêtes s'affichent ici. »</li>
+        <li>Chargement : 3 cases grises pulsées.</li>
+        <li>Reconnexion : pastille « ↻ » discrète dans l'en-tête (pas de modale).</li>
+        <li>Nouveau numéro prêt : bordure jaune + léger flash, pas de clignotement agressif (respect <code>prefers-reduced-motion</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2 style="color:#f5f7fa">Écran TV 16:9 — 3 numéros prêts</h2>
+    <div class="m-tv">
+      <div class="display">
+        <div class="display-head">
+          <span class="logo-dot" aria-hidden="true">b</span>
+          <h1>Le Bistrot du Port</h1>
+          <span style="margin-left:auto;font-size:clamp(.9rem,1.4vw,1.2rem);color:var(--bip-dark-ink-soft)" class="kds-clock">12:42</span>
+        </div>
+        <p class="display-sub">Commandes prêtes — venez au comptoir</p>
+        <div class="display-grid">
+          <div class="display-num display-num--fresh">#042</div>
+          <div class="display-num">#041</div>
+          <div class="display-num">#039</div>
+        </div>
+        <div class="display-foot">
+          <span>Commandez à table · Scannez le QR</span>
+          <span>Bipcarte</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2 style="color:#f5f7fa">États</h2>
+    <div class="m-frames">
+      <div style="flex:1;min-width:280px">
+        <p class="m-frame-label" style="color:#a9b3c4">Écran vide</p>
+        <div class="display" style="border-radius:10px;border:6px solid #000;aspect-ratio:16/9">
+          <div class="display-head">
+            <span class="logo-dot" aria-hidden="true">b</span>
+            <h1 style="font-size:clamp(1rem,3.4vw,1.6rem)">Le Bistrot du Port</h1>
+          </div>
+          <p class="display-sub" style="font-size:clamp(.9rem,2.6vw,1.2rem)">Commandes prêtes — venez au comptoir</p>
+          <div class="display-grid">
+            <p class="display-empty">Aucun numéro en attente pour l'instant.</p>
+          </div>
+          <div class="display-foot" style="font-size:clamp(.7rem,2vw,.95rem)"><span>Commandez à table · Scannez le QR</span><span>Bipcarte</span></div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:280px">
+        <p class="m-frame-label" style="color:#a9b3c4">Chargement (squelette)</p>
+        <div class="display" style="border-radius:10px;border:6px solid #000;aspect-ratio:16/9" aria-busy="true">
+          <div class="display-head">
+            <span class="logo-dot" aria-hidden="true">b</span>
+            <h1 style="font-size:clamp(1rem,3.4vw,1.6rem)">Le Bistrot du Port</h1>
+          </div>
+          <p class="display-sub" style="font-size:clamp(.9rem,2.6vw,1.2rem)">Commandes prêtes — venez au comptoir</p>
+          <div class="display-grid">
+            <div class="bip-skeleton" style="height:120px;border-radius:12px"></div>
+            <div class="bip-skeleton" style="height:120px;border-radius:12px"></div>
+            <div class="bip-skeleton" style="height:120px;border-radius:12px"></div>
+          </div>
+          <div class="display-foot" style="font-size:clamp(.7rem,2vw,.95rem)"><span>Commandez à table · Scannez le QR</span><span>Bipcarte</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2 style="color:#f5f7fa">Spécifications techniques d'affichage</h2>
+    <div class="m-note" style="background:#151a23;border-color:#2a3342;color:#f5f7fa">
+      <ul style="color:#a9b3c4">
+        <li>Numéro : <code>clamp(5rem, 12vw, 11rem)</code>, poids 800, chiffres tabulaires, <code>line-height: 1</code>.</li>
+        <li>Grille : <code>repeat(auto-fit, minmax(220px, 1fr))</code>, 0 à 6 numéros ; au-delà, pagination automatique (le plus ancien sort).</li>
+        <li>Plein écran : le gérant ouvre <code>/display</code> puis F11 / « Ajouter à l'écran d'accueil » (PWA manifest, sans build).</li>
+        <li>Mise à jour via Turbo Stream (Solid Cable) ; repli meta-refresh 3 s.</li>
+        <li>Aucun asset externe, aucune police web : pile système.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

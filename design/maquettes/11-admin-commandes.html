@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — /admin/orders (commandes du jour) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>/admin/orders — commandes du jour (lecture)</h1>
+      <p>Vue de fin de service : ce qui est passé aujourd'hui, par table et par tour, avec les montants TTC. Aucune action de paiement.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le gérant veut vérifier en fin de service combien de commandes sont passées et ce qu'elles contenaient, sans tableur. → Une page simple : 4 chiffres du jour (commandes, articles, panier moyen, en attente), puis la liste chronologique avec n° de ticket, table, heure, statut et détail dépliable. Lecture seule.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Chiffres en TTC, centimes toujours affichés ; les lignes remisées après minuit comptent pour le jour de leur création.</li>
+        <li>Le numéro de ticket est le même que celui du client et du KDS (principe « numéro McDo »).</li>
+        <li>Le détail d'une commande montre les tours, options, notes et allergènes (snapshots au moment de la commande).</li>
+        <li>Le ticket est un bon de préparation : mention « TVA encaissée à la caisse » — rien n'est un justificatif fiscal.</li>
+        <li>Aucune donnée personnelle : ni nom, ni téléphone, ni e-mail (RGPD, purge 30 jours).</li>
+        <li>Filtre simple : Aujourd'hui / Hier (pas de plage de dates au MVP).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États</h3>
+      <ul>
+        <li>Journée vide : « Aucune commande aujourd'hui. Elles apparaîtront ici dès le premier scan. »</li>
+        <li>Chargement : 4 cartes squelette + 3 lignes squelette.</li>
+        <li>Erreur : bannière « Impossible de charger les commandes. Réessayez. » + bouton.</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Bureau — commandes du jour</h2>
+    <div class="m-browser" style="max-width:1060px">
+      <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">staging.bipcarte.fr/admin/orders</span></div>
+      <div class="m-browser-body">
+        <div class="admin">
+          <nav class="admin-nav" aria-label="Navigation gérant">
+            <span class="admin-brand"><span class="bip-appbar-logo" style="width:26px;height:26px;font-size:15px;border-radius:7px" aria-hidden="true">b</span> Bipcarte</span>
+            <a href="08-admin-menu.html">Carte</a>
+            <a href="09-admin-tables-qr.html">Tables &amp; QR</a>
+            <a href="#" aria-current="page">Commandes du jour</a>
+            <span class="admin-nav-sep">Resto</span>
+            <a href="#">Paramètres</a>
+            <a href="07-admin-login.html">Déconnexion</a>
+          </nav>
+          <main class="admin-main">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+              <div>
+                <h1>Commandes du jour</h1>
+                <p class="admin-sub">Aujourd'hui · mardi 15 décembre 2026 · Le Bistrot du Port</p>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="bip-catpill bip-catpill--active" type="button">Aujourd'hui</button>
+                <button class="bip-catpill" type="button">Hier</button>
+              </div>
+            </div>
+
+            <div class="admin-cards" style="margin-top:14px">
+              <div class="admin-card"><div class="lbl">Commandes</div><div class="num">47</div></div>
+              <div class="admin-card"><div class="lbl">Articles</div><div class="num">132</div></div>
+              <div class="admin-card"><div class="lbl">Panier moyen</div><div class="num">14,80 €</div></div>
+              <div class="admin-card admin-card--alert"><div class="lbl">En attente</div><div class="num">3</div></div>
+            </div>
+
+            <div class="admin-panel">
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <label class="bip-field-label" for="orders-search" style="margin:0">Rechercher un n° ou une table</label>
+                <input class="bip-input" id="orders-search" placeholder="ex. 042 ou Table 7" style="max-width:240px">
+                <span style="margin-left:auto;font-size:12px;color:var(--bip-color-ink-soft)">47 commandes · 12:41</span>
+              </div>
+            </div>
+
+            <div class="admin-panel">
+              <div class="admin-row" style="align-items:flex-start">
+                <strong style="font-size:20px;min-width:64px;font-variant-numeric:tabular-nums">#042</strong>
+                <div class="grow">
+                  <div class="row-title">Table 7 <span class="bip-round-tag">2 tours</span></div>
+                  <div class="row-sub">12:28 → 12:36 · Menu Kebab (sans oignons), Menu Burger Classique · Total 24,40 €</div>
+                </div>
+                <span class="bip-status-pill bip-status-pill--ready">Prête</span>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Détail ▾</button>
+              </div>
+
+              <div style="margin:6px 0 4px 74px;padding:12px;border-radius:10px;background:var(--bip-color-surface)">
+                <div style="display:grid;grid-template-columns:70px 1fr 90px;gap:8px;font-size:13px">
+                  <span class="bip-round-tag" style="align-self:start">Tour 1</span>
+                  <span>1× Menu Kebab<br><small style="color:var(--bip-color-ink-soft)">Normale · Blanche, Samouraï · Coca-Cola 33 cl · Note : sans oignons</small></span>
+                  <span style="text-align:right;font-weight:700">10,90 €</span>
+                  <span class="bip-round-tag" style="align-self:start">Tour 2</span>
+                  <span>1× Menu Burger Classique<br><small style="color:var(--bip-color-ink-soft)">Sans salade · Frites en supplément</small></span>
+                  <span style="text-align:right;font-weight:700">13,50 €</span>
+                </div>
+              </div>
+
+              <div class="admin-row">
+                <strong style="font-size:20px;min-width:64px;font-variant-numeric:tabular-nums">#041</strong>
+                <div class="grow"><div class="row-title">Table 3</div><div class="row-sub">12:24 · 2× Tacos 2 viandes, 1× Oasis 33 cl · Total 18,50 €</div></div>
+                <span class="bip-status-pill bip-status-pill--preparing">En préparation</span>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Détail ▾</button>
+              </div>
+              <div class="admin-row">
+                <strong style="font-size:20px;min-width:64px;font-variant-numeric:tabular-nums">#040</strong>
+                <div class="grow"><div class="row-title">Table 9</div><div class="row-sub">12:19 · 1× Menu Burger Classique · Total 11,50 €</div></div>
+                <span class="bip-status-pill bip-status-pill--ready">Servie</span>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Détail ▾</button>
+              </div>
+              <div class="admin-row">
+                <strong style="font-size:20px;min-width:64px;font-variant-numeric:tabular-nums">#039</strong>
+                <div class="grow"><div class="row-title">Table 12</div><div class="row-sub">12:14 · 1× Burger Végé, 2× Frites maison · Total 14,50 €</div></div>
+                <span class="bip-status-pill bip-status-pill--received">Reçue</span>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Détail ▾</button>
+              </div>
+              <p style="margin:12px 0 0;font-size:12px;color:var(--bip-color-ink-soft)">Bon de préparation — TVA encaissée à la caisse. Aucune donnée personnelle n'est collectée ; les commandes sont purgées après 30 jours.</p>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. Mobile 360 + états</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Mobile — une carte par commande</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app" style="background:var(--bip-color-surface)">
+              <header class="bip-appbar">
+                <span class="bip-appbar-logo" aria-hidden="true">b</span>
+                <div class="bip-appbar-titles"><p class="bip-appbar-title">Commandes du jour</p><p class="bip-appbar-sub">47 commandes · 12:41</p></div>
+              </header>
+              <div style="padding:12px 14px">
+                <div class="admin-cards" style="grid-template-columns:repeat(2,1fr);gap:8px">
+                  <div class="admin-card" style="padding:10px"><div class="lbl">Commandes</div><div class="num" style="font-size:22px">47</div></div>
+                  <div class="admin-card" style="padding:10px"><div class="lbl">En attente</div><div class="num" style="font-size:22px">3</div></div>
+                </div>
+                <div class="admin-panel" style="padding:10px 12px">
+                  <div class="admin-row" style="flex-wrap:wrap">
+                    <strong style="font-size:20px;min-width:56px">#042</strong>
+                    <div class="grow"><div class="row-title">Table 7 · 2 tours</div><div class="row-sub">12:28 · 24,40 €</div></div>
+                    <span class="bip-status-pill bip-status-pill--ready">Prête</span>
+                  </div>
+                  <div class="admin-row" style="flex-wrap:wrap">
+                    <strong style="font-size:20px;min-width:56px">#041</strong>
+                    <div class="grow"><div class="row-title">Table 3</div><div class="row-sub">12:24 · 18,50 €</div></div>
+                    <span class="bip-status-pill bip-status-pill--preparing">En prép.</span>
+                  </div>
+                  <div class="admin-row" style="flex-wrap:wrap">
+                    <strong style="font-size:20px;min-width:56px">#039</strong>
+                    <div class="grow"><div class="row-title">Table 12</div><div class="row-sub">12:14 · 14,50 €</div></div>
+                    <span class="bip-status-pill bip-status-pill--received">Reçue</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Journée vide</p>
+        <div class="m-phone m-phone--short" style="margin-bottom:16px">
+          <div class="m-phone-screen" style="display:flex;align-items:center;justify-content:center">
+            <div class="bip-empty">
+              <span class="bip-empty-icon" aria-hidden="true">📊</span>
+              <strong>Aucune commande aujourd'hui.</strong>
+              <p>Elles apparaîtront ici dès le premier scan d'un QR de table.</p>
+            </div>
+          </div>
+        </div>
+        <p class="m-frame-label">Chargement</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" style="padding:14px" aria-busy="true">
+            <div class="bip-skeleton bip-skeleton--line" style="width:55%;height:20px"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+              <div class="bip-skeleton" style="height:66px"></div>
+              <div class="bip-skeleton" style="height:66px"></div>
+            </div>
+            <div class="bip-skeleton" style="height:120px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

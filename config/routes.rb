@@ -22,6 +22,9 @@ Rails.application.routes.draw do
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 
+  # Style guide vivant du design system (dev/staging ; protégé en production)
+  get "styleguide", to: "styleguide#index", as: :styleguide
+
   # Disponibilité des plats pour le retrait à chaud (F28) — polling client ≤ 5 s
   get "r/:slug/t/:token/menu_availability", to: "customer/menus#menu_availability", as: :customer_menu_availability
 

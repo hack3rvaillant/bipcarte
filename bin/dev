@@ -1,2 +1,26 @@
 #!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+# Lance le serveur Rails et la compilation Tailwind en continu (CSS-first, cf. Procfile.dev).
+# Utilisable aussi avec foreman : `foreman start -f Procfile.dev`.
+root = File.expand_path("..", __dir__)
+
+def stop(pid, signal = "TERM")
+  Process.kill(signal, pid)
+rescue Errno::ESRCH
+  nil
+end
+
+css_pid = Process.spawn("./bin/rails", "tailwindcss:watch", chdir: root)
+server_pid = Process.spawn("./bin/rails", "server", *ARGV, chdir: root)
+
+%w[INT TERM].each do |signal|
+  Signal.trap(signal) do
+    stop(css_pid, signal)
+    stop(server_pid, signal)
+  end
+end
+
+Process.wait(server_pid)
+status = $?.exitstatus
+stop(css_pid)
+Process.wait(css_pid)
+exit status.to_i

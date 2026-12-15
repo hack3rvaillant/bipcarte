@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="bipcarte-favicon-title">
+  <title id="bipcarte-favicon-title">Bipcarte</title>
+  <!-- Favicon 32×32 (lisible à 16 px) : marque sans marge, coins arrondis 8. -->
+  <rect x="0" y="0" width="32" height="32" rx="8" fill="#c2410c"/>
+  <rect x="8.5" y="5.5" width="5" height="21" rx="2.5" fill="#ffffff"/>
+  <circle cx="18.5" cy="19.5" r="7.5" fill="#ffffff"/>
+  <circle cx="18.5" cy="19.5" r="3.5" fill="#c2410c"/>
+  <circle cx="26" cy="6" r="3" fill="#ffc53d"/>
+</svg>

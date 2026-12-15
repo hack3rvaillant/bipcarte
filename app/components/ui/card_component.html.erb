@@ -1,0 +1,9 @@
+<section class="rounded-lg border border-border bg-bg shadow-card <%= padding_class %> <%= classes %>">
+  <% if title.present? || subtitle.present? %>
+    <header class="mb-3">
+      <% if title.present? %><h3 class="m-0 text-lg font-bold text-ink"><%= title %></h3><% end %>
+      <% if subtitle.present? %><p class="m-0 mt-1 text-sm text-ink-soft"><%= subtitle %></p><% end %>
+    </header>
+  <% end %>
+  <%= content %>
+</section>

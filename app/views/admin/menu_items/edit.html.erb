@@ -4,7 +4,7 @@
 
 <p>Catégorie : <%= @menu_item.category.name %></p>
 
-<%= render "form", menu_item: @menu_item %>
+<%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
 
 <p><%= link_to "Groupes d'options et options", admin_menu_item_option_groups_path(@menu_item) %></p>
 

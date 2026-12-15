@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — /admin/menu (éditeur de carte) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>/admin/menu — éditeur de carte (F30, F28, F31)</h1>
+      <p>CRUD catégories, plats, options, photos, prix, allergènes, kcal, labels, poste, disponibilité — utilisable par un gérant non technique.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le gérant modifie sa carte entre deux services, souvent sur son téléphone : il doit voir la carte telle que le client la verra et couper un plat épuisé en un geste. → Liste par catégories avec titre, prix, pastille de statut et interrupteur « Épuisé » directement sur la ligne (F28), bouton « ＋ Ajouter un plat » en bas de chaque catégorie, aperçu client et import photo/PDF en tête de page.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Interrupteur « Épuisé » : libellé texte à côté (pas la couleur seule), effet ≤ 5 s côté client, cible ≥ 44 px.</li>
+        <li>Un plat épuisé reste visible dans l'admin, grisé, avec le libellé « Épuisé » (jamais supprimé).</li>
+        <li>Une ligne = nom, prix TTC, kcal, labels, poste, nb d'options ; chevron « Modifier ».</li>
+        <li>Actions destructives (supprimer) en second rideau avec confirmation.</li>
+        <li>En-tête : « Aperçu client » (ouvre la carte de la table 1) + « Importer une carte » (F31).</li>
+        <li>Mobile : une colonne, boutons 44 px ; bureau : liste en panneau centré, nav latérale.</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États</h3>
+      <ul>
+        <li>Vide (nouveau resto) : « Votre carte est vide. Importez une photo de votre carte papier ou ajoutez un premier plat. » + 2 boutons.</li>
+        <li>Enregistrement : toast « Enregistré ✓ » en bas, jamais de rechargement brutal.</li>
+        <li>Erreur de validation : messages sous chaque champ, focus sur le premier champ fautif.</li>
+        <li>Plat sans allergène renseigné (F15) : pastille ambre « Allergènes à vérifier ».</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Éditeur de carte — bureau</h2>
+    <div class="m-browser" style="max-width:1120px">
+      <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">staging.bipcarte.fr/admin/menu</span></div>
+      <div class="m-browser-body">
+        <div class="admin">
+          <nav class="admin-nav" aria-label="Navigation gérant">
+            <span class="admin-brand"><span class="bip-appbar-logo" style="width:26px;height:26px;font-size:15px;border-radius:7px" aria-hidden="true">b</span> Bipcarte</span>
+            <a href="#" aria-current="page">Carte</a>
+            <a href="09-admin-tables-qr.html">Tables &amp; QR</a>
+            <a href="11-admin-commandes.html">Commandes du jour</a>
+            <span class="admin-nav-sep">Resto</span>
+            <a href="#">Paramètres</a>
+            <a href="07-admin-login.html">Déconnexion</a>
+          </nav>
+          <main class="admin-main">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:4px">
+              <div>
+                <h1>Carte du restaurant</h1>
+                <p class="admin-sub">Le Bistrot du Port · 24 plats · mise à jour visible côté client en 5 s.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Aperçu client</button>
+                <a class="bip-btn bip-btn--primary bip-btn--sm" href="10-admin-import-f31.html">⬆ Importer une carte (photo/PDF)</a>
+              </div>
+            </div>
+
+            <div class="bip-banner bip-banner--warn" style="margin:12px 0">⚠ 1 plat n'a pas d'allergènes renseignés — vérifiez-le pour vos clients.</div>
+
+            <div class="admin-panel">
+              <div class="admin-cat-head"><span class="grow">Menus</span><span style="font-weight:400;font-size:12px;color:var(--bip-color-ink-soft)">4 plats</span><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Réordonner</button></div>
+              <div class="admin-row">
+                <span class="bip-dish-photo" style="width:42px;height:42px;flex:0 0 42px;border-radius:8px;font-size:20px" aria-hidden="true">🍔</span>
+                <div class="grow">
+                  <div class="row-title">Menu Kebab</div>
+                  <div class="row-sub">10,90 € · 820 kcal · 3 groupes d'options · Poste cuisine</div>
+                </div>
+                <label class="bip-switch"><input type="checkbox"><span class="bip-switch-track"></span><span class="bip-switch-state">Épuisé ?</span></label>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Modifier</button>
+              </div>
+              <div class="admin-row">
+                <span class="bip-dish-photo" style="width:42px;height:42px;flex:0 0 42px;border-radius:8px;font-size:20px" aria-hidden="true">🍔</span>
+                <div class="grow">
+                  <div class="row-title">Menu Burger Classique</div>
+                  <div class="row-sub">11,50 € · 910 kcal · 2 groupes d'options · Poste cuisine</div>
+                </div>
+                <label class="bip-switch"><input type="checkbox"><span class="bip-switch-track"></span><span class="bip-switch-state">Épuisé ?</span></label>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Modifier</button>
+              </div>
+              <div class="admin-row" style="opacity:.6">
+                <span class="bip-dish-photo" style="width:42px;height:42px;flex:0 0 42px;border-radius:8px;font-size:20px" aria-hidden="true">🌯</span>
+                <div class="grow">
+                  <div class="row-title">Menu Tacos XL <span class="bip-out-badge">Épuisé</span></div>
+                  <div class="row-sub">12,50 € · 980 kcal · Poste cuisine</div>
+                </div>
+                <label class="bip-switch"><input type="checkbox" checked><span class="bip-switch-track"></span><span class="bip-switch-state">Épuisé</span></label>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Modifier</button>
+              </div>
+              <div class="admin-row">
+                <span class="bip-dish-photo" style="width:42px;height:42px;flex:0 0 42px;border-radius:8px;font-size:20px" aria-hidden="true">🥤</span>
+                <div class="grow">
+                  <div class="row-title">Menu Étudiant</div>
+                  <div class="row-sub">8,50 € · Poste bar</div>
+                </div>
+                <label class="bip-switch"><input type="checkbox"><span class="bip-switch-track"></span><span class="bip-switch-state">Épuisé ?</span></label>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Modifier</button>
+              </div>
+              <div style="padding-top:10px"><button class="bip-btn bip-btn--secondary bip-btn--block" type="button">＋ Ajouter un plat dans « Menus »</button></div>
+            </div>
+
+            <div class="admin-panel">
+              <div class="admin-cat-head"><span class="grow">Burgers</span><span style="font-weight:400;font-size:12px;color:var(--bip-color-ink-soft)">2 plats</span><button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Réordonner</button></div>
+              <div class="admin-row">
+                <span class="bip-dish-photo" style="width:42px;height:42px;flex:0 0 42px;border-radius:8px;font-size:20px" aria-hidden="true">🥬</span>
+                <div class="grow">
+                  <div class="row-title">Burger Végé</div>
+                  <div class="row-sub">9,50 € · 640 kcal · Végétarien · Poste cuisine</div>
+                </div>
+                <span class="bip-tag bip-tag--allergen">Allergènes à vérifier</span>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Modifier</button>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. Fiche plat (formulaire d'édition) — mobile</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Formulaire complet (champs F30/F15/F16)</p>
+        <div class="m-phone m-phone--tall">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="bip-appbar">
+                <a class="bip-iconbtn" href="#" aria-label="Retour à la carte" style="background:transparent">←</a>
+                <div class="bip-appbar-titles"><p class="bip-appbar-title">Modifier « Menu Kebab »</p><p class="bip-appbar-sub">Catégorie : Menus</p></div>
+              </header>
+              <form style="padding:14px 16px 24px">
+                <div class="admin-field">
+                  <label class="bip-field-label" for="f-name">Nom du plat</label>
+                  <input class="bip-input" id="f-name" value="Menu Kebab">
+                </div>
+                <div class="admin-field">
+                  <label class="bip-field-label" for="f-desc">Description</label>
+                  <textarea class="bip-textarea" id="f-desc">Kebab galette, frites maison, boisson 33 cl au choix.</textarea>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <div class="admin-field">
+                    <label class="bip-field-label" for="f-price">Prix TTC (€)</label>
+                    <input class="bip-input" id="f-price" inputmode="decimal" value="10,90">
+                  </div>
+                  <div class="admin-field">
+                    <label class="bip-field-label" for="f-kcal">Calories (kcal)</label>
+                    <input class="bip-input" id="f-kcal" inputmode="numeric" value="820">
+                  </div>
+                </div>
+                <div class="admin-field">
+                  <label class="bip-field-label" for="f-photo">Photo</label>
+                  <button class="bip-btn bip-btn--secondary bip-btn--block" type="button" id="f-photo">Choisir une photo (JPG/PNG, max 1 Mo)</button>
+                </div>
+                <div class="admin-field">
+                  <label class="bip-field-label" for="f-station">Poste (ticket 80 mm)</label>
+                  <select class="bip-select" id="f-station"><option>Cuisine</option><option>Bar</option><option>Desserts</option></select>
+                </div>
+                <fieldset style="border:0;padding:0;margin:0 0 12px">
+                  <legend class="bip-field-label">Labels</legend>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <span class="bip-catpill bip-catpill--active">Halal</span>
+                    <span class="bip-catpill">Végétarien</span>
+                    <span class="bip-catpill">Vegan</span>
+                    <span class="bip-catpill">Sans gluten</span>
+                  </div>
+                </fieldset>
+                <fieldset style="border:0;padding:0;margin:0 0 12px">
+                  <legend class="bip-field-label">Allergènes (14 INCO)</legend>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    <span class="bip-catpill bip-catpill--active">Gluten</span>
+                    <span class="bip-catpill bip-catpill--active">Lait</span>
+                    <span class="bip-catpill bip-catpill--active">Œufs</span>
+                    <span class="bip-catpill">Poissons</span>
+                    <span class="bip-catpill">Arachides</span>
+                    <span class="bip-catpill bip-catpill--active">Sésame</span>
+                    <span class="bip-catpill">Soja</span>
+                    <span class="bip-catpill">Moutarde</span>
+                    <span class="bip-catpill">Sulfites</span>
+                    <span class="bip-catpill">+ 5 autres</span>
+                  </div>
+                </fieldset>
+                <div class="admin-field">
+                  <label class="bip-field-label">Statut</label>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <label class="bip-switch"><input type="checkbox"><span class="bip-switch-track"></span><span class="bip-switch-state">Épuisé (retiré de la carte client)</span></label>
+                  </div>
+                </div>
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Enregistrer</button>
+                <button class="bip-btn bip-btn--danger bip-btn--block" type="button" style="margin-top:8px">Supprimer ce plat</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Mobile 360 — liste de la carte</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app" style="background:var(--bip-color-surface)">
+              <header class="bip-appbar">
+                <span class="bip-appbar-logo" aria-hidden="true">b</span>
+                <div class="bip-appbar-titles"><p class="bip-appbar-title">Ma carte</p><p class="bip-appbar-sub">Le Bistrot du Port</p></div>
+                <button class="bip-btn bip-btn--primary bip-btn--sm" type="button">＋ Plat</button>
+              </header>
+              <div style="padding:12px 14px 20px">
+                <button class="bip-btn bip-btn--secondary bip-btn--block" type="button" style="margin-bottom:10px">⬆ Importer une carte (photo/PDF)</button>
+                <div class="admin-panel" style="padding:10px 12px">
+                  <div class="admin-cat-head" style="border:0;background:transparent;padding:4px 0"><span class="grow">Menus</span><small style="color:var(--bip-color-ink-soft)">4 plats</small></div>
+                  <div class="admin-row" style="flex-wrap:wrap">
+                    <div class="grow"><div class="row-title">Menu Kebab</div><div class="row-sub">10,90 € · Cuisine</div></div>
+                    <label class="bip-switch"><input type="checkbox"><span class="bip-switch-track"></span></label>
+                    <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Modifier</button>
+                  </div>
+                  <div class="admin-row" style="flex-wrap:wrap">
+                    <div class="grow"><div class="row-title">Menu Tacos XL <span class="bip-out-badge">Épuisé</span></div><div class="row-sub">12,50 € · Cuisine</div></div>
+                    <label class="bip-switch"><input type="checkbox" checked><span class="bip-switch-track"></span></label>
+                    <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">Modifier</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">États vides / erreur</p>
+        <div class="m-phone m-phone--short" style="margin-bottom:16px">
+          <div class="m-phone-screen" style="display:flex;align-items:center;justify-content:center">
+            <div class="bip-empty">
+              <span class="bip-empty-icon" aria-hidden="true">🗒️</span>
+              <strong>Votre carte est vide.</strong>
+              <p>Importez une photo de votre carte papier ou ajoutez votre premier plat.</p>
+              <div class="bip-btn-row" style="margin-top:10px">
+                <button class="bip-btn bip-btn--primary bip-btn--sm" type="button">Importer une carte</button>
+                <button class="bip-btn bip-btn--secondary bip-btn--sm" type="button">＋ Ajouter un plat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" style="padding:16px">
+            <div class="bip-banner bip-banner--error" role="alert" style="margin-bottom:10px">Le prix doit être un montant en euros, ex. 10,90.</div>
+            <label class="bip-field-label" for="f-price-err">Prix TTC (€)</label>
+            <input class="bip-input" id="f-price-err" value="dix euros" aria-invalid="true" style="border-color:var(--bip-color-danger)">
+            <p style="margin:4px 0 0;font-size:12px;color:var(--bip-color-danger)">Chiffres uniquement, virgule acceptée. Prix TTC obligatoire.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

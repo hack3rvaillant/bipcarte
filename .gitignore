@@ -34,3 +34,7 @@
 
 # couverture de tests
 /coverage/
+
+# Tailwind CSS compilé (bin/rails tailwindcss:build)
+/app/assets/builds/*
+!/app/assets/builds/.keep

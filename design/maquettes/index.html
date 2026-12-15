@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bipcarte — maquettes & design system (sommaire)</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>Bipcarte — maquettes &amp; design system</h1>
+      <p>COM-46 · Mila (designer senior) · 15 décembre 2026 · fichiers autonomes, aucune ressource externe.</p>
+    </div>
+  </header>
+
+  <section class="m-section">
+    <h2>Écrans clés</h2>
+    <div class="m-note-grid">
+      <a class="m-note" href="01-carte-client.html" style="text-decoration:none;color:inherit"><h3>01 — Carte client</h3><p>/r/bipcarte/t/&lt;token&gt; : catégories, fiche plat, bottom sheet options + note, panier, états vide/erreur/chargement.</p></a>
+      <a class="m-note" href="02-confirmation.html" style="text-decoration:none;color:inherit"><h3>02 — Confirmation</h3><p>« Commandez, on vous appelle. » + numéro géant + « à régler au comptoir ».</p></a>
+      <a class="m-note" href="03-suivi.html" style="text-decoration:none;color:inherit"><h3>03 — Suivi client</h3><p>Numéro persistant, Reçue / En préparation / Prête, bannière F19, bouton Ajouter (Tour 2).</p></a>
+      <a class="m-note" href="04-kitchen.html" style="text-decoration:none;color:inherit"><h3>04 — /kitchen</h3><p>Colonnes Nouvelles / En préparation / Prêtes, cartes de commande, sonnerie, mode sombre.</p></a>
+      <a class="m-note" href="05-display.html" style="text-decoration:none;color:inherit"><h3>05 — /display</h3><p>Écran d'appel des numéros prêts, lisible à 5–10 m, sombre.</p></a>
+      <a class="m-note" href="06-staff.html" style="text-decoration:none;color:inherit"><h3>06 — /staff (F26)</h3><p>Prise de commande par le personnel : table, carte, panier, envoi.</p></a>
+      <a class="m-note" href="07-admin-login.html" style="text-decoration:none;color:inherit"><h3>07 — /admin/login</h3><p>Connexion gérant mobile + bureau + erreur.</p></a>
+      <a class="m-note" href="08-admin-menu.html" style="text-decoration:none;color:inherit"><h3>08 — /admin/menu</h3><p>Éditeur de carte, interrupteur « Épuisé » (F28), fiche plat (F15/F16/F30), états.</p></a>
+      <a class="m-note" href="09-admin-tables-qr.html" style="text-decoration:none;color:inherit"><h3>09 — /admin/tables + QR A4</h3><p>Liste des tables + planche A4 imprimable 8–12 étiquettes (F32).</p></a>
+      <a class="m-note" href="10-admin-import-f31.html" style="text-decoration:none;color:inherit"><h3>10 — Import carte (F31)</h3><p>Photo/PDF → extraction → relecture du brouillon → publication explicite.</p></a>
+      <a class="m-note" href="11-admin-commandes.html" style="text-decoration:none;color:inherit"><h3>11 — /admin/orders</h3><p>Commandes du jour (lecture) : chiffres, liste, détail par tour.</p></a>
+      <a class="m-note" href="12-landing.html" style="text-decoration:none;color:inherit"><h3>12 — Landing</h3><p>Wireframe mobile 360 + desktop, copy du brief COM-33 (à valider Camille).</p></a>
+      <a class="m-note" href="13-impression-tickets-80mm.html" style="text-decoration:none;color:inherit"><h3>13 — Tickets 80 mm (F23)</h3><p>Un ticket par poste, imprimable depuis le navigateur (@page 80mm).</p></a>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Palette</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-primary)"></div><strong style="font-size:13px">Braise</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#c2410c · primaire</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-primary-strong)"></div><strong style="font-size:13px">Braise foncée</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#9a3412 · hover</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-accent)"></div><strong style="font-size:13px">Bip</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#ffc53d · accent pronto</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-ink)"></div><strong style="font-size:13px">Encre</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#14181f · texte</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-ink-soft)"></div><strong style="font-size:13px">Encre douce</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#4b5565 · secondaire</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-success)"></div><strong style="font-size:13px">Succès</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#0e7c4a · Prête</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-warning)"></div><strong style="font-size:13px">Alerte</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#9a5b00 · préparation</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-color-danger)"></div><strong style="font-size:13px">Erreur</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#b42318 · rupture</div></div>
+      <div style="width:150px"><div style="height:56px;border-radius:10px;background:var(--bip-dark-bg);border:1px solid var(--bip-color-border)"></div><strong style="font-size:13px">Nuit</strong><div style="font-size:12px;color:var(--bip-color-ink-soft)">#0b0e14 · KDS/display</div></div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Logo</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+      <div style="background:#fff;border:1px solid var(--bip-color-border);border-radius:14px;padding:18px 22px"><img src="../logo/bipcarte-logo-clair.svg" alt="Bipcarte — logo variante claire" width="248" height="64"></div>
+      <div style="background:#0b0e14;border-radius:14px;padding:18px 22px"><img src="../logo/bipcarte-logo-sombre.svg" alt="Bipcarte — logo variante sombre" width="248" height="64"></div>
+      <div style="background:#fff;border:1px solid var(--bip-color-border);border-radius:14px;padding:12px"><img src="../logo/bipcarte-mark.svg" alt="Bipcarte — symbole" width="64" height="64"></div>
+      <div style="background:#fff;border:1px solid var(--bip-color-border);border-radius:14px;padding:12px"><img src="../logo/bipcarte-favicon.svg" alt="Bipcarte — favicon" width="32" height="32"></div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Composants clés</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;background:#fff;border:1px solid var(--bip-color-border);border-radius:14px">
+      <button class="bip-btn bip-btn--primary" type="button">Commander · 10,90 €</button>
+      <button class="bip-btn bip-btn--secondary" type="button">Fermer</button>
+      <button class="bip-btn bip-btn--dark" type="button">Voir le panier</button>
+      <span class="bip-table-pill">Table <b>7</b></span>
+      <span class="bip-status-pill bip-status-pill--received">Reçue</span>
+      <span class="bip-status-pill bip-status-pill--preparing">En préparation</span>
+      <span class="bip-status-pill bip-status-pill--ready">Prête</span>
+      <span class="bip-price bip-price--lg">10,90 €</span>
+      <label class="bip-switch"><input type="checkbox" checked><span class="bip-switch-track"></span><span class="bip-switch-state">Épuisé</span></label>
+      <span class="bip-tag">Vegan</span>
+      <span class="bip-tag bip-tag--allergen">Allergènes à vérifier</span>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>Documents liés</h2>
+    <div class="m-note">
+      <ul>
+        <li><strong>design/brand.md</strong> — identité : logo, palette, typographie, grille, ombres, ton de voix.</li>
+        <li><strong>design/handoff.md</strong> — écarts à implémenter côté Rails : composants CSS, comportements Stimulus, priorités.</li>
+        <li><strong>app/assets/tailwind/application.css</strong> — tokens CSS <code>--bip-*</code> et thème Tailwind v4 (source de vérité, migré depuis <code>design_tokens.css</code>).</li>
+        <li><strong>design/logo/</strong> — SVG clair/sombre, symbole, favicon 32, icône PWA 512 maskable.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

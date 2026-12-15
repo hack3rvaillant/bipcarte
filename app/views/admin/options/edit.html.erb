@@ -2,6 +2,6 @@
 
 <main>
   <h1>Modifier l'option « <%= @option.name %> » — <%= @option_group.name %> (<%= @menu_item.name %>)</h1>
-  <%= render "form" %>
+  <%= render Admin::Options::FormComponent.new(menu_item: @menu_item, option_group: @option_group, option: @option) %>
   <p><%= link_to "← Retour aux options du plat", admin_menu_item_option_groups_path(@menu_item) %></p>
 </main>

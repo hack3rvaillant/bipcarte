@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — /admin/login — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>/admin/login — connexion gérant</h1>
+      <p>Un seul compte par restaurant (e-mail + mot de passe). Mobile ou PC peu technique.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le gérant n'est pas technique et se connecte rarement : il doit comprendre immédiatement où il est. → Carte unique centrée, marque Bipcarte, 2 champs seulement (e-mail, mot de passe), un bouton primaire, aucun lien « créer un compte » (un compte est déjà provisionné par le pilote). Message d'erreur en français clair, sans détail technique.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Champs 44 px minimum, texte 16 px (pas de zoom iOS).</li>
+        <li>Erreur : « E-mail ou mot de passe incorrect. » — jamais « utilisateur inconnu ».</li>
+        <li>Rate-limit (5 échecs) : « Trop d'essais. Réessayez dans quelques minutes. »</li>
+        <li>Bouton « Afficher le mot de passe » (œil) pour éviter les fautes de frappe.</li>
+        <li>Après connexion : redirection <code>/admin/menu</code> (la carte est le premier écran utile).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États</h3>
+      <ul>
+        <li>Vide : bouton désactivé tant que les deux champs ne sont pas remplis.</li>
+        <li>Chargement : bouton « Connexion… » figé.</li>
+        <li>Erreur réseau : bannière « Connexion impossible. Vérifiez votre réseau. »</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>Écrans</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Mobile 360 — connexion</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div class="login-wrap">
+              <form class="login-card" action="#" method="post">
+                <span class="bip-appbar-logo" aria-hidden="true">b</span>
+                <h1>Espace gérant</h1>
+                <p class="sub">Connectez-vous pour gérer votre carte et vos tables.</p>
+                <div class="admin-field">
+                  <label class="bip-field-label" for="login-email">E-mail</label>
+                  <input class="bip-input" id="login-email" type="email" autocomplete="username" placeholder="gerant@monresto.fr">
+                </div>
+                <div class="admin-field">
+                  <label class="bip-field-label" for="login-password">Mot de passe</label>
+                  <input class="bip-input" id="login-password" type="password" autocomplete="current-password">
+                  <p style="margin:4px 0 0;font-size:12px;color:var(--bip-color-primary-strong)">👁 Afficher le mot de passe</p>
+                </div>
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="submit" style="margin-top:6px">Se connecter</button>
+                <p style="margin:14px 0 0;font-size:12px;text-align:center;color:var(--bip-color-ink-soft)">Un souci pour vous connecter ? Contactez Bipcarte.</p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Erreur d'identifiants</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <div class="login-wrap">
+              <form class="login-card" action="#" method="post">
+                <span class="bip-appbar-logo" aria-hidden="true">b</span>
+                <h1>Espace gérant</h1>
+                <p class="sub">Connectez-vous pour gérer votre carte et vos tables.</p>
+                <div class="bip-banner bip-banner--error" role="alert" style="margin-bottom:12px">E-mail ou mot de passe incorrect.</div>
+                <div class="admin-field">
+                  <label class="bip-field-label" for="login-email-2">E-mail</label>
+                  <input class="bip-input" id="login-email-2" type="email" value="gerant@monresto.fr" aria-invalid="true">
+                </div>
+                <div class="admin-field">
+                  <label class="bip-field-label" for="login-password-2">Mot de passe</label>
+                  <input class="bip-input" id="login-password-2" type="password" value="••••••••" aria-invalid="true">
+                </div>
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="submit">Se connecter</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Bureau (PC peu technique)</p>
+        <div class="m-browser" style="max-width:480px">
+          <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">staging.bipcarte.fr/admin/login</span></div>
+          <div class="m-browser-body" style="background:var(--bip-color-surface);padding:28px 20px">
+            <form class="login-card" style="margin:0 auto;box-shadow:none">
+              <span class="bip-appbar-logo" aria-hidden="true">b</span>
+              <h1>Espace gérant</h1>
+              <p class="sub">Connectez-vous pour gérer votre carte et vos tables.</p>
+              <div class="admin-field">
+                <label class="bip-field-label">E-mail</label>
+                <input class="bip-input" type="email" placeholder="gerant@monresto.fr">
+              </div>
+              <div class="admin-field">
+                <label class="bip-field-label">Mot de passe</label>
+                <input class="bip-input" type="password">
+              </div>
+              <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Se connecter</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

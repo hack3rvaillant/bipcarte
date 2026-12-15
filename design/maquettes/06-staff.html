@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — /staff (prise de commande par le personnel, F26) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>/staff — prise de commande par le personnel (F26)</h1>
+      <p>Pour les clients sans smartphone ou qui préfèrent commander à l'oral : le staff prend la commande sur son téléphone pour une table.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le serveur a une main occupée, le client lui parle : il doit créer une commande en moins de 20 secondes, sans se tromper de table. → Étape 1 choisir la table (grille de boutons 68 px), étape 2 la carte avec ajout rapide, étape 3 panier avec le même composant que côté client et « Envoyer en cuisine ». La commande suit ensuite exactement le même pipeline (numéro, KDS, suivi, display).</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Accès réservé au personnel : même protection que <code>/kitchen</code> (session staff), bandeau noir « Mode personnel » toujours visible.</li>
+        <li>Table obligatoire avant l'envoi ; la table sélectionnée reste affichée en haut (pastille noire « Table 7 »).</li>
+        <li>Le numéro de commande attribué est le même que pour le client (séquence journalière unique) et est montré au staff pour l'annoncer à voix haute.</li>
+        <li>Options, suppléments, note 140 caractères et allergènes : mêmes bottom sheets que côté client (réutilisation des composants).</li>
+        <li>Tour 2 : si la table a déjà une commande active, un bouton « Ajouter à la commande #042 (Tour 2) » est proposé ; sinon la commande crée un nouveau numéro.</li>
+        <li>Cibles tactiles ≥ 48 px, contraste plein jour (texte encre sur blanc).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États</h3>
+      <ul>
+        <li>Chargement de la carte : squelette (même composant que la carte client).</li>
+        <li>Table sans commande active : simple sélection.</li>
+        <li>Envoi impossible (réseau) : bannière rouge, panier conservé, bouton « Réessayer ».</li>
+        <li>Succès : écran de confirmation « #043 envoyée en cuisine · Table 12 » + bouton « Nouvelle commande ».</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>1. Parcours en 3 écrans</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Étape 1 — choisir la table</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="staff-top">
+                <span class="bip-appbar-logo" aria-hidden="true" style="width:32px;height:32px;font-size:18px">b</span>
+                <h1>Nouvelle commande</h1>
+                <span class="staff-mode">PERSONNEL</span>
+              </header>
+              <div style="padding:14px 16px 0">
+                <h2 style="margin:0;font-size:18px">Pour quelle table ?</h2>
+                <p style="margin:2px 0 0;font-size:14px;color:var(--bip-color-ink-soft)">Touchez la table du client, puis ajoutez ses plats.</p>
+              </div>
+              <div class="staff-tables" role="group" aria-label="Tables">
+                <button class="staff-table" type="button">Table 1<small>libre</small></button>
+                <button class="staff-table" type="button">Table 2<small>libre</small></button>
+                <button class="staff-table" type="button">Table 3<small>#041 · en prép.</small></button>
+                <button class="staff-table" type="button">Table 4<small>libre</small></button>
+                <button class="staff-table staff-table--selected" type="button" aria-pressed="true">Table 7<small>#042 · prête</small></button>
+                <button class="staff-table" type="button">Table 8<small>libre</small></button>
+                <button class="staff-table" type="button">Table 9<small>libre</small></button>
+                <button class="staff-table" type="button">Table 12<small>libre</small></button>
+                <button class="staff-table" type="button">Table 14<small>libre</small></button>
+              </div>
+              <div style="padding:0 16px 16px">
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Continuer avec la Table 7</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Étape 2 — carte (ajout rapide)</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app">
+              <header class="staff-top">
+                <span class="bip-appbar-logo" aria-hidden="true" style="width:32px;height:32px;font-size:18px">b</span>
+                <h1>Table 7</h1>
+                <span class="staff-mode">PERSONNEL</span>
+              </header>
+              <div style="padding:10px 16px 0">
+                <label class="bip-field-label" for="staff-search" style="position:absolute;left:-9999px">Rechercher un plat</label>
+                <input class="bip-input" id="staff-search" type="search" placeholder="🔎 Rechercher un plat…">
+              </div>
+              <nav class="bip-catnav" aria-label="Catégories" style="top:0;position:static;border-bottom:1px solid var(--bip-color-border);margin-top:10px">
+                <a class="bip-catpill bip-catpill--active" href="#">Menus</a>
+                <a class="bip-catpill" href="#">Burgers</a>
+                <a class="bip-catpill" href="#">Tacos</a>
+                <a class="bip-catpill" href="#">Boissons</a>
+              </nav>
+              <div class="bip-menu" style="padding-top:4px;padding-bottom:80px">
+                <a class="bip-dish" href="#">
+                  <span class="bip-dish-photo" aria-hidden="true">🍔</span>
+                  <span class="bip-dish-body">
+                    <span class="bip-dish-name">Menu Kebab</span>
+                    <span class="bip-dish-meta"><span class="bip-price">10,90 €</span></span>
+                  </span>
+                </a>
+                <a class="bip-dish" href="#">
+                  <span class="bip-dish-photo" aria-hidden="true">🍔</span>
+                  <span class="bip-dish-body">
+                    <span class="bip-dish-name">Menu Burger Classique</span>
+                    <span class="bip-dish-meta"><span class="bip-price">11,50 €</span></span>
+                  </span>
+                </a>
+                <a class="bip-dish bip-dish--out" href="#" aria-disabled="true">
+                  <span class="bip-dish-photo" aria-hidden="true">🌯</span>
+                  <span class="bip-dish-body">
+                    <span class="bip-dish-name">Menu Tacos XL</span>
+                    <span class="bip-dish-meta"><span class="bip-price">12,50 €</span><span class="bip-out-badge">Épuisé</span></span>
+                  </span>
+                </a>
+              </div>
+              <div class="bip-cartbar" role="region" aria-label="Panier de la table">
+                <span class="bip-cartbar-count">2</span>
+                <span class="bip-cartbar-label">Panier · Table 7</span>
+                <span class="bip-cartbar-total">21,80 €</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label">Étape 3 — panier + envoi</p>
+        <div class="m-phone">
+          <div class="m-phone-screen">
+            <div class="bip-app" style="padding:0 16px">
+              <header class="staff-top" style="margin:0 -16px">
+                <span class="bip-appbar-logo" aria-hidden="true" style="width:32px;height:32px;font-size:18px">b</span>
+                <h1>Table 7</h1>
+                <span class="staff-mode">PERSONNEL</span>
+              </header>
+              <div style="padding-top:14px">
+                <h2 style="margin:0 0 6px;font-size:20px">Panier du staff</h2>
+                <div class="bip-banner bip-banner--info">Cette table a une commande en cours : #042 (Tour 1, prête).</div>
+                <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:15px;font-weight:600">
+                  <input type="radio" name="rattachement" checked style="width:20px;height:20px;accent-color:var(--bip-color-primary)"> Ajouter à la commande #042 — <span class="bip-round-tag">Tour 2</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600">
+                  <input type="radio" name="rattachement" style="width:20px;height:20px;accent-color:var(--bip-color-primary)"> Nouvelle commande (nouveau numéro)
+                </label>
+              </div>
+
+              <div class="bip-cartline">
+                <div class="bip-cartline-body">
+                  <p class="bip-cartline-name">Menu Kebab</p>
+                  <p class="bip-cartline-opts">Normale · Blanche, Samouraï · Coca-Cola 33 cl</p>
+                  <p class="bip-cartline-note">Note : sans oignons</p>
+                  <div class="bip-qty">
+                    <button class="bip-qty-btn" type="button" aria-label="Retirer un Menu Kebab">−</button>
+                    <span class="bip-qty-val">1</span>
+                    <button class="bip-qty-btn" type="button" aria-label="Ajouter un Menu Kebab">+</button>
+                  </div>
+                </div>
+                <span class="bip-cartline-price">10,90 €</span>
+              </div>
+              <div class="bip-cartline">
+                <div class="bip-cartline-body">
+                  <p class="bip-cartline-name">Frites maison ×2</p>
+                  <div class="bip-qty">
+                    <button class="bip-qty-btn" type="button" aria-label="Retirer une portion de frites">−</button>
+                    <span class="bip-qty-val">2</span>
+                    <button class="bip-qty-btn" type="button" aria-label="Ajouter une portion de frites">+</button>
+                  </div>
+                </div>
+                <span class="bip-cartline-price">4,00 €</span>
+              </div>
+
+              <div style="margin-top:auto;padding:8px 0 14px">
+                <div class="bip-total-row"><span>Total TTC</span><span class="bip-price">14,90 €</span></div>
+                <p class="bip-mention">Le client règle au comptoir, comme les autres commandes.</p>
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button" style="margin-top:10px">Envoyer en cuisine · Tour 2</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section">
+    <h2>2. Confirmation staff + erreur</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label">Commande envoyée</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen">
+            <main class="bip-confirm">
+              <p class="bip-confirm-eyebrow">Envoyée en cuisine</p>
+              <p class="bip-order-number" style="font-size:clamp(4rem,20vw,7rem)">#043</p>
+              <p class="bip-order-number-caption">Table 12 · Tour 1 · 1 article</p>
+              <p class="bip-pay-note">💶 À régler au comptoir</p>
+              <div class="bip-confirm-actions">
+                <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Nouvelle commande</button>
+                <a class="bip-btn bip-btn--secondary bip-btn--block" href="04-kitchen.html">Voir l'écran cuisine</a>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="m-frame-label">Envoi impossible (réseau)</p>
+        <div class="m-phone m-phone--short">
+          <div class="m-phone-screen" style="padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+            <div class="bip-banner bip-banner--error" role="alert">L'envoi a échoué. Le panier de la Table 7 est conservé.</div>
+            <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="button">Réessayer</button>
+            <button class="bip-btn bip-btn--secondary bip-btn--block" type="button">Revenir à la carte</button>
+          </div>
+        </div>
+      </div>
+      <div class="m-note" style="max-width:340px">
+        <h3>Note pour l'implémentation</h3>
+        <ul>
+          <li>Réutiliser le même composant panier que la carte client (Stimulus <code>cart</code>) avec un mode « personnel » : champ <code>source: staff</code> et <code>table_id</code> imposé.</li>
+          <li>Le serveur applique les mêmes règles : prix recalculés côté serveur, idempotence, rate-limit par table.</li>
+          <li>Écran protégé par la session personnel (même garde que <code>/kitchen</code>) ; jamais accessible au client.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

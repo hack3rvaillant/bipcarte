@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Tickets 80 mm par poste (F23) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+<style>
+  /* ---- Ticket thermique 80 mm : feuille dédiée, imprimée par le navigateur (F23) ---- */
+  .ticket-sheet {
+    width: 80mm;
+    max-width: 100%;
+    background: #fff;
+    color: #000;
+    padding: 3mm 4mm 5mm;
+    font-family: var(--bip-font-sans);
+    font-size: 13px;
+    line-height: 1.3;
+    box-shadow: 0 6px 18px rgba(20, 24, 31, 0.18);
+  }
+  .ticket-sheet + .ticket-sheet { margin-top: 18px; }
+  .t-station { text-align: center; font-size: 20px; font-weight: 800; letter-spacing: 0.08em; border-bottom: 2px solid #000; padding-bottom: 3px; margin: 0 0 6px; }
+  .t-resto { text-align: center; font-size: 13px; font-weight: 700; margin: 0; }
+  .t-numline { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 2px; }
+  .t-num { font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .t-table { font-size: 18px; font-weight: 800; }
+  .t-meta { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 4px 0; margin: 4px 0 6px; }
+  .t-round { font-size: 16px; font-weight: 800; }
+  .t-line { margin: 0 0 4px; }
+  .t-qty { font-weight: 800; font-size: 15px; }
+  .t-name { font-weight: 700; font-size: 15px; }
+  .t-opts { margin: 1px 0 0 16px; font-size: 12.5px; }
+  .t-note { margin: 3px 0 0 10px; padding: 3px 5px; border: 1.5px solid #000; font-weight: 800; font-size: 13px; }
+  .t-allergens { margin: 6px 0 0; border-top: 1px solid #000; padding-top: 4px; font-size: 12.5px; font-weight: 800; }
+  .t-allergens span { font-weight: 400; }
+  .t-foot { margin-top: 8px; border-top: 1px dashed #000; padding-top: 4px; font-size: 11px; text-align: center; }
+  @media print {
+    body { background: #fff; }
+    .m-doc-header, .m-note-grid, .m-section > h2, .m-section > p.lead, .m-frame-label, .no-print { display: none !important; }
+    .m-doc { max-width: none; padding: 0; }
+    .m-frames { display: block; }
+    .ticket-sheet { box-shadow: none; width: 72mm; padding: 2mm 0 4mm; page-break-after: always; }
+    @page { size: 80mm auto; margin: 2mm; }
+  }
+</style>
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>Tickets 80 mm par poste (F23)</h1>
+      <p>Impression navigateur (<code>@page { size: 80mm auto; margin: 2mm }</code>), un ticket par poste ne contenant que ses lignes.</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid no-print">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>En cuisine, un ticket lisible en une seconde évite les erreurs : le numéro de ticket et la table en très gros, les options en clair, la note encadrée, les allergènes en pied de ligne. → Un ticket par poste, noir sur blanc, sans couleur ni logo lourd, texte ≥ 12,5 px.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'impression</h3>
+      <ul>
+        <li>Largeur papier 80 mm, zone utile ≈ 72 mm, marges 2 mm.</li>
+        <li>En-tête obligatoire : nom du resto, poste (CUISINE / BAR), n° de ticket (34 px), table ou « À emporter », tour.</li>
+        <li>Corps : quantité × nom, options entre parenthèses, note en cadre gras, allergènes en bas.</li>
+        <li>Pied : « Bon de préparation — TVA à la caisse » + heure d'impression. Jamais de prix (le ticket n'est pas un justificatif).</li>
+        <li>Pas de fond coloré, pas d'image bitmap ; le logo est optionnel en en-tête (52 px max, niveaux de gris).</li>
+        <li>Un poste ne voit que ses lignes ; une ligne sans poste va au poste « Cuisine » par défaut (à confirmer côté modèle).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>Route proposée</h3>
+      <ul>
+        <li><code>/kitchen/tickets/:order_round_id?station=cuisine</code> (vue ERB + CSS print).</li>
+        <li>Bouton « 🖨 Tickets » sur chaque carte KDS (voir 04-kitchen.html).</li>
+        <li>Impression manuelle navigateur au MVP (pas de pilote thermo).</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="m-section">
+    <h2>Aperçu des deux tickets d'une même commande (#042, Tour 2)</h2>
+    <div class="m-frames">
+      <div>
+        <p class="m-frame-label no-print">Poste CUISINE (80 mm)</p>
+        <div class="ticket-sheet">
+          <p class="t-station">CUISINE</p>
+          <p class="t-resto">Le Bistrot du Port</p>
+          <div class="t-numline">
+            <span class="t-num">#042</span>
+            <span class="t-table">Table 7</span>
+          </div>
+          <div class="t-meta"><span class="t-round">TOUR 2</span><span>15/12 · 12:36</span></div>
+
+          <p class="t-line"><span class="t-qty">1×</span> <span class="t-name">Menu Burger Classique</span></p>
+          <p class="t-opts">Sans salade · Frites en supplément</p>
+          <p class="t-note">NOTE : SANS OIGNONS</p>
+
+          <p class="t-line" style="margin-top:6px"><span class="t-qty">2×</span> <span class="t-name">Frites maison</span></p>
+          <p class="t-opts">Grande portion</p>
+
+          <p class="t-allergens">ALLERGÈNES : <span>Gluten · Lait · Œufs · Sésame</span></p>
+          <p class="t-foot">Bon de préparation — TVA à la caisse · Bipcarte</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="m-frame-label no-print">Poste BAR (80 mm)</p>
+        <div class="ticket-sheet">
+          <p class="t-station">BAR</p>
+          <p class="t-resto">Le Bistrot du Port</p>
+          <div class="t-numline">
+            <span class="t-num">#042</span>
+            <span class="t-table">Table 7</span>
+          </div>
+          <div class="t-meta"><span class="t-round">TOUR 2</span><span>15/12 · 12:36</span></div>
+
+          <p class="t-line"><span class="t-qty">1×</span> <span class="t-name">Coca-Cola 33 cl</span></p>
+          <p class="t-opts">Bien frais</p>
+
+          <p class="t-foot">Bon de préparation — TVA à la caisse · Bipcarte</p>
+        </div>
+
+        <p class="m-frame-label no-print" style="margin-top:22px">Ticket « À emporter » (sans table, F23)</p>
+        <div class="ticket-sheet">
+          <p class="t-station">CUISINE</p>
+          <p class="t-resto">Le Bistrot du Port</p>
+          <div class="t-numline">
+            <span class="t-num">#044</span>
+            <span class="t-table">À EMPORTER</span>
+          </div>
+          <div class="t-meta"><span class="t-round">TOUR 1</span><span>15/12 · 12:44</span></div>
+          <p class="t-line"><span class="t-qty">1×</span> <span class="t-name">Menu Tacos XL</span></p>
+          <p class="t-opts">Taille XL · Sauce algérienne</p>
+          <p class="t-allergens">ALLERGÈNES : <span>Gluten · Lait · Œufs</span></p>
+          <p class="t-foot">Bon de préparation — TVA à la caisse · Bipcarte</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section no-print">
+    <h2>Détails typographiques</h2>
+    <div class="m-note">
+      <ul>
+        <li>Station : 20 px, poids 800, majuscules espacées, filet 2 px.</li>
+        <li>Numéro de ticket : 34 px poids 800, chiffres tabulaires ; table : 18 px poids 800.</li>
+        <li>Lignes : quantité et nom 15 px poids 700–800 ; options 12,5 px ; note 13 px encadrée 1,5 px.</li>
+        <li>Allergènes : 12,5 px, préfixe majuscule gras, valeurs séparées par « · ».</li>
+        <li>Pied : 11 px centré. Aucun montant, aucun code-barres au MVP.</li>
+        <li>Mode 203 dpi (imprimantes thermiques usuelles) : tout reste lisible dès 12 px sans antialiasing.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>
