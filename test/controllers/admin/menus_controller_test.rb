@@ -47,6 +47,57 @@ class AdminMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "li#menu_item_#{epuise.id} a[href='/admin/menu_items/#{epuise.id}/edit']"
   end
 
+  test "la carte admin affiche des libellés français, un prix à deux décimales et un poste lisible" do
+    sign_in_as
+    @item.update!(price_cents: 1090, station: "bar", kcal: 620,
+                  labels: %w[vegetarien sans_gluten], allergens: %w[fruits_a_coque lait])
+
+    get "/admin/menu"
+
+    assert_response :success
+    ligne = css_select("li#menu_item_#{@item.id}").text
+    assert_includes ligne, "10,90 €"
+    assert_includes ligne, "620 kcal"
+    assert_includes ligne, "Poste : Bar"
+    assert_includes ligne, "Végétarien"
+    assert_includes ligne, "Sans gluten"
+    assert_includes ligne, "Allergènes : Fruits à coque, Lait"
+    %w[vegetarien sans_gluten fruits_a_coque].each do |code_technique|
+      assert_not_includes ligne, code_technique, "aucun code technique visible"
+    end
+  end
+
+  test "la carte admin signale les plats sans allergènes renseignés" do
+    sign_in_as
+    get "/admin/menu"
+
+    assert_response :success
+    assert_select "li#menu_item_#{@item.id}", text: /Allergènes à vérifier/
+  end
+
+  test "les suppressions sont confirmées et les compteurs par catégorie sont affichés" do
+    sign_in_as
+    get "/admin/menu"
+
+    assert_response :success
+    assert_select "section#category_#{@category.id} header", text: /1 plat/
+    assert_select "form[action='/admin/categories/#{@category.id}'] button", text: "Supprimer la catégorie"
+    assert_select "form[action='/admin/categories/#{@category.id}'][data-turbo-confirm]"
+    assert_select "form[action='/admin/menu_items/#{@item.id}'][data-turbo-confirm]"
+  end
+
+  test "la carte vide invite à créer sa première catégorie" do
+    @item.destroy!
+    @category.destroy!
+    sign_in_as
+
+    get "/admin/menu"
+
+    assert_response :success
+    assert_select "a[href='#{new_admin_category_path}']", text: "Créer ma première catégorie"
+    assert_select "a[href='#{new_admin_menu_import_path}']", minimum: 1
+  end
+
   test "le nombre de requêtes SQL de la carte est borné (pas de N+1)" do
     @item.photo.attach(io: File.open(file_fixture("plat.jpg")), filename: "plat.jpg", content_type: "image/jpeg")
     sign_in_as

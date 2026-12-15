@@ -1,61 +1,140 @@
 <% content_for :title, "Carte — Admin Bipcarte" %>
+<% secondary_button = Ui::ButtonComponent.button_classes(variant: :secondary, size: :sm) %>
+<% danger_button = Ui::ButtonComponent.button_classes(variant: :danger, size: :sm) %>
+<% danger_ghost_button = Ui::ButtonComponent.button_classes(variant: :danger_ghost, size: :sm) %>
 
-<h1>Carte</h1>
+<main class="mx-auto w-full max-w-3xl px-4 pb-16 pt-4 text-ink">
+  <header class="mb-5">
+    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <h1 class="m-0 text-2xl font-extrabold text-ink">Carte</h1>
+      <p class="m-0 text-sm text-ink-soft">
+        <%= current_restaurant.name %> · <%= pluralize(@categories.sum { |category| category.menu_items.size }, "plat") %>
+      </p>
+    </div>
 
-<div class="admin-menu__preview">
-  <%= client_menu_preview_link(current_restaurant) %>
-</div>
+    <div class="admin-menu__toolbar mt-3 flex flex-wrap items-center gap-2">
+      <%= render Ui::ButtonComponent.new(label: "Nouvelle catégorie", href: new_admin_category_path,
+                                         variant: :primary, size: :sm) %>
+      <%= render Ui::ButtonComponent.new(label: "Importer ma carte (photo ou PDF)", href: new_admin_menu_import_path,
+                                         variant: :secondary, size: :sm) %>
+      <%= client_menu_preview_link(current_restaurant) %>
+    </div>
+  </header>
 
-<p><%= link_to "Nouvelle catégorie", new_admin_category_path %></p>
-<p><%= link_to "Importer ma carte (photo ou PDF)", new_admin_menu_import_path %></p>
+  <% if @categories.empty? %>
+    <%= render Ui::EmptyStateComponent.new(
+      title: "Votre carte est vide",
+      description: "Créez votre première catégorie pour ajouter vos plats, ou importez votre carte papier en photo ou en PDF.",
+      icon: "🗒️",
+      action_label: "Créer ma première catégorie",
+      action_href: new_admin_category_path
+    ) %>
+    <div class="mt-3 flex justify-center">
+      <%= render Ui::ButtonComponent.new(label: "Importer une carte", href: new_admin_menu_import_path,
+                                         variant: :ghost, size: :sm) %>
+    </div>
+  <% end %>
 
-<% if @categories.empty? %>
-  <p>Aucune catégorie pour l'instant. Commencez par en créer une.</p>
-<% end %>
+  <% @categories.each do |category| %>
+    <% items = category.menu_items %>
+    <section id="category_<%= category.id %>" class="category mb-5 overflow-hidden rounded-lg border border-border bg-bg shadow-card">
+      <header class="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-3">
+        <h2 class="m-0 min-w-0 flex-1 truncate text-lg font-bold text-ink"><%= category.name %></h2>
+        <%= render Ui::BadgeComponent.new(label: pluralize(items.size, "plat"), tone: :neutral, size: :sm) %>
+      </header>
 
-<% @categories.each do |category| %>
-  <section id="category_<%= category.id %>" class="category">
-    <h2><%= category.name %></h2>
+      <nav class="category-actions flex flex-wrap gap-2 border-b border-border px-4 py-3"
+           aria-label="Actions sur la catégorie <%= category.name %>">
+        <%= render Ui::ButtonComponent.new(label: "Ajouter un plat", href: new_admin_menu_item_path(category_id: category.id),
+                                           variant: :primary, size: :sm) %>
+        <%= render Ui::ButtonComponent.new(label: "Modifier", href: edit_admin_category_path(category),
+                                           variant: :secondary, size: :sm) %>
+        <%= button_to "Monter", move_up_admin_category_path(category), method: :patch,
+                      class: secondary_button, form_class: "button_to inline-flex",
+                      aria: { label: "Monter la catégorie : #{category.name}" } %>
+        <%= button_to "Descendre", move_down_admin_category_path(category), method: :patch,
+                      class: secondary_button, form_class: "button_to inline-flex",
+                      aria: { label: "Descendre la catégorie : #{category.name}" } %>
+        <%= button_to "Supprimer la catégorie", admin_category_path(category), method: :delete,
+                      class: danger_button, form_class: "button_to inline-flex",
+                      form: { data: { turbo_confirm: "Supprimer la catégorie « #{category.name} » et tous ses plats ? Cette action est définitive." } } %>
+      </nav>
 
-    <nav class="category-actions">
-      <%= link_to "Modifier", edit_admin_category_path(category) %>
-      <%= button_to "Monter", move_up_admin_category_path(category), method: :patch %>
-      <%= button_to "Descendre", move_down_admin_category_path(category), method: :patch %>
-      <%= button_to "Supprimer la catégorie", admin_category_path(category), method: :delete %>
-      <%= link_to "Ajouter un plat", new_admin_menu_item_path(category_id: category.id) %>
-    </nav>
-
-    <ul class="menu-items">
-      <% category.menu_items.each do |item| %>
-        <li id="menu_item_<%= item.id %>" class="menu-item">
-          <% if item.photo.attached? %>
-            <%= image_tag url_for(item.photo), alt: "Photo : #{item.name}", width: 64, height: 64 %>
-          <% end %>
-
-          <span class="name"><%= item.name %></span>
-          <span class="price"><%= item.price_euros.tr(".", ",") %> €</span>
-          <% if item.kcal.present? %><span class="kcal"><%= item.kcal %> kcal</span><% end %>
-          <span class="station">Poste : <%= item.station %></span>
-          <% unless item.available %><span class="sold-out">Épuisé</span><% end %>
-          <% if item.labels.any? %><span class="labels"><%= item.labels.join(", ") %></span><% end %>
-          <% if item.allergens.any? %>
-            <span class="allergens">Allergènes : <%= item.allergens.join(", ") %></span>
-          <% end %>
-
-          <nav class="item-actions">
-            <%= link_to "Modifier", edit_admin_menu_item_path(item) %>
-            <%= link_to "Options", admin_menu_item_option_groups_path(item) %>
-            <%= button_to "Monter", move_up_admin_menu_item_path(item), method: :patch %>
-            <%= button_to "Descendre", move_down_admin_menu_item_path(item), method: :patch %>
-            <% if item.available %>
-              <%= button_to "Marquer épuisé", toggle_available_admin_menu_item_path(item), method: :patch %>
-            <% else %>
-              <%= button_to "Remettre en vente", toggle_available_admin_menu_item_path(item), method: :patch %>
+      <ul class="menu-items m-0 list-none p-0">
+        <% items.each_with_index do |item, index| %>
+          <li id="menu_item_<%= item.id %>"
+              class="menu-item flex flex-wrap items-start gap-3 px-4 py-3<%= " border-t border-border" unless index.zero? %><%= " bg-surface" unless item.available %>">
+            <% if item.photo.attached? %>
+              <%= image_tag url_for(item.photo), alt: "Photo : #{item.name}", width: 64, height: 64,
+                            class: "size-16 flex-none rounded-md object-cover" %>
             <% end %>
-            <%= button_to "Supprimer", admin_menu_item_path(item), method: :delete %>
-          </nav>
-        </li>
-      <% end %>
-    </ul>
-  </section>
-<% end %>
+
+            <div class="min-w-0 flex-1 basis-52">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="name text-md font-bold text-ink"><%= item.name %></span>
+                <% unless item.available %>
+                  <%= render Ui::BadgeComponent.new(label: "Épuisé", tone: :danger, size: :sm, classes: "sold-out") %>
+                <% end %>
+              </div>
+
+              <p class="m-0 mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm text-ink-soft">
+                <span class="price bip-nums text-md font-bold text-primary-strong"><%= item.price_label %></span>
+                <% if item.kcal.present? %><span class="kcal"><%= item.kcal %> kcal</span><% end %>
+                <span class="station">Poste : <%= station_label(item.station) %></span>
+              </p>
+
+              <% if item.label_names.any? %>
+                <ul class="item-labels m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0" aria-label="Labels de <%= item.name %>">
+                  <% item.label_names.each do |label_name| %>
+                    <li><%= render Ui::BadgeComponent.new(label: label_name, tone: :success, size: :sm) %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+
+              <% if item.allergen_labels.any? %>
+                <p class="allergens m-0 mt-2 text-sm text-ink-soft">
+                  Allergènes : <%= item.allergen_labels.join(", ") %>
+                </p>
+              <% else %>
+                <p class="m-0 mt-2">
+                  <%= render Ui::BadgeComponent.new(label: "Allergènes à vérifier", tone: :warning, size: :sm) %>
+                </p>
+              <% end %>
+            </div>
+
+            <nav class="item-actions flex w-full flex-wrap gap-2" aria-label="Actions sur <%= item.name %>">
+              <%= render Ui::ButtonComponent.new(label: "Modifier", href: edit_admin_menu_item_path(item),
+                                                 variant: :secondary, size: :sm) %>
+              <%= render Ui::ButtonComponent.new(label: "Options", href: admin_menu_item_option_groups_path(item),
+                                                 variant: :secondary, size: :sm) %>
+              <% if item.available %>
+                <%= button_to "Marquer épuisé", toggle_available_admin_menu_item_path(item), method: :patch,
+                              class: secondary_button, form_class: "button_to inline-flex",
+                              aria: { label: "Marquer épuisé : #{item.name}" } %>
+              <% else %>
+                <%= button_to "Remettre en vente", toggle_available_admin_menu_item_path(item), method: :patch,
+                              class: secondary_button, form_class: "button_to inline-flex",
+                              aria: { label: "Remettre en vente : #{item.name}" } %>
+              <% end %>
+              <%= button_to "Monter", move_up_admin_menu_item_path(item), method: :patch,
+                            class: secondary_button, form_class: "button_to inline-flex",
+                            aria: { label: "Monter le plat : #{item.name}" } %>
+              <%= button_to "Descendre", move_down_admin_menu_item_path(item), method: :patch,
+                            class: secondary_button, form_class: "button_to inline-flex",
+                            aria: { label: "Descendre le plat : #{item.name}" } %>
+              <%= button_to "Supprimer", admin_menu_item_path(item), method: :delete,
+                            class: danger_ghost_button, form_class: "button_to inline-flex",
+                            form: { data: { turbo_confirm: "Supprimer « #{item.name} » ? Cette action est définitive." } } %>
+            </nav>
+          </li>
+        <% end %>
+      </ul>
+
+      <div class="border-t border-border px-4 py-3">
+        <%= render Ui::ButtonComponent.new(label: "＋ Ajouter un plat dans « #{category.name} »",
+                                           href: new_admin_menu_item_path(category_id: category.id),
+                                           variant: :secondary, size: :sm, block: true) %>
+      </div>
+    </section>
+  <% end %>
+</main>

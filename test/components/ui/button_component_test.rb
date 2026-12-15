@@ -17,6 +17,9 @@ module Ui
 
       render_inline(ButtonComponent.new(label: "Supprimer", variant: :danger))
       assert_selector "button.bg-danger.text-white"
+
+      render_inline(ButtonComponent.new(label: "Supprimer", variant: :danger_ghost))
+      assert_selector "button.bg-transparent.text-danger.border"
     end
 
     test "tailles sm, md et lg" do
@@ -60,6 +63,15 @@ module Ui
                                         classes: "mt-4"))
 
       assert_selector "button#submit-order.w-full.mt-4[data-turbo-submits-with='Envoi…'][aria-label='Valider la commande']"
+    end
+
+    test "button_classes expose les mêmes classes que le rendu pour un button_to" do
+      classes = ButtonComponent.button_classes(variant: :danger, size: :sm, block: true)
+
+      assert_includes classes, "min-h-11"
+      assert_includes classes, "bg-danger"
+      assert_includes classes, "text-sm"
+      assert_includes classes, "w-full"
     end
 
     test "échappe le libellé" do
