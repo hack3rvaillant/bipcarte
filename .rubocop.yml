@@ -6,6 +6,7 @@ require:
   - ./lib/rubocop/cop/bipcarte/no_unsafe_html
   - ./lib/rubocop/cop/bipcarte/no_sql_string_interpolation
   - ./lib/rubocop/cop/bipcarte/no_view_partials
+  - ./lib/rubocop/cop/bipcarte/state_machine_aasm
 
 Bipcarte/NoUnsafeHtml:
   Enabled: true
@@ -42,3 +43,14 @@ Bipcarte/NoViewPartials:
   # la liste est désormais VIDE. Toute nouvelle exclusion exige la validation explicite
   # de Théo (CTO) ; un test échoue si une entrée pointe sur un fichier disparu.
   Exclude: []
+
+# State machines obligatoirement en AASM : un modèle avec un cycle de vie de
+# statut doit inclure AASM (`include AASM` + bloc `aasm`), pas d'enum Rails sur
+# status/state, de validation d'inclusion ni de transitions maison.
+# Garde-fou complémentaire : test/lib/bipcarte/state_machine_aasm_guard_test.rb.
+# Voir QUALITE.md (COM-86).
+Bipcarte/StateMachineAasm:
+  Enabled: true
+  Severity: error
+  Include:
+    - "app/models/**/*.rb"
