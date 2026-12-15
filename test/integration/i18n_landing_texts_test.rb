@@ -11,10 +11,14 @@ class I18nLandingTextsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", I18n.t("bipcarte.home.meta.title")
     assert_equal TITLE, I18n.t("bipcarte.home.meta.title")
-    assert_select "meta[name='description'][content=?]", I18n.t("bipcarte.home.meta.description")
-    assert_body_has I18n.t("bipcarte.home.hero.title")
-    assert_body_has I18n.t("bipcarte.home.hero.cta_demo")
-    assert_body_has I18n.t("bipcarte.home.hero.cta_how_it_works")
+    description = I18n.t("bipcarte.home.meta.description")
+    assert description.present?, "Clé i18n vide : bipcarte.home.meta.description"
+    assert_select "meta[name='description'][content=?]", description
+    %w[hero.title hero.cta_demo hero.cta_how_it_works].each do |key|
+      value = I18n.t("bipcarte.home.#{key}")
+      assert value.present?, "Clé i18n vide : bipcarte.home.#{key}"
+      assert_body_has value
+    end
   end
 
   test "chaque section majeure de la landing a son titre et son texte en i18n" do
@@ -47,15 +51,24 @@ class I18nLandingTextsTest < ActionDispatch::IntegrationTest
     get "/"
 
     (1..12).each do |index|
-      assert_select "#fonctionnalites h3", text: I18n.t("bipcarte.home.features.items.item_#{index}.title")
+      title = I18n.t("bipcarte.home.features.items.item_#{index}.title")
+      assert title.present?, "Clé i18n vide : features.item_#{index}.title"
+      assert_select "#fonctionnalites h3", text: title
+
       key = "bipcarte.home.features.items.item_#{index}.body_html"
       key = "bipcarte.home.features.items.item_#{index}.body" unless I18n.exists?(key)
-      assert_body_has I18n.t(key), html: key.end_with?("_html")
+      body = I18n.t(key)
+      assert body.present?, "Clé i18n vide : #{key}"
+      assert_body_has body, html: key.end_with?("_html")
     end
 
     (1..10).each do |index|
-      assert_select "#faq summary", text: I18n.t("bipcarte.home.faq.items.q#{index}.question")
+      question = I18n.t("bipcarte.home.faq.items.q#{index}.question")
+      assert question.present?, "Clé i18n vide : faq.items.q#{index}.question"
+      assert_select "#faq summary", text: question
+
       answer = I18n.t("bipcarte.home.faq.items.q#{index}.answer_html")
+      assert answer.present?, "Clé i18n vide : faq.items.q#{index}.answer_html"
       assert_body_has answer.split("%{mentions_legales}").first, html: true
     end
   end

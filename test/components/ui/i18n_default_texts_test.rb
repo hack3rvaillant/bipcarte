@@ -2,21 +2,60 @@ require "components/component_test_case"
 
 # Garde i18n des composants UI partagés (COM-100) : leurs libellés par défaut
 # et textes internes viennent de config/locales/fr-FR.yml (bipcarte.ui.*).
-# Les littéraux attendus sont figés ici : modifier le YAML ou le rendu casse
-# ces tests (pas de comparaison tautologique au seul I18n.t).
+# Les littéraux attendus sont figés ici : modifier, vider ou ajouter une clé
+# du YAML casse ces tests (pas de comparaison tautologique au seul I18n.t).
 module Ui
   class I18nDefaultTextsTest < ComponentTestCase
-    test "EmptyStateComponent : titre par défaut en i18n" do
-      assert_equal "Rien à afficher pour le moment", I18n.t("bipcarte.ui.empty_state.default_title")
+    LITERALS = {
+      "bipcarte.ui.bottom_sheet.close" => "Fermer",
+      "bipcarte.ui.empty_state.default_title" => "Rien à afficher pour le moment",
+      "bipcarte.ui.form_errors.default_title" => "Le formulaire contient des erreurs :",
+      "bipcarte.ui.legal_footer.nav_label" => "Informations légales",
+      "bipcarte.ui.legal_footer.mentions_legales" => "Mentions légales",
+      "bipcarte.ui.legal_footer.cgv" => "CGV",
+      "bipcarte.ui.legal_footer.cgu" => "CGU",
+      "bipcarte.ui.legal_footer.privacy" => "Politique de confidentialité",
+      "bipcarte.ui.legal_footer.cookies" => "Cookies",
+      "bipcarte.ui.legal_footer.tagline" =>
+        "Bipcarte — commande à table par QR code pour restaurants indépendants.",
+      "bipcarte.ui.modal.close" => "Fermer",
+      "bipcarte.ui.network_banner.title" => "Connexion perdue",
+      "bipcarte.ui.network_banner.message" =>
+        "Vos données restent affichées. Vérifiez votre réseau puis réessayez.",
+      "bipcarte.ui.network_banner.retry" => "Réessayer",
+      "bipcarte.ui.order_number.default_label" => "Commande",
+      "bipcarte.ui.price.ttc" => "TTC",
+      "bipcarte.ui.print_ticket.note" => "NOTE : %{note}",
+      "bipcarte.ui.print_ticket.default_table" => "Table 7",
+      "bipcarte.ui.print_ticket.default_round" => "Tour 1",
+      "bipcarte.ui.print_ticket.default_station" => "Grillade",
+      "bipcarte.ui.quantity_stepper.decrement" => "Diminuer la quantité",
+      "bipcarte.ui.quantity_stepper.increment" => "Augmenter la quantité",
+      "bipcarte.ui.quantity_stepper.default_label" => "Quantité",
+      "bipcarte.ui.skeleton.label" => "Chargement en cours…",
+      "bipcarte.ui.spinner.label" => "Chargement…",
+      "bipcarte.ui.table.empty_title" => "Aucune donnée",
+      "bipcarte.ui.tabs.default_label" => "Filtres",
+      "bipcarte.ui.topbar.default_title" => "Bipcarte",
+      "bipcarte.ui.topbar.default_back_label" => "Retour"
+    }.freeze
 
+    test "tous les littéraux de bipcarte.ui.* sont figés et exhaustifs" do
+      LITERALS.each do |key, literal|
+        assert_equal literal, I18n.t(key), "Littéral modifié pour #{key}"
+      end
+
+      assert_equal LITERALS.keys.sort, leaf_keys("bipcarte.ui").sort,
+                   "Une clé bipcarte.ui.* a été ajoutée ou retirée sans être figée ici"
+    end
+
+    test "EmptyStateComponent : titre par défaut en i18n" do
       render_inline(EmptyStateComponent.new)
 
       assert_text "Rien à afficher pour le moment"
     end
 
     test "FormErrorsComponent : titre par défaut en i18n" do
-      assert_equal "Le formulaire contient des erreurs :", I18n.t("bipcarte.ui.form_errors.default_title")
-
       user = DemoRequest.new
       user.valid?
 
@@ -26,8 +65,6 @@ module Ui
     end
 
     test "SpinnerComponent : libellé par défaut en i18n" do
-      assert_equal "Chargement…", I18n.t("bipcarte.ui.spinner.label")
-
       render_inline(SpinnerComponent.new)
       assert_selector "[role='status'] span", text: "Chargement…"
 
@@ -36,25 +73,18 @@ module Ui
     end
 
     test "SkeletonComponent : libellé par défaut en i18n" do
-      assert_equal "Chargement en cours…", I18n.t("bipcarte.ui.skeleton.label")
-
       render_inline(SkeletonComponent.new)
 
       assert_selector "[role='status'][aria-label='Chargement en cours…']"
     end
 
     test "TableComponent : titre vide par défaut en i18n" do
-      assert_equal "Aucune donnée", I18n.t("bipcarte.ui.table.empty_title")
-
       render_inline(TableComponent.new(headers: [ "Nom" ], rows: []))
 
       assert_text "Aucune donnée"
     end
 
     test "BottomSheetComponent et ModalComponent : bouton Fermer en i18n" do
-      assert_equal "Fermer", I18n.t("bipcarte.ui.bottom_sheet.close")
-      assert_equal "Fermer", I18n.t("bipcarte.ui.modal.close")
-
       render_inline(BottomSheetComponent.new)
       assert_selector "button[type='submit'][aria-label='Fermer']"
 
@@ -63,11 +93,6 @@ module Ui
     end
 
     test "LegalFooterComponent : liens et signature en i18n" do
-      assert_equal "Informations légales", I18n.t("bipcarte.ui.legal_footer.nav_label")
-      assert_equal "Mentions légales", I18n.t("bipcarte.ui.legal_footer.mentions_legales")
-      assert_equal "Bipcarte — commande à table par QR code pour restaurants indépendants.",
-                   I18n.t("bipcarte.ui.legal_footer.tagline")
-
       render_inline(LegalFooterComponent.new)
 
       assert_selector "nav[aria-label='Informations légales']"
@@ -77,11 +102,6 @@ module Ui
     end
 
     test "NetworkBannerComponent : textes en i18n" do
-      assert_equal "Connexion perdue", I18n.t("bipcarte.ui.network_banner.title")
-      assert_equal "Vos données restent affichées. Vérifiez votre réseau puis réessayez.",
-                   I18n.t("bipcarte.ui.network_banner.message")
-      assert_equal "Réessayer", I18n.t("bipcarte.ui.network_banner.retry")
-
       render_inline(NetworkBannerComponent.new)
 
       assert_includes rendered_content, "Connexion perdue"
@@ -91,9 +111,6 @@ module Ui
     end
 
     test "OrderNumberComponent et PriceComponent : libellés en i18n" do
-      assert_equal "Commande", I18n.t("bipcarte.ui.order_number.default_label")
-      assert_equal "TTC", I18n.t("bipcarte.ui.price.ttc")
-
       render_inline(OrderNumberComponent.new)
       assert_text "Commande"
 
@@ -102,11 +119,6 @@ module Ui
     end
 
     test "PrintTicketComponent : note et valeurs par défaut en i18n" do
-      assert_equal "Table 7", I18n.t("bipcarte.ui.print_ticket.default_table")
-      assert_equal "Tour 1", I18n.t("bipcarte.ui.print_ticket.default_round")
-      assert_equal "Grillade", I18n.t("bipcarte.ui.print_ticket.default_station")
-      assert_equal "NOTE : %{note}", I18n.t("bipcarte.ui.print_ticket.note")
-
       render_inline(PrintTicketComponent.new(lines: [ { qty: 1, name: "Kebab", note: "sans oignons" } ]))
 
       assert_includes rendered_content, "Table 7"
@@ -116,10 +128,6 @@ module Ui
     end
 
     test "QuantityStepperComponent : libellés d'accessibilité en i18n" do
-      assert_equal "Quantité", I18n.t("bipcarte.ui.quantity_stepper.default_label")
-      assert_equal "Diminuer la quantité", I18n.t("bipcarte.ui.quantity_stepper.decrement")
-      assert_equal "Augmenter la quantité", I18n.t("bipcarte.ui.quantity_stepper.increment")
-
       render_inline(QuantityStepperComponent.new)
 
       assert_selector "div[role='group'][aria-label='Quantité']"
@@ -128,14 +136,19 @@ module Ui
     end
 
     test "TabsComponent et TopbarComponent : libellés par défaut en i18n" do
-      assert_equal "Filtres", I18n.t("bipcarte.ui.tabs.default_label")
-      assert_equal "Bipcarte", I18n.t("bipcarte.ui.topbar.default_title")
-
       render_inline(TabsComponent.new)
       assert_selector "nav[aria-label='Filtres']"
 
       render_inline(TopbarComponent.new)
       assert_selector "header p", text: "Bipcarte"
+    end
+
+    test "TopbarComponent : libellé retour par défaut en i18n, sans écraser l'appelant" do
+      render_inline(TopbarComponent.new(back_href: "/carte"))
+      assert_selector "a[href='/carte'][aria-label='Retour']"
+
+      render_inline(TopbarComponent.new(back_href: "/carte", back_label: "Retour à la carte"))
+      assert_selector "a[href='/carte'][aria-label='Retour à la carte']"
     end
 
     test "StatusPillComponent : statuts en i18n" do
@@ -161,5 +174,17 @@ module Ui
       assert_equal "received", I18n.t("bipcarte.statuses.received", default: "received")
       assert_equal "Reçue", I18n.t("bipcarte.orders.statuses.received")
     end
+
+    private
+      def leaf_keys(prefix)
+        node = I18n.t(prefix)
+        flatten_keys(prefix, node)
+      end
+
+      def flatten_keys(prefix, node)
+        return [ prefix ] unless node.is_a?(Hash)
+
+        node.flat_map { |key, value| flatten_keys("#{prefix}.#{key}", value) }
+      end
   end
 end
