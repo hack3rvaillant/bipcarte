@@ -46,6 +46,48 @@ class DemoRequestsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "en staging, l'e-mail part vers demo@bipcarte.fr avec le sujet préfixé [STAGING] " do
+    with_env("STAGING_PROTECTED" => "true", "DEMO_NOTIFICATION_EMAIL" => "autre@example.com") do
+      assert_enqueued_emails 1 do
+        post demo_requests_path, params: { demo_request: valid_params }
+      end
+      assert_response :see_other
+
+      perform_enqueued_jobs
+      enqueued = ActionMailer::Base.deliveries.last
+      assert_equal [ "demo@bipcarte.fr" ], enqueued.to
+      assert_equal "[STAGING] Nouvelle demande de démo — Kebab du Coin", enqueued.subject
+    end
+  end
+
+  test "en staging, même sans DEMO_NOTIFICATION_EMAIL la notification part vers demo@bipcarte.fr" do
+    with_env("STAGING_PROTECTED" => "true", "DEMO_NOTIFICATION_EMAIL" => nil) do
+      assert_enqueued_emails 1 do
+        post demo_requests_path, params: { demo_request: valid_params }
+      end
+      assert_response :see_other
+
+      perform_enqueued_jobs
+      enqueued = ActionMailer::Base.deliveries.last
+      assert_equal [ "demo@bipcarte.fr" ], enqueued.to
+      assert_equal "[STAGING] Nouvelle demande de démo — Kebab du Coin", enqueued.subject
+    end
+  end
+
+  test "hors staging (STAGING_PROTECTED=false), destinataire et sujet restent inchangés" do
+    with_env("STAGING_PROTECTED" => "false", "DEMO_NOTIFICATION_EMAIL" => "equipe@example.com") do
+      assert_enqueued_emails 1 do
+        post demo_requests_path, params: { demo_request: valid_params }
+      end
+      assert_response :see_other
+
+      perform_enqueued_jobs
+      enqueued = ActionMailer::Base.deliveries.last
+      assert_equal [ "equipe@example.com" ], enqueued.to
+      assert_equal "Nouvelle demande de démo — Kebab du Coin", enqueued.subject
+    end
+  end
+
   test "sans DEMO_NOTIFICATION_EMAIL la demande est créée sans e-mail" do
     with_env("DEMO_NOTIFICATION_EMAIL" => nil) do
       assert_no_enqueued_emails do

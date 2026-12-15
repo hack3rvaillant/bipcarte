@@ -94,6 +94,11 @@ dig +short CNAME hostingermail-b._domainkey.bipcarte.fr
 | `DEMO_NOTIFICATION_EMAIL` | `env.clear` | Destinataire des demandes de démo (`demo@bipcarte.fr`) |
 | `SMTP_ADDRESS` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` | `env.secret` | Repli SMTP si la clé Hostinger est absente |
 
+Garde-fou staging (COM-147) : quand `STAGING_PROTECTED=true`, la notification de
+demande de démo part **toujours** vers `demo@bipcarte.fr` (quoi que contienne
+`DEMO_NOTIFICATION_EMAIL`) et son sujet est préfixé `[STAGING] `. Hors staging,
+destinataire et sujet sont inchangés.
+
 ## 5. Recette (critère d'acceptation)
 
 1. Confirmer que `HOSTINGER_EMAIL_API_KEY` et `HOSTINGER_EMAIL_MAILBOX_ID` sont

@@ -45,7 +45,7 @@ class DemoRequestsController < ApplicationController
     # La demande est enregistrée AVANT la notification : un échec d'envoi ou
     # d'enqueue ne fait jamais échouer la requête et ne perd jamais la demande.
     def notify_demo_request(demo_request)
-      recipient = ENV["DEMO_NOTIFICATION_EMAIL"].to_s.strip
+      recipient = DemoRequestMailer.delivery_recipient
       return if recipient.blank?
 
       DemoRequestMailer.notify(demo_request, to: recipient).deliver_later
