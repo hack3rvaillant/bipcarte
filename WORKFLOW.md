@@ -48,6 +48,25 @@
   Merge `--no-ff` (historique lisible) : `git merge --no-ff feat/COM-7-tests-qualite`.
   Pour une feature visible : validation board sur `https://staging.bipcarte.fr` avant merge.
 - Worktree supprimé après merge (`git worktree remove`), branche supprimée (`git branch -d`).
+- **Nettoyage automatique** : `bin/cleanup-worktrees` supprime tous les worktrees de la machine
+  dont l'arbre est propre et dont le merge est **prouvé** dans `main`/`origin/main`, puis leur
+  branche locale et élague les entrées orphelines (`git worktree prune`, comptées dans le
+  récapitulatif). Un merge est prouvé soit par ascendance (merge `--no-ff`/fast-forward : branche
+  supprimée avec `git branch -d`, repli `-D` uniquement sur cette preuve), soit par **squash-merge
+  prouvé** : branche distante supprimée (`[gone]`) **et** changements de la branche présents dans
+  `main`/`origin/main` (fichiers modifiés identiques ou patches équivalents). Le simple état
+  `[gone]` ne suffit jamais : une PR fermée sans merge ou une branche distante supprimée par
+  erreur est conservée (aucun `git branch -D` sans preuve). Le script est déclenché
+  automatiquement par le hook overcommit `PostMerge` à chaque merge/pull, et peut être lancé à la
+  main (`bin/cleanup-worktrees --dry-run` pour prévisualiser). Garde-fous : la branche `main` (et
+  tout worktree qui l'a checked out) n'est jamais supprimée ; les worktrees non mergés,
+  verrouillés, sales, contenant le répertoire courant, les branches fraîches sans commit propre
+  par rapport à `main`/`origin/main` (qu'elles aient un upstream ou non) et les HEAD détachés
+  récents (< 24 h, `--detached-min-age-hours`) sont conservés.
+- **Signature des hooks overcommit** : toute modification de `.overcommit.yml` exige
+  `bundle exec overcommit --sign` (voir `QUALITE.md` §1). La signature étant locale à chaque clone,
+  après tout pull/merge qui modifie `.overcommit.yml`, relancer `bundle exec overcommit --sign`
+  dans le clone concerné, sinon les hooks échouent (`ConfigurationSignatureChanged`).
 
 ## Worktrees git (commandes de référence)
 
@@ -56,7 +75,10 @@ git fetch origin
 git worktree add ../bipcarte-COM-<n> -b feat/COM-<n>-<slug> origin/main
 # travailler dans ../bipcarte-COM-<n> (le cwd de l'agent = ce path)
 git push -u origin feat/COM-<n>-<slug>
-# après merge :
+# après merge (ou automatiquement via le hook PostMerge) :
+bin/cleanup-worktrees --dry-run
+bin/cleanup-worktrees
+# équivalent manuel pour un seul worktree :
 git worktree remove ../bipcarte-COM-<n>
 git branch -d feat/COM-<n>-<slug>
 ```
