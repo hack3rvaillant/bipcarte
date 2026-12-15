@@ -1,8 +1,8 @@
 require "test_helper"
 
 # Intégration progressive du design system Tailwind (COM-73) — carte client.
-# Vérifie que la vue utilise les partials shared/ui (utilitaires Tailwind + hooks
-# de test historiques conservés) et que les règles legacy correspondantes ont été
+# Vérifie que la vue utilise les composants Ui::* du design system (utilitaires
+# Tailwind + hooks de test historiques conservés) et que les règles legacy correspondantes ont été
 # supprimées d'application.css (elles sont non-layerées et priment sur Tailwind).
 class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
   # Sélecteurs legacy de la carte client migrés vers Tailwind (ne doivent plus
@@ -36,7 +36,7 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
     assert_select ".menu-restaurant-name.text-xl.font-bold", "Kebab du Coin"
   end
 
-  test "les plats et leurs actions utilisent les partials shared/ui (prix, badge, bouton)" do
+  test "les plats et leurs actions utilisent les composants Ui::* (prix, badge, bouton)" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
@@ -46,19 +46,20 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
       "Ajouter"
   end
 
-  test "la feuille d'options est portée par le partial bottom_sheet avec les données du panier" do
+  test "la feuille d'options est portée par Ui::BottomSheetComponent avec les données du panier" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success
     assert_select "dialog#item-sheet-#{@kebab.id}.bottom-sheet[data-cart-sheet][data-item-id='#{@kebab.id}']" \
                   "[data-item-name='Kebab classique'][data-price-cents='850'][aria-label='Kebab classique']"
+    assert_select "dialog#item-sheet-#{@kebab.id} h3", "Kebab classique"
     assert_select "dialog#item-sheet-#{@kebab.id} fieldset.option-group.rounded-lg"
     assert_select "dialog#item-sheet-#{@kebab.id} textarea[name='note'][maxlength='140']" \
                   ".bip-focus[data-cart-note][data-action='input->cart#updateNoteCounter']"
     assert_select "dialog#item-sheet-#{@kebab.id} button.bip-focus.min-h-11", text: "Ajouter au panier"
   end
 
-  test "le panier est porté par le partial bottom_sheet et le bouton flottant utilise les utilitaires" do
+  test "le panier est porté par Ui::BottomSheetComponent et le bouton flottant utilise les utilitaires" do
     get "/r/bipcarte/t/table-12-abc123"
 
     assert_response :success

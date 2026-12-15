@@ -14,13 +14,14 @@ module Ui
       warning: "bg-warning", danger: "bg-danger", info: "bg-info"
     }.freeze
 
-    attr_reader :label, :tone, :size, :dot
+    attr_reader :label, :tone, :size, :dot, :classes
 
-    def initialize(label:, tone: :neutral, size: :md, dot: false)
+    def initialize(label:, tone: :neutral, size: :md, dot: false, classes: nil)
       @label = label
       @tone = tone.to_sym
       @size = size.to_sym
       @dot = dot
+      @classes = classes
     end
 
     def tone_class

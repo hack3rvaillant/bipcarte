@@ -36,5 +36,20 @@ module Ui
 
       assert_selector "dialog#bottom-sheet"
     end
+
+    test "data, aria et title_tag sont transmis au dialogue" do
+      render_inline(BottomSheetComponent.new(id: "item-sheet-7", title: "Kebab classique", title_tag: :h3,
+                                             data: { cart_sheet: true, item_id: 7 }, aria: { label: "Kebab classique" }))
+
+      assert_selector "dialog#item-sheet-7[data-cart-sheet='true'][data-item-id='7'][aria-label='Kebab classique']"
+      assert_selector "dialog#item-sheet-7 h3", text: "Kebab classique"
+    end
+
+    test "title_tag inconnu retombe sur h2" do
+      render_inline(BottomSheetComponent.new(id: "s", title: "Panier", title_tag: :script))
+
+      assert_selector "dialog#s h2", text: "Panier"
+      assert_no_selector "script"
+    end
   end
 end
