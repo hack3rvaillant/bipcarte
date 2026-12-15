@@ -2,10 +2,6 @@
 <main>
   <h1>Connexion</h1>
 
-  <% if flash[:alert].present? %>
-    <p role="alert"><%= flash[:alert] %></p>
-  <% end %>
-
   <%= form_with url: admin_login_path, method: :post do |form| %>
     <div>
       <%= form.label :email_address, "Email" %>

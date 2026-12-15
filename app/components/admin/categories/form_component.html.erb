@@ -1,5 +1,5 @@
 <%= form_with model: [:admin, category] do |f| %>
-  <%= render Admin::FormErrorsComponent.new(object: category) %>
+  <%= render Ui::FormErrorsComponent.new(object: category) %>
 
   <div>
     <%= f.label :name, "Nom" %>

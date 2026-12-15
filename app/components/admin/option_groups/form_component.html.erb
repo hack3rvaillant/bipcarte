@@ -1,14 +1,6 @@
 <%= form_with model: [ :admin, menu_item, option_group ], class: "form" do |form| %>
-  <% if option_group.errors.any? %>
-    <div class="form-errors" role="alert">
-      <p>Le groupe d'options n'a pas pu être enregistré :</p>
-      <ul>
-        <% option_group.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <%= render Ui::FormErrorsComponent.new(object: option_group,
+                                         title: "Le groupe d'options n'a pas pu être enregistré :") %>
 
   <p>
     <%= form.label :name, "Nom" %>

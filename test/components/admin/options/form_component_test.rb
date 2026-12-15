@@ -38,9 +38,9 @@ module Admin
 
         render_inline(FormComponent.new(menu_item: @menu_item, option_group: @option_group, option: option))
 
-        assert_selector "div.form-errors[role='alert']"
-        assert_selector "div.form-errors p", text: "L'option n'a pas pu être enregistrée :"
-        assert_selector "div.form-errors ul li", text: "Name doit être rempli"
+        assert_selector ".bip-form-errors[role='alert']"
+        assert_selector ".bip-form-errors p", text: "L'option n'a pas pu être enregistrée :"
+        assert_selector ".bip-form-errors ul li", text: "Name doit être rempli"
       end
     end
   end

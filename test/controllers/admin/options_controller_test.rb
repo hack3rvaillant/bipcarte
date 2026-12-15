@@ -72,6 +72,8 @@ class Admin::OptionsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :unprocessable_entity
     assert_select "body", text: /supplément/
+    assert_select ".bip-form-errors a[href='#option_price_delta_euros']"
+    assert_form_error_anchor_targets_exist
   end
 
   test "PATCH update modifie nom et supplément, 422 si invalide" do

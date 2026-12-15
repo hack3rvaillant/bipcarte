@@ -24,6 +24,9 @@
   </head>
 
   <body>
+    <%= render Ui::NetworkBannerComponent.new %>
+    <%= render Ui::FlashComponent.new(notice: notice, alert: alert) %>
+
     <%= yield %>
   </body>
 </html>

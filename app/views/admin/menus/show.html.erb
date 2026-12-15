@@ -10,7 +10,13 @@
 <p><%= link_to "Importer ma carte (photo ou PDF)", new_admin_menu_import_path %></p>
 
 <% if @categories.empty? %>
-  <p>Aucune catégorie pour l'instant. Commencez par en créer une.</p>
+  <%= render Ui::EmptyStateComponent.new(
+    title: "Votre carte est vide",
+    description: "Commencez par créer une catégorie, puis ajoutez vos plats. Vous pouvez aussi importer votre carte papier en photo ou en PDF.",
+    icon: "🍽️",
+    action_label: "Créer une catégorie",
+    action_href: new_admin_category_path
+  ) %>
 <% end %>
 
 <% @categories.each do |category| %>

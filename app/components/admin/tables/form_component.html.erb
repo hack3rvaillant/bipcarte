@@ -1,13 +1,5 @@
 <%= form_with model: [ :admin, table ], local: true do |form| %>
-  <% if table.errors.any? %>
-    <div class="error-messages">
-      <ul>
-        <% table.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <%= render Ui::FormErrorsComponent.new(object: table) %>
 
   <div class="form-field">
     <%= form.label :label, "Libellé" %>

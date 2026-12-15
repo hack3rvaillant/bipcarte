@@ -1,0 +1,9 @@
+<div class="bip-skeleton-stack <%= "bip-skeleton-stack--row" if photo %>" role="status" aria-label="<%= label %>">
+  <% if photo %>
+    <span class="bip-skeleton bip-skeleton--photo" aria-hidden="true"></span>
+  <% end %>
+  <span class="bip-skeleton bip-skeleton--title" aria-hidden="true"></span>
+  <% lines.times do %>
+    <span class="bip-skeleton bip-skeleton--line" aria-hidden="true"></span>
+  <% end %>
+</div>

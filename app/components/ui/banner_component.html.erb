@@ -1,0 +1,12 @@
+<div role="<%= role %>" class="<%= css_class %>">
+  <span class="bip-banner__icon" aria-hidden="true"><%= icon %></span>
+  <div class="bip-banner__body">
+    <% if title.present? %>
+      <p class="bip-banner__title"><%= title %></p>
+    <% end %>
+    <% if message.present? %>
+      <p class="bip-banner__message"><%= message %></p>
+    <% end %>
+    <%= content %>
+  </div>
+</div>

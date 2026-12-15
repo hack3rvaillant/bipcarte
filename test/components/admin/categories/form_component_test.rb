@@ -34,8 +34,8 @@ module Admin
 
         render_inline(FormComponent.new(category: category))
 
-        assert_selector "div.errors[role='alert']"
-        assert_selector "div.errors li", text: "Le nom est obligatoire"
+        assert_selector ".bip-form-errors[role='alert']"
+        assert_selector ".bip-form-errors li", text: "Le nom est obligatoire"
       end
     end
   end

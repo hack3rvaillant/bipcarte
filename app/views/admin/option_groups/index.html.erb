@@ -12,12 +12,20 @@
     </div>
   </header>
 
-  <p>
-    <%= link_to "Nouveau groupe d'options", new_admin_menu_item_option_group_path(@menu_item), class: "button" %>
-  </p>
+  <% unless @option_groups.empty? %>
+    <p>
+      <%= link_to "Nouveau groupe d'options", new_admin_menu_item_option_group_path(@menu_item), class: "button" %>
+    </p>
+  <% end %>
 
   <% if @option_groups.empty? %>
-    <p>Aucun groupe d'options pour ce plat. Ajoutez-en un (ex. « Sauce », « Taille »).</p>
+    <%= render Ui::EmptyStateComponent.new(
+      title: "Aucun groupe d'options",
+      description: "Ajoutez un groupe (ex. « Sauce », « Taille ») pour proposer des choix sur ce plat.",
+      icon: "🥗",
+      action_label: "Nouveau groupe d'options",
+      action_href: new_admin_menu_item_option_group_path(@menu_item)
+    ) %>
   <% else %>
     <ul class="option-groups">
       <% @option_groups.each do |group| %>
@@ -40,7 +48,12 @@
           </div>
 
           <% if group.options.empty? %>
-            <p class="option-group__empty">Aucune option dans ce groupe.</p>
+            <%= render Ui::EmptyStateComponent.new(
+              title: "Aucune option dans ce groupe",
+              description: "Ajoutez une première option pour que les clients puissent choisir.",
+              icon: "🥗",
+              classes: "py-6"
+            ) %>
           <% else %>
             <ol class="options">
               <% group.options.each do |option| %>

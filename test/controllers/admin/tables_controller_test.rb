@@ -104,7 +104,7 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 128, Base64.urlsafe_decode64(table.token).bytesize * 8
 
     follow_redirect!
-    assert_select "p[role='status']", text: /Terrasse 3/
+    assert_select "[role='status']", text: /Terrasse 3/
   end
 
   test "POST /admin/tables refuse un libellé vide sans créer de table" do
@@ -115,7 +115,7 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".error-messages", text: /Label/
+    assert_select ".bip-form-errors[role='alert']", text: /Label/
   end
 
   test "POST /admin/tables refuse un libellé déjà utilisé dans le restaurant" do
@@ -213,7 +213,7 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "/admin/tables"
     follow_redirect!
-    assert_select "p[role='status']", text: /Table 1/
+    assert_select "[role='status']", text: /Table 1/
   end
 
   test "DELETE /admin/tables/:id est refusé si la table porte une commande" do
@@ -228,7 +228,7 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/admin/tables"
     assert Table.exists?(table.id)
     follow_redirect!
-    assert_select ".flash-alert", text: /commande/i
+    assert_select "[role='alert']", count: 1, text: /commande/i
   end
 
   # --- Planche A4 imprimable ---

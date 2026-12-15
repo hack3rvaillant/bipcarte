@@ -17,7 +17,7 @@ module Admin
 
       assert_selector "div[data-controller='status-poll'][data-status-poll-interval-value='3000']" \
                       "[data-status-poll-url-value='/admin/menu/imports/#{menu_import.id}']"
-      assert_selector "p[role='status']", text: /Analyse de votre carte en cours/
+      assert_selector "[role='status']", text: /Analyse de votre carte en cours/
     end
 
     test "processing : affiche aussi l'attente" do
@@ -78,7 +78,7 @@ module Admin
 
       render_inline(MenuImportStateComponent.new(menu_import: menu_import))
 
-      assert_selector "p[role='status']", text: "Cet import a été abandonné : votre carte n'a pas été modifiée."
+      assert_selector "[role='status']", text: "Cet import a été abandonné : votre carte n'a pas été modifiée."
       assert_selector "a[href='/admin/menu/imports/new']", text: "Importer un autre fichier"
     end
 
@@ -87,7 +87,7 @@ module Admin
 
       render_inline(MenuImportStateComponent.new(menu_import: menu_import))
 
-      assert_selector "p[role='status']", text: "Cet import a été publié dans votre carte."
+      assert_selector "[role='status']", text: "Cet import a été publié dans votre carte."
       assert_selector "a[href='/admin/menu']", text: "Voir la carte"
     end
   end

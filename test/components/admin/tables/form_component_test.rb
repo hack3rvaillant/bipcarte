@@ -39,8 +39,8 @@ module Admin
 
         render_inline(FormComponent.new(table: table))
 
-        assert_selector "div.error-messages"
-        assert_selector "div.error-messages ul li", text: /Label/
+        assert_selector ".bip-form-errors"
+        assert_selector ".bip-form-errors li", text: /Label/
       end
     end
   end

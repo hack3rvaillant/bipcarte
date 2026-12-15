@@ -76,7 +76,7 @@ class AdminCategoriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "form[action='/admin/categories']"
-    assert_select ".errors li", /nom/i
+    assert_select ".bip-form-errors li", /nom/i
   end
 
   test "créer une catégorie au nom déjà pris est refusé en 422" do
@@ -87,7 +87,7 @@ class AdminCategoriesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".errors li", /déjà utilisé/i
+    assert_select ".bip-form-errors li", /déjà utilisé/i
   end
 
   test "modifier une catégorie la met à jour et revient sur la carte" do
@@ -105,7 +105,7 @@ class AdminCategoriesControllerTest < ActionDispatch::IntegrationTest
     patch "/admin/categories/#{@category.id}", params: { category: { name: "" } }
 
     assert_response :unprocessable_entity
-    assert_select ".errors li", /nom/i
+    assert_select ".bip-form-errors li", /nom/i
     assert_equal "Kebabs", @category.reload.name
   end
 
