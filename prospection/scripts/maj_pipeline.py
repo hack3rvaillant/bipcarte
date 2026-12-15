@@ -22,6 +22,10 @@ from pathlib import Path
 STATUTS = [
     "a_appeler",
     "appele",
+    "contacte_email",
+    "relance_1",
+    "relance_2",
+    "relance_3",
     "rdv",
     "demo",
     "signe",
@@ -31,6 +35,10 @@ STATUTS = [
 ]
 STATUTS_TERMINAUX = {"signe", "refuse", "pas_cible"}
 STATUTS_ACTIFS = [s for s in STATUTS if s not in STATUTS_TERMINAUX]
+# Statuts de la séquence outbound écrit (e-mail Brevo / DM Instagram) :
+# J0 contacte_email → J+3 relance_1 → J+7 relance_2 → J+14 relance_3 → injoignable.
+STATUTS_ECRIT = ["contacte_email", "relance_1", "relance_2", "relance_3"]
+CANAUX_ECRIT = {"email", "instagram_dm"}
 ETAPES = [
     "prospection",
     "contact",
@@ -45,6 +53,10 @@ ETAPES = [
 ETAPE_PAR_STATUT = {
     "a_appeler": "prospection",
     "appele": "contact",
+    "contacte_email": "contact",
+    "relance_1": "contact",
+    "relance_2": "contact",
+    "relance_3": "contact",
     "injoignable": "contact",
     "rdv": "rdv",
     "demo": "demo",
@@ -52,7 +64,7 @@ ETAPE_PAR_STATUT = {
     "refuse": "clos",
     "pas_cible": "hors_cible",
 }
-CANAUX = ["appel", "email", "visite", "Basic"]
+CANAUX = ["appel", "email", "instagram_dm", "visite"]
 
 COLONNES_SUIVI = [
     "nom",
@@ -155,6 +167,15 @@ def controler(
         if canal and canal not in CANAUX:
             erreurs.append(f"{nom} : canal invalide « {canal} » (attendu : {', '.join(CANAUX)})")
 
+        if statut in STATUTS_ECRIT:
+            if canal not in CANAUX_ECRIT:
+                erreurs.append(
+                    f"{nom} : statut « {statut} » exige un canal parmi {', '.join(sorted(CANAUX_ECRIT))} "
+                    f"(canal actuel : {canal or 'vide'})"
+                )
+            if not ligne.get("date_dernier_contact", "").strip():
+                erreurs.append(f"{nom} : statut « {statut} » exige date_dernier_contact")
+
         score = ligne.get("score_priorite", "").strip()
         if score != ref.get("score_priorite", "").strip():
             erreurs.append(
@@ -173,6 +194,14 @@ def controler(
             valeur = ligne.get(champ, "").strip()
             if valeur and not date_valide(valeur):
                 erreurs.append(f"{nom} : {champ} invalide « {valeur} » (format AAAA-MM-JJ)")
+
+        dernier = ligne.get("date_dernier_contact", "").strip()
+        prochaine = ligne.get("date_prochaine_action", "").strip()
+        if date_valide(dernier) and date_valide(prochaine):
+            if dt.date.fromisoformat(prochaine) < dt.date.fromisoformat(dernier):
+                erreurs.append(
+                    f"{nom} : date_prochaine_action ({prochaine}) antérieure à date_dernier_contact ({dernier})"
+                )
 
     return erreurs
 
@@ -211,6 +240,7 @@ def construire_pipeline(
 
     actifs = total - comptes["pas_cible"]
     appeles = comptes["appele"] + comptes["injoignable"] + comptes["rdv"] + comptes["demo"] + comptes["signe"]
+    ecrits = sum(comptes[s] for s in STATUTS_ECRIT)
     rdv_plus = comptes["rdv"] + comptes["demo"] + comptes["signe"]
     demo_plus = comptes["demo"] + comptes["signe"]
 
@@ -245,13 +275,19 @@ def construire_pipeline(
     lignes.append(
         f"| Appelés | statut `appele`, `rdv`, `demo`, `signe` ou `injoignable` | {appeles} | {pct(appeles, actifs)} |"
     )
+    lignes.append(
+        f"| Contactés par écrit | statut `contacte_email` ou `relance_1`..`relance_3` | {ecrits} | {pct(ecrits, actifs)} |"
+    )
+    lignes.append(
+        f"| Contactés (appel ou écrit) | union des deux lignes ci-dessus | {appeles + ecrits} | {pct(appeles + ecrits, actifs)} |"
+    )
     lignes.append(f"| RDV obtenus | statut `rdv`, `demo` ou `signe` | {rdv_plus} | {pct(rdv_plus, actifs)} |")
     lignes.append(f"| Démos faites | statut `demo` ou `signe` | {demo_plus} | {pct(demo_plus, actifs)} |")
     lignes.append(f"| Signés | statut `signe` | {comptes['signe']} | {pct(comptes['signe'], actifs)} |")
     lignes.append("")
     lignes.append(
-        f"Taux appel → RDV : {pct(rdv_plus, appeles)} · RDV → démo : {pct(demo_plus, rdv_plus)} · "
-        f"démo → signé : {pct(comptes['signe'], demo_plus)}"
+        f"Taux appel → RDV : {pct(rdv_plus, appeles)} · écrit → RDV : {pct(rdv_plus, ecrits)} · "
+        f"RDV → démo : {pct(demo_plus, rdv_plus)} · démo → signé : {pct(comptes['signe'], demo_plus)}"
     )
     lignes.append("")
 
@@ -334,6 +370,42 @@ def construire_pipeline(
             )
         lignes.append("")
 
+    # Outbound écrit en cours (séquence J0 / J+3 / J+7 / J+14)
+    ecrit_en_cours = [ligne for ligne in suivi if ligne["statut"].strip() in STATUTS_ECRIT]
+    ecrit_en_cours.sort(
+        key=lambda ligne: (
+            ligne.get("date_prochaine_action", "").strip() or "9999-99-99",
+            ligne["nom"],
+        )
+    )
+    lignes.append("## Outbound écrit en cours (e-mail / DM Instagram)")
+    lignes.append("")
+    lignes.append(
+        "Prospects dans la séquence `contacte_email` → `relance_1` (J+3) → `relance_2` (J+7) → "
+        "`relance_3` (J+14), triés par échéance de la prochaine action."
+    )
+    lignes.append("")
+    if not ecrit_en_cours:
+        lignes.append("_Aucun prospect dans la séquence écrite._")
+        lignes.append("")
+    else:
+        lignes.append("| Nom | Score | Statut | Canal | Dernier contact | Prochaine action | Échéance | Téléphone |")
+        lignes.append("|---|---|---|---|---|---|---|---|")
+        for ligne in ecrit_en_cours:
+            lignes.append(
+                "| {nom} | {score} | {statut} | {canal} | {dernier} | {action} | {ech} | {tel} |".format(
+                    nom=fmt(ligne["nom"]),
+                    score=fmt(ligne.get("score_priorite", "")),
+                    statut=fmt(ligne["statut"]),
+                    canal=fmt(ligne.get("canal", "")),
+                    dernier=fmt(ligne.get("date_dernier_contact", "")),
+                    action=fmt(ligne.get("prochaine_action", "")),
+                    ech=fmt(ligne.get("date_prochaine_action", "")),
+                    tel=fmt(ligne["telephone"]),
+                )
+            )
+        lignes.append("")
+
     # Journal des interactions
     interactions = [ligne for ligne in suivi if ligne.get("date_dernier_contact", "").strip()]
     interactions.sort(key=lambda ligne: ligne["date_dernier_contact"].strip(), reverse=True)
@@ -365,7 +437,8 @@ def construire_pipeline(
     lignes.append(
         f"- Contrôles OK : {total}/{len(references)} lignes du CSV source présentes, "
         "aucun doublon, statuts/étapes/canaux valides, scores et téléphones conformes au CSV source "
-        "(un téléphone modifié exige une note)."
+        "(un téléphone modifié exige une note), statuts écrits (`contacte_email`, `relance_1`..`relance_3`) "
+        "avec canal `email`/`instagram_dm` et date de dernier contact, dates cohérentes."
     )
     lignes.append("- Mise à jour : éditer `suivi-prospects.csv` puis relancer `python3 prospection/scripts/maj_pipeline.py`.")
     lignes.append("")

@@ -1,7 +1,9 @@
 # Kit d'approche commerciale — Bipcarte
 
 Pour les restaurants indépendants de Saint-Médard-en-Jalles (kebabs, burgers, tacos, pizzas, sushi, snacks, rôtisseries, food-trucks sédentaires).
-Vérifié contre `MVP_SPEC.md` et `decisions.json` (19 features CŒUR, version du 14/12/2026) : **ne rien promettre qui n'est pas dans la liste ci-dessous.**
+Vérifié contre `MVP_SPEC.md` et `decisions.json` (20 features CŒUR, F26 acceptée le 14/12/2026 ; F21/F29 rejetées ; le reste hors MVP) : **ne rien promettre qui n'est pas dans la liste ci-dessous.**
+
+> **Lien de démo** : tant que COM-108 n'est pas livré, l'URL exacte de la démo autonome « Kebab du Coin » n'existe pas. Dans tous les messages ci-dessous, le lien est noté `[LIEN_DEMO]` et doit être remplacé par l'URL exacte fournie par Théo (COM-108), **vérifiée avant le premier envoi**. Ne jamais inventer ni laisser `staging.bipcarte.fr` sans vérifier qu'il ouvre bien la démo sans login.
 
 ## Ce que Bipcarte fait (MVP) — à dire
 
@@ -9,6 +11,7 @@ Vérifié contre `MVP_SPEC.md` et `decisions.json` (19 features CŒUR, version d
 - Il choisit ses plats, options, notes et envoie sa commande : il obtient un **numéro de commande en grand** et suit l'avancement (Reçue / En préparation / Prête) en temps réel.
 - La cuisine reçoit les commandes sur un **écran KDS** dans un navigateur (`/kitchen`), avec sonnerie sur nouvelle commande, et le comptoir un écran de suivi.
 - **Alerte « commande prête »** chez le client (bannière + son + vibration) et écran d'appel (`/display`) sur TV ou tablette.
+- **Prise de commande par le personnel** (F26, `/staff`) pour le client sans smartphone ou qui ne veut pas scanner : le staff choisit la table et envoie la commande dans le même parcours (KDS, tickets, suivi).
 - **Paiement au comptoir** : aucun paiement en ligne dans l'app, aucun compte Stripe à ouvrir.
 - **Éditeur de carte** simple + **import de la carte papier/PDF** (brouillon relu et validé par le gérant avant publication), **rupture instantanée** (bouton « épuisé »), **QR codes imprimables** (planche A4 par resto, URL stable).
 - Allergènes (14 INCO), kcal et labels (vegan, végétarien, sans gluten, halal) par plat.
@@ -16,10 +19,10 @@ Vérifié contre `MVP_SPEC.md` et `decisions.json` (19 features CŒUR, version d
 ## Ce que Bipcarte ne fait pas encore — à ne PAS promettre
 
 - Pas de **paiement en ligne** (F09) ni de prépaiement / pourboire / split.
-- Pas d'**app client**, pas de **fidélité**, pas de **statistiques**, pas de **réservation** (F37, F39, F36).
-- Pas de **commande par le personnel sur son téléphone** (F26, hors spec tant que non tranchée).
-- Pas de **ticket fiscal** : le ticket 80 mm est un **bon de préparation**, la TVA reste à la caisse existante.
-- Pas de **marketplace / click & collect** ni de connexion Uber Eats/Deliveroo (F42).
+- Pas d'**app client**, pas de **fidélité**, pas de **statistiques**, pas de **réservation** (F41, F37, F39, F36).
+- Pas de **WhatsApp / SMS** automatique ni de **traduction** de la carte (F40, F14).
+- Pas de **ticket fiscal** : le ticket 80 mm est un **bon de préparation**, la TVA reste à la caisse existante (F17 hors MVP).
+- Pas de **marketplace / click & collect**, de **livraison** ni de connexion Uber Eats/Deliveroo (F42, F35).
 
 ## Script d'appel — 30 secondes
 
@@ -40,31 +43,104 @@ Questions de qualification à poser pendant l'appel (voir plus bas) :
 3. Vous utilisez déjà un QR code de commande, une borne, ou une appli de caisse ?
 4. Vous êtes sur Uber Eats / Deliveroo aujourd'hui ?
 
-## Email / WhatsApp type (après un premier contact ou pour une approche sortante)
+## Kit outbound écrit 1-à-1 (Brevo, depuis `demo@bipcarte.fr`)
 
-**Objet :** Mettre fin à la file au comptoir — commande par QR sans app
+**Cadre d'envoi — décision board du 15/12 (approval Brevo offre gratuite, approuvée)**
+- Outil : **Brevo**, offre gratuite (0 € tant que < 300 mails/jour ; tout passage payant repasse par une approval). L'ouverture du compte Brevo (identité / carte éventuelle) est une **action humaine** à planifier avec la boîte `demo@bipcarte.fr`.
+- Expéditeur : `demo@bipcarte.fr` (prérequis COM-113 : boîte + DNS/SMTP MX, SPF, DKIM, DMARC).
+- **Envois 1-à-1 personnalisés**, jamais de mailing de masse ni de liste achetée : uniquement les coordonnées **professionnelles** des établissements de `restaurants-cibles.csv`, `source_url` conservée (RGPD).
+- Canal : **e-mail** en priorité ; **DM Instagram** quand il n'y a pas d'e-mail (ou en complément d'un e-mail introuvable). Le **téléphone** reste réservé au board (15 min/jour, prospects A chauds) — pas d'appel Léon.
+- **Prérequis avant le premier envoi** : COM-113 (boîte + DNS/SMTP), COM-108 (URL exacte de la démo publique vérifiée), COM-110 (landing + formulaire pilote), compte Brevo ouvert. Remplacer `[LIEN_DEMO]` par l'URL exacte fournie par Théo — **ne jamais l'inventer**.
+- **Séquence** : J0 e-mail 1 → J+3 relance 1 → J+7 relance 2 → J+14 relance 3 → sans réponse : statut `injoignable` (pas de relance au-delà de 3).
+- **Suivi dans `suivi-prospects.csv`** à chaque étape : `statut` = `contacte_email`, `relance_1`, `relance_2`, `relance_3` ; `etape` = `contact` ; `canal` = `email` ou `instagram_dm` ; `date_dernier_contact` + `date_prochaine_action` (AAAA-MM-JJ). Puis lancer `python3 prospection/scripts/maj_pipeline.py`.
+- **Personnalisation obligatoire** : insérer un élément **réel et sourcé** du resto (`[Signal]` : avis, emplacement, carte, spécialité). Jamais de donnée non vérifiée, jamais d'info d'un autre restaurant, jamais de pièce jointe.
 
-> Bonjour [Prénom],
+### E-mail 1 — premier contact (J0)
+
+**Objet :** `[Nom du resto]` — prendre les commandes à table par QR code
+
+> Bonjour,
 >
-> Je suis Léon, de Bipcarte. J'ai vu que [Nom du resto] est un incontournable à Saint-Médard. On aide les restos indépendants à prendre les commandes à table via un simple **QR code** : le client scanne, commande dans son navigateur (aucune app à installer), votre cuisine reçoit la commande sur un écran et le client suit son numéro jusqu'à « Prête ».
+> Je m'appelle Léon, je travaille pour Bipcarte, une solution de commande à table par QR code pour les restos indépendants de [Commune].
 >
-> Pas de borne, pas d'app, pas de compte client, et le **paiement reste au comptoir** comme aujourd'hui. La carte se met en place à partir d'une **photo ou d'un PDF de votre carte papier**.
+> J'ai vu que [Nom du resto] [Signal vérifié : ex. très bonnes notes sur Uber Eats, file au comptoir le midi, carte de kebabs/tacos…]. Concrètement, vos clients scannent le QR posé sur la table, la carte s'ouvre dans leur navigateur (aucune app à installer, aucun compte à créer), ils commandent, et la cuisine reçoit la commande sur un écran avec une sonnerie. Le client suit son numéro jusqu'à « Prête ». Le paiement reste au comptoir, comme aujourd'hui — on ne touche pas à votre caisse.
 >
-> Ça vous dirait une démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »).
-> Je peux vous rappeler sur un créneau calme : jeudi après 14h30 vous convient ?
+> La carte peut être préparée à partir d'une simple photo ou d'un PDF de votre carte papier, et rien n'est publié sans votre validation.
+>
+> Si vous voulez jeter un œil, la démo tourne ici en 3 minutes : [LIEN_DEMO] (menu de démo « Kebab du Coin »).
+>
+> Je peux vous montrer ça sur un créneau calme cette semaine — plutôt après 14h30 ou avant le service du soir ?
 >
 > Léon — Bipcarte
+> [Signature : e-mail pro demo@bipcarte.fr + lien démo]
+>
+> Répondez STOP pour ne plus être contacté.
 
-WhatsApp (version courte) :
+### Relance 1 — J+3 (courte, même fil)
 
-> Bonjour [Prénom], Léon de Bipcarte. On équipe les restos indépendants de Saint-Médard pour **commander à table par QR sans app** : le client scanne, la cuisine voit la commande sur un écran, paiement au comptoir comme aujourd'hui. Pas de borne. Démo de 3 min ici : https://staging.bipcarte.fr (menu « Kebab du Coin »). Je peux vous montrer ça sur 10 minutes un jour creux ?
+**Objet :** `Re: [Nom du resto] — prendre les commandes à table par QR code`
 
-**Signature / contact** : toujours laisser un numéro professionnel Bipcarte et le lien de démo ; ne jamais envoyer de fichier contenant des données d'autres restaurants.
+> Bonjour,
+>
+> Je reviens vers vous en deux lignes : Bipcarte permet à vos clients de commander depuis leur table en scannant un QR code, sans app et sans borne, avec le paiement au comptoir comme aujourd'hui.
+>
+> La démo de 3 minutes est ici : [LIEN_DEMO] (menu « Kebab du Coin »). Je vous appelle ou je passe vous en parler quand vous voulez, sur un créneau creux.
+>
+> Léon — Bipcarte
+> Répondez STOP pour ne plus être contacté.
 
-## Scénario de démo sur staging (Kebab du Coin)
+### Relance 2 — J+7 (ajouter un bénéfice concret)
+
+**Objet :** `Re: [Nom du resto] — [bénéfice concret : la file au comptoir / les commandes au téléphone]`
+
+> Bonjour,
+>
+> Dernier point rapide sur Bipcarte, je ne veux pas vous encombrer pendant le service : au rush, les clients assis ou dans la file peuvent commander de leur table pendant que vous continuez à encaisser au comptoir. Côté cuisine, la commande arrive sur un écran (`/kitchen`) avec table, options et notes ; aucun matériel à acheter, aucune app pour vos clients.
+>
+> Si c'est le moment, la démo est toujours là : [LIEN_DEMO]. Sinon dites-moi simplement « plus tard » et je reviens vers vous au bon moment.
+>
+> Léon — Bipcarte
+> Répondez STOP pour ne plus être contacté.
+
+### Relance 3 — J+14 (clôture, porte ouverte)
+
+**Objet :** `Re: [Nom du resto] — je vous laisse tranquille`
+
+> Bonjour,
+>
+> Dernière relance de ma part pour Bipcarte. Si la commande à table par QR code vous intéresse plus tard, vous avez la démo ici : [LIEN_DEMO] (menu « Kebab du Coin ») — il suffit de répondre à cet e-mail et je vous recontacte.
+>
+> Sans réponse de votre part, je ne vous relancerai plus. Bonne continuation et bon service.
+>
+> Léon — Bipcarte
+> Répondez STOP pour ne plus être contacté.
+
+### Variante DM Instagram (quand pas d'e-mail / pas de téléphone)
+
+Message 1 (J0) :
+
+> Bonjour, je suis Léon, de Bipcarte. On aide les restos indépendants de [Commune] à prendre les commandes à table par QR code : le client scanne, commande sans app, la cuisine reçoit la commande sur un écran et le paiement reste au comptoir. Ça se prépare à partir d'une photo de votre carte. Curieux de voir ? La démo de 3 min est ici : [LIEN_DEMO] (menu « Kebab du Coin »).
+
+Message 2 (J+7, seulement si le compte n'a pas répondu ni laissé de coordonnées pro) :
+
+> Je me permets un petit rappel : démo Bipcarte toujours dispo ici : [LIEN_DEMO] (menu « Kebab du Coin »). Si vous préférez qu'on en parle de vive voix sur un créneau creux, dites-moi quand. Si ça ne vous intéresse pas, répondez juste « STOP » et je ne reviens plus vers vous.
+
+**Règle** : 2 messages DM maximum, pas de spam ; si le compte demande la désinscription, noter `refuse` + objection dans `objections`. Ne pas envoyer de devis, de prix, ni de fichier contenant des données d'autres restaurants.
+
+### Ce que le board dit au téléphone (15 min/jour, A chauds)
+
+Réservé aux prospects A « chauds » (ayant répondu à un e-mail/DM, ou A prioritaires après J+14). Message court, 30 secondes :
+
+> « Bonjour, c'est [Prénom] de Bipcarte. Je vous avais écrit au sujet de la commande à table par QR code pour [Nom du resto]. On a une démo en ligne de 3 minutes, avec un menu de kebab type « Kebab du Coin » — je vous envoie le lien par e-mail si vous voulez : [LIEN_DEMO]. C'est simplement un QR code sur la table : le client commande depuis son téléphone sans app, la cuisine reçoit la commande sur un écran, et vous encaissez au comptoir comme aujourd'hui. Est-ce que c'est un sujet pour vous en ce moment, ou vous préférez en reparler plus tard ? »
+
+Si la personne accroche : fixer un créneau de 3 minutes, noter `rdv` + `date_prochaine_action`, et envoyer le lien démo par e-mail. Ne jamais improviser de prix : « je reviens vers vous avec une offre précise ». Ne pas appeler en plein service (créneaux creux 14h30–16h30 ou après 21h30).
+
+**Signature / contact** : toujours laisser l'e-mail professionnel Bipcarte et le lien de démo ; ne jamais envoyer de fichier contenant des données d'autres restaurants.
+
+## Scénario de démo (Kebab du Coin)
 
 Préparation (2 min avant l'appel/RDV) :
-- Ouvrir https://staging.bipcarte.fr sur le téléphone, le menu de démo **« Kebab du Coin »**.
+- Ouvrir `[LIEN_DEMO]` (URL exacte fournie par Théo, COM-108 — à vérifier avant l'envoi) sur le téléphone, le menu de démo **« Kebab du Coin »**, sans login.
 - Vérifier que le lien `/admin` de démo et `/kitchen` s'ouvrent bien en navigateur.
 - Avoir les URL du QR de table et l'écran cuisine prêts à montrer en parallèle (deux onglets / téléphone + ordinateur).
 
@@ -119,13 +195,16 @@ Qualifier : si la borne/commande en ligne est déjà complète et récente, pass
 5. **Canal digital actuel** : sur Uber Eats/Deliveroo = intérêt pour le digital mais marges entamées ; aucun canal = à éduquer.
 6. **Indépendant** : 1 établissement → cible ; chaîne/franchise → `pas_cible`.
 7. **Suite à donner** :
+   - **E-mail / DM envoyé** → statut `contacte_email` (canal `email` ou `instagram_dm`), `date_dernier_contact` = jour J, `date_prochaine_action` = J+3.
+   - **Relance envoyée** → statut `relance_1` (J+3), `relance_2` (J+7), `relance_3` (J+14) ; mettre à jour `date_dernier_contact` et la date de la prochaine relance.
+   - **Pas de réponse après J+14** → statut `injoignable`, plus aucun envoi (le board peut reprendre la main au téléphone s'il s'agit d'un A).
+   - **Réponse positive / intéressé** → statut `appele` (contact établi, à convertir), `prochaine_action` datée.
    - **RDV/démo** → passer au statut `rdv`, fixer `date_prochaine_action`.
-   - **Intéressé mais pas de créneau** → statut `appele`, `prochaine_action` datée.
-   - **Refus clair** → statut `refuse`, noter l'objection dans `objections`.
-   - **Pas répondu 2 fois** → `injoignable`, programmer une nouvelle tentative ou une visite.
+   - **Refus clair ou « STOP »** → statut `refuse`, noter l'objection dans `objections`, plus aucun envoi.
 
 ## Rappel RGPD / déontologie
 
 - Uniquement des **coordonnées professionnelles** (restaurant, téléphone pro, site, réseaux du restaurant) ; jamais de données personnelles de consommateurs ni d'avis nominatifs.
 - Chaque donnée sensible (téléphone, note, avis, présence Uber Eats) conserve sa **source URL** et sa date de vérification dans `restaurants-cibles.csv`. Ne pas inventer un numéro ou une note : écrire `non vérifié`.
-- Appeler sur les horaires creux, proposer un canal de désinscription à chaque email (« Répondez STOP pour ne plus être contacté »), ne pas relancer plus de 2 fois sans réponse.
+- En outbound écrit : uniquement des coordonnées professionnelles du restaurant, mention « Répondez STOP pour ne plus être contacté » dans **chaque** e-mail, pas plus de 3 relances (J+3, J+7, J+14) puis `injoignable`. Conserver `source_url` et `date_verif` pour toute donnée sensible utilisée dans un message.
+- Appeler sur les horaires creux ; en cas de refus ou demande de désinscription, statut `refuse` immédiat et plus aucun envoi.
