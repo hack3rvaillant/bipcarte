@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bipcarte — Cas client pilote (gabarit A4)</title>
+<style>
+  :root {
+    --braise: #c2410c;
+    --braise-fonce: #9a3412;
+    --braise-clair: #fff6ef;
+    --bip: #ffc53d;
+    --encre: #14181f;
+    --encre-douce: #4b5565;
+    --bordure: #dce0e7;
+    --surface: #f7f8fa;
+    --succes: #0e7c4a;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e9ecf0; }
+  body { font-family: var(--font); color: var(--encre); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page {
+    width: 210mm; height: 297mm; margin: 0 auto; padding: 12mm 14mm 10mm;
+    background: #fff; display: flex; flex-direction: column; gap: 3.4mm; overflow: hidden;
+  }
+  @media print { html, body { background: #fff; } .page { margin: 0; } }
+
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 5mm; }
+  .logo { height: 10mm; width: auto; display: block; }
+  .doc-label { text-align: right; }
+  .doc-label .kicker {
+    display: inline-block; font-size: 7.6pt; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--braise-fonce); background: var(--braise-clair);
+    border: 1px solid #f3d5c2; border-radius: 999px; padding: 1.2mm 3mm; margin-bottom: 1.4mm;
+  }
+  .doc-label .fill-hint { display: block; font-size: 7.4pt; color: var(--encre-douce); line-height: 1.3; }
+
+  .title-block { border-left: 1.6mm solid var(--braise); padding-left: 4mm; }
+  .title-block h1 { margin: 0; font-size: 24pt; line-height: 1.05; font-weight: 850; letter-spacing: -.02em; }
+  .title-block p { margin: 1.2mm 0 0; font-size: 9.4pt; color: var(--encre-douce); }
+  .write {
+    display: inline-block; min-width: 42mm; border-bottom: 0.3mm solid #8a94a6; vertical-align: baseline;
+    height: 4.2mm;
+  }
+  .write--wide { min-width: 86mm; }
+  .write--full { display: block; width: 100%; height: 5mm; border-bottom: 0.3mm solid #b6bdc9; }
+
+  h2 {
+    margin: 0 0 2mm; font-size: 10.5pt; font-weight: 850; letter-spacing: .02em;
+    text-transform: uppercase; color: var(--braise-fonce);
+    display: flex; align-items: center; gap: 2mm;
+  }
+  h2 .n {
+    width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--braise); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 8pt; font-weight: 850; letter-spacing: 0; flex: none;
+  }
+
+  section { display: flex; flex-direction: column; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .field { display: flex; flex-direction: column; gap: 1mm; margin-bottom: 2.2mm; }
+  .field:last-child { margin-bottom: 0; }
+  .field .label { font-size: 7.8pt; font-weight: 700; color: var(--encre-douce); line-height: 1.25; }
+  .field .value { font-size: 9pt; line-height: 1.4; }
+  .rule { border-bottom: 0.3mm solid #b6bdc9; height: 5mm; }
+  .rules-2 .rule + .rule { margin-top: 1.5mm; }
+
+  .context { background: var(--surface); border: 1px solid var(--bordure); border-radius: 2.6mm; padding: 3.4mm 4mm; }
+
+  /* KPI table */
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  th {
+    text-align: left; font-size: 7.6pt; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--encre-douce); font-weight: 800; padding: 0 2mm 1.4mm 0; border-bottom: 0.4mm solid var(--encre);
+  }
+  td { padding: 1.9mm 2mm 1.9mm 0; border-bottom: 1px solid var(--bordure); vertical-align: bottom; }
+  td.metric { font-weight: 700; width: 46mm; }
+  td.cell { width: 27mm; }
+  td .blank { display: block; border-bottom: 0.3mm solid #b6bdc9; min-height: 4.6mm; }
+  .kpi-note { margin: 1.8mm 0 0; font-size: 7.4pt; line-height: 1.35; color: var(--encre-douce); }
+
+  .verbatim {
+    border: 1px solid var(--bordure); border-left: 1.6mm solid var(--bip); border-radius: 2.6mm;
+    padding: 3.4mm 4mm; background: #fffdf7;
+  }
+  .verbatim .quote-mark { font-size: 22pt; line-height: .7; color: var(--braise); font-weight: 850; }
+  .verbatim .quote-lines { margin-top: 1.5mm; }
+  .verbatim .quote-lines .rule { height: 6mm; }
+  .verbatim .attrib { margin-top: 2.4mm; font-size: 8.8pt; color: var(--encre); }
+  .verbatim .consent { margin: 2mm 0 0; font-size: 7.2pt; line-height: 1.35; color: var(--encre-douce); }
+
+  .checklist { display: flex; flex-wrap: wrap; gap: 1.4mm 4mm; }
+  .check { display: flex; align-items: flex-start; gap: 1.8mm; font-size: 8.6pt; line-height: 1.3; }
+  .check .box {
+    flex: none; width: 3.6mm; height: 3.6mm; border: 0.35mm solid #6b7484; border-radius: 0.8mm; margin-top: .4mm;
+  }
+
+  .signoff {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: auto;
+    border-top: 1px solid var(--bordure); padding-top: 3mm;
+  }
+  .signoff .label { font-size: 7.6pt; font-weight: 700; color: var(--encre-douce); margin-bottom: 4mm; display: block; }
+
+  footer {
+    display: flex; justify-content: space-between; gap: 4mm; align-items: baseline;
+    font-size: 7.2pt; color: var(--encre-douce); padding-top: 1.4mm;
+  }
+  footer .brand { font-weight: 800; color: var(--encre); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" role="img" aria-label="Bipcarte">
+      <rect x="0" y="0" width="64" height="64" rx="16" fill="#c2410c"/>
+      <rect x="17" y="11" width="10" height="42" rx="5" fill="#ffffff"/>
+      <circle cx="37" cy="39" r="15" fill="#ffffff"/>
+      <circle cx="37" cy="39" r="7" fill="#c2410c"/>
+      <circle cx="52" cy="12" r="5.5" fill="#ffc53d"/>
+      <text x="76" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-1" fill="#14181f">Bipcarte</text>
+    </svg>
+    <div class="doc-label">
+      <span class="kicker">Gabarit · cas client pilote</span>
+      <span class="fill-hint">À remplir avec le 1er pilote · une page · aucun prix</span>
+    </div>
+  </header>
+
+  <div class="title-block">
+    <h1><span class="write write--wide" aria-label="Nom du restaurant"></span> — <span class="write" aria-label="Ville"></span></h1>
+    <p>Cas client Bipcarte · mise en service le <span class="write" style="min-width:26mm" aria-label="Date de mise en service"></span> · rédigé par <span class="write" style="min-width:30mm" aria-label="Auteur"></span></p>
+  </div>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1"><span class="n" aria-hidden="true">1</span> Contexte — le restaurant avant Bipcarte</h2>
+    <div class="two-col context">
+      <div>
+        <div class="field">
+          <span class="label">Type d'établissement et zone (kebab, pizza, burger, tacos, sushi, snack…)</span>
+          <div class="rule"></div>
+        </div>
+        <div class="field">
+          <span class="label">Volume indicatif (couverts ou commandes par jour, services midi/soir)</span>
+          <div class="rule"></div>
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <span class="label">Situation avant Bipcarte (file au comptoir, commandes à l'oral, carte papier…)</span>
+          <div class="rule"></div>
+          <div class="rule"></div>
+        </div>
+        <div class="field">
+          <span class="label">Objectif du gérant (fluidité, erreurs, temps d'attente…)</span>
+          <div class="rule"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2"><span class="n" aria-hidden="true">2</span> Installation — ce qui a été mis en place</h2>
+    <div class="checklist" aria-label="Éléments installés">
+      <span class="check"><span class="box" aria-hidden="true"></span> Carte importée (photo/PDF) puis relue avec le gérant</span>
+      <span class="check"><span class="box" aria-hidden="true"></span> <span class="write" style="min-width:14mm"></span> tables équipées de leur QR</span>
+      <span class="check"><span class="box" aria-hidden="true"></span> Écran cuisine (tablette / PC / TV)</span>
+      <span class="check"><span class="box" aria-hidden="true"></span> Tickets 80 mm (poste(s) : <span class="write" style="min-width:22mm"></span>)</span>
+      <span class="check"><span class="box" aria-hidden="true"></span> Prise de commande par le personnel</span>
+      <span class="check"><span class="box" aria-hidden="true"></span> Accompagnement sur le 1er service réel</span>
+    </div>
+    <div class="two-col" style="margin-top:2.4mm">
+      <div class="field">
+        <span class="label">Durée de la mise en service (objectif : moins d'une heure)</span>
+        <div class="rule"></div>
+      </div>
+      <div class="field">
+        <span class="label">Premier service réel et points ajustés avec le gérant</span>
+        <div class="rule"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3"><span class="n" aria-hidden="true">3</span> Résultats — KPI anonymisés</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Indicateur mesuré avec le gérant</th>
+          <th scope="col">Avant</th>
+          <th scope="col">Après pilote</th>
+          <th scope="col">Mesure (période / source)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="metric">Commandes prises par QR code</td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+        </tr>
+        <tr>
+          <td class="metric">Temps d'attente ressenti / file au comptoir</td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+        </tr>
+        <tr>
+          <td class="metric">Erreurs ou commandes à reprendre</td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+        </tr>
+        <tr>
+          <td class="metric">Temps gagné au comptoir à la prise de commande</td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+        </tr>
+        <tr>
+          <td class="metric">Satisfaction du gérant (1 à 5)</td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+          <td class="cell"><span class="blank"></span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="kpi-note"><strong>Anonymisation :</strong> aucun nom de client, aucun numéro de commande nominatif, aucune donnée personnelle. Ne publier que des chiffres validés avec le gérant et une période de mesure explicite. Bipcarte ne collecte ni nom, ni téléphone, ni e-mail du client (pas de compte, pas de paiement en ligne).</p>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4"><span class="n" aria-hidden="true">4</span> Verbatim du gérant</h2>
+    <div class="verbatim">
+      <div class="quote-mark" aria-hidden="true">«</div>
+      <div class="quote-lines">
+        <div class="rule"></div>
+        <div class="rule"></div>
+      </div>
+      <div class="attrib">— <span class="write" style="min-width:32mm" aria-label="Prénom du gérant"></span>, gérant de <span class="write" style="min-width:38mm" aria-label="Restaurant"></span>, <span class="write" style="min-width:24mm" aria-label="Ville"></span></div>
+      <p class="consent">Verbatim recueilli avec l'accord écrit du gérant. Le nom du restaurant et de la personne ne sont cités qu'avec son accord explicite ; sinon, utiliser « un fast-food à [ville] ».</p>
+    </div>
+  </section>
+
+  <div class="signoff">
+    <div>
+      <span class="label">Rédigé par</span>
+      <div class="rule"></div>
+    </div>
+    <div>
+      <span class="label">Validé par le gérant le (date et accord écrit)</span>
+      <div class="rule"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div><span class="brand">Bipcarte</span> — Commandez, on vous appelle.</div>
+    <div>Gabarit interne · aucun prix · aucune donnée personnelle client.</div>
+  </footer>
+</main>
+</body>
+</html>

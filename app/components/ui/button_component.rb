@@ -5,7 +5,8 @@ module Ui
     SIZES = {
       sm: "px-3 text-sm",
       md: "px-4 text-md",
-      lg: "min-h-13 px-6 text-lg"
+      lg: "min-h-13 px-6 text-lg",
+      icon: "size-11 p-0 text-lg"
     }.freeze
     VARIANTS = {
       primary: "bg-primary text-white hover:bg-primary-strong active:bg-primary-strong",

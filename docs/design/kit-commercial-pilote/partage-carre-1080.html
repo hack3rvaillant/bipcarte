@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, initial-scale=1">
+<title>Bipcarte — visuel de partage carré 1080</title>
+<style>
+  :root {
+    --braise: #c2410c;
+    --braise-fonce: #9a3412;
+    --bip: #ffc53d;
+    --encre: #14181f;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1080px; height: 1080px; overflow: hidden; }
+  body {
+    font-family: var(--font); color: #fff;
+    background: var(--braise);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .canvas {
+    width: 1080px; height: 1080px; padding: 80px 84px 72px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 92% 4%, rgb(255 197 61 / .28) 0, rgb(255 197 61 / 0) 42%),
+      radial-gradient(circle at 4% 100%, rgb(20 24 31 / .28) 0, rgb(20 24 31 / 0) 46%),
+      var(--braise);
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .logo { height: 104px; width: auto; display: block; }
+  .pill {
+    font-size: 26px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: #ffe1cf; border: 3px solid #f4b08c; border-radius: 999px; padding: 16px 30px; white-space: nowrap;
+  }
+  .main { display: flex; flex-direction: column; gap: 28px; }
+  .eyebrow {
+    margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #ffe1cf;
+  }
+  h1 {
+    margin: 0; font-size: 132px; line-height: .96; font-weight: 850; letter-spacing: -.035em; color: #fff;
+    max-width: 880px;
+  }
+  h1 em { font-style: normal; color: var(--bip); }
+  .sub { margin: 0; font-size: 38px; line-height: 1.3; color: #fff7f2; max-width: 840px; font-weight: 500; }
+  .pills { display: flex; flex-wrap: wrap; gap: 18px; }
+  .pills span {
+    font-size: 32px; font-weight: 800; color: #fff; background: rgb(255 255 255 / .14);
+    border: 2px solid rgb(255 255 255 / .32); border-radius: 999px; padding: 16px 30px;
+  }
+  .bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    border-top: 3px solid rgb(255 255 255 / .35); padding-top: 30px;
+  }
+  .site { font-size: 42px; font-weight: 850; letter-spacing: .01em; color: #fff; }
+  .offer { font-size: 28px; font-weight: 700; color: #ffe1cf; text-align: right; }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <header class="top">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" role="img" aria-label="Bipcarte">
+      <rect x="0" y="0" width="64" height="64" rx="16" fill="#ffffff"/>
+      <rect x="17" y="11" width="10" height="42" rx="5" fill="#c2410c"/>
+      <circle cx="37" cy="39" r="15" fill="#c2410c"/>
+      <circle cx="37" cy="39" r="7" fill="#ffffff"/>
+      <circle cx="52" cy="12" r="5.5" fill="#ffc53d"/>
+      <text x="76" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-1" fill="#ffffff">Bipcarte</text>
+    </svg>
+    <span class="pill">Restaurant pilote</span>
+  </header>
+
+  <section class="main">
+    <p class="eyebrow">Commande à table par QR code</p>
+    <h1>Commandez,<br><em>on vous appelle.</em></h1>
+    <p class="sub">Vos clients scannent le QR de leur table, commandent depuis leur téléphone et règlent au comptoir.</p>
+  </section>
+
+  <div class="pills" aria-label="Sans borne, sans app, sans matériel">
+    <span>Sans borne</span>
+    <span>Sans app</span>
+    <span>Sans matériel</span>
+  </div>
+
+  <footer class="bottom">
+    <span class="site">bipcarte.fr</span>
+    <span class="offer">Offre pilote — nous consulter.</span>
+  </footer>
+</main>
+</body>
+</html>

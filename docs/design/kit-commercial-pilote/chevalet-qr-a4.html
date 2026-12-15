@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bipcarte — Chevalet de table QR (A4 plié)</title>
+<style>
+  :root {
+    --braise: #c2410c;
+    --braise-fonce: #9a3412;
+    --braise-clair: #fff6ef;
+    --bip: #ffc53d;
+    --encre: #14181f;
+    --encre-douce: #4b5565;
+    --bordure: #dce0e7;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e9ecf0; }
+  body { font-family: var(--font); color: var(--encre); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet {
+    width: 210mm; height: 297mm; margin: 0 auto; background: #fff;
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
+  }
+  @media print { html, body { background: #fff; } .sheet { margin: 0; } }
+  .panel { width: 210mm; height: 148.5mm; position: relative; overflow: hidden; }
+  .panel--back { transform: rotate(180deg); }
+
+  .fold {
+    position: absolute; left: 0; right: 0; top: 148.5mm; height: 0;
+    border-top: 0.35mm dashed #8a94a6; z-index: 3;
+  }
+  .fold span {
+    position: absolute; left: 4mm; top: -4.2mm; font-size: 6.5pt; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: #8a94a6; background: #fff; padding: 0 1.2mm;
+  }
+
+  /* --- Recto (haut de la feuille) --- */
+  .front { padding: 8mm 13mm 6mm; display: flex; flex-direction: column; gap: 4mm; }
+  .front-header { display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
+  .logo { height: 12mm; width: auto; display: block; }
+  .front-body { flex: 1; display: grid; grid-template-columns: 1fr 64mm; gap: 9mm; align-items: stretch; }
+  .front-left { display: flex; flex-direction: column; justify-content: space-between; gap: 4mm; }
+  .front-mid { display: flex; flex-direction: column; gap: 3.6mm; }
+  .eyebrow {
+    margin: 0; font-size: 9pt; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--braise-fonce);
+  }
+  .front h1 { margin: 0; font-size: 37pt; line-height: 1.02; font-weight: 850; letter-spacing: -.02em; }
+  .table-line {
+    display: flex; align-items: baseline; gap: 2.4mm; font-size: 12pt; font-weight: 800; color: var(--encre);
+    margin-top: 1.5mm;
+  }
+  .table-line .blank {
+    flex: 1; min-width: 28mm; border-bottom: 0.6mm solid var(--encre); height: 8mm;
+  }
+  .front .promise {
+    margin: 1mm 0 0; font-size: 16pt; font-weight: 850; color: var(--braise); letter-spacing: -.01em;
+  }
+  .front .hint { margin: 0; font-size: 9.6pt; line-height: 1.35; color: var(--encre-douce); }
+
+  .qr-slot {
+    width: 64mm; height: 64mm; border: 0.5mm dashed #9aa3b2; border-radius: 3mm;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm;
+    text-align: center; padding: 5mm; background: #fff;
+  }
+  .qr-slot .qr-icon {
+    width: 18mm; height: 18mm; display: block;
+  }
+  .qr-slot .qr-label { margin: 0; font-size: 9.5pt; font-weight: 800; line-height: 1.25; color: var(--encre-douce); }
+  .qr-slot .qr-sub { margin: 0; font-size: 7.6pt; line-height: 1.3; color: #6b7484; }
+  .qr-caption {
+    margin: 2mm 0 0; text-align: center; font-size: 8pt; line-height: 1.3; color: var(--encre-douce);
+  }
+  .qr-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* --- Verso (bas de la feuille, pivoté 180°) --- */
+  .back {
+    background: var(--braise); color: #fff; padding: 12mm 14mm 11mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .back-top { display: flex; align-items: center; justify-content: space-between; gap: 5mm; }
+  .logo--dark { height: 12mm; }
+  .back-tag {
+    font-size: 8pt; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: #ffe1cf; border: 0.35mm solid #f4b08c; border-radius: 999px; padding: 1.4mm 3.2mm;
+  }
+  .back h2 { margin: 0; font-size: 30pt; line-height: 1.02; font-weight: 850; letter-spacing: -.02em; color: #fff; }
+  .back-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .back-step { display: flex; gap: 2.4mm; align-items: flex-start; }
+  .back-step .n {
+    flex: none; width: 7.6mm; height: 7.6mm; border-radius: 50%; background: #fff; color: var(--braise-fonce);
+    display: flex; align-items: center; justify-content: center; font-size: 10pt; font-weight: 850;
+  }
+  .back-step p { margin: 0; font-size: 9.4pt; line-height: 1.32; color: #fff7f2; }
+  .back-step strong { font-weight: 850; color: #fff; }
+  .back-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 4mm;
+    border-top: 0.35mm solid rgb(255 255 255 / .35); padding-top: 3mm;
+    font-size: 9pt; color: #ffe1cf;
+  }
+  .back-foot .pay { color: #fff; font-weight: 800; font-size: 10pt; }
+  .back-foot .site { font-weight: 800; color: #fff; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <!-- RECTO -->
+  <section class="panel front" aria-label="Recto du chevalet">
+    <header class="front-header">
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" role="img" aria-label="Bipcarte">
+        <rect x="0" y="0" width="64" height="64" rx="16" fill="#c2410c"/>
+        <rect x="17" y="11" width="10" height="42" rx="5" fill="#ffffff"/>
+        <circle cx="37" cy="39" r="15" fill="#ffffff"/>
+        <circle cx="37" cy="39" r="7" fill="#c2410c"/>
+        <circle cx="52" cy="12" r="5.5" fill="#ffc53d"/>
+        <text x="76" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-1" fill="#14181f">Bipcarte</text>
+      </svg>
+      <span class="eyebrow">Commande à table</span>
+    </header>
+
+    <div class="front-body">
+      <div class="front-left">
+        <h1>Scannez<br>pour commander</h1>
+        <div class="front-mid">
+          <div class="table-line"><span>Table</span><span class="blank" aria-hidden="true"></span></div>
+          <p class="promise">Commandez, on vous appelle.</p>
+        </div>
+        <p class="hint">Ouvrez l'appareil photo de votre téléphone et visez le QR code. Pas d'application, pas de compte.</p>
+      </div>
+
+      <div class="qr-col">
+        <div class="qr-slot" role="img" aria-label="Emplacement du QR code de la table">
+          <svg class="qr-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="2" y="2" width="22" height="22" rx="3" fill="none" stroke="#9aa3b2" stroke-width="4"/>
+            <rect x="40" y="2" width="22" height="22" rx="3" fill="none" stroke="#9aa3b2" stroke-width="4"/>
+            <rect x="2" y="40" width="22" height="22" rx="3" fill="none" stroke="#9aa3b2" stroke-width="4"/>
+            <rect x="9" y="9" width="8" height="8" rx="1" fill="#9aa3b2"/>
+            <rect x="47" y="9" width="8" height="8" rx="1" fill="#9aa3b2"/>
+            <rect x="9" y="47" width="8" height="8" rx="1" fill="#9aa3b2"/>
+            <rect x="31" y="31" width="6" height="6" fill="#9aa3b2"/>
+            <rect x="40" y="31" width="6" height="6" fill="#9aa3b2"/>
+            <rect x="31" y="40" width="6" height="6" fill="#9aa3b2"/>
+            <rect x="49" y="40" width="6" height="6" fill="#9aa3b2"/>
+            <rect x="31" y="49" width="6" height="6" fill="#9aa3b2"/>
+            <rect x="40" y="49" width="6" height="6" fill="#9aa3b2"/>
+            <rect x="49" y="49" width="6" height="6" fill="#9aa3b2"/>
+          </svg>
+          <p class="qr-label">Emplacement du QR<br>de la table</p>
+          <p class="qr-sub">Collez ici le QR imprimé depuis<br>Admin › Tables ›<br>« Imprimer les QR (A4) »</p>
+        </div>
+        <p class="qr-caption">QR de la table · à imprimer à 100 %</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECTO / VERSO : pli au milieu -->
+  <div class="fold" aria-hidden="true"><span>Plier ici</span></div>
+
+  <!-- VERSO -->
+  <section class="panel panel--back back" aria-label="Verso du chevalet">
+    <div class="back-top">
+      <svg class="logo logo--dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" role="img" aria-label="Bipcarte">
+        <rect x="0" y="0" width="64" height="64" rx="16" fill="#ffffff"/>
+        <rect x="17" y="11" width="10" height="42" rx="5" fill="#c2410c"/>
+        <circle cx="37" cy="39" r="15" fill="#c2410c"/>
+        <circle cx="37" cy="39" r="7" fill="#ffffff"/>
+        <circle cx="52" cy="12" r="5.5" fill="#ffc53d"/>
+        <text x="76" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-1" fill="#ffffff">Bipcarte</text>
+      </svg>
+      <span class="back-tag">Sans borne · sans app · sans matériel</span>
+    </div>
+
+    <h2>Commandez,<br>on vous appelle.</h2>
+
+    <div class="back-steps">
+      <div class="back-step">
+        <span class="n" aria-hidden="true">1</span>
+        <p><strong>Scannez</strong> le QR de votre table avec l'appareil photo de votre téléphone.</p>
+      </div>
+      <div class="back-step">
+        <span class="n" aria-hidden="true">2</span>
+        <p><strong>Commandez</strong> et suivez votre commande : reçue, en préparation, prête.</p>
+      </div>
+      <div class="back-step">
+        <span class="n" aria-hidden="true">3</span>
+        <p><strong>On vous appelle</strong> quand c'est prêt. Vous réglez au comptoir.</p>
+      </div>
+    </div>
+
+    <footer class="back-foot">
+      <span class="pay">À régler au comptoir</span>
+      <span>Un client sans smartphone ? Le personnel prend sa commande au comptoir.</span>
+      <span class="site">bipcarte.fr</span>
+    </footer>
+  </section>
+</main>
+</body>
+</html>

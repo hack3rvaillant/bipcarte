@@ -123,6 +123,8 @@ fr-FR:
     ui:
       bottom_sheet:
         close: "Fermer"
+      breadcrumb:
+        aria: "Fil d'Ariane"
       empty_state:
         default_title: "Rien à afficher pour le moment"
       form_errors:
@@ -344,7 +346,6 @@ fr-FR:
     admin:
       common:
         back_to_menu: "Retour à la carte"
-        back_to_menu_arrow: "← Retour à la carte"
         back_to_plate_options: "← Retour aux options du plat"
         edit: "Modifier"
         destroy: "Supprimer"
@@ -460,8 +461,9 @@ fr-FR:
       option_groups:
         index:
           title: "Options — %{name} — Bipcarte"
-          heading: "Options de « %{name} »"
-          breadcrumb_aria: "Fil d'Ariane"
+          heading: "Options"
+          crumb_menu: "Carte"
+          crumb_options: "Options"
           new_group: "Nouveau groupe d'options"
           empty_title: "Aucun groupe d'options"
           empty_description: "Ajoutez un groupe (ex. « Sauce », « Taille ») pour proposer des choix sur ce plat."
@@ -469,6 +471,8 @@ fr-FR:
           required_badge: "Obligatoire"
           optional_badge: "Facultatif"
           choices_range: "%{min} à %{max} choix"
+          single_choice: "Choix unique"
+          multiple_choice: "Choix multiple"
           move_up_aria: "Monter le groupe"
           move_down_aria: "Descendre le groupe"
           destroy_confirm: "Supprimer ce groupe et toutes ses options ?"
@@ -480,14 +484,24 @@ fr-FR:
           add_option: "Ajouter une option"
         new:
           title: "Nouveau groupe d'options — %{name} — Bipcarte"
-          heading: "Nouveau groupe d'options — %{name}"
+          heading: "Nouveau groupe d'options"
+          crumb_current: "Nouveau groupe"
+          intro: "Un groupe rassemble des choix proposés au client pour ce plat (ex. « Sauce », « Taille »)."
         edit:
           title: "Modifier un groupe d'options — %{name} — Bipcarte"
-          heading: "Modifier le groupe « %{group} » — %{name}"
+          heading: "Modifier le groupe"
+          crumb_current: "Modifier le groupe"
+          subtitle: "« %{group} » — %{name}"
         form:
           errors_title: "Le groupe d'options n'a pas pu être enregistré :"
+          name: "Nom"
+          name_placeholder: "Ex. Sauce, Taille"
+          required: "Obligatoire"
+          required_hint: "Le client doit choisir dans ce groupe. Si la case est cochée, le minimum doit être au moins 1."
           min_sel: "Minimum"
+          min_sel_hint: "0 = aucun minimum. Un groupe obligatoire demande au moins 1."
           max_sel: "Maximum"
+          max_sel_hint: "1 à 1 = choix unique. Au-delà (ex. 1 à 3), le client peut choisir plusieurs options."
           create: "Créer le groupe d'options"
           update: "Enregistrer"
       options:

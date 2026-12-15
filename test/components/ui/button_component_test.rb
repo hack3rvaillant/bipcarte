@@ -22,12 +22,25 @@ module Ui
       assert_selector "button.bg-transparent.text-danger.border"
     end
 
-    test "tailles sm, md et lg" do
+    test "tailles sm, md, lg et icon" do
       render_inline(ButtonComponent.new(label: "Petit", size: :sm))
       assert_selector "button.text-sm"
 
       render_inline(ButtonComponent.new(label: "Grand", size: :lg))
       assert_selector "button.min-h-13.text-lg"
+
+      render_inline(ButtonComponent.new(label: "↑", size: :icon, aria_label: "Monter"))
+      assert_selector "button.size-11.p-0[aria-label='Monter']"
+    end
+
+    test "button_classes expose les classes du bouton pour button_to" do
+      classes = ButtonComponent.button_classes(variant: :secondary, size: :icon, classes: "extra")
+
+      assert_includes classes, "min-h-11"
+      assert_includes classes, "size-11"
+      assert_includes classes, "border-border"
+      assert_includes classes, "extra"
+      assert_includes ButtonComponent.button_classes(variant: :danger), "bg-danger"
     end
 
     test "disabled pose l'attribut disabled et aria-disabled" do

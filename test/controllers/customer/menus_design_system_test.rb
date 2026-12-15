@@ -106,15 +106,10 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
       "aucune règle button { } non-layerée ne doit subsister (elle écraserait min-h-12/min-h-13)")
     # Focus visible global du socle.
     assert_match(/^\s*button:focus-visible,/, css, "le focus visible global doit rester défini")
-    # Stylage admin conservé (lot admin à venir).
-    assert_match(/^\s*\.admin-option-groups \.option-group\s*\{/, css,
-      ".admin-option-groups .option-group doit rester stylé")
-    assert_match(/^\s*\.admin-option-groups \.option\s*\{[^}]*\bdisplay:\s*flex/m, css,
-      ".admin-option-groups .option doit rester stylé (liste des options admin)")
-    assert_match(/^\s*\.admin-option-groups \.option\s*\{[^}]*\bmin-height:\s*44px/m, css,
-      ".admin-option-groups .option doit garder une cible tactile ≥ 44 px")
-    assert_match(/^\s*\.admin-option-groups \.option-name\s*\{[^}]*flex:\s*1 1 auto/m, css,
-      ".admin-option-groups .option-name doit rester stylé")
+    # Les groupes d'options admin sont migrés vers le design system (COM-62) :
+    # plus de règles legacy .admin-option-groups dédiées.
+    assert_no_match(/^\s*\.admin-option-groups\s/, css,
+      ".admin-option-groups ne doit plus avoir de règles legacy hors @layer base")
   end
 
   test "les sélecteurs legacy encore utilisés par les écrans non migrés restent définis dans @layer base" do

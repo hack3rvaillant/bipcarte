@@ -25,7 +25,7 @@ Restauration ─► bin/ops/pg_restore <fichier> <base_cible> --confirm <base_ci
 | Chiffrement | `openssl enc -aes-256-cbc -pbkdf2 -salt` (clé `BACKUP_ENCRYPTION_KEY`, jamais dans le dépôt) |
 | Compression | `gzip` (le dump est testé avec `gzip -t` avant chiffrement) |
 | Rétention | **7 sauvegardes quotidiennes** + **4 hebdomadaires** (copie du dimanche UTC ou du 1er du mois) |
-| Permissions | `umask 077` : répertoires `700`, fichiers `600`, aucun dump en clair conservé |
+| Permissions | `umask 077` : répertoires `700`, fichiers `600`, propriétaire uid 1000 (`1000:1000`), volume monté en lecture seule (ro) côté conteneur ; aucun dump en clair conservé |
 | Surveillance | job Solid Queue `BackupFreshnessCheckJob` toutes les heures (`config/recurring.yml`), alerte via `AlertNotifier` |
 
 Rejouer `pg_backup` le même jour remplace la sauvegarde du jour (idempotent,
@@ -38,6 +38,30 @@ pas de doublon).
    sudo install -d -m 0700 -o root -g root /srv/bipcarte-backups/production/daily \
      /srv/bipcarte-backups/production/weekly \
      /srv/bipcarte-backups/staging/daily /srv/bipcarte-backups/staging/weekly
+   ```
+   **Le conteneur web tourne en uid 1000 (`rails`)** : le volume est monté en
+   lecture seule pour `BackupFreshnessCheckJob`, qui doit pouvoir lister le
+   répertoire et lire le `.sha256`. Avec des répertoires `700 root`, le job
+   alerte « Répertoire introuvable » alors que la sauvegarde existe. Vérifier
+   d'abord si l'uid 1000 est déjà pris (cas standard du premier compte admin
+   Ubuntu cloud) :
+   ```bash
+   getent passwd 1000   # sortie vide → uid libre ; sinon compte existant
+   ```
+   - **Uid libre** : créer un utilisateur technique dédié puis lui donner le
+     volume :
+     ```bash
+     sudo useradd -u 1000 -M -d /nonexistent -s /usr/sbin/nologin bipcarte-backup
+     sudo chown -R 1000:1000 /srv/bipcarte-backups
+     ```
+   - **Uid 1000 déjà pris** : ne pas lancer `useradd` (il échouerait) ; donner
+     directement le volume au uid 1000 existant :
+     ```bash
+     sudo chown -R 1000:1000 /srv/bipcarte-backups
+     ```
+   Contrôler ensuite que l'uid 1000 voit bien les sauvegardes :
+   ```bash
+   sudo setpriv --reuid=1000 --regid=1000 --clear-groups ls -l /srv/bipcarte-backups/staging/daily
    ```
 2. **Générer la clé de chiffrement** (jamais commitée, jamais dans un ticket) et
    la poser dans `/etc/bipcarte/backup.env` (lisible uniquement par root) :
@@ -57,16 +81,23 @@ pas de doublon).
    ```
    `pg_dump`, `psql`, `dropdb`, `createdb` (client PostgreSQL 16) et `curl`
    doivent être installés sur l'hôte (`apt-get install -y postgresql-client curl`).
-4. **Installer le cron** :
+4. **Installer le cron** (exécution des scripts en uid 1000 pour que les
+   fichiers produits restent lisibles par le conteneur `rails`, cf. §2.1) :
    ```cron
    SHELL=/bin/bash
    PATH=/usr/local/bin:/usr/bin:/bin
-   30 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production >> /var/log/bipcarte-backup.log 2>&1
-   45 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5433 PGUSER=bipcarte /opt/bipcarte-ops/bin/ops/pg_backup staging bipcarte_staging >> /var/log/bipcarte-backup.log 2>&1
+   # 30 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte setpriv --reuid=1000 --regid=1000 --clear-groups /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production >> /var/log/bipcarte-backup.log 2>&1
+   45 2 * * * root set -a; . /etc/bipcarte/backup.env; set +a; PGHOST=127.0.0.1 PGPORT=5433 PGUSER=bipcarte setpriv --reuid=1000 --regid=1000 --clear-groups /opt/bipcarte-ops/bin/ops/pg_backup staging bipcarte_staging >> /var/log/bipcarte-backup.log 2>&1
    ```
+   La ligne `production` est **commentée** dans le bloc ci-dessus : elle ne
+   s'active qu'au déploiement de la prod (le port 5434 n'écoute pas avant).
    Avec : `sudo install -m 0600 /dev/null /etc/cron.d/bipcarte-backup`, y coller
-   les 4 lignes, `sudo touch /var/log/bipcarte-backup.log && sudo chmod 0600
+   les 4 lignes telles quelles, `sudo touch /var/log/bipcarte-backup.log && sudo chmod 0600
    /var/log/bipcarte-backup.log`, puis `sudo systemctl restart cron`.
+   Ligne de log attendue dans `/var/log/bipcarte-backup.log` après le run
+   (sortie de `bin/ops/pg_backup`, préfixée par l'horodatage UTC) :
+   `2026-12-15T02:45:01Z OK sauvegarde bipcarte_staging (staging) terminée`
+   (et côté Rails, `BackupFreshnessCheckJob: sauvegarde OK (<fichier>, <âge> h, <octets> octets)`).
    Les ports 5434 (prod) et 5433 (staging) sont ceux exposés en loopback par
    les accessoires Kamal `db` (`config/deploy*.yml`).
 5. **Brancher la surveillance dans l'application** : monter le volume hôte en
@@ -104,23 +135,41 @@ pas de doublon).
 | `BACKUP_MIN_BYTES` | cron + application | taille minimale du dump compressé (défaut 1024) ; une sauvegarde plus petite est considérée anormale |
 | `BACKUP_DAILY_KEEP` / `BACKUP_WEEKLY_KEEP` | cron | quotas de rétention (défaut 7 / 4) |
 | `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` | `/etc/bipcarte/backup.env` | connexion PostgreSQL (`127.0.0.1:5434` prod, `127.0.0.1:5433` staging, utilisateur `bipcarte`) |
-| `BACKUP_DOCKER_CONTAINER` | cron (option) | alternative : exécute `pg_dump` dans le conteneur (`docker exec`) au lieu de l'hôte |
+| `BACKUP_DOCKER_CONTAINER` | cron (option) | alternative `docker exec` (voir note ci-dessous) ; incompatible avec l'exécution en uid 1000 |
 | `BACKUP_PING_URL` | cron (option) | URL de ping healthchecks.io : ping `/start`, puis l'URL en succès ou `/fail` en échec |
 | `OPS_ALERT_WEBHOOK_URL` | cron + application | webhook d'alerte (même canal que `AlertNotifier`, voir `uptime.md`) |
 | `ALLOW_PRODUCTION_RESTORE` | restauration prod uniquement | `yes` + accord écrit du board pour autoriser `pg_restore` sur `bipcarte_production` |
+
+`BACKUP_DOCKER_CONTAINER` (option) : exécute `pg_dump` dans le conteneur
+(`docker exec`) au lieu de l'hôte. **Incompatible avec l'exécution en uid 1000
+sans groupe `docker`** : `docker exec` échoue en permission refusée. Soit
+ajouter l'utilisateur au groupe `docker` (`usermod -aG docker ...`, à éviter :
+accès root équivalent), soit lancer cette variante en root — mais les fichiers
+produits seraient alors `root:root`, donc illisibles par le conteneur (job en
+`Errno::EACCES`). Préférer la voie hôte (sans `BACKUP_DOCKER_CONTAINER`).
 
 Aucune de ces valeurs n'est commitée dans le dépôt.
 
 ## 4. Commandes exactes — sauvegarde
 
 ```bash
-# à blanc (variables chargées depuis le fichier protégé)
+# à blanc — root charge l'env protégé puis DESCEND en uid 1000 (comme le cron) :
+# ne jamais lancer pg_backup directement en root après le chown (fichiers 600
+# root:root → BackupFreshnessCheckJob en Errno::EACCES)
 sudo bash -c 'set -a; . /etc/bipcarte/backup.env; set +a; \
   BACKUP_DIR=/srv/bipcarte-backups PGHOST=127.0.0.1 PGPORT=5434 PGUSER=bipcarte \
+  setpriv --reuid=1000 --regid=1000 --clear-groups \
   /opt/bipcarte-ops/bin/ops/pg_backup production bipcarte_production'; echo "exit=$?"
 
-# vérifier les fichiers produits
+# vérifier les fichiers produits (propriétaire 1000:1000 attendu) et leur
+# lisibilité côté uid 1000 (comme le conteneur)
 ls -l /srv/bipcarte-backups/production/daily/ | tail -5
+sudo setpriv --reuid=1000 --regid=1000 --clear-groups \
+  ls -l /srv/bipcarte-backups/production/daily
+# vérification côté applicatif (ligne « BackupFreshnessCheckJob: sauvegarde OK (...) » attendue)
+# destination explicite : -d production (défaut) ou -d staging pour un run staging
+./bin/kamal app exec -d production 'bin/rails runner "BackupFreshnessCheckJob.perform_now"'
+./bin/kamal app exec -d staging 'bin/rails runner "BackupFreshnessCheckJob.perform_now"'  # run staging
 cat /srv/bipcarte-backups/production/daily/bipcarte_production-<horodatage>.sql.gz.enc.sha256
 sha256sum -c <(sudo cat /srv/bipcarte-backups/production/daily/bipcarte_production-<horodatage>.sql.gz.enc.sha256) \
   # (ou : shasum -a 256 <fichier> et comparer la première colonne)

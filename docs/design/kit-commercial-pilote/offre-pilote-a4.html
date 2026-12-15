@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bipcarte — Offre pilote (A4)</title>
+<style>
+  :root {
+    --braise: #c2410c;
+    --braise-fonce: #9a3412;
+    --braise-clair: #fff6ef;
+    --bip: #ffc53d;
+    --encre: #14181f;
+    --encre-douce: #4b5565;
+    --bordure: #dce0e7;
+    --surface: #f7f8fa;
+    --succes: #0e7c4a;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e9ecf0; }
+  body { font-family: var(--font); color: var(--encre); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page {
+    width: 210mm; height: 297mm; margin: 0 auto; padding: 12mm 14mm 9mm;
+    background: #fff; display: flex; flex-direction: column; gap: 3.4mm;
+    overflow: hidden;
+  }
+  @media print { html, body { background: #fff; } .page { margin: 0; } }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 6mm; }
+  .logo { height: 11mm; width: auto; display: block; }
+  .tag {
+    font-size: 8.5pt; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--braise-fonce); background: var(--braise-clair);
+    border: 1px solid #f3d5c2; border-radius: 999px; padding: 1.6mm 3.4mm; white-space: nowrap;
+  }
+
+  .hero {
+    background: var(--braise); color: #fff; border-radius: 4mm;
+    padding: 5mm 7mm 4.8mm; display: flex; flex-direction: column; gap: 2mm;
+  }
+  .hero .eyebrow {
+    margin: 0; font-size: 8.5pt; font-weight: 800; letter-spacing: .05em;
+    text-transform: uppercase; color: #ffe1cf;
+  }
+  .hero h1 { margin: 0; font-size: 28pt; line-height: 1.02; font-weight: 850; letter-spacing: -.02em; }
+  .hero p { margin: 0; font-size: 10.5pt; line-height: 1.35; max-width: 150mm; color: #fff7f2; }
+  .hero strong { font-weight: 850; }
+
+  h2 { margin: 0 0 1.8mm; font-size: 12pt; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+  .card h2 { font-size: 10.6pt; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.2mm; }
+  .step {
+    border: 1px solid var(--bordure); border-radius: 3mm; padding: 3.2mm 3.6mm 3.4mm;
+    background: var(--surface); display: flex; flex-direction: column; gap: 1.4mm;
+  }
+  .step-num {
+    width: 8.6mm; height: 8.6mm; border-radius: 50%; background: var(--encre); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12pt; font-weight: 850; line-height: 1;
+  }
+  .step h3 { margin: 0; font-size: 10.5pt; font-weight: 800; line-height: 1.2; }
+  .step p { margin: 0; font-size: 8.8pt; line-height: 1.35; color: var(--encre-douce); }
+
+  .cols { display: grid; grid-template-columns: 1.06fr .94fr; gap: 3.4mm; flex: 1 1 auto; }
+  .card { border-radius: 3mm; padding: 3.6mm 4mm; border: 1px solid var(--bordure); }
+  .card--in { border-color: #bfe3d0; background: #f2fbf6; }
+  .card--out { background: var(--surface); }
+  .card h2 { display: flex; align-items: center; gap: 2mm; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 5.6mm; height: 5.6mm; border-radius: 50%; font-size: 9pt; font-weight: 900; color: #fff; flex: none;
+  }
+  .badge--in { background: var(--succes); }
+  .badge--out { background: var(--encre-douce); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.6mm; }
+  li { position: relative; padding-left: 5mm; font-size: 9.3pt; line-height: 1.32; }
+  li::before {
+    content: ""; position: absolute; left: 0; top: 1.35mm;
+    width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--braise);
+  }
+  .card--in li::before { background: var(--succes); }
+  .card--out li::before { background: none; border: 1px solid #8a94a6; width: 2mm; height: 2mm; top: 1.45mm; }
+  .card--out li { color: var(--encre-douce); }
+
+  .profiles {
+    display: flex; gap: 2.6mm; align-items: stretch;
+  }
+  .profile {
+    flex: 1; border: 1px solid var(--bordure); border-radius: 3mm; padding: 2.6mm 3.4mm;
+    display: flex; flex-direction: column; gap: .8mm; background: #fff;
+  }
+  .profile .k { font-size: 7.6pt; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--braise-fonce); }
+  .profile .v { font-size: 8.8pt; line-height: 1.3; }
+
+
+
+  .tarif {
+    background: var(--encre); color: #fff; border-radius: 3.4mm;
+    padding: 4mm 5mm; display: flex; flex-direction: column; gap: 2.2mm;
+  }
+  .tarif-top { display: flex; align-items: center; justify-content: space-between; gap: 5mm; }
+  .tarif-main { display: flex; flex-direction: column; gap: .6mm; }
+  .tarif .k {
+    font-size: 7.4pt; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #ffd9a0;
+  }
+  .tarif h2 { margin: 0; font-size: 15pt; line-height: 1.1; color: #fff; }
+  .tarif h2 strong { color: var(--bip); font-weight: 850; }
+  .tarif p { margin: 0; font-size: 8.6pt; line-height: 1.35; color: #c6cedb; }
+  .tarif p strong { color: #fff; font-weight: 800; }
+  .early {
+    flex: none; max-width: 66mm; border: 1px solid rgb(255 255 255 / .35); border-radius: 2.6mm;
+    padding: 2.4mm 3mm; display: flex; flex-direction: column; gap: .4mm;
+  }
+  .early .k { color: var(--bip); }
+  .early .v { font-size: 8.6pt; line-height: 1.3; color: #fff7f2; }
+  .early .v strong { font-size: 10.5pt; font-weight: 850; color: #fff; }
+  .tarif-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 4mm;
+    border-top: 1px solid rgb(255 255 255 / .2); padding-top: 2.2mm;
+    font-size: 7.8pt; line-height: 1.3; color: #c6cedb;
+  }
+  .tarif-bottom .contact { flex: none; font-size: 8pt; line-height: 1.4; text-align: right; color: #e8ecf2; white-space: nowrap; }
+  .tarif-bottom .contact em { font-style: normal; color: #ffd9a0; font-weight: 700; }
+
+  footer {
+    display: flex; justify-content: space-between; gap: 4mm; align-items: baseline;
+    font-size: 7.6pt; line-height: 1.35; color: var(--encre-douce);
+    border-top: 1px solid var(--bordure); padding-top: 2.2mm;
+  }
+  footer .brand { font-weight: 800; color: var(--encre); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" role="img" aria-label="Bipcarte">
+      <rect x="0" y="0" width="64" height="64" rx="16" fill="#c2410c"/>
+      <rect x="17" y="11" width="10" height="42" rx="5" fill="#ffffff"/>
+      <circle cx="37" cy="39" r="15" fill="#ffffff"/>
+      <circle cx="37" cy="39" r="7" fill="#c2410c"/>
+      <circle cx="52" cy="12" r="5.5" fill="#ffc53d"/>
+      <text x="76" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-1" fill="#14181f">Bipcarte</text>
+    </svg>
+    <span class="tag">Offre pilote · décembre 2026</span>
+  </header>
+
+  <section class="hero" aria-label="La promesse Bipcarte">
+    <p class="eyebrow">Commande à table par QR code pour les fast-foods indépendants</p>
+    <h1>Commandez, on vous appelle.</h1>
+    <p>Vos clients scannent le QR de leur table, commandent depuis leur téléphone et suivent leur commande. Vous les appelez quand c'est prêt. <strong>Sans borne. Sans app. Sans matériel.</strong></p>
+  </section>
+
+  <section aria-labelledby="titre-installation">
+    <h2 id="titre-installation">L'installation, en 3 étapes — moins d'une heure</h2>
+    <div class="steps">
+      <article class="step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h3>Vous envoyez votre carte</h3>
+        <p>Une photo ou un PDF de votre carte papier. Bipcarte prépare un brouillon, vous relisez et corrigez avec nous.</p>
+      </article>
+      <article class="step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h3>On installe votre service</h3>
+        <p>Vos QR codes de tables imprimés, l'écran cuisine dans votre navigateur, les tickets 80 mm si vous avez une imprimante.</p>
+      </article>
+      <article class="step">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h3>Vos clients commandent</h3>
+        <p>Le client scanne, commande, suit sa commande et règle au comptoir. Vous l'appelez quand c'est prêt.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cols" aria-label="Périmètre de l'offre pilote">
+    <article class="card card--in">
+      <h2><span class="badge badge--in" aria-hidden="true">✓</span> Ce que comprend le pilote</h2>
+      <ul>
+        <li>La mise en service de votre carte : import photo/PDF de votre carte papier, relecture et correction avec vous</li>
+        <li>La génération et l'impression de vos QR codes de tables (planche A4 prête à poser)</li>
+        <li>La configuration de l'écran cuisine et des tickets 80 mm par poste</li>
+        <li>La prise de commande par le personnel pour les clients sans smartphone</li>
+        <li>Un accompagnement sur votre premier service réel</li>
+        <li>La mise en service en moins d'une heure</li>
+      </ul>
+    </article>
+    <article class="card card--out">
+      <h2><span class="badge badge--out" aria-hidden="true">−</span> Ce que le pilote ne comprend pas</h2>
+      <ul>
+        <li>Aucune borne, aucune application à installer, aucun matériel fourni : le client utilise son téléphone, le restaurant l'écran qu'il a déjà (tablette, PC ou TV)</li>
+        <li>Pas de paiement en ligne : le règlement reste au comptoir, dans votre caisse</li>
+        <li>Bipcarte ne remplace pas votre caisse ni votre terminal de paiement</li>
+        <li>Pas de livraison, click &amp; collect, réservation, fidélité ni avis clients</li>
+        <li>L'imprimante 80 mm est optionnelle et non fournie : tout s'affiche aussi dans l'écran cuisine</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="profiles" aria-label="Pour qui est fait le pilote">
+    <div class="profile">
+      <span class="k">Pour qui</span>
+      <span class="v">Kebab, pizza, burger, tacos, sushi et snacks indépendants.</span>
+    </div>
+    <div class="profile">
+      <span class="k">Ce que le client fait</span>
+      <span class="v">Il scanne avec l'appareil photo de son téléphone. Pas de compte, pas de téléchargement.</span>
+    </div>
+    <div class="profile">
+      <span class="k">Ce que vous gardez</span>
+      <span class="v">Votre carte, vos prix, votre caisse. Vous suivez les commandes et appelez les numéros.</span>
+    </div>
+  </section>
+
+  <section class="tarif" aria-label="Tarif de l'offre pilote">
+    <div class="tarif-top">
+      <div class="tarif-main">
+        <span class="k">Tarif pilote</span>
+        <h2>60 jours offerts puis 39 € HT/mois</h2>
+        <p><strong>Pilote : 0 € pendant 60 jours</strong> (installation, formation, support inclus), puis <strong>39 € HT/mois</strong> — 1er mois offert aux 5 pilotes.</p>
+      </div>
+      <div class="early">
+        <span class="k">Early adopters</span>
+        <span class="v"><strong>29 € HT/mois</strong> la 1re année, pour les 10 premiers clients payants.</span>
+      </div>
+    </div>
+    <div class="tarif-bottom">
+      <span>Facturation hors produit (aucun paiement en ligne dans l'app) · sans engagement.</span>
+      <span class="contact"><em>[Nom du contact]</em> · <em>[Téléphone]</em> · <em>[E-mail]</em><br>bipcarte.fr</span>
+    </div>
+  </section>
+
+  <footer>
+    <div><span class="brand">Bipcarte</span> — la commande à table par QR code, sans borne, sans app, sans matériel.</div>
+    <div>Document non contractuel · facturation hors produit, sans engagement.</div>
+  </footer>
+</main>
+</body>
+</html>
