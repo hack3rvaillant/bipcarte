@@ -4,16 +4,16 @@
   <div data-controller="status-poll"
        data-status-poll-interval-value="3000"
        data-status-poll-url-value="<%= admin_menu_import_path(menu_import) %>">
+    <%= render Ui::SkeletonComponent.new(lines: 3, photo: true, label: "Analyse de votre carte en cours…") %>
     <p role="status">Analyse de votre carte en cours… Cette page se met à jour automatiquement.</p>
   </div>
 <% elsif menu_import.failed? %>
-  <div role="alert">
-    <p>L'extraction automatique a échoué.</p>
-    <p><%= menu_import.error_message.presence || "Saisissez votre carte manuellement." %></p>
-    <% if menu_import.file.attached? %>
-      <p>Votre fichier « <%= menu_import.file.filename %> » est conservé.</p>
-    <% end %>
-  </div>
+  <%= render Ui::BannerComponent.new(
+    tone: :error,
+    title: "L'extraction automatique a échoué.",
+    message: [ menu_import.error_message.presence || "Saisissez votre carte manuellement.",
+               ("Votre fichier « #{menu_import.file.filename} » est conservé." if menu_import.file.attached?) ].compact.join(" ")
+  ) %>
   <p><%= link_to "Saisir ma carte manuellement", admin_menu_path %></p>
   <p><%= link_to "Importer un autre fichier", new_admin_menu_import_path %></p>
 <% elsif menu_import.draft? %>
@@ -110,9 +110,15 @@
                   form: { data: { turbo_confirm: "Abandonner cet import ? Votre carte ne sera pas modifiée." } } %>
   </div>
 <% elsif menu_import.abandoned? %>
-  <p role="status">Cet import a été abandonné : votre carte n'a pas été modifiée.</p>
+  <%= render Ui::BannerComponent.new(
+    tone: :info,
+    message: "Cet import a été abandonné : votre carte n'a pas été modifiée."
+  ) %>
   <p><%= link_to "Importer un autre fichier", new_admin_menu_import_path %></p>
 <% elsif menu_import.published? %>
-  <p role="status">Cet import a été publié dans votre carte.</p>
+  <%= render Ui::BannerComponent.new(
+    tone: :success,
+    message: "Cet import a été publié dans votre carte."
+  ) %>
   <p><%= link_to "Voir la carte", admin_menu_path %></p>
 <% end %>

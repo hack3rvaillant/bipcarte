@@ -23,7 +23,7 @@ module Admin
       end
 
       def render_not_found
-        head :not_found
+        render "admin/errors/not_found", status: :not_found
       end
 
       # Place un nouvel élément en fin de liste de ses voisins.

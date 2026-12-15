@@ -1,14 +1,7 @@
 <%= form_with model: [ :admin, menu_item, option_group, option ], class: "form" do |form| %>
-  <% if option.errors.any? %>
-    <div class="form-errors" role="alert">
-      <p>L'option n'a pas pu être enregistrée :</p>
-      <ul>
-        <% option.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <%= render Ui::FormErrorsComponent.new(object: option,
+                                         title: "L'option n'a pas pu être enregistrée :",
+                                         field_anchors: { price_delta_cents: "option_price_delta_euros" }) %>
 
   <p>
     <%= form.label :name, "Nom" %>

@@ -1,5 +1,14 @@
 <%= form_with model: [:admin, menu_item], multipart: true do |f| %>
-  <%= render Admin::FormErrorsComponent.new(object: menu_item) %>
+  <%= render Ui::FormErrorsComponent.new(
+        object: menu_item,
+        field_anchors: {
+          category: menu_item.new_record? ? "menu_item_category_id" : nil,
+          price_cents: "menu_item_price_euros",
+          station: "menu_item_station_cuisine",
+          labels: "menu_item_labels_vegan",
+          allergens: "menu_item_allergens_gluten"
+        }
+      ) %>
 
   <%= f.hidden_field :category_id if menu_item.new_record? %>
 

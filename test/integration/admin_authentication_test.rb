@@ -72,6 +72,8 @@ class AdminAuthenticationTest < ActionDispatch::IntegrationTest
     get "/admin"
 
     assert_response :not_found
+    assert_select "main.admin-error-page", text: /Cette page n'existe pas/
+    assert_select "main.admin-error-page a[href='/admin']", text: "Retour au tableau de bord"
   end
 
   test "le mot de passe est filtré des logs" do

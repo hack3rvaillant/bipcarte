@@ -52,7 +52,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".errors", text: /Catégorie obligatoire/
+    assert_select ".bip-form-errors", text: /Catégorie obligatoire/
   end
 
   test "créer un plat avec category_id vide renvoie 422 et le message Catégorie obligatoire" do
@@ -65,7 +65,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".errors", text: /Catégorie obligatoire/
+    assert_select ".bip-form-errors", text: /Catégorie obligatoire/
   end
 
   test "affiche le formulaire de nouveau plat pour une catégorie du restaurant" do
@@ -170,7 +170,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
       end
 
       assert_response :unprocessable_entity
-      assert_select ".errors li", motif
+      assert_select ".bip-form-errors li", motif
     end
   end
 
@@ -184,7 +184,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".errors li", /poste/i
+    assert_select ".bip-form-errors li", /poste/i
   end
 
   test "un paramètre non autorisé est ignoré par les strong params" do
@@ -243,7 +243,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     patch "/admin/menu_items/#{@item.id}", params: { menu_item: { price_euros: "abc" } }
 
     assert_response :unprocessable_entity
-    assert_select ".errors li", /valide/i
+    assert_select ".bip-form-errors li", /valide/i
     assert_equal 850, @item.reload.price_cents
   end
 
@@ -257,7 +257,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
       }
     end
     assert_response :unprocessable_entity
-    assert_select ".errors li", /format/i
+    assert_select ".bip-form-errors li", /format/i
 
     lourde = Rails.root.join("tmp", "photo_trop_lourde_#{SecureRandom.hex(4)}.jpg")
     File.binwrite(lourde, File.binread(file_fixture("plat.jpg").to_s) + ("0" * (6 * 1024 * 1024)))
@@ -269,7 +269,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
         }
       end
       assert_response :unprocessable_entity
-      assert_select ".errors li", /5 Mo/
+      assert_select ".bip-form-errors li", /5 Mo/
     ensure
       FileUtils.rm_f(lourde)
     end

@@ -1,0 +1,159 @@
+/*
+ * Bipcarte — états génériques : vide, chargement (squelette), erreur, bandeaux,
+ * erreurs de formulaire et bannière réseau.
+ * Chargement = squelette (pas de spinner plein écran) ; mouvement neutralisé si prefers-reduced-motion.
+ *
+ * Base : app/assets/stylesheets/components/states.css de la chaîne design
+ * (COM-48, PR #36) complétée par les ajouts propres à COM-67
+ * (.bip-form-errors, .bip-network-banner, sous-éléments de .bip-banner,
+ * variantes de squelette). Après merge de COM-48, ne conserver qu'une seule
+ * copie de ce fichier.
+ */
+
+.bip-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  color: var(--bip-color-ink-soft);
+  text-align: center;
+}
+.bip-empty-icon { font-size: 34px; line-height: 1; }
+.bip-empty strong,
+.bip-empty h1 { margin: 0; color: var(--bip-color-ink); font-size: var(--bip-text-lg); font-weight: var(--bip-weight-bold); }
+.bip-empty p { margin: 0; font-size: var(--bip-text-sm); max-width: 34ch; }
+.bip-empty--dark { color: var(--bip-dark-ink-soft); }
+.bip-empty--dark strong,
+.bip-empty--dark h1 { color: var(--bip-dark-ink); }
+.bip-empty .bip-btn-row { margin-top: 10px; }
+
+.bip-skeleton {
+  display: block;
+  border-radius: var(--bip-radius-md, 10px);
+  background: linear-gradient(90deg, var(--bip-color-surface-strong) 25%, var(--bip-color-surface) 37%, var(--bip-color-surface-strong) 63%);
+  background-size: 400% 100%;
+  animation: bip-shimmer 1.4s ease infinite;
+}
+.bip-skeleton--line { height: 14px; width: 100%; max-width: 32rem; margin: 8px 0; }
+.bip-skeleton--title { height: 22px; width: 50%; max-width: 16rem; margin: 8px 0; }
+.bip-skeleton--photo { width: 84px; height: 84px; flex: 0 0 84px; }
+.bip-skeleton-stack { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.bip-skeleton-stack--row { flex-direction: row; align-items: center; }
+@keyframes bip-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+.bip-errorstate { text-align: center; padding: 26px 16px; }
+.bip-errorstate .bip-empty-icon { color: var(--bip-color-danger); }
+
+.bip-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: var(--bip-text-sm);
+  font-weight: var(--bip-weight-medium);
+  line-height: 1.4;
+}
+.bip-banner--warn { background: var(--bip-color-warning-soft); color: var(--bip-color-warning); }
+.bip-banner--error { background: var(--bip-color-danger-soft); color: var(--bip-color-danger); }
+.bip-banner--info { background: var(--bip-color-info-soft); color: var(--bip-color-info); }
+.bip-banner--success { background: var(--bip-color-success-soft); color: var(--bip-color-success); }
+
+.bip-banner__icon { flex: 0 0 auto; line-height: 1; }
+.bip-banner__body { flex: 1 1 12rem; min-width: 0; }
+.bip-banner__title { margin: 0; font-weight: 700; }
+.bip-banner__message { margin: 0; font-weight: 500; }
+.bip-banner__action {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bip-banner__action:focus-visible { outline: 3px solid var(--bip-color-primary); outline-offset: 2px; }
+
+.bip-network-banner[hidden] { display: none; }
+
+/* Toast bas discret (succès d'enregistrement, ex. « Enregistré ✓ ») */
+.bip-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bip-space-4) + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: var(--bip-z-toast);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: var(--bip-radius-pill);
+  background: var(--bip-color-ink);
+  color: #fff;
+  box-shadow: var(--bip-shadow-md);
+  font-size: var(--bip-text-sm);
+  font-weight: var(--bip-weight-medium);
+  text-align: center;
+}
+
+/* --- Erreurs de formulaire (Ui::FormErrorsComponent, COM-67) --- */
+
+.bip-form-errors {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--bip-color-danger, #b42318);
+  border-radius: 10px;
+  background: var(--bip-color-danger-soft, #fdecea);
+  color: var(--bip-color-danger, #b42318);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.bip-form-errors:focus {
+  outline: 3px solid var(--bip-color-primary, #c2410c);
+  outline-offset: 2px;
+}
+
+.bip-form-errors__title {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.bip-form-errors ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.bip-form-errors li + li {
+  margin-top: 2px;
+}
+
+.bip-form-errors a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bip-form-errors a:focus-visible {
+  outline: 3px solid var(--bip-color-primary, #c2410c);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bip-skeleton { animation: none; }
+}
+
+/* --- Impression : bandeaux et résumés d'erreurs ne s'impriment pas --- */
+
+@media print {
+  .bip-network-banner,
+  .bip-form-errors {
+    display: none !important;
+  }
+}

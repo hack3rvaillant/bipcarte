@@ -31,13 +31,8 @@
       </header>
     <% end %>
 
-    <% if notice.present? %>
-      <p role="status"><%= notice %></p>
-    <% end %>
-
-    <% if alert.present? %>
-      <p role="alert"><%= alert %></p>
-    <% end %>
+    <%= render Ui::NetworkBannerComponent.new %>
+    <%= render Ui::FlashComponent.new(notice: notice, alert: alert) %>
 
     <%= yield %>
   </body>

@@ -115,7 +115,7 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".error-messages", text: /Label/
+    assert_select ".bip-form-errors[role='alert']", text: /Label/
   end
 
   test "POST /admin/tables refuse un libellé déjà utilisé dans le restaurant" do
@@ -228,7 +228,8 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/admin/tables"
     assert Table.exists?(table.id)
     follow_redirect!
-    assert_select ".flash-alert", text: /commande/i
+    assert_select "[role='alert']", text: /commande/i
+    assert_select "[role='alert']", count: 1, text: /commande/i
   end
 
   # --- Planche A4 imprimable ---
