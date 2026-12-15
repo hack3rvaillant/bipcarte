@@ -1,0 +1,41 @@
+<% if lines.any? %>
+  <section class="order-recap" aria-label="Votre commande">
+    <h2>Votre commande</h2>
+    <div class="order-rounds">
+      <% rounds.each do |round| %>
+        <% round_lines = lines_for(round) %>
+        <% next if round_lines.empty? %>
+        <section class="order-round" data-round-number="<%= round.round_number %>">
+          <% if multiple_rounds? %>
+            <h3 class="order-round-title">Tour <%= round.round_number %></h3>
+          <% end %>
+          <ul class="order-recap-lines">
+            <% round_lines.each do |line| %>
+              <% item = line.item %>
+              <li class="order-recap-line">
+                <span class="order-recap-name">
+                  <span class="order-recap-qty"><%= item.qty %> ×</span>
+                  <span class="order-line-name"><%= item.name_snapshot %></span>
+                  <% if multiple_rounds? %>
+                    <span class="order-round-tag">Tour <%= line.round_number %></span>
+                  <% end %>
+                  <% if options_label(item).present? %>
+                    <span class="order-recap-options"><%= options_label(item) %></span>
+                  <% end %>
+                  <% if item.note.present? %>
+                    <span class="order-recap-note">Note : <%= item.note %></span>
+                  <% end %>
+                </span>
+                <span class="order-recap-price"><%= item_price(item) %></span>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </div>
+    <p class="order-recap-total">
+      <span>Total TTC</span>
+      <span class="order-recap-price"><%= total_price %></span>
+    </p>
+  </section>
+<% end %>

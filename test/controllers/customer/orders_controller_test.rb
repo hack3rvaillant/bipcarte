@@ -17,6 +17,77 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", /Suivi de commande/
   end
 
+  test "le suivi affiche l'en-tête (numéro, resto, table), les 3 étapes et le paiement comptoir" do
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_select ".order-tracking-header .order-ticket-label", "#001"
+    assert_select ".order-restaurant-name", "Kebab du Coin"
+    assert_select ".order-table-label", "Table 7"
+    assert_select ".order-status-region[aria-live='polite']"
+    assert_select "li.order-step", count: 3
+    assert_select "li.order-step--current[aria-current='step'] .order-step-label", "Reçue"
+    assert_select ".order-payment-note", /À régler au comptoir/
+    assert_select "a.order-add-button[href=?]", "/r/bipcarte/t/table-12-abc123?order_id=#{@order.id}", text: /Ajouter un plat/
+    assert_select ".order-skeleton[hidden]"
+    assert_select ".order-network-banner[hidden]"
+  end
+
+  test "le suivi liste les plats de la commande dans un récapitulatif compact" do
+    category = @restaurant.categories.create!(name: "Plats")
+    menu_item = @restaurant.menu_items.create!(category: category, name: "Kebab", price_cents: 850, station: "cuisine")
+    round = @order.order_rounds.create!
+    round.order_items.create!(menu_item: menu_item, name_snapshot: "Kebab classique",
+                              unit_price_cents: 850, qty: 1, station: "cuisine")
+
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_select ".order-recap h2", "Votre commande"
+    assert_select ".order-recap-line", count: 1, text: /Kebab classique/
+    assert_select ".order-recap-total", text: /8,50 €/
+  end
+
+  test "commande prête : pastille Prête et frise à l'étape courante, sans bannière F19" do
+    @order.transition_to!("preparing", actor: "staff")
+    @order.transition_to!("ready", actor: "staff")
+
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_select "main[data-order-status='ready']"
+    assert_select ".order-status--ready", "Prête"
+    assert_select "li.order-step--current[data-step='ready'] .order-step-label", "Prête"
+    assert_select ".order-ready-banner", count: 0
+  end
+
+  test "commande servie : message de fin et retour à la carte, sans bouton Ajouter" do
+    %w[preparing ready served].each { |status| @order.transition_to!(status, actor: "staff") }
+
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_select "main[data-order-status='served']"
+    assert_select ".order-served-message", "Commande servie — merci !"
+    assert_select ".order-status--served", "Servie"
+    assert_select ".order-back-link", count: 1, text: "Commander autre chose"
+    assert_select ".order-payment-note", count: 0
+  end
+
+  test "table désactivée : pas de bouton Ajouter" do
+    @table.update!(active: false)
+
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_response :success
+    assert_select ".order-add-button", count: 0
+  end
+
+  test "commande introuvable : page 404 avec retour à l'accueil en action primaire" do
+    get "/r/bipcarte/o/999999"
+
+    assert_response :not_found
+    assert_select "h1", "Commande introuvable"
+    assert_select "a.order-retry-button.order-retry-button--primary", text: "Retour à l'accueil"
+    assert_select "a.order-secondary-link", text: "Réessayer"
+  end
+
   test "GET /r/:slug/o/:order_id/confirmation rend l'écran de confirmation" do
     get "/r/bipcarte/o/#{@order.id}/confirmation"
 
@@ -54,7 +125,7 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".order-restaurant-name", text: "Kebab du Coin"
     assert_select ".order-table-label", text: "Table 7"
     assert_select ".order-status[data-order-status='received']", text: "Reçue"
-    assert_select ".order-payment-note", text: /à régler au comptoir/
+    assert_select ".order-payment-note", text: /À régler au comptoir/
     assert_select "turbo-cable-stream-source"
   end
 
@@ -97,7 +168,7 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
   test "le suivi affiche le bouton Ajouter vers la carte de la table en mode ajout" do
     get "/r/bipcarte/o/#{@order.id}"
 
-    assert_select "a.order-add-button[href=?]", "/r/bipcarte/t/table-12-abc123?order_id=#{@order.id}", text: "Ajouter"
+    assert_select "a.order-add-button[href=?]", "/r/bipcarte/t/table-12-abc123?order_id=#{@order.id}", text: /Ajouter un plat/
   end
 
   test "le suivi affiche les tours et leurs lignes, y compris Tour 2" do

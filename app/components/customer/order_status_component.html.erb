@@ -1,4 +1,19 @@
-<span class="order-status" data-order-status="<%= order.status %>"><%= order.status_label %></span>
-<% if order.status == "served" %>
-  <p class="order-served-message">Commande servie — merci !</p>
-<% end %>
+<div class="order-status-block" data-order-status="<%= status %>">
+  <p class="order-status-line">
+    <span class="order-status order-status--<%= status %>" data-order-status="<%= status %>"><%= order.status_label %></span>
+  </p>
+
+  <% if order.status == "served" %>
+    <p class="order-served-message">Commande servie — merci !</p>
+  <% end %>
+
+  <ol class="order-steps" aria-label="Avancement de la commande">
+    <% STEPS.each do |step| %>
+      <% state = step_state(step[:status]) %>
+      <li class="order-step order-step--<%= state %>" data-step="<%= step[:status] %>"<% if state == "current" %> aria-current="step"<% end %>>
+        <span class="order-step-marker" aria-hidden="true"><%= step_marker(step[:status]) %></span>
+        <span class="order-step-label"><%= step[:label] %></span>
+      </li>
+    <% end %>
+  </ol>
+</div>

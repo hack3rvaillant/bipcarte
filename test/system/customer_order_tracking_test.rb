@@ -17,7 +17,12 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     assert_selector ".order-restaurant-name", text: "Kebab du Coin"
     assert_selector ".order-table-label", text: "Table 7"
     assert_selector ".order-status", text: "Reçue"
-    assert_text "à régler au comptoir"
+    assert_selector ".order-tracking-header .order-restaurant-name", text: "Kebab du Coin"
+    assert_selector ".order-tracking-header .order-table-label", text: "Table 7"
+    assert_selector ".order-status-region[aria-live='polite']"
+    assert_selector "li.order-step", count: 3
+    assert_text "À régler au comptoir"
+    assert_selector "a.order-add-button", text: /Ajouter un plat/
     assert_title "Suivi de commande — Bipcarte"
   end
 
@@ -54,6 +59,17 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     assert_no_selector "[data-controller='status-poll']"
   end
 
+  test "le client voit la fin de parcours quand la commande est servie" do
+    order = @restaurant.orders.create!(table: @table)
+    %w[preparing ready served].each { |status| order.transition_to!(status, actor: "staff") }
+
+    visit "/r/bipcarte/o/#{order.id}"
+
+    assert_selector ".order-served-message", text: "Commande servie — merci !"
+    assert_selector ".order-status", text: "Servie"
+    assert_selector "a.order-back-link", text: "Commander autre chose"
+  end
+
   test "l'écran de confirmation plein écran affiche le numéro en très grand et le mot d'ordre" do
     order = @restaurant.orders.create!(table: @table)
 
@@ -65,11 +81,13 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     assert_selector "a[href='/r/bipcarte/o/#{order.id}']", text: "Voir le suivi"
   end
 
-  test "un slug inconnu renvoie une page 404" do
+  test "un slug inconnu renvoie une page 404 avec retour à l'accueil primaire" do
     order = @restaurant.orders.create!(table: @table)
 
     visit "/r/inconnu/o/#{order.id}"
 
     assert_selector "h1", text: "Commande introuvable"
+    assert_selector "a.order-retry-button.order-retry-button--primary", text: "Retour à l'accueil"
+    assert_selector "a.order-secondary-link", text: "Réessayer"
   end
 end

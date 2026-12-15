@@ -1,5 +1,10 @@
 <% content_for :title, "Commande introuvable — Bipcarte" %>
-<main class="not-found">
+<main class="order-error" role="main">
+  <p class="order-error-symbol" aria-hidden="true">?</p>
   <h1>Commande introuvable</h1>
-  <p>Ce lien de suivi n'est plus valide. Rescannez le QR code de votre table pour retrouver votre commande.</p>
+  <p class="order-error-text">Ce lien de suivi n'est plus valide. Rescannez le QR code de votre table pour retrouver votre commande.</p>
+  <div class="order-error-actions">
+    <%= link_to "Retour à l'accueil", root_path, class: "order-retry-button order-retry-button--primary" %>
+    <%= link_to "Réessayer", request.fullpath, class: "order-secondary-link" %>
+  </div>
 </main>
