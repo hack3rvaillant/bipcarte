@@ -18,6 +18,7 @@ class ApplicationController < ActionController::Base
     [ "GET",  %r{\A/r/bipcarte/t/(?<token>[^/]+)\z} ],
     [ "GET",  %r{\A/r/bipcarte/t/(?<token>[^/]+)/menu_availability\z} ],
     [ "POST", %r{\A/r/bipcarte/t/(?<token>[^/]+)/orders\z} ],
+    [ "POST", %r{\A/r/bipcarte/t/(?<token>[^/]+)/o/(?<order_id>\d+)/rounds\z} ],
     [ "GET",  %r{\A/r/bipcarte/o/(?<order_id>\d+)\z} ],
     [ "GET",  %r{\A/r/bipcarte/o/(?<order_id>\d+)/confirmation\z} ]
   ].freeze
@@ -84,23 +85,43 @@ class ApplicationController < ActionController::Base
       return true if STAGING_DEMO_PUBLIC_PATHS.include?(request.path)
 
       STAGING_DEMO_ROUTES.each do |http_method, pattern|
-        next unless request.request_method == http_method
+        next unless demo_http_method_matches?(http_method)
 
         match = pattern.match(request.path)
         next unless match
 
-        return demo_active_table_token?(match[:token]) if match.names.include?("token")
+        if match.names.include?("token")
+          table = demo_active_table_for_token(match[:token])
+          next if table.nil?
+
+          return true unless match.names.include?("order_id")
+
+          return demo_order_belongs_to_table?(match[:order_id], table)
+        end
 
         return demo_order_on_active_table?(match[:order_id])
       end
       false
     end
 
-    def demo_active_table_token?(token)
-      restaurant = Restaurant.find_by(slug: DEMO_RESTAURANT_SLUG)
-      return false if restaurant.nil?
+    # HEAD est accepté pour les routes GET de l'allowlist (curl -I, sondes).
+    def demo_http_method_matches?(http_method)
+      return true if request.request_method == http_method
 
-      restaurant.tables.active.exists?(token: token)
+      http_method == "GET" && request.request_method == "HEAD"
+    end
+
+    # Table active du restaurant démo `bipcarte` pour ce token (nil sinon).
+    def demo_active_table_for_token(token)
+      restaurant = Restaurant.find_by(slug: DEMO_RESTAURANT_SLUG)
+      return nil if restaurant.nil?
+
+      restaurant.tables.active.find_by(token: token)
+    end
+
+    # Pour l'ajout de tour (F07) : la commande doit appartenir à CETTE table.
+    def demo_order_belongs_to_table?(order_id, table)
+      table.restaurant.orders.exists?(id: order_id, table_id: table.id)
     end
 
     def demo_order_on_active_table?(order_id)

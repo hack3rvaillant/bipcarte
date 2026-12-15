@@ -40,12 +40,45 @@ class StagingDemoPublicTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a bis) GET /demo résout la table 1 dynamiquement (aucun token hardcodé) et 404 sans elle" do
-    @table1.update!(active: false)
+  test "a bis) GET /demo résout la première table active dynamiquement, sans dépendre du libellé" do
+    @table1.update!(label: "Comptoir")
+
+    with_staging_env do
+      get "/demo"
+      assert_response :found
+      assert_redirected_to "/r/bipcarte/t/#{@table1.token}"
+    end
+  end
+
+  test "a ter) GET /demo répond 404 quand aucune table active n'existe" do
+    @restaurant.tables.update_all(active: false)
 
     with_staging_env do
       get "/demo"
       assert_response :not_found
+    end
+  end
+
+  test "a quater) HEAD sur une route publique de démo n'est pas bloqué par Basic Auth" do
+    with_staging_env do
+      head "/r/bipcarte/t/#{@table1.token}"
+      assert_response :success
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+
+      head "/demo"
+      assert_response :found
+    end
+  end
+
+  test "a quinquies) sans restaurant démo, /demo répond 404 et /r/bipcarte/* reste protégé" do
+    @restaurant.destroy!
+
+    with_staging_env do
+      get "/demo"
+      assert_response :not_found
+
+      get "/r/bipcarte/t/#{@table1.token}"
+      assert_response :unauthorized
     end
   end
 
@@ -93,6 +126,58 @@ class StagingDemoPublicTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "b ter) ajout de tour (F07) : POST rounds ouvert en démo pour la table propriétaire de la commande" do
+    order = @restaurant.orders.create!(table: @table1)
+    order.order_rounds.create!
+    @restaurant.menu_items.create!(category: @category, name: "Kebab", price_cents: 800,
+      station: "cuisine", position: 1, available: true)
+    items = [ { menu_item_id: @eau.id, qty: 1 } ]
+
+    with_staging_env do
+      travel 6.seconds do
+        assert_difference -> { OrderRound.count }, 1 do
+          post "/r/bipcarte/t/#{@table1.token}/o/#{order.id}/rounds", params: { items: items }, as: :json
+        end
+      end
+      assert_response :created
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+      assert_equal 2, order.order_rounds.count
+
+      # Commande d'une autre table de bipcarte avec le token de table1 : 401, aucun tour.
+      autre_table_order = @restaurant.orders.create!(table: @table2)
+      autre_table_order.order_rounds.create!
+      assert_no_difference -> { OrderRound.count } do
+        post "/r/bipcarte/t/#{@table1.token}/o/#{autre_table_order.id}/rounds",
+             params: { items: items }, as: :json
+      end
+      assert_response :unauthorized
+
+      # Commande d'un autre restaurant : 401, aucun tour.
+      autre_order = @autre.orders.create!(table: @autre_table)
+      assert_no_difference -> { OrderRound.count } do
+        post "/r/bipcarte/t/#{@table1.token}/o/#{autre_order.id}/rounds",
+             params: { items: items }, as: :json
+      end
+      assert_response :unauthorized
+
+      # Table inactive de bipcarte : 401.
+      post "/r/bipcarte/t/#{@inactive_table.token}/o/#{order.id}/rounds",
+           params: { items: items }, as: :json
+      assert_response :unauthorized
+    end
+  end
+
+  test "b quater) sans STAGING_DEMO_PUBLIC, POST rounds reste protégé" do
+    order = @restaurant.orders.create!(table: @table1)
+    order.order_rounds.create!
+
+    with_staging_env(demo_public: nil) do
+      post "/r/bipcarte/t/#{@table1.token}/o/#{order.id}/rounds",
+           params: { items: [ { menu_item_id: @eau.id, qty: 1 } ] }, as: :json
+      assert_response :unauthorized
+    end
+  end
+
   test "c) rate-limit 1 commande/5 s/table et idempotence restent actifs en démo publique" do
     with_staging_env do
       assert_difference -> { Order.count }, 1 do
@@ -122,6 +207,8 @@ class StagingDemoPublicTest < ActionDispatch::IntegrationTest
         "/staff",
         "/display",
         "/manifest",
+        "/service-worker",
+        "/admin/menu",
         "/styleguide",
         "/r/autre/t/#{@autre_table.token}",
         "/r/autre/o/#{autre_order.id}",
@@ -144,6 +231,13 @@ class StagingDemoPublicTest < ActionDispatch::IntegrationTest
 
       post "/r/bipcarte/t/#{@inactive_table.token}/orders",
            params: { items: [ { menu_item_id: @eau.id, qty: 1 } ] }, as: :json
+      assert_response :unauthorized
+
+      post "/r/bipcarte/t/#{@inactive_table.token}/o/#{order.id}/rounds",
+           params: { items: [ { menu_item_id: @eau.id, qty: 1 } ] }, as: :json
+      assert_response :unauthorized
+
+      post "/staff/orders", params: { items: [] }, as: :json
       assert_response :unauthorized
     end
   end
@@ -184,21 +278,41 @@ class StagingDemoPublicTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "g) /kitchen/demo ne rend aucun bouton/formulaire de transition ni lien de ticket imprimable" do
+  test "g) /kitchen/demo ne rend aucun bouton/formulaire de transition, aucun lien imprimable ni bandeau reconnexion" do
     order = @restaurant.orders.create!(table: @table1)
     round = order.order_rounds.create!
     round.order_items.create!(menu_item: @eau, name_snapshot: "Eau minérale", unit_price_cents: 200,
       qty: 1, station: "bar")
 
-    with_staging_env do
-      get "/kitchen/demo"
+    %w[received preparing ready].each do |status|
+      order.update!(status: status)
 
-      assert_response :success
-      assert_select "article.kitchen-card", count: 1
-      assert_select "form[action*='transition']", count: 0
-      assert_select "button.kitchen-action", count: 0
-      assert_select "a.ticket-link", count: 0
+      with_staging_env do
+        get "/kitchen/demo"
+
+        assert_response :success
+        assert_select "article.kitchen-card", count: 1
+        assert_select "form[action*='transition']", count: 0
+        assert_select "button.kitchen-action", count: 0
+        assert_select "a.ticket-link", count: 0
+        assert_select ".kitchen-connection", count: 0
+        assert_select "[data-kds-screen-target='banner']", count: 0
+      end
     end
+  end
+
+  test "h) /manifest et /service-worker restent protégés en staging et 200 hors staging" do
+    with_staging_env do
+      %w[/manifest /service-worker].each do |path|
+        get path
+        assert_response :unauthorized, "#{path} doit rester protégé en staging"
+      end
+    end
+
+    get "/manifest"
+    assert_response :success
+    get "/service-worker"
+    assert_response :success
   end
 
   private
