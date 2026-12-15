@@ -13,27 +13,34 @@
 #   formulaire staff) stockée dans orders.idempotency_key, index unique
 #   (table_id, idempotency_key) WHERE NOT NULL. Un rejeu de la même clé renvoie la
 #   commande déjà créée (même numéro de ticket).
-# - Rate-limit client (F06) : 1 commande / 5 s / table, vérifié en base (multi-process,
+# - Rate-limit client (F06) : 1 commande / 5 s / table (seuil/fenêtre :
+#   RateLimit::Policies.fetch(:customer_order)), vérifié en base (multi-process,
 #   aucun cache partagé requis) ; un rejeu idempotent n'est pas concerné. Seules les
 #   commandes d'origine client comptent (une commande staff ne bloque pas le client).
 # - Rate-limit staff (F26) : le personnel enchaîne légitimement plusieurs commandes
 #   sur la même table (< 5 s) ; on applique donc un plafond de rafale par restaurant
-#   (STAFF_RATE_LIMIT_MAX commandes staff / minute), suffisant pour le débit normal
-#   (cible de charge : 20 commandes/minute/restaurant) et bloquant un script.
+#   (politique :staff_order, 30 commandes staff / minute, décision board du 15/12),
+#   suffisant pour le débit normal et bloquant un script.
+# - Les refus exposent `retry_after` (RateLimit::RetryAfter) et sont journalisés
+#   sans PII via RateLimit::Log (clé hachée). Voir docs/architecture/rate-limiting.md.
 class PlaceOrder
   ACTORS = %w[client staff].freeze
 
-  RATE_LIMIT_WINDOW = 5.seconds
+  CLIENT_RATE_LIMIT_POLICY = RateLimit::Policies.fetch(:customer_order)
+  STAFF_RATE_LIMIT_POLICY = RateLimit::Policies.fetch(:staff_order)
+
+  # Alias historiques : les seuils vivent dans RateLimit::Policies (registre unique).
+  RATE_LIMIT_WINDOW = RateLimit::Policies.fetch(:customer_order).within
   MAX_IDEMPOTENCY_KEY_LENGTH = 128
   RATE_LIMIT_MESSAGE = "Veuillez patienter quelques secondes avant de passer une nouvelle commande."
 
-  STAFF_RATE_LIMIT_WINDOW = 1.minute
-  STAFF_RATE_LIMIT_MAX = 30
+  STAFF_RATE_LIMIT_WINDOW = RateLimit::Policies.fetch(:staff_order).within
+  STAFF_RATE_LIMIT_MAX = RateLimit::Policies.fetch(:staff_order).to
   STAFF_RATE_LIMIT_MESSAGE = "Trop de commandes en peu de temps. Veuillez patienter un instant avant de réessayer."
 
   class CartError < StandardError; end
 
-  Result = Struct.new(:order, :round, :error, :rejection, keyword_init: true) do
+  Result = Struct.new(:order, :round, :error, :retry_after, :rejection, keyword_init: true) do
     def success?
       error.nil?
     end
@@ -102,37 +109,73 @@ class PlaceOrder
     end
   end
 
-  def client_rate_limited?
-    cutoff = Time.current - RATE_LIMIT_WINDOW
+  # État des limites en base (étage critique, fail-closed) : renvoie nil si la
+  # requête passe, ou { count:, retry_after: } si elle est refusée. Les seuils
+  # et fenêtres viennent de RateLimit::Policies.
+  def client_rate_limit_state(now = Time.current, policy: CLIENT_RATE_LIMIT_POLICY)
+    cutoff = now - policy.within_duration
     staff_orders = OrderEvent.where(actor: "staff", from_status: nil).select(:order_id)
-    @table.orders.where("orders.created_at > ?", cutoff)
+    orders = @table.orders.where("orders.created_at > ?", cutoff)
       .where.not(id: staff_orders)
-      .exists? ||
-      OrderRound.joins(:order).where(orders: { table_id: @table.id })
-        .where("order_rounds.created_at > ?", cutoff)
-        # Le 1er tour d'une commande créée par le staff n'entre pas dans le quota client
-        # (une commande staff ne bloque pas le client), mais les tours ajoutés ensuite
-        # (round_number > 1) comptent tous, quelle que soit l'origine de la commande.
-        .where("order_rounds.round_number > 1 OR orders.id NOT IN (?)", staff_orders)
-        .exists?
+    # Le 1er tour d'une commande créée par le staff n'entre pas dans le quota client
+    # (une commande staff ne bloque pas le client), mais les tours ajoutés ensuite
+    # (round_number > 1) comptent tous, quelle que soit l'origine de la commande.
+    rounds = OrderRound.joins(:order).where(orders: { table_id: @table.id })
+      .where("order_rounds.created_at > ?", cutoff)
+      .where("order_rounds.round_number > 1 OR orders.id NOT IN (?)", staff_orders)
+
+    timestamps = orders.pluck(:created_at) + rounds.pluck(:created_at)
+    return nil if timestamps.size < policy.to
+
+    latest = timestamps.max
+    {
+      count: timestamps.size,
+      retry_after: RateLimit::RetryAfter.compute(latest + policy.within_duration,
+        now: now, within: policy.within)
+    }
   end
 
-  def staff_rate_limited?
-    OrderEvent.where(actor: "staff", from_status: nil)
+  def staff_rate_limit_state(now = Time.current, policy: STAFF_RATE_LIMIT_POLICY)
+    cutoff = now - policy.within_duration
+    scope = OrderEvent.where(actor: "staff", from_status: nil)
       .joins(:order)
       .where(orders: { restaurant_id: @restaurant.id })
-      .where("orders.created_at > ?", Time.current - STAFF_RATE_LIMIT_WINDOW)
-      .count >= STAFF_RATE_LIMIT_MAX
+      .where("orders.created_at > ?", cutoff)
+    timestamps = scope.pluck("orders.created_at")
+    return nil if timestamps.size < policy.to
+
+    {
+      count: timestamps.size,
+      retry_after: RateLimit::RetryAfter.compute(timestamps.min + policy.within_duration,
+        now: now, within: policy.within)
+    }
+  end
+
+  def rate_limit_policy
+    @actor == "staff" ? STAFF_RATE_LIMIT_POLICY : CLIENT_RATE_LIMIT_POLICY
+  end
+
+  def rate_limit_key
+    @actor == "staff" ? @restaurant.id : @table.id
   end
 
   def rate_limit_message
     @actor == "staff" ? STAFF_RATE_LIMIT_MESSAGE : RATE_LIMIT_MESSAGE
   end
 
-  def rate_limited?
-    return staff_rate_limited? if @actor == "staff"
+  def rate_limit_state
+    @actor == "staff" ? staff_rate_limit_state : client_rate_limit_state
+  end
 
-    client_rate_limited?
+  # Refus : journal structuré (clé hachée, sans PII) + Retry-After calculé.
+  def rate_limited_result(message:, order: nil, round: nil)
+    state = rate_limit_state
+    return nil unless state
+
+    RateLimit::Log.rejected(policy: rate_limit_policy, key: rate_limit_key,
+      count: state[:count], retry_after: state[:retry_after])
+    Result.new(order: order, round: round, error: message, rejection: :rate_limited,
+      retry_after: state[:retry_after])
   end
 
   def build_cart
@@ -186,9 +229,10 @@ class PlaceOrder
       existing = @idempotency_key && @table.orders.find_by(idempotency_key: @idempotency_key)
       if existing
         Result.new(order: existing, rejection: :reused)
-      elsif rate_limited?
-        Result.new(error: rate_limit_message, rejection: :rate_limited)
+      elsif (limited = rate_limited_result(message: rate_limit_message))
+        limited
       else
+        RateLimit::Log.allowed(policy: rate_limit_policy, key: rate_limit_key)
         Result.new(order: create_records(cart))
       end
     end
@@ -243,9 +287,10 @@ class PlaceOrder
         Result.new(order: @order, round: existing, rejection: :reused)
       elsif @order.status == "served"
         Result.new(order: @order, error: "Cette commande est terminée.", rejection: :invalid)
-      elsif rate_limited?
-        Result.new(order: @order, error: RATE_LIMIT_MESSAGE, rejection: :rate_limited)
+      elsif (limited = rate_limited_result(message: RATE_LIMIT_MESSAGE, order: @order))
+        limited
       else
+        RateLimit::Log.allowed(policy: rate_limit_policy, key: rate_limit_key)
         Result.new(order: @order, round: create_round_records(cart))
       end
     end
