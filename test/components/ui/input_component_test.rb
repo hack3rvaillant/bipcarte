@@ -48,5 +48,11 @@ module Ui
       assert_selector "label[for='option_group_min_sel']", text: "Minimum"
       assert_selector "input#option_group_min_sel[type='number'][min='0'][max='5'][value='1'][inputmode='numeric']"
     end
+
+    test "attribut min pour les champs numériques" do
+      render_inline(InputComponent.new(name: "kcal", label: "Calories (kcal)", type: "number", min: 0))
+
+      assert_selector "input[name='kcal'][type='number'][min='0']"
+    end
   end
 end

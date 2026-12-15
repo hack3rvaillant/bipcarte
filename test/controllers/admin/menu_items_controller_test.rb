@@ -78,6 +78,8 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Nouveau plat"
     assert_select "form input[name='menu_item[category_id]'][value='#{@category.id}']", count: 1
+    assert_select "nav[aria-label=\"Fil d'Ariane\"] a[href='/admin/menu']", text: "Carte"
+    assert_select "a[href='/admin/menu']", text: "Annuler"
   end
 
   test "affiche le formulaire de nouveau plat sans catégorie présélectionnée" do
@@ -107,6 +109,8 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", /Kebab classique/
+    assert_select "nav[aria-label=\"Fil d'Ariane\"] a[href='/admin/menu']", text: "Carte"
+    assert_select "a[href='#{admin_menu_item_option_groups_path(@item)}']", text: "Groupes d'options et options"
   end
 
   test "le formulaire de nouveau plat refuse une catégorie d'un autre restaurant" do

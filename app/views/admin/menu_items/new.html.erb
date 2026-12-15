@@ -1,14 +1,17 @@
 <% content_for :title, t("bipcarte.admin.menu_items.new.title") %>
 
-<div class="admin-page">
+<div class="mx-auto max-w-2xl px-4 py-4">
+  <nav aria-label="<%= t('bipcarte.ui.breadcrumb.aria') %>" class="mb-3 flex items-center gap-2 text-sm">
+    <%= link_to t("bipcarte.admin.common.menu_crumb"), admin_menu_path, class: "bip-focus rounded-sm font-semibold text-primary underline underline-offset-2" %>
+    <span aria-hidden="true" class="text-ink-soft">/</span>
+    <span aria-current="page" class="text-ink-soft"><%= t("bipcarte.admin.menu_items.new.heading") %></span>
+  </nav>
 
-<h1><%= t("bipcarte.admin.menu_items.new.heading") %></h1>
+  <h1 class="mb-1 text-2xl font-bold text-ink"><%= t("bipcarte.admin.menu_items.new.heading") %></h1>
 
-<% if @menu_item.category.present? %>
-  <p><%= t("bipcarte.admin.menu_items.new.category", name: @menu_item.category.name) %></p>
-<% end %>
+  <% if @menu_item.category.present? %>
+    <p class="mb-4 text-md text-ink-soft"><%= t("bipcarte.admin.menu_items.new.category", name: @menu_item.category.name) %></p>
+  <% end %>
 
-<%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
-
-<p><%= link_to t("bipcarte.admin.common.back_to_menu"), admin_menu_path %></p>
+  <%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
 </div>

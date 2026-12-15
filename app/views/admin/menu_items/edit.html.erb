@@ -1,20 +1,23 @@
 <% content_for :title, t("bipcarte.admin.menu_items.edit.title") %>
 
-<div class="admin-page">
+<div class="mx-auto max-w-2xl px-4 py-4">
+  <nav aria-label="<%= t('bipcarte.ui.breadcrumb.aria') %>" class="mb-3 flex items-center gap-2 text-sm">
+    <%= link_to t("bipcarte.admin.common.menu_crumb"), admin_menu_path, class: "bip-focus rounded-sm font-semibold text-primary underline underline-offset-2" %>
+    <span aria-hidden="true" class="text-ink-soft">/</span>
+    <span aria-current="page" class="truncate text-ink-soft"><%= @menu_item.name %></span>
+  </nav>
 
-<h1><%= t("bipcarte.admin.menu_items.edit.heading", name: @menu_item.name) %></h1>
+  <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="mb-1 text-2xl font-bold text-ink"><%= t("bipcarte.admin.menu_items.edit.heading", name: @menu_item.name) %></h1>
+      <p class="m-0 text-md text-ink-soft"><%= t("bipcarte.admin.menu_items.edit.category", name: @menu_item.category.name) %></p>
+    </div>
+    <%= render Ui::ButtonComponent.new(
+          label: t("bipcarte.admin.menu_items.edit.options_link"),
+          href: admin_menu_item_option_groups_path(@menu_item),
+          variant: :secondary, size: :sm
+        ) %>
+  </div>
 
-<p><%= t("bipcarte.admin.menu_items.edit.category", name: @menu_item.category.name) %></p>
-
-<%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
-
-<p><%= link_to t("bipcarte.admin.menu_items.edit.options_link"), admin_menu_item_option_groups_path(@menu_item) %></p>
-
-<% if @menu_item.photo.attached? %>
-  <p><%= t("bipcarte.admin.menu_items.edit.current_photo") %></p>
-  <%= image_tag url_for(@menu_item.photo), alt: t("bipcarte.admin.menu_items.edit.photo_alt", name: @menu_item.name), width: 96, height: 96 %>
-  <%= button_to t("bipcarte.admin.menu_items.edit.delete_photo"), photo_admin_menu_item_path(@menu_item), method: :delete %>
-<% end %>
-
-<p><%= link_to t("bipcarte.admin.common.back_to_menu"), admin_menu_path %></p>
+  <%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
 </div>
