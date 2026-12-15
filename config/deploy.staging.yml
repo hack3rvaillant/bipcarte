@@ -24,6 +24,8 @@ env:
     # Funnel démo (COM-113) : expéditeur et boîte de réception des demandes.
     DEMO_MAILER_FROM: demo@bipcarte.fr
     DEMO_NOTIFICATION_EMAIL: demo@bipcarte.fr
+    # Hostinger Mail API (COM-121) : identifiant de la boîte demo@bipcarte.fr.
+    HOSTINGER_EMAIL_MAILBOX_ID: ACcd2a971bc3b0d08380c3539869ec
   secret:
     - RAILS_MASTER_KEY
     - SECRET_KEY_BASE
@@ -39,6 +41,8 @@ env:
     - SMTP_PORT
     - SMTP_USERNAME
     - SMTP_PASSWORD
+    # Envoi email applicatif via la Hostinger Mail API (COM-121) — voir config/deploy.yml.
+    - HOSTINGER_EMAIL_API_KEY
 
 volumes:
   - "bipcarte_staging_storage:/rails/storage"

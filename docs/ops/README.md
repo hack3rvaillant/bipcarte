@@ -10,7 +10,7 @@ d'environnement** : aucune n'est commitée dans le dépôt.
 | [backup_restore.md](./backup_restore.md) | COM-40 | Sauvegarde PostgreSQL quotidienne chiffrée, rotation 7j/4sem, alerte fraîcheur 24 h, restauration testée |
 | [retention_rgpd.md](./retention_rgpd.md) | COM-41 | Purge RGPD 30 jours des commandes, rétention des logs (14 j) et des sauvegardes |
 | [alerting.md](./alerting.md) | COM-42 | Alerting technique : jobs Solid Queue en échec, pics 5xx, disque plein, échec de déploiement Kamal, anti-spam et escalade |
-| [demo_mailbox.md](./demo_mailbox.md) | COM-113 | Boîte `demo@bipcarte.fr`, DNS (MX, SPF, DKIM, DMARC) et SMTP du funnel démo |
+| [demo_mailbox.md](./demo_mailbox.md) | COM-113 / COM-121 | Boîte `demo@bipcarte.fr` (Hostinger), DNS MX/SPF/DKIM/DMARC, envoi via Hostinger Mail API (`HOSTINGER_EMAIL_API_KEY` / `HOSTINGER_EMAIL_MAILBOX_ID`), SMTP en repli |
 
 ## Canal d'alerte unique — `AlertNotifier`
 
@@ -25,7 +25,9 @@ AlertNotifier.notify(title: "Paiement en échec", severity: :critical, source: "
 
 - `severity` : `:info`, `:warning` (défaut) ou `:critical` (toute autre valeur retombe sur `warning`).
 - Canal : `OPS_ALERT_WEBHOOK_URL` (POST JSON `{"text": "..."}`) prioritaire, sinon
-  email `OPS_ALERT_EMAIL` si SMTP est configuré, sinon no-op silencieux (log info).
+  email `OPS_ALERT_EMAIL` si l'envoi email est configuré (Hostinger Mail API en
+  priorité via `HOSTINGER_EMAIL_API_KEY` + `HOSTINGER_EMAIL_MAILBOX_ID`, SMTP en
+  repli via `SMTP_ADDRESS`), sinon no-op silencieux (log info).
 - Garanties : timeout HTTP ≤ 5 s (SMTP open/read 5 s), aucune exception vers
   l'appelant (y compris si la mise en file `async: true` échoue : `false` +
   log warn), URL/token jamais loggés, aucune PII ajoutée (seulement titre,
@@ -41,13 +43,16 @@ AlertNotifier.notify(title: "Paiement en échec", severity: :critical, source: "
 | `OPS_ALERT_WEBHOOK_URL` | pour les alertes sortantes | Webhook : Telegram Bot API, webhook générique (healthchecks.io ping) |
 | `OPS_ALERT_EMAIL` | non (secours) | Destinataire email si aucun webhook n'est configuré |
 | `OPS_ALERT_FROM` | non | Expéditeur email (défaut `alertes@bipcarte.fr`) |
-| `SMTP_ADDRESS` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` | si email | Serveur SMTP sortant (port défaut 587, STARTTLS) |
+| `HOSTINGER_EMAIL_API_KEY` | si email via API | Clé d'API Hostinger Mail (secret ; prioritaire sur le SMTP) |
+| `HOSTINGER_EMAIL_MAILBOX_ID` | si email via API | Boîte expéditrice Hostinger (`demo@bipcarte.fr`, non secret) |
+| `SMTP_ADDRESS` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` | si email (repli) | Serveur SMTP sortant (port défaut 587, STARTTLS) — utilisé si la clé Hostinger est absente |
 | `UPTIME_URL` | non | URL sondée par `bin/ops/uptime_check` (défaut `https://bipcarte.fr/up`) |
 | `UPTIME_TIMEOUT` | non | Timeout de la sonde en secondes (défaut 10, valeur invalide ⇒ 10) |
 | `OPS_UPTIME_PING_URL` | non | URL de ping healthchecks.io (token secret, jamais affichée) |
 
-Ces variables se posent dans `.kamal/secrets` / `.kamal/secrets.staging`
-(fichiers ignorés par git) pour l'application, et dans l'environnement du
+Ces variables se posent dans `.kamal/secrets-common` (commun), complété par
+`.kamal/secrets.staging` (staging) ou `.kamal/secrets` (prod) — fichiers
+ignorés par git — pour l'application, et dans l'environnement du
 cron/systemd pour la sonde VPS.
 
 ## Actions humaines / board

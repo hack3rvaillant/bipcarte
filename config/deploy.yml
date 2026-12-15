@@ -50,6 +50,11 @@ env:
     - SMTP_PORT
     - SMTP_USERNAME
     - SMTP_PASSWORD
+    # Envoi email applicatif via la Hostinger Mail API (COM-121,
+    # docs/ops/demo_mailbox.md) : prioritaire sur le SMTP quand la clé ET la
+    # boîte sont présentes. La clé est injectée par Théo dans
+    # .kamal/secrets-common depuis Paperclip Secrets (jamais dans le dépôt).
+    - HOSTINGER_EMAIL_API_KEY
   clear:
     # SEED_DEMO_ORDERS n'est jamais positionné en production : aucune commande
     # de démo n'est créée (garde DemoOrdersSeeder.enabled?).
@@ -67,6 +72,10 @@ env:
     # par SMTP_ADDRESS/PORT/USERNAME/PASSWORD (env.secret ci-dessus).
     DEMO_MAILER_FROM: demo@bipcarte.fr
     DEMO_NOTIFICATION_EMAIL: demo@bipcarte.fr
+    # Hostinger Mail API (COM-121, docs/ops/demo_mailbox.md) : identifiant de la
+    # boîte demo@bipcarte.fr (non secret). La clé API associée est dans
+    # env.secret (HOSTINGER_EMAIL_API_KEY).
+    HOSTINGER_EMAIL_MAILBOX_ID: ACcd2a971bc3b0d08380c3539869ec
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
