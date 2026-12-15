@@ -123,7 +123,7 @@ class MenuImport < ApplicationRecord
       restaurant.with_lock do
         reload
         unless draft?
-          errors.add(:base, "Cet import a déjà été publié ou n'est plus un brouillon.")
+          errors.add(:base, I18n.t("bipcarte.menu_import.already_published"))
           next
         end
         next unless publishable_draft?
@@ -168,7 +168,7 @@ class MenuImport < ApplicationRecord
 
     def publishable_draft?
       ok = draft_categories.any? { |c| c["name"].to_s.strip.present? && category_items(c).any? { |i| i["name"].to_s.strip.present? } }
-      errors.add(:base, "Le brouillon ne contient aucun plat à publier.") unless ok
+      errors.add(:base, I18n.t("bipcarte.menu_import.nothing_to_publish")) unless ok
       ok
     end
 
@@ -219,16 +219,12 @@ class MenuImport < ApplicationRecord
     end
 
     def user_message_for(error)
-      case error
-      when MenuImportVision::NotConfigured
-        "L'extraction automatique n'est pas disponible pour le moment. Saisissez votre carte manuellement."
-      when MenuImportVision::TimeoutError, MenuImportVision::TransientError
-        "Le service d'extraction n'a pas répondu à temps ou est momentanément indisponible. " \
-          "Saisissez votre carte manuellement, ou réessayez plus tard."
-      when MenuImportVision::InvalidResponse
-        "La carte n'a pas pu être lue automatiquement. Saisissez votre carte manuellement."
-      else
-        "L'extraction a échoué. Saisissez votre carte manuellement."
+      key = case error
+      when MenuImportVision::NotConfigured then "not_configured"
+      when MenuImportVision::TimeoutError, MenuImportVision::TransientError then "unavailable"
+      when MenuImportVision::InvalidResponse then "invalid_response"
+      else "unexpected"
       end
+      I18n.t("bipcarte.menu_import.failure.#{key}")
     end
 end
