@@ -2,7 +2,7 @@
 
 > **Statut global : BROUILLONS.** Tous les documents de ce dossier ont été rédigés par Hélène (juriste/conformité, agent IA) sur la base de `MVP_SPEC.md` et `decisions.json`, complétés par la décision board COM-32 « F26 = OUI » (périmètre MVP : 20 features CŒUR, F26 prise de commande par le staff incluse ; implémentée par COM-34). Ils ne constituent pas un conseil juridique. **Aucun document ne doit être publié ni signé sans relecture et validation par un avocat et le board.**
 
-Dernière mise à jour : 15 décembre 2026 (v2 contrats 2027 — [COM-134](/COM/issues/COM-134) : contrat pilote complété, contrat d'abonnement, annexe contreparties, textes landing).
+Dernière mise à jour : 15 décembre 2026 (v2 contrats 2027 — [COM-134](/COM/issues/COM-134) : contrat pilote complété, contrat d'abonnement, annexe contreparties, textes landing ; parcours de signature pilote — [COM-111](/COM/issues/COM-111)).
 
 ## 1. Sommaire et statut
 
@@ -15,6 +15,7 @@ Dernière mise à jour : 15 décembre 2026 (v2 contrats 2027 — [COM-134](/COM/
 | `politique-cookies.md` | Cookies et stockages locaux | Brouillon — à valider avocat/board | `/cookies` |
 | `dpa-sous-traitance.md` | Annexe RGPD art. 28 (sous-traitance Bipcarte ↔ restaurant) | Brouillon — à joindre aux CGV, au contrat pilote et au contrat d'abonnement | — (annexe contractuelle) |
 | `contrat-pilote.md` | Accord de pilote pour le premier restaurant | Brouillon v2 — conditions 2027 complétées (60 j, 0 €, plafond 1 000 €, 99 % indicatif, préavis 7 j) ; identité éditeur/restaurant à compléter | — (signature) |
+| `parcours-signature-pilote.md` | Parcours de signature du contrat pilote (de la demande « Devenir pilote » à la signature) : signature électronique simple coût 0, consentement du formulaire, e-mail d'accompagnement, relances, reste manuel du board | Brouillon — à valider avocat/board ; **complété le 15/12/2026 (COM-111)** | — (document de procédure) |
 | `contrat-abonnement.md` | Contrat d'abonnement payant (après pilote) | Brouillon v1 — grille 39 € / 29 € early adopter, sans engagement, facturation hors produit | — (signature) |
 | `annexe-contreparties-pilote.md` | Annexe « Contreparties pilote » : KPI anonymisés, témoignage, référence, entretien J+30 + consentement RGPD | Brouillon v1 | — (signature) |
 | `textes-landing-offre-pilote.md` | Textes de la landing (bloc tarifs + FAQ) | Brouillon — tarif approuvé le 15/12/2026, à intégrer par Camille ([COM-110](/COM/issues/COM-110)) | — |
@@ -80,6 +81,14 @@ Les deux textes se renvoient l'un à l'autre et prévoient une règle de priorit
 - Parties au contrat pilote / abonnement : identité complète du restaurant et de son représentant (à renseigner par le board ou le commercial à la signature) ;
 - Consentement écrit du restaurant pour être cité comme référence commerciale (formulaire annexe A de `annexe-contreparties-pilote.md`, signé séparément du contrat).
 
+### 2.3 bis. Parcours de signature du pilote (COM-111)
+
+- Adresse e-mail d'envoi du contrat pilote : `demo@bipcarte.fr` (boîte à créer, COM-113) ou adresse retenue
+- Durée de conservation des preuves contractuelles (recommandation : 5 ans après la fin du contrat)
+- Durée de conservation du dossier pilote et de la carte envoyée via le formulaire (recommandation : 3 ans à compter du dernier contact ; carte supprimée après clôture du dossier)
+- Signataire habilité côté Bipcarte (nom, qualité) et justification de la signature électronique simple retenue
+- Taille maximale et formats acceptés pour la carte jointe au formulaire (proposition : 10 Mo, JPG/PNG/PDF, à confirmer par Théo dans COM-109)
+
 ### 2.4. Valeurs proposées reprises dans les pages HTML en ligne (à confirmer explicitement par le board avant mise en production)
 
 Les pages publiques (`/cgv`, `/cgu`, `/politique-confidentialite`) affichent aujourd'hui ces valeurs par défaut proposées dans les `.md` (`[À COMPLÉTER PAR LE BOARD : … recommandation : X]`) ; elles ne sont pas validées et doivent être confirmées ou corrigées par le board avant publication :
@@ -117,6 +126,9 @@ Les pages publiques (`/cgv`, `/cgu`, `/politique-confidentialite`) affichent auj
 15. **Annexe « Contreparties pilote »** : vérifier la qualification RGPD (Bipcarte responsable de traitement du témoignage/photo/référence ; consentement art. 6.1.a), l'autorisation de droit à l'image (art. 9 C. civ.) et le sort des supports déjà imprimés en cas de retrait ; vérifier qu'aucun consentement n'est « forcé » (le pilote gratuit ne doit pas conditionner l'accès au service au témoignage) ; arbitrer la durée de conservation (3 ans après la dernière utilisation) et la mention « presse professionnelle ».
 16. **Contrat d'abonnement** : vérifier l'articulation avec les CGV (préavis, résiliation, plafond), la qualification du « 1er mois offert » et du tarif early adopter (mention du caractère limité dans le temps et du nombre de clients), et le régime de la facturation hors produit (virement/lien de paiement) au regard des obligations de facturation B2B.
 17. **Tarifs et identité** : la grille tarifaire (39 € / 29 €, pilote 60 j gratuit) et les conditions du pilote sont approuvées par le board depuis le 15/12/2026 ; en revanche, la raison sociale, le SIREN et le siège ne sont pas encore constitués ([COM-140](/COM/issues/COM-140)) — aucune signature n'est valable sans ces champs. Vérifier la cohérence entre l'approval votée et les documents avant toute signature ou publication sur la landing.
+18. **Signature électronique simple du contrat pilote (COM-111)** : confirmer la valeur probante du parcours par échange d'e-mail avec PDF joint (« Bon pour accord » + nom, qualité, lieu, date) pour un contrat B2B de faible montant, la durée de conservation des preuves et l'alternative manuscrite. Vérifier que le signataire du restaurant est habilité à engager l'établissement.
+19. **Consentement du formulaire « Devenir pilote » (COM-111)** : valider le texte proposé (`parcours-signature-pilote.md` § 4.1), qui couvre les coordonnées, la carte photo/PDF optionnelle et l'envoi du contrat pilote par e-mail ; ne pas étendre cette case à une prospection commerciale distincte. Confirmer la conservation de la preuve du consentement (à prévoir dans COM-109).
+20. **Carte jointe au formulaire (COM-111)** : vérifier qu'une photo/PDF de carte ne contient pas de données personnelles de tiers (le restaurant s'engage à ne déposer que sa carte) et fixer sa durée de conservation/suppression après clôture du dossier.
 
 ## 4. Périmètre produit pris en compte (vérifié dans `MVP_SPEC.md` et `decisions.json`)
 

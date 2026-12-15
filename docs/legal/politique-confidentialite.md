@@ -2,7 +2,7 @@
 
 > **BROUILLON** — document rédigé par Hélène (juriste/conformité, agent IA). Il ne constitue pas un conseil juridique et doit être relu et validé par un avocat et le board avant publication. Les mentions `[À COMPLÉTER PAR LE BOARD : …]` doivent être remplies avant mise en ligne.
 
-Dernière mise à jour : 14 décembre 2026 (brouillon).
+Dernière mise à jour : 15 décembre 2026 (brouillon).
 
 ## 1. Qui sommes-nous ?
 
@@ -35,7 +35,7 @@ Le restaurant peut, de sa propre initiative et sous sa responsabilité, nous tra
 - contenus de la carte (catégories, plats, prix, options, allergènes, photos, etc.) ;
 - date et heure de création du compte, logs de connexion et d'action.
 
-### 2.3. Demande de démonstration (site public)
+### 2.3. Demande de démonstration ou de pilote (site public)
 
 Le formulaire « Je veux une démo » du site public (`POST /demo_requests`) collecte, au présent :
 
@@ -45,7 +45,9 @@ Le formulaire « Je veux une démo » du site public (`POST /demo_requests`) col
 - message libre ;
 - case de consentement à être recontacté.
 
-Un champ piège anti-robot est présent dans le formulaire mais n'est jamais enregistré. Les demandes reçues déclenchent une notification par e-mail vers l'adresse de notification du service (si configurée), le cas échéant via un prestataire d'envoi d'e-mails.
+Le formulaire « Devenir pilote » qui lui succédera (même modèle de données) collecte en outre **la photo ou le PDF de la carte du restaurant, de façon facultative**. Ce fichier est un contenu professionnel du restaurant (carte, plats, prix) qui ne contient en principe aucune donnée personnelle ; le restaurant s'engage à ne déposer que sa propre carte, sans données personnelles de tiers. Le fichier sert exclusivement à préparer la démonstration et le brouillon de carte (import F31).
+
+Un champ piège anti-robot est présent dans le formulaire mais n'est jamais enregistré. Les demandes reçues déclenchent une notification par e-mail vers l'adresse de notification du service (si configurée), le cas échéant via un prestataire d'envoi d'e-mails. Le prospect reçoit un accusé de réception ; lorsque sa demande est acceptée, le contrat pilote lui est adressé par e-mail à l'adresse fournie.
 
 ### 2.4. Logs techniques
 
@@ -57,7 +59,7 @@ Lors de l'utilisation du site et du service, des logs techniques peuvent être e
 |---|---|---|
 | Compte gérant | Fournir l'accès au service, authentifier le gérant, gérer la relation contractuelle | Exécution du contrat (art. 6.1.b) |
 | Commandes / logs de commandes (sous-traitance) | Faire fonctionner le service de commande du restaurant (préparation, suivi, tickets) | Traitement pour le compte du restaurant, responsable de traitement ; base légale déterminée par le restaurant |
-| Demandes de démonstration | Répondre à la demande, recontacter le prospect, présenter le service | Mesures précontractuelles prises à la demande de la personne (art. 6.1.b) ou intérêt légitime à développer l'activité commerciale (art. 6.1.f) — à confirmer par un avocat |
+| Demandes de démonstration ou de pilote | Répondre à la demande, recontacter le prospect, présenter le service, adresser le contrat pilote | Mesures précontractuelles prises à la demande de la personne (art. 6.1.b) ou intérêt légitime à développer l'activité commerciale (art. 6.1.f) — à confirmer par un avocat ; consentement recueilli par la case du formulaire |
 | Logs techniques | Sécurité du service, prévention des abus, diagnostic technique | Intérêt légitime (art. 6.1.f) |
 | Prospection commerciale | Envoi d'informations sur Bipcarte à des professionnels | Intérêt légitime ou consentement selon le canal — à confirmer par un avocat |
 
@@ -74,7 +76,7 @@ Sous-traitants et prestataires au stade du MVP :
 |---|---|---|---|
 | Hébergeur VPS : `[À COMPLÉTER PAR LE BOARD : nom de l'hébergeur, adresse]` | Hébergement de l'application et de la base de données | Toutes les données du service | `[À COMPLÉTER PAR LE BOARD : pays du datacenter]` |
 | Prestataire d'extraction assistée par IA (import de carte F31) : `[À COMPLÉTER PAR LE BOARD : nom du prestataire, ou « aucun prestataire au lancement »]` | Extraction des plats à partir de la photo/PDF de la carte fournie par le gérant | Photo/PDF de la carte du restaurant (aucune donnée personnelle en principe ; vérifier les mentions éventuelles) | `[À COMPLÉTER PAR LE BOARD : pays]` |
-| Prestataire d'envoi d'e-mails (le cas échéant) : `[À COMPLÉTER PAR LE BOARD : nom du prestataire, ou « aucun »]` | Envoi des notifications de demande de démo | Nom du restaurant, ville, e-mail/téléphone, message | `[À COMPLÉTER PAR LE BOARD : pays]` |
+| Prestataire d'envoi d'e-mails (le cas échéant) : `[À COMPLÉTER PAR LE BOARD : nom du prestataire, ou « aucun »]` | Envoi des notifications de demande de démo, des accusés de réception et des contrats pilotes | Nom du restaurant, ville, e-mail/téléphone, message, carte jointe le cas échéant | `[À COMPLÉTER PAR LE BOARD : pays]` |
 
 ## 5. Transferts de données Hors Union européenne
 
@@ -89,7 +91,7 @@ Sous-traitants et prestataires au stade du MVP :
 | Logs de commandes (numéro, table, contenu, statuts) | **30 jours**, puis suppression |
 | Notes libres par plat | **30 jours**, avec la commande |
 | Compte gérant et contenus de la carte | Pendant la durée du contrat, puis `[À COMPLÉTER PAR LE BOARD : durée après résiliation, recommandation : suppression sous 30 jours après la période de récupération]` |
-| Demandes de démonstration | `[À COMPLÉTER PAR LE BOARD : durée, recommandation : 3 ans à compter du dernier contact]` |
+| Demandes de démonstration ou de pilote (dont carte photo/PDF jointe) | `[À COMPLÉTER PAR LE BOARD : durée, recommandation : 3 ans à compter du dernier contact ; suppression de la carte après clôture du dossier]` |
 | Logs techniques | `[À COMPLÉTER PAR LE BOARD : durée, recommandation : 30 jours]` |
 | Pièces comptables et factures | `[À COMPLÉTER PAR LE BOARD : durée légale applicable, ex. 10 ans, à confirmer par un avocat]` |
 
