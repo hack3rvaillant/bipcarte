@@ -2,12 +2,6 @@ class Order < ApplicationRecord
   include AASM
 
   STATUSES = %w[received preparing ready served].freeze
-  STATUS_LABELS = {
-    "received" => "Reçue",
-    "preparing" => "En préparation",
-    "ready" => "Prête",
-    "served" => "Servie"
-  }.freeze
 
   # F27 : un événement AASM par étape, chaîne stricte (pas de saut, pas de retour arrière).
   TRANSITION_EVENTS = {
@@ -74,11 +68,11 @@ class Order < ApplicationRecord
   end
 
   def status_label
-    STATUS_LABELS.fetch(status, status)
+    I18n.t("bipcarte.orders.statuses.#{status}", default: status)
   end
 
   def table_label
-    table.label.to_s.strip.presence || "À emporter"
+    table.label.to_s.strip.presence || I18n.t("bipcarte.orders.takeaway")
   end
 
   # Transition de statut (F27) : point d'entrée unique, horodatée dans
