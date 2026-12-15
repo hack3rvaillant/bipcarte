@@ -1,0 +1,136 @@
+# Locale de base de Bipcarte : français (fr-FR), seule locale disponible (COM-84).
+# Les messages Rails par défaut (erreurs de validation, dates, nombres, helpers de
+# formulaire) sont fournis par la gem rails-i18n pour fr-FR ; ce fichier ne contient
+# que les textes propres à l'application.
+fr-FR:
+  activerecord:
+    models:
+      restaurant: Restaurant
+      category: Catégorie
+      menu_item: Plat
+      option_group: Groupe d'options
+      option: Option
+      table: Table
+      order: Commande
+      order_item: Ligne de commande
+      order_round: Tour de commande
+      demo_request: Demande de démo
+      menu_import: Import de carte
+      user: Utilisateur
+    attributes:
+      restaurant:
+        name: Nom
+        slug: Identifiant
+      category:
+        name: Nom
+        position: Position
+      menu_item:
+        name: Nom
+        description: Description
+        price_cents: Prix
+        station: Poste
+        available: Disponible
+        category: Catégorie
+        position: Position
+      option_group:
+        name: Nom
+        required: Obligatoire
+        min_sel: Choix minimum
+        max_sel: Choix maximum
+        position: Position
+      option:
+        name: Nom
+        price_delta_cents: Supplément
+        position: Position
+      table:
+        label: Libellé
+        token: Jeton
+        active: Active
+      order:
+        status: Statut
+        ticket_number: Numéro de ticket
+        ticket_date: Date du ticket
+      order_item:
+        name_snapshot: Nom
+        unit_price_cents: Prix unitaire
+        qty: Quantité
+        note: Note
+      demo_request:
+        restaurant_name: Nom du restaurant
+        city: Ville
+        contact: Téléphone ou e-mail
+        message: Message
+        consent: Consentement
+      menu_import:
+        file: Fichier
+        status: Statut
+  bipcarte:
+    helpers:
+      station:
+        cuisine: Cuisine
+        bar: Bar
+      kitchen_section:
+        received: Nouvelles
+        preparing: En préparation
+        ready: Prêtes
+      menu_preview:
+        view_client_menu: Voir la carte client
+        no_table: Créez d'abord une table pour voir la carte client.
+        manage_tables: Gérer les tables
+    mailers:
+      demo_request:
+        subject: Nouvelle demande de démo — %{restaurant_name}
+    customer:
+      orders:
+        not_found: "Table ou commande introuvable."
+    flash:
+      demo_requests:
+        created: "Merci ! Votre demande est bien enregistrée. Nous vous recontactons sous 1 jour ouvré au numéro ou à l'adresse indiqués. À très vite !"
+        rate_limited: "Vous avez envoyé trop de demandes récemment. Réessayez dans quelques minutes ou écrivez-nous à %{email}."
+      admin:
+        sessions:
+          invalid_credentials: Email ou mot de passe incorrect
+        menu_imports:
+          analysis_launched: Analyse de la carte lancée.
+          draft_saved: Brouillon enregistré.
+          draft_not_editable: Ce brouillon n'est plus modifiable.
+          published: "Carte publiée : les catégories et plats du brouillon ont été ajoutés à votre carte."
+          publish_failed: Publication impossible.
+          abandoned: "Import abandonné : votre carte n'a pas été modifiée."
+          cannot_abandon: Cet import ne peut plus être abandonné (déjà publié ou déjà abandonné).
+          invalid_draft_empty: Le brouillon doit contenir au moins un plat.
+          invalid_price: "Prix invalide pour « %{name} » (ex. 8,50)."
+        categories:
+          created: "Catégorie « %{name} » créée."
+          updated: "Catégorie « %{name} » modifiée."
+          destroyed: Catégorie supprimée.
+          destroy_blocked: "Suppression impossible : cette catégorie contient des plats."
+        tables:
+          created: "Table « %{label} » créée."
+          updated: "Table « %{label} » mise à jour."
+          destroyed: "Table « %{label} » supprimée."
+          destroy_blocked: "Suppression impossible : la table « %{label} » a des commandes. Désactivez-la pour retirer son QR de la planche."
+        menu_items:
+          category_required: Catégorie obligatoire
+          created: "Plat « %{name} » créé."
+          updated: "Plat « %{name} » modifié."
+          destroyed: Plat supprimé.
+          destroy_blocked: "Suppression impossible : ce plat a déjà été commandé."
+          photo_destroyed: Photo supprimée.
+          invalid_availability: Valeur de disponibilité invalide.
+          available: Plat remis en vente.
+          unavailable: Plat marqué épuisé.
+        options:
+          created: Option ajoutée.
+          updated: Option modifiée.
+          destroyed: Option supprimée.
+        option_groups:
+          created: Groupe d'options créé.
+          updated: Groupe d'options modifié.
+          destroyed: Groupe d'options supprimé.
+      staff:
+        cart_items:
+          invalid_options: Options invalides.
+      kitchen:
+        order_transitions:
+          updated: "Commande %{ticket} : %{status}."

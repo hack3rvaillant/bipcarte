@@ -8,7 +8,7 @@ module Staff
       option_ids = parse_option_ids(line_params[:options])
 
       if option_ids == :invalid
-        flash[:alert] = "Options invalides."
+        flash[:alert] = t("bipcarte.flash.staff.cart_items.invalid_options")
       elsif cart.add(
         menu_item_id: parse_integer(line_params[:menu_item_id]),
         qty: parse_integer(line_params[:qty]),

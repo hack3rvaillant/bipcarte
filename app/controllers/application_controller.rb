@@ -19,7 +19,30 @@ class ApplicationController < ActionController::Base
   # Déclaré après protect_staging pour que le Basic Auth staging passe en premier.
   include Authentication
 
+  # i18n (COM-84) : chaque requête tourne dans une locale déclarée (fr-FR pour
+  # l'instant), et la réponse l'annonce via Content-Language.
+  around_action :switch_locale
+
   private
+    # Seule une locale explicitement déclarée dans I18n.available_locales peut
+    # être choisie : ?locale=en est ignoré sans erreur et retombe sur fr-FR.
+    # Aucune locale n'est mémorisée en session : la requête est autonome.
+    def switch_locale(&action)
+      locale = requested_locale || I18n.default_locale
+
+      I18n.with_locale(locale) do
+        response.headers["Content-Language"] = locale.to_s
+        action.call
+      end
+    end
+
+    def requested_locale
+      requested = params[:locale].to_s.presence
+      return if requested.nil?
+
+      I18n.available_locales.find { |locale| locale.to_s == requested }
+    end
+
     def protect_staging
       return unless ENV["STAGING_PROTECTED"] == "true"
 

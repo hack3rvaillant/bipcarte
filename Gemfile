@@ -20,6 +20,8 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # View components for reusable ERB partials (COM-68) [https://viewcomponent.org]
 gem "view_component", "~> 4.25"
+# Traductions françaises par défaut de Rails (erreurs, dates, nombres) — COM-84
+gem "rails-i18n", "~> 8.1"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 

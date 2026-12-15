@@ -12,7 +12,7 @@ module Admin
       @option.position = next_position(@option_group.options)
 
       if @option.save
-        redirect_to @groups_path, notice: "Option ajoutée."
+        redirect_to @groups_path, notice: t("bipcarte.flash.admin.options.created")
       else
         render :new, status: :unprocessable_entity
       end
@@ -26,7 +26,7 @@ module Admin
       @option = @option_group.options.find(params[:id])
 
       if @option.update(option_params)
-        redirect_to @groups_path, notice: "Option modifiée."
+        redirect_to @groups_path, notice: t("bipcarte.flash.admin.options.updated")
       else
         render :edit, status: :unprocessable_entity
       end
@@ -34,7 +34,7 @@ module Admin
 
     def destroy
       @option_group.options.find(params[:id]).destroy!
-      redirect_to @groups_path, notice: "Option supprimée."
+      redirect_to @groups_path, notice: t("bipcarte.flash.admin.options.destroyed")
     end
 
     def move_up

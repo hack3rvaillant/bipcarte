@@ -38,4 +38,11 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "POST JSON sur une table inconnue répond 404 avec le message client traduit" do
+    post "/r/bipcarte/t/table-inconnue/orders", params: { items: [] }, as: :json
+
+    assert_response :not_found
+    assert_equal "Table ou commande introuvable.", response.parsed_body["error"]
+  end
 end

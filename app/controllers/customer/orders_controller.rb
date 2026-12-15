@@ -52,7 +52,7 @@ module Customer
 
     def not_found
       respond_to do |format|
-        format.json { render json: { error: "Table ou commande introuvable." }, status: :not_found }
+        format.json { render json: { error: t("bipcarte.customer.orders.not_found") }, status: :not_found }
         format.html { render "customer/orders/not_found", status: :not_found }
         format.any { head :not_found }
       end

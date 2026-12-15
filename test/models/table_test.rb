@@ -90,6 +90,6 @@ class TableTest < ActiveSupport::TestCase
     table = @restaurant.tables.new(label: "  ")
 
     assert_not table.valid?
-    assert_includes table.errors[:label], "can't be blank"
+    assert_includes table.errors[:label], "doit être rempli(e)"
   end
 end

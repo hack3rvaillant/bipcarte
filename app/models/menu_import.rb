@@ -143,7 +143,7 @@ class MenuImport < ApplicationRecord
     purge_file
     true
   rescue ActiveRecord::RecordInvalid => e
-    errors.add(:base, e.record.errors.full_messages.to_sentence.presence || "Publication impossible.")
+    errors.add(:base, e.record.errors.full_messages.to_sentence.presence || I18n.t("bipcarte.flash.admin.menu_imports.publish_failed"))
     false
   end
 

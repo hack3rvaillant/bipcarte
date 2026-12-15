@@ -40,7 +40,7 @@ module Admin
         render_inline(FormComponent.new(table: table))
 
         assert_selector ".bip-form-errors"
-        assert_selector ".bip-form-errors li", text: /Label/
+        assert_selector ".bip-form-errors li", text: /Libellé doit être rempli\(e\)/
       end
     end
   end

@@ -14,7 +14,7 @@ module Admin
       @table = current_restaurant.tables.build(table_params)
 
       if @table.save
-        redirect_to admin_tables_path, notice: "Table « #{@table.label} » créée."
+        redirect_to admin_tables_path, notice: t("bipcarte.flash.admin.tables.created", label: @table.label)
       else
         render :new, status: :unprocessable_entity
       end
@@ -25,7 +25,7 @@ module Admin
 
     def update
       if @table.update(table_params)
-        redirect_to admin_tables_path, notice: "Table « #{@table.label} » mise à jour."
+        redirect_to admin_tables_path, notice: t("bipcarte.flash.admin.tables.updated", label: @table.label)
       else
         render :edit, status: :unprocessable_entity
       end
@@ -33,11 +33,10 @@ module Admin
 
     def destroy
       if @table.destroy
-        redirect_to admin_tables_path, notice: "Table « #{@table.label} » supprimée."
+        redirect_to admin_tables_path, notice: t("bipcarte.flash.admin.tables.destroyed", label: @table.label)
       else
         redirect_to admin_tables_path,
-          alert: "Suppression impossible : la table « #{@table.label} » a des commandes. " \
-                 "Désactivez-la pour retirer son QR de la planche."
+          alert: t("bipcarte.flash.admin.tables.destroy_blocked", label: @table.label)
       end
     end
 
