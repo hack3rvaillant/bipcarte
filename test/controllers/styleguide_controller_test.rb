@@ -60,7 +60,9 @@ class StyleguideControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "existing screens link the compiled tailwind stylesheet" do
-    get "/"
+    # La landing (« / ») a son propre layout `landing` ; les écrans de l'app
+    # (cuisine, display, carte client, admin) utilisent le layout application.
+    get "/display"
     assert_response :success
     assert_select "link[rel='stylesheet'][href^='/assets/tailwind-']"
   end

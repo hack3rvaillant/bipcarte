@@ -89,10 +89,10 @@ class PlaceOrderTest < ActiveSupport::TestCase
     result = place(table: autre_table, items: [ { "menu_item_id" => autre_plat.id, "qty" => 1 } ])
     assert_equal 1, result.order.ticket_number
 
-    travel_to Time.zone.local(2026, 12, 15, 9, 0, 0) do
+    travel_to Time.zone.local(2030, 1, 2, 9, 0, 0) do
       second = place.order
       assert_equal 1, second.ticket_number
-      assert_equal Date.new(2026, 12, 15), second.ticket_date
+      assert_equal Date.new(2030, 1, 2), second.ticket_date
     end
   end
 
