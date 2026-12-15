@@ -1,7 +1,20 @@
 <% content_for :title, t("bipcarte.admin.options.edit.title", group: @option_group.name) %>
 
-<div class="admin-page">
-  <h1><%= t("bipcarte.admin.options.edit.heading", option: @option.name, group: @option_group.name, menu_item: @menu_item.name) %></h1>
+<main class="mx-auto max-w-xl px-4 py-6">
+  <nav aria-label="<%= t("bipcarte.admin.options.form.breadcrumb_aria") %>" class="mb-3 flex flex-wrap items-center gap-1.5 text-sm text-ink-soft">
+    <%= link_to t("bipcarte.admin.options.form.breadcrumb_menu"), admin_menu_path, class: "bip-focus rounded-sm text-primary underline" %>
+    <span aria-hidden="true">›</span>
+    <%= link_to t("bipcarte.admin.options.form.breadcrumb_options"), admin_menu_item_option_groups_path(@menu_item), class: "bip-focus rounded-sm text-primary underline" %>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page" class="text-ink"><%= t("bipcarte.admin.options.edit.breadcrumb_current") %></span>
+  </nav>
+
+  <header class="mb-5">
+    <h1 class="m-0 text-2xl font-bold break-words text-ink"><%= t("bipcarte.admin.options.edit.heading") %></h1>
+    <p class="mt-1 mb-0 text-md break-words text-ink-soft">
+      <%= t("bipcarte.admin.options.edit.subtitle", option: @option.name, group: @option_group.name, menu_item: @menu_item.name) %>
+    </p>
+  </header>
+
   <%= render Admin::Options::FormComponent.new(menu_item: @menu_item, option_group: @option_group, option: @option) %>
-  <p><%= link_to t("bipcarte.admin.common.back_to_plate_options"), admin_menu_item_option_groups_path(@menu_item) %></p>
-</div>
+</main>

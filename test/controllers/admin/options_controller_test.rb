@@ -38,10 +38,20 @@ class Admin::OptionsControllerTest < ActionDispatch::IntegrationTest
     get "#{@options_path}/new"
     assert_response :success
     assert_select "form input[name='option[name]']"
+    assert_select "h1", text: "Nouvelle option"
+    assert_select "h1 + p", text: "Groupe « Sauce » — Burger"
+    assert_select "nav[aria-label='Fil d\\'Ariane']"
+    assert_select "label[for='option_price_delta_euros']", text: "Supplément (€)"
+    assert_select "#option_price_delta_euros-hint", text: /0 ou vide/
+    assert_select "a", text: "Annuler"
 
     get "#{@options_path}/#{option.id}/edit"
     assert_response :success
     assert_select "form input[name='option[name]'][value='Blanche']"
+    assert_select "h1", text: "Modifier l'option"
+    assert_select "h1 + p", text: /Blanche.*Sauce.*Burger/
+    assert_select "nav[aria-label='Fil d\\'Ariane']"
+    assert_select "a", text: "Annuler"
   end
 
   test "POST create convertit les euros en centimes et place l'option en fin de groupe" do

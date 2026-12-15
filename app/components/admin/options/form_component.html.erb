@@ -1,19 +1,36 @@
-<%= form_with model: [ :admin, menu_item, option_group, option ], class: "form" do |form| %>
+<%= form_with model: [ :admin, menu_item, option_group, option ], class: "flex flex-col gap-5" do |form| %>
   <%= render Ui::FormErrorsComponent.new(object: option,
                                          title: t("bipcarte.admin.options.form.errors_title"),
                                          field_anchors: { price_delta_cents: "option_price_delta_euros" }) %>
 
-  <p>
-    <%= form.label :name %>
-    <%= form.text_field :name, required: true %>
-  </p>
+  <%= render Ui::InputComponent.new(
+        name: "option[name]",
+        id: "option_name",
+        label: t("bipcarte.admin.options.form.name"),
+        value: option.name,
+        placeholder: t("bipcarte.admin.options.form.name_placeholder"),
+        required: true,
+        error: option.errors[:name].first
+      ) %>
 
-  <p>
-    <%= form.label :price_delta_euros, t("bipcarte.admin.options.form.price_delta_euros") %>
-    <%= form.text_field :price_delta_euros, inputmode: "decimal", placeholder: t("bipcarte.admin.options.form.price_delta_euros_placeholder") %>
-  </p>
+  <%= render Ui::InputComponent.new(
+        name: "option[price_delta_euros]",
+        id: "option_price_delta_euros",
+        label: t("bipcarte.admin.options.form.price_delta_euros"),
+        value: option.price_delta_euros,
+        placeholder: t("bipcarte.admin.options.form.price_delta_euros_placeholder"),
+        inputmode: "decimal",
+        hint: t("bipcarte.admin.options.form.price_delta_hint"),
+        error: option.errors[:price_delta_cents].first || option.errors[:price_delta_euros].first
+      ) %>
 
-  <p>
-    <%= form.submit option.persisted? ? t("bipcarte.admin.options.form.update") : t("bipcarte.admin.options.form.create") %>
-  </p>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= form.submit option.persisted? ? t("bipcarte.admin.options.form.update") : t("bipcarte.admin.options.form.create"),
+          class: "bip-focus inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-md font-semibold text-white transition-colors duration-150 hover:bg-primary-strong focus-visible:outline-none" %>
+    <%= render Ui::ButtonComponent.new(
+          label: t("bipcarte.admin.common.cancel"),
+          variant: :secondary,
+          href: admin_menu_item_option_groups_path(menu_item)
+        ) %>
+  </div>
 <% end %>
