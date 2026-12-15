@@ -5,7 +5,7 @@ module Ui
 
     attr_reader :size, :label, :classes
 
-    def initialize(size: :md, label: "Chargement…", classes: nil)
+    def initialize(size: :md, label: I18n.t("bipcarte.ui.spinner.label"), classes: nil)
       @size = size.to_sym
       @label = label
       @classes = classes

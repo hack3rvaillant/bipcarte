@@ -3,7 +3,7 @@ module Ui
   class OrderNumberComponent < ViewComponent::Base
     attr_reader :number, :label, :size, :dark, :announce
 
-    def initialize(number: "042", label: "Commande", size: :lg, dark: false, announce: true)
+    def initialize(number: "042", label: I18n.t("bipcarte.ui.order_number.default_label"), size: :lg, dark: false, announce: true)
       @number = number
       @label = label
       @size = size.to_sym

@@ -3,8 +3,10 @@ module Ui
   class PrintTicketComponent < ViewComponent::Base
     attr_reader :order_number, :table_label, :round_label, :station, :lines
 
-    def initialize(order_number: "042", table_label: "Table 7", round_label: "Tour 1",
-                   station: "Grillade", lines: [])
+    def initialize(order_number: "042",
+                   table_label: I18n.t("bipcarte.ui.print_ticket.default_table"),
+                   round_label: I18n.t("bipcarte.ui.print_ticket.default_round"),
+                   station: I18n.t("bipcarte.ui.print_ticket.default_station"), lines: [])
       @order_number = order_number
       @table_label = table_label
       @round_label = round_label

@@ -1,12 +1,12 @@
 <footer class="legal-footer">
-  <nav aria-label="Informations légales">
+  <nav aria-label="<%= t("bipcarte.ui.legal_footer.nav_label") %>">
     <ul>
-      <li><%= helpers.link_to "Mentions légales", helpers.mentions_legales_path %></li>
-      <li><%= helpers.link_to "CGV", helpers.cgv_path %></li>
-      <li><%= helpers.link_to "CGU", helpers.cgu_path %></li>
-      <li><%= helpers.link_to "Politique de confidentialité", helpers.politique_confidentialite_path %></li>
-      <li><%= helpers.link_to "Cookies", helpers.cookies_path %></li>
+      <li><%= helpers.link_to t("bipcarte.ui.legal_footer.mentions_legales"), helpers.mentions_legales_path %></li>
+      <li><%= helpers.link_to t("bipcarte.ui.legal_footer.cgv"), helpers.cgv_path %></li>
+      <li><%= helpers.link_to t("bipcarte.ui.legal_footer.cgu"), helpers.cgu_path %></li>
+      <li><%= helpers.link_to t("bipcarte.ui.legal_footer.privacy"), helpers.politique_confidentialite_path %></li>
+      <li><%= helpers.link_to t("bipcarte.ui.legal_footer.cookies"), helpers.cookies_path %></li>
     </ul>
   </nav>
-  <p>Bipcarte — commande à table par QR code pour restaurants indépendants.</p>
+  <p><%= t("bipcarte.ui.legal_footer.tagline") %></p>
 </footer>

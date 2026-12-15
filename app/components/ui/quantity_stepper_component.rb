@@ -6,7 +6,8 @@ module Ui
     attr_reader :name, :value, :min, :max, :label, :field_id, :disabled, :data,
                 :decrement_action, :increment_action
 
-    def initialize(name: "quantity", value: 1, min: 0, max: 99, label: "Quantité",
+    def initialize(name: "quantity", value: 1, min: 0, max: 99,
+                   label: I18n.t("bipcarte.ui.quantity_stepper.default_label"),
                    id: nil, disabled: false, data: {}, decrement_action: nil, increment_action: nil)
       @name = name
       @value = value

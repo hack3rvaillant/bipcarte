@@ -1,43 +1,41 @@
-<% content_for :title, "Bipcarte — Commande à table par QR code, sans borne ni app" %>
-<% content_for :meta_description, "Vos clients scannent le QR de leur table, commandent depuis leur téléphone et vous les appelez quand c'est prêt. Sans borne, sans app, sans matériel. Démo gratuite." %>
+<% content_for :title, t("bipcarte.home.meta.title") %>
+<% content_for :meta_description, t("bipcarte.home.meta.description") %>
 
 <section class="hero">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Commande à table par QR code pour les fast-foods indépendants</p>
-      <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
+      <p class="eyebrow"><%= t("bipcarte.home.hero.eyebrow") %></p>
+      <h1><%= t("bipcarte.home.hero.title") %></h1>
       <p class="hero-subtitle">
-        Bipcarte installe une carte digitale derrière un QR code posé sur chaque table.
-        Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande
-        et règle au comptoir.
+        <%= t("bipcarte.home.hero.subtitle") %>
       </p>
-      <p class="hero-claim"><strong>Sans borne. Sans app. Sans matériel.</strong></p>
+      <p class="hero-claim"><strong><%= t("bipcarte.home.hero.claim") %></strong></p>
 
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#demo">Je veux une démo</a>
-        <a class="btn btn-secondary" href="#comment-ca-marche">Voir comment ça marche</a>
+        <a class="btn btn-primary" href="#demo"><%= t("bipcarte.home.hero.cta_demo") %></a>
+        <a class="btn btn-secondary" href="#comment-ca-marche"><%= t("bipcarte.home.hero.cta_how_it_works") %></a>
       </div>
 
       <ul class="hero-reassurance">
-        <li>Sans borne, sans app, sans matériel à acheter</li>
-        <li>Mis en service en moins d'une heure</li>
-        <li>Pensé pour les kebab, pizza, burger, tacos, sushi et snacks indépendants</li>
+        <li><%= t("bipcarte.home.hero.reassurance.no_hardware") %></li>
+        <li><%= t("bipcarte.home.hero.reassurance.setup_time") %></li>
+        <li><%= t("bipcarte.home.hero.reassurance.audience") %></li>
       </ul>
     </div>
 
     <div class="hero-visual">
-      <svg class="phone-mock" viewBox="0 0 220 420" role="img" aria-label="Téléphone affichant la carte Bipcarte de la table 7 avec un plat et le bouton Commander">
-        <title>Téléphone affichant la carte Bipcarte de la table 7 avec un plat et le bouton Commander</title>
+      <svg class="phone-mock" viewBox="0 0 220 420" role="img" aria-label="<%= t("bipcarte.home.hero.visual.aria_label") %>">
+        <title><%= t("bipcarte.home.hero.visual.aria_label") %></title>
         <rect x="8" y="8" width="204" height="404" rx="26" fill="#1a1a1a" />
         <rect x="16" y="16" width="188" height="388" rx="20" fill="#ffffff" />
         <rect x="42" y="110" width="136" height="36" rx="8" fill="#f7f8fa" stroke="#dce0e7" />
-        <text x="110" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#14181f">Table 7</text>
+        <text x="110" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#14181f"><%= t("bipcarte.home.hero.visual.table") %></text>
         <rect x="42" y="160" width="136" height="104" rx="10" fill="#f7f8fa" stroke="#dce0e7" />
         <rect x="54" y="174" width="112" height="44" rx="6" fill="#eef0f4" />
-        <text x="110" y="203" text-anchor="middle" font-size="15" font-weight="700" fill="#14181f">Kebab</text>
-        <text x="54" y="242" font-size="12" fill="#4b5565">Sans oignons</text>
+        <text x="110" y="203" text-anchor="middle" font-size="15" font-weight="700" fill="#14181f"><%= t("bipcarte.home.hero.visual.item") %></text>
+        <text x="54" y="242" font-size="12" fill="#4b5565"><%= t("bipcarte.home.hero.visual.note") %></text>
         <rect x="42" y="280" width="136" height="44" rx="10" fill="#c2410c" />
-        <text x="110" y="307" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Commander</text>
+        <text x="110" y="307" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff"><%= t("bipcarte.home.hero.visual.cta") %></text>
         <rect x="72" y="340" width="76" height="48" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="2" />
         <rect x="80" y="348" width="14" height="14" fill="#1a1a1a" />
         <rect x="106" y="348" width="14" height="14" fill="#1a1a1a" />
@@ -51,25 +49,23 @@
 
 <section id="probleme" class="section section-alt">
   <div class="container">
-    <h2>Le comptoir sature, et ce n'est pas votre cuisine le problème.</h2>
+    <h2><%= t("bipcarte.home.problem.title") %></h2>
     <p class="lead">
-      À midi et le soir, tout arrive en même temps : les commandes à l'oral, les questions sur la carte,
-      les « c'est prêt ? », les clients qui regardent la file et repartent. Résultat : vous prenez du
-      retard, et vous perdez des ventes.
+      <%= t("bipcarte.home.problem.lead") %>
     </p>
 
     <div class="card-grid card-grid-3">
       <article class="card">
-        <h3>La file au comptoir</h3>
-        <p>Prendre chaque commande à l'oral ralentit tout le monde : celui qui commande, ceux qui attendent et ceux qui veulent juste régler.</p>
+        <h3><%= t("bipcarte.home.problem.cards.queue_title") %></h3>
+        <p><%= t("bipcarte.home.problem.cards.queue_body") %></p>
       </article>
       <article class="card">
-        <h3>Les commandes prises à l'oral se perdent</h3>
-        <p>« Sans oignons », « avec frites », « sauce blanche » : entre le comptoir et la cuisine, un détail se glisse toujours. Et un plat refait, c'est du temps perdu.</p>
+        <h3><%= t("bipcarte.home.problem.cards.lost_title") %></h3>
+        <p><%= t("bipcarte.home.problem.cards.lost_body") %></p>
       </article>
       <article class="card">
-        <h3>Des clients renoncent</h3>
-        <p>Une carte papier illisible, une rupture qu'on découvre au comptoir, une attente qui n'en finit pas : certains préfèrent repartir.</p>
+        <h3><%= t("bipcarte.home.problem.cards.give_up_title") %></h3>
+        <p><%= t("bipcarte.home.problem.cards.give_up_body") %></p>
       </article>
     </div>
   </div>
@@ -77,88 +73,87 @@
 
 <section id="comment-ca-marche" class="section">
   <div class="container">
-    <h2>Trois étapes, du scan à l'appel.</h2>
-    <p class="lead">Le client fait tout depuis son téléphone. Vous, vous voyez la commande arriver en cuisine.</p>
+    <h2><%= t("bipcarte.home.steps.title") %></h2>
+    <p class="lead"><%= t("bipcarte.home.steps.lead") %></p>
 
     <ol class="steps">
       <li class="step">
         <span class="step-number" aria-hidden="true">1</span>
-        <h3>Scannez</h3>
-        <p>Le client s'assoit, ouvre l'appareil photo de son téléphone et scanne le QR code de sa table. La carte du restaurant s'ouvre dans son navigateur, avec le bon numéro de table. Rien à installer, rien à créer comme compte.</p>
+        <h3><%= t("bipcarte.home.steps.scan_title") %></h3>
+        <p><%= t("bipcarte.home.steps.scan_body") %></p>
       </li>
       <li class="step">
         <span class="step-number" aria-hidden="true">2</span>
-        <h3>Commandez</h3>
-        <p>Il parcourt la carte, choisit ses options et ses suppléments, ajoute une note si besoin (« sans oignons »), puis envoie sa commande. Le voilà <strong>numéro de commande</strong> en grand, et l'avancement en direct : Reçue, En préparation, Prête.</p>
+        <h3><%= t("bipcarte.home.steps.order_title") %></h3>
+        <p><%= t("bipcarte.home.steps.order_body_html") %></p>
       </li>
       <li class="step">
         <span class="step-number" aria-hidden="true">3</span>
-        <h3>On vous appelle</h3>
-        <p>La commande arrive dans votre écran cuisine, avec une sonnerie, et s'imprime sur votre imprimante 80 mm si vous en avez une. Quand c'est prêt, le téléphone du client est prévenu et son numéro s'affiche en grand sur l'écran d'appel. Il récupère son plateau et règle au comptoir.</p>
+        <h3><%= t("bipcarte.home.steps.call_title") %></h3>
+        <p><%= t("bipcarte.home.steps.call_body") %></p>
       </li>
     </ol>
 
-    <p class="tagline"><strong>Commandez, on vous appelle.</strong></p>
-    <p class="section-link"><a href="#demo">Tester avec votre carte — demander une démo</a></p>
+    <p class="tagline"><strong><%= t("bipcarte.home.steps.tagline") %></strong></p>
+    <p class="section-link"><a href="#demo"><%= t("bipcarte.home.steps.cta") %></a></p>
   </div>
 </section>
 
 <section id="fonctionnalites" class="section section-alt">
   <div class="container">
-    <h2>Tout le parcours, du scan au comptoir.</h2>
+    <h2><%= t("bipcarte.home.features.title") %></h2>
     <p class="lead">
-      Chaque brique de Bipcarte sert votre service. Pas de gadget, pas d'option « bientôt disponible » :
-      voilà ce que vous avez dès le premier service.
+      <%= t("bipcarte.home.features.lead") %>
     </p>
 
     <div class="card-grid card-grid-2">
       <article class="card feature" data-feature="1">
-        <h3>Une carte digitale par table</h3>
-        <p>Un QR code par table : le client scanne, la carte s'ouvre avec le numéro de table. Vous modifiez un plat, un prix ou une photo : la carte est à jour tout de suite, sans rien réimprimer.</p>
+        <h3><%= t("bipcarte.home.features.items.item_1.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_1.body") %></p>
       </article>
       <article class="card feature" data-feature="2">
-        <h3>Des commandes précises</h3>
-        <p>Options et suppléments (taille, sauce, boisson…), groupes obligatoires ou non, et une note par plat jusqu'à 140 caractères. Le total se met à jour tout seul et la commande arrive en cuisine telle que le client l'a voulue.</p>
+        <h3><%= t("bipcarte.home.features.items.item_2.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_2.body") %></p>
       </article>
       <article class="card feature" data-feature="3">
-        <h3>Allergènes, calories et labels</h3>
-        <p>Les 14 allergènes, le nombre de calories et les labels (vegan, végétarien, sans gluten, halal) s'affichent sur chaque fiche plat. Le client sait exactement ce qu'il commande.</p>
+        <h3><%= t("bipcarte.home.features.items.item_3.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_3.body") %></p>
       </article>
       <article class="card feature" data-feature="4">
-        <h3>Un numéro, pas un compte</h3>
-        <p>Pas de nom, pas de téléphone, pas d'inscription. À la validation, le client voit son numéro de commande en très grand, comme chez McDo. Il le retrouve sur son écran de suivi et en re-scannant le QR de sa table.</p>
+        <h3><%= t("bipcarte.home.features.items.item_4.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_4.body") %></p>
       </article>
       <article class="card feature" data-feature="5">
-        <h3>Suivi de commande et tours multiples</h3>
-        <p>Le client voit en direct : Reçue, En préparation, Prête. Il a oublié une boisson ? Il ajoute un plat depuis son suivi : c'est rattaché au même ticket (Tour 2) et apparaît en cuisine comme le reste.</p>
+        <h3><%= t("bipcarte.home.features.items.item_5.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_5.body") %></p>
       </article>
       <article class="card feature" data-feature="6">
-        <h3>« Commande prête » : alerte et écran d'appel</h3>
-        <p>Quand le staff passe la commande en Prête, le téléphone du client affiche une bannière, sonne et vibre si son appareil l'autorise. En parallèle, son numéro s'affiche en grand sur l'écran d'appel du restaurant (TV ou tablette).</p>
+        <h3><%= t("bipcarte.home.features.items.item_6.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_6.body") %></p>
       </article>
       <article class="card feature" data-feature="7">
-        <h3>Un écran cuisine qui sonne</h3>
-        <p><code>/kitchen</code> s'ouvre dans le navigateur d'une tablette, d'un PC ou d'une TV : commandes du jour, la plus récente en tête, sonnerie à chaque nouvelle commande, table, tour, options, notes et allergènes mis en évidence.</p>
+        <h3><%= t("bipcarte.home.features.items.item_7.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_7.body_html") %></p>
       </article>
       <article class="card feature" data-feature="8">
-        <h3>Tickets 80 mm par poste</h3>
-        <p>Chaque plat est assigné à un poste (cuisine, bar…). Chaque poste imprime son ticket sur une imprimante 80 mm depuis le navigateur : nom du resto, numéro de ticket, table, tour, lignes, options, notes et allergènes.</p>
+        <h3><%= t("bipcarte.home.features.items.item_8.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_8.body") %></p>
       </article>
       <article class="card feature" data-feature="9">
-        <h3>Ruptures en un geste</h3>
-        <p>Un plat est épuisé ? Un interrupteur dans votre espace gérant le retire de la carte client tout de suite et bloque sa commande. Les commandes déjà passées ne bougent pas.</p>
+        <h3><%= t("bipcarte.home.features.items.item_9.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_9.body") %></p>
       </article>
       <article class="card feature" data-feature="10">
-        <h3>Votre carte, prête en une photo</h3>
-        <p>Vous gérez votre carte vous-même : catégories, plats, prix, photos, options, allergènes, calories, labels, postes. Et si vous avez une photo ou un PDF de votre carte papier, Bipcarte la transforme en brouillon structuré : vous relisez, corrigez, puis publiez. Rien n'est publié sans votre validation.</p>
+        <h3><%= t("bipcarte.home.features.items.item_10.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_10.body") %></p>
       </article>
       <article class="card feature" data-feature="11">
-        <h3>Vos QR codes prêts à imprimer</h3>
-        <p>Bipcarte génère une planche A4 avec les étiquettes « Table N — Scannez pour commander », le nom et le logo de votre restaurant. Vous imprimez, vous posez sur les tables, c'est prêt.</p>
+        <h3><%= t("bipcarte.home.features.items.item_11.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_11.body") %></p>
       </article>
       <article class="card feature" data-feature="12">
-        <h3>Les clients sans smartphone aussi</h3>
-        <p>Un client n'a pas de téléphone ou n'est pas à l'aise avec le scan ? Le staff prend sa commande sur son écran, pour sa table. Elle part en cuisine exactement comme les autres, avec son numéro et son ticket papier.</p>
+        <h3><%= t("bipcarte.home.features.items.item_12.title") %></h3>
+        <p><%= t("bipcarte.home.features.items.item_12.body") %></p>
       </article>
     </div>
   </div>
@@ -166,147 +161,142 @@
 
 <section id="compatibilite" class="section">
   <div class="container">
-    <h2>Rien à acheter. Votre matériel actuel suffit.</h2>
+    <h2><%= t("bipcarte.home.compatibility.title") %></h2>
     <p class="lead">
-      Bipcarte fonctionne dans le navigateur. Côté client, un simple téléphone fait l'affaire ;
-      côté restaurant, l'écran que vous avez déjà.
+      <%= t("bipcarte.home.compatibility.lead") %>
     </p>
 
     <dl class="compat-list">
       <div class="compat-row">
-        <dt>Client</dt>
+        <dt><%= t("bipcarte.home.compatibility.rows.client_label") %></dt>
         <dd>
-          <strong>Un smartphone avec appareil photo</strong>
-          Safari (iPhone) ou Chrome (Android) : le scan ouvre la carte dans le navigateur. Pas d'application, pas de compte.
+          <strong><%= t("bipcarte.home.compatibility.rows.client_title") %></strong>
+          <%= t("bipcarte.home.compatibility.rows.client_body") %>
         </dd>
       </div>
       <div class="compat-row">
-        <dt>Écran cuisine</dt>
+        <dt><%= t("bipcarte.home.compatibility.rows.kitchen_label") %></dt>
         <dd>
-          <strong>Tablette, PC ou TV avec un navigateur</strong>
-          <code>/kitchen</code> et <code>/display</code> s'ouvrent dans le navigateur, en plein écran si besoin.
+          <strong><%= t("bipcarte.home.compatibility.rows.kitchen_title") %></strong>
+          <%= t("bipcarte.home.compatibility.rows.kitchen_body_html") %>
         </dd>
       </div>
       <div class="compat-row">
-        <dt>Ticket</dt>
+        <dt><%= t("bipcarte.home.compatibility.rows.ticket_label") %></dt>
         <dd>
-          <strong>Imprimante thermique 80 mm (optionnelle)</strong>
-          Impression depuis le navigateur, un ticket par poste. Sans imprimante, l'écran cuisine suffit.
+          <strong><%= t("bipcarte.home.compatibility.rows.ticket_title") %></strong>
+          <%= t("bipcarte.home.compatibility.rows.ticket_body") %>
         </dd>
       </div>
       <div class="compat-row">
-        <dt>Réseau</dt>
+        <dt><%= t("bipcarte.home.compatibility.rows.network_label") %></dt>
         <dd>
-          <strong>Wi-Fi du restaurant ou 4G</strong>
-          La carte s'affiche en moins de 2 secondes en 4G.
+          <strong><%= t("bipcarte.home.compatibility.rows.network_title") %></strong>
+          <%= t("bipcarte.home.compatibility.rows.network_body") %>
         </dd>
       </div>
     </dl>
 
     <p class="note">
-      Le ticket Bipcarte est un bon de préparation : il n'est pas un justificatif fiscal. La TVA et
-      l'encaissement restent gérés par votre caisse, comme aujourd'hui. Le client règle au comptoir.
+      <%= t("bipcarte.home.compatibility.note") %>
     </p>
   </div>
 </section>
 
 <section id="pour-qui" class="section section-alt">
   <div class="container">
-    <h2>Fait pour les indépendants, pas pour les chaînes.</h2>
+    <h2><%= t("bipcarte.home.audience.title") %></h2>
     <p class="lead">
-      Bipcarte est pensé pour un restaurant, un vrai, tenu par quelqu'un qui n'a pas de temps à perdre
-      avec de l'informatique.
+      <%= t("bipcarte.home.audience.lead") %>
     </p>
 
     <div class="card-grid card-grid-2">
       <div class="card">
-        <h3>Pour vous si…</h3>
+        <h3><%= t("bipcarte.home.audience.for_title") %></h3>
         <ul class="check-list">
-          <li>Vous tenez un <strong>kebab, une pizzeria, un burger, un tacos, un sushi ou un snack</strong> ;</li>
-          <li>Vous êtes <strong>indépendant</strong> ou une petite équipe, sans service informatique ;</li>
-          <li>Vous voulez <strong>désengorger le comptoir</strong> sans embaucher ni acheter une borne ;</li>
-          <li>Vous voulez <strong>installer en moins d'une heure</strong>, sans changer de caisse.</li>
+          <li><%= t("bipcarte.home.audience.for_items.type_html") %></li>
+          <li><%= t("bipcarte.home.audience.for_items.team_html") %></li>
+          <li><%= t("bipcarte.home.audience.for_items.queue_html") %></li>
+          <li><%= t("bipcarte.home.audience.for_items.install_html") %></li>
         </ul>
       </div>
       <div class="card">
-        <h3>Ce n'est pas pour vous si…</h3>
+        <h3><%= t("bipcarte.home.audience.not_for_title") %></h3>
         <ul class="cross-list">
-          <li>Vous cherchez une solution <strong>multi-restaurants ou franchise</strong> (pas au programme du MVP) ;</li>
-          <li>Vous voulez <strong>encaisser en ligne</strong> ou remplacer votre caisse (Bipcarte ne fait ni l'un ni l'autre) ;</li>
-          <li>Vous cherchez un <strong>programme de fidélité</strong> ou un outil de réservation.</li>
+          <li><%= t("bipcarte.home.audience.not_for_items.franchise_html") %></li>
+          <li><%= t("bipcarte.home.audience.not_for_items.online_payment_html") %></li>
+          <li><%= t("bipcarte.home.audience.not_for_items.loyalty_html") %></li>
         </ul>
       </div>
     </div>
 
-    <p class="section-link"><strong>Vous êtes dans la première catégorie ? Parlons-en 15 minutes.</strong></p>
+    <p class="section-link"><strong><%= t("bipcarte.home.audience.cta") %></strong></p>
   </div>
 </section>
 
 <section id="offre-pilote" class="section">
   <div class="container">
-    <h2>Offre pilote — nous consulter.</h2>
+    <h2><%= t("bipcarte.home.pilot_offer.title") %></h2>
     <p class="lead">
-      Bipcarte démarre avec un petit nombre de restaurants pilotes, accompagnés personnellement.
-      Pas de tarif public pour le moment : on regarde ensemble ce qu'il vous faut, et on vous dit
-      clairement ce que comprend l'offre pilote.
+      <%= t("bipcarte.home.pilot_offer.lead") %>
     </p>
 
     <ul class="check-list">
-      <li>La mise en service de votre carte (import photo/PDF de votre carte papier, relecture et correction avec vous)</li>
-      <li>La génération et l'impression de vos QR codes de tables</li>
-      <li>La configuration de l'écran cuisine et des tickets 80 mm</li>
-      <li>Un accompagnement sur votre premier service réel</li>
-      <li>Une mise en service en moins d'une heure</li>
+      <li><%= t("bipcarte.home.pilot_offer.items.setup") %></li>
+      <li><%= t("bipcarte.home.pilot_offer.items.qr_codes") %></li>
+      <li><%= t("bipcarte.home.pilot_offer.items.kitchen") %></li>
+      <li><%= t("bipcarte.home.pilot_offer.items.first_service") %></li>
+      <li><%= t("bipcarte.home.pilot_offer.items.fast_setup") %></li>
     </ul>
 
-    <p><a class="btn btn-primary" href="#demo">Je veux une démo</a></p>
+    <p><a class="btn btn-primary" href="#demo"><%= t("bipcarte.home.pilot_offer.cta") %></a></p>
   </div>
 </section>
 
 <section id="faq" class="section section-alt">
   <div class="container">
-    <h2>Questions fréquentes.</h2>
+    <h2><%= t("bipcarte.home.faq.title") %></h2>
 
     <div class="faq-list">
       <details>
-        <summary>Il faut acheter du matériel ?</summary>
-        <p>Non. Le client utilise son téléphone, et le restaurant utilise l'écran qu'il a déjà (tablette, PC ou TV avec un navigateur). Une imprimante 80 mm est utile pour les tickets, mais elle est optionnelle : tout s'affiche aussi dans l'écran cuisine.</p>
+        <summary><%= t("bipcarte.home.faq.items.q1.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q1.answer_html") %></p>
       </details>
       <details>
-        <summary>Mes clients doivent-ils installer une application ?</summary>
-        <p>Non. Ils scannent le QR avec l'appareil photo de leur téléphone : la carte s'ouvre directement dans leur navigateur. Aucun téléchargement, aucun compte à créer.</p>
+        <summary><%= t("bipcarte.home.faq.items.q2.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q2.answer_html") %></p>
       </details>
       <details>
-        <summary>Et un client qui n'a pas de smartphone ?</summary>
-        <p>Le staff peut prendre sa commande sur son écran, pour sa table. Elle suit exactement le même parcours : même numéro, même écran cuisine, même ticket papier.</p>
+        <summary><%= t("bipcarte.home.faq.items.q3.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q3.answer_html") %></p>
       </details>
       <details>
-        <summary>Est-ce que ça remplace ma caisse ?</summary>
-        <p>Non. Bipcarte gère la commande à table et l'envoi en cuisine. Le paiement se fait au comptoir, comme aujourd'hui. Le ticket Bipcarte est un bon de préparation et non un justificatif fiscal : la TVA et l'encaissement restent dans votre caisse.</p>
+        <summary><%= t("bipcarte.home.faq.items.q4.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q4.answer_html") %></p>
       </details>
       <details>
-        <summary>Combien ça coûte ?</summary>
-        <p>Bipcarte est en phase pilote avec un petit nombre de restaurants. Il n'y a pas encore de tarif public : demandez une démo, on vous explique ce que comprend l'offre pilote et on répond à vos questions.</p>
+        <summary><%= t("bipcarte.home.faq.items.q5.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q5.answer_html") %></p>
       </details>
       <details>
-        <summary>Combien de temps pour installer le service ?</summary>
-        <p>Moins d'une heure pour être prêt : la carte, les QR des tables, l'écran cuisine et les réglages des tickets. Vous envoyez votre carte papier en photo ou en PDF, Bipcarte prépare un brouillon, vous relisez, corrigez et publiez.</p>
+        <summary><%= t("bipcarte.home.faq.items.q6.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q6.answer_html") %></p>
       </details>
       <details>
-        <summary>Puis-je gérer mes plats épuisés et ma carte moi-même ?</summary>
-        <p>Oui. Dans votre espace gérant, vous modifiez votre carte (plats, prix, photos, options, allergènes, calories, labels) et vous retirez un plat d'un simple interrupteur « épuisé » : il disparaît de la carte client tout de suite et n'est plus commandable.</p>
+        <summary><%= t("bipcarte.home.faq.items.q7.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q7.answer_html") %></p>
       </details>
       <details>
-        <summary>Mes données et celles de mes clients sont-elles protégées ?</summary>
-        <p>Le client qui commande ne laisse aucune donnée personnelle : pas de nom, pas de téléphone, pas d'e-mail, pas de carte bancaire. Seul un numéro de commande est généré, remis à zéro chaque nuit. La page n'utilise aucun traceur publicitaire ni outil de statistiques externe. Les coordonnées que vous laissez dans le formulaire de démo servent uniquement à vous recontacter — voir les <%= link_to "mentions légales", mentions_legales_path %>.</p>
+        <summary><%= t("bipcarte.home.faq.items.q8.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q8.answer_html", mentions_legales: link_to(t("bipcarte.home.mentions_legales_link"), mentions_legales_path)) %></p>
       </details>
       <details>
-        <summary>Est-ce que ça marche sur un petit téléphone et en 4G ?</summary>
-        <p>Oui. La carte est conçue d'abord pour mobile (écran de 360 px) et se charge en moins de 2 secondes en 4G. Elle s'ouvre dans Safari sur iPhone et Chrome sur Android.</p>
+        <summary><%= t("bipcarte.home.faq.items.q9.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q9.answer_html") %></p>
       </details>
       <details>
-        <summary>Vous faites du paiement en ligne, du SMS ou une application ?</summary>
-        <p>Pas aujourd'hui. Bipcarte couvre la commande à table par QR, le suivi, l'alerte « prête » et l'écran cuisine. Le paiement se fait au comptoir. Si ces sujets évoluent, les restaurants pilotes seront prévenus en premier.</p>
+        <summary><%= t("bipcarte.home.faq.items.q10.question") %></summary>
+        <p><%= t("bipcarte.home.faq.items.q10.answer_html") %></p>
       </details>
     </div>
   </div>
@@ -314,16 +304,15 @@
 
 <section id="demo" class="section section-demo">
   <div class="container">
-    <h2>Je veux une démo</h2>
+    <h2><%= t("bipcarte.home.demo.title") %></h2>
     <p class="lead">
-      Laissez-nous vos coordonnées : on vous rappelle sous 1 jour ouvré pour une démo de 15 minutes,
-      avec une carte de votre restaurant si vous le souhaitez.
+      <%= t("bipcarte.home.demo.lead") %>
     </p>
 
     <ul class="hero-reassurance">
-      <li>Démo gratuite et sans engagement</li>
-      <li>15 minutes au téléphone ou en visio</li>
-      <li>Aucun matériel à prévoir</li>
+      <li><%= t("bipcarte.home.demo.reassurance.free") %></li>
+      <li><%= t("bipcarte.home.demo.reassurance.duration") %></li>
+      <li><%= t("bipcarte.home.demo.reassurance.no_hardware") %></li>
     </ul>
 
     <div class="flash-slot" aria-live="polite">
@@ -344,17 +333,17 @@
             <svg class="icon-error" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
               <path fill="currentColor" d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 13.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm1-4H9V5h2v5.5z" />
             </svg>
-            <p>Merci de corriger les champs ci-dessous.</p>
+            <p><%= t("bipcarte.home.demo.form.fix_fields") %></p>
           </div>
         <% end %>
 
         <div class="field">
-          <%= form.label :restaurant_name, "Nom du restaurant" %>
+          <%= form.label :restaurant_name %>
           <%= form.text_field :restaurant_name,
                 required: true,
                 maxlength: 120,
                 autocomplete: "organization",
-                placeholder: "Ex. : Kebab du Coin",
+                placeholder: t("bipcarte.home.demo.form.restaurant_name_placeholder"),
                 aria: {
                   invalid: error_messages[:restaurant_name].any? ? "true" : nil,
                   describedby: error_messages[:restaurant_name].any? ? "demo_request_restaurant_name_error" : nil
@@ -370,12 +359,12 @@
         </div>
 
         <div class="field">
-          <%= form.label :city, "Ville" %>
+          <%= form.label :city %>
           <%= form.text_field :city,
                 required: true,
                 maxlength: 120,
                 autocomplete: "address-level2",
-                placeholder: "Ex. : Saint-Médard-en-Jalles",
+                placeholder: t("bipcarte.home.demo.form.city_placeholder"),
                 aria: {
                   invalid: error_messages[:city].any? ? "true" : nil,
                   describedby: error_messages[:city].any? ? "demo_request_city_error" : nil
@@ -391,12 +380,12 @@
         </div>
 
         <div class="field">
-          <%= form.label :contact, "Téléphone ou e-mail" %>
+          <%= form.label :contact %>
           <%= form.text_field :contact,
                 required: true,
                 maxlength: 160,
                 autocomplete: "tel email",
-                placeholder: "Ex. : 06 12 34 56 78 ou contact@monresto.fr",
+                placeholder: t("bipcarte.home.demo.form.contact_placeholder"),
                 aria: {
                   invalid: error_messages[:contact].any? ? "true" : nil,
                   describedby: error_messages[:contact].any? ? "demo_request_contact_error" : nil
@@ -412,11 +401,11 @@
         </div>
 
         <div class="field">
-          <%= form.label :message, "Votre message (facultatif)" %>
+          <%= form.label :message, t("bipcarte.home.demo.form.message_label") %>
           <%= form.text_area :message,
                 rows: 4,
                 maxlength: 1000,
-                placeholder: "Combien de tables ? Avez-vous une imprimante 80 mm ? Vos questions…",
+                placeholder: t("bipcarte.home.demo.form.message_placeholder"),
                 aria: {
                   invalid: error_messages[:message].any? ? "true" : nil,
                   describedby: error_messages[:message].any? ? "demo_request_message_error" : nil
@@ -440,8 +429,7 @@
                     describedby: error_messages[:consent].any? ? "demo_request_consent_error" : nil
                   } %>
             <span>
-              J'accepte que mes coordonnées soient utilisées pour me recontacter au sujet de ma demande de démo.
-              Voir les <%= link_to "mentions légales", mentions_legales_path %>.
+              <%= t("bipcarte.home.demo.form.consent_html", mentions_legales: link_to(t("bipcarte.home.mentions_legales_link"), mentions_legales_path)) %>
             </span>
           </label>
           <% if error_messages[:consent].any? %>
@@ -459,11 +447,10 @@
         </div>
 
         <div class="form-actions">
-          <%= form.submit "Envoyer ma demande de démo", class: "btn btn-primary",
-                data: { turbo_submits_with: "Envoi en cours…" } %>
+          <%= form.submit t("bipcarte.home.demo.form.submit"), class: "btn btn-primary",
+                data: { turbo_submits_with: t("bipcarte.home.demo.form.submitting") } %>
           <p class="form-mention">
-            Vos coordonnées servent uniquement à vous recontacter au sujet de votre demande de démo.
-            Aucun traceur, aucune revente.
+            <%= t("bipcarte.home.demo.form.mention") %>
           </p>
         </div>
       <% end %>

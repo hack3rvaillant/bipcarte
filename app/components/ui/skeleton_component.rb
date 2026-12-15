@@ -4,7 +4,7 @@ module Ui
   class SkeletonComponent < ViewComponent::Base
     attr_reader :lines, :photo, :label
 
-    def initialize(lines: 2, photo: false, label: "Chargement en cours…")
+    def initialize(lines: 2, photo: false, label: I18n.t("bipcarte.ui.skeleton.label"))
       @lines = lines.to_i.clamp(1, 8)
       @photo = photo
       @label = label

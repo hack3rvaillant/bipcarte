@@ -1,10 +1,10 @@
 <div class="inline-flex items-center gap-2" role="group" aria-label="<%= label %>">
   <%= content_tag :button, "−", type: "button", class: BTN_CLASS, disabled: decrement_disabled?,
-        aria: { label: "Diminuer la quantité" }, data: decrement_data %>
+        aria: { label: t("bipcarte.ui.quantity_stepper.decrement") }, data: decrement_data %>
   <%= tag.input type: "number", name: name, id: field_id, value: value, min: min, max: max,
         disabled: disabled, inputmode: "numeric",
         class: "bip-nums bip-focus h-11 w-14 rounded-md border border-border bg-bg text-center text-lg font-bold text-ink",
         aria: { label: label }, data: data %>
   <%= content_tag :button, "+", type: "button", class: BTN_CLASS, disabled: increment_disabled?,
-        aria: { label: "Augmenter la quantité" }, data: increment_data %>
+        aria: { label: t("bipcarte.ui.quantity_stepper.increment") }, data: increment_data %>
 </div>

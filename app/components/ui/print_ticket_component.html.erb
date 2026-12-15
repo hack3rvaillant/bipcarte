@@ -12,7 +12,7 @@
           <p class="m-0 pl-4 text-sm">+ <%= option %></p>
         <% end %>
         <% if line[:note].present? %>
-          <p class="m-0 pl-4 text-sm font-bold">NOTE : <%= line[:note] %></p>
+          <p class="m-0 pl-4 text-sm font-bold"><%= t("bipcarte.ui.print_ticket.note", note: line[:note]) %></p>
         <% end %>
       </li>
     <% end %>

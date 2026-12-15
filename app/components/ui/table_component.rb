@@ -3,7 +3,7 @@ module Ui
   class TableComponent < ViewComponent::Base
     attr_reader :headers, :rows, :caption, :empty_title, :empty_text, :classes
 
-    def initialize(headers: [], rows: [], caption: nil, empty_title: "Aucune donnée",
+    def initialize(headers: [], rows: [], caption: nil, empty_title: I18n.t("bipcarte.ui.table.empty_title"),
                    empty_text: nil, classes: nil)
       @headers = headers
       @rows = rows
