@@ -144,25 +144,8 @@ body {
   }
 }
 
-/* Admin (non encore migré) : stylage conservé du composant .option-group. */
-.admin-option-groups .option-group {
-  margin: 0 0 14px;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--bipcarte-border);
-  border-radius: 10px;
-}
-
-.admin-option-groups .option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 4px 0;
-}
-
-.admin-option-groups .option-name {
-  flex: 1 1 auto;
-}
+/* Admin /admin/menu/menu_items/:id/option_groups : habillé avec les composants
+   Ui::* et les utilitaires Tailwind (COM-62), plus de règles legacy dédiées. */
 
 /* --- Écran cuisine / KDS (F22, F27) : voir components/kds.css --- */
 

@@ -1,0 +1,16 @@
+<nav aria-label="<%= label.presence || t("bipcarte.ui.breadcrumb.aria") %>" class="mb-3 text-sm">
+  <ol class="m-0 flex list-none flex-wrap items-center gap-x-1 p-0 text-ink-soft">
+    <% items.each_with_index do |item, index| %>
+      <li class="flex items-center gap-x-1">
+        <% if index.positive? %>
+          <span aria-hidden="true" class="px-0.5 text-muted">›</span>
+        <% end %>
+        <% if last?(index) || item.href.blank? %>
+          <span aria-current="page" class="inline-flex min-h-11 items-center px-1 font-semibold text-ink"><%= item.label %></span>
+        <% else %>
+          <%= link_to item.label, item.href, class: "bip-focus inline-flex min-h-11 items-center px-1 font-semibold text-primary hover:underline" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</nav>

@@ -6,7 +6,7 @@
   <% end %>
   <%= tag.input type: type, name: name, id: field_id, value: value, placeholder: placeholder,
         required: required, disabled: disabled, autocomplete: autocomplete, inputmode: inputmode,
-        maxlength: maxlength, class: input_class, data: data,
+        maxlength: maxlength, min: min, max: max, class: input_class, data: data,
         aria: { invalid: (error.present? ? "true" : nil), describedby: described_by }.compact,
         "aria-required": (required ? "true" : nil) %>
   <% if hint.present? %>

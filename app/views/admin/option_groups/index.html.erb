@@ -1,22 +1,21 @@
 <% content_for :title, t("bipcarte.admin.option_groups.index.title", name: @menu_item.name) %>
 
-<div class="admin-option-groups admin-page">
-  <nav aria-label="<%= t("bipcarte.admin.option_groups.index.breadcrumb_aria") %>">
-    <%= link_to t("bipcarte.admin.common.back_to_menu_arrow"), "/admin/menu" %>
-  </nav>
+<div class="admin-option-groups mx-auto max-w-3xl px-4 py-4">
+  <%= render Ui::BreadcrumbComponent.new(items: [
+    { label: t("bipcarte.admin.option_groups.index.crumb_menu"), href: "/admin/menu" },
+    { label: @menu_item.name, href: edit_admin_menu_item_path(@menu_item) },
+    { label: t("bipcarte.admin.option_groups.index.crumb_options") }
+  ]) %>
 
-  <header class="admin-option-groups__header">
-    <h1><%= t("bipcarte.admin.option_groups.index.heading", name: @menu_item.name) %></h1>
-    <div class="admin-option-groups__preview">
+  <header class="admin-option-groups__header mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <h1 class="m-0 text-2xl font-bold text-ink">
+      <%= t("bipcarte.admin.option_groups.index.heading") %>
+      <span class="mt-1 block text-lg font-semibold text-ink-soft"><%= @menu_item.name %></span>
+    </h1>
+    <div class="admin-option-groups__preview text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:font-semibold [&_a]:text-primary [&_a]:underline">
       <%= client_menu_preview_link(current_restaurant) %>
     </div>
   </header>
-
-  <% unless @option_groups.empty? %>
-    <p>
-      <%= link_to t("bipcarte.admin.option_groups.index.new_group"), new_admin_menu_item_option_group_path(@menu_item), class: "button" %>
-    </p>
-  <% end %>
 
   <% if @option_groups.empty? %>
     <%= render Ui::EmptyStateComponent.new(
@@ -27,24 +26,50 @@
       action_href: new_admin_menu_item_option_group_path(@menu_item)
     ) %>
   <% else %>
-    <ul class="option-groups">
+    <p class="mb-4 mt-0">
+      <%= render Ui::ButtonComponent.new(
+        label: t("bipcarte.admin.option_groups.index.new_group"),
+        href: new_admin_menu_item_option_group_path(@menu_item),
+        variant: :primary,
+        size: :md
+      ) %>
+    </p>
+
+    <ul class="option-groups m-0 flex list-none flex-col gap-4 p-0">
       <% @option_groups.each do |group| %>
-        <li class="option-group" id="option_group_<%= group.id %>">
-          <h2><%= group.name %></h2>
-          <p class="option-group__meta">
-            <% if group.required? %>
-              <span class="badge"><%= t("bipcarte.admin.option_groups.index.required_badge") %></span>
-            <% else %>
-              <span class="badge"><%= t("bipcarte.admin.option_groups.index.optional_badge") %></span>
-            <% end %>
-            <span><%= t("bipcarte.admin.option_groups.index.choices_range", min: group.min_sel, max: group.max_sel) %></span>
+        <li class="option-group m-0 rounded-lg border border-border bg-bg p-4 shadow-card" id="option_group_<%= group.id %>">
+          <h2 class="m-0 break-words text-lg font-bold text-ink"><%= group.name %></h2>
+
+          <p class="option-group__meta m-0 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+            <%= render Ui::BadgeComponent.new(
+              label: group.required? ? t("bipcarte.admin.option_groups.index.required_badge") : t("bipcarte.admin.option_groups.index.optional_badge"),
+              tone: group.required? ? :primary : :neutral,
+              size: :sm
+            ) %>
+            <span class="font-semibold text-ink"><%= t("bipcarte.admin.option_groups.index.choices_range", min: group.min_sel, max: group.max_sel) %></span>
+            <span aria-hidden="true">·</span>
+            <span><%= group.single_choice? ? t("bipcarte.admin.option_groups.index.single_choice") : t("bipcarte.admin.option_groups.index.multiple_choice") %></span>
           </p>
 
-          <div class="option-group__actions">
-            <%= button_to "↑", move_up_admin_menu_item_option_group_path(@menu_item, group), method: :patch, form_class: "inline", aria: { label: t("bipcarte.admin.option_groups.index.move_up_aria") } %>
-            <%= button_to "↓", move_down_admin_menu_item_option_group_path(@menu_item, group), method: :patch, form_class: "inline", aria: { label: t("bipcarte.admin.option_groups.index.move_down_aria") } %>
-            <%= link_to t("bipcarte.admin.common.edit"), edit_admin_menu_item_option_group_path(@menu_item, group) %>
-            <%= button_to t("bipcarte.admin.common.destroy"), admin_menu_item_option_group_path(@menu_item, group), method: :delete, form_class: "inline", form: { data: { turbo_confirm: t("bipcarte.admin.option_groups.index.destroy_confirm") } } %>
+          <div class="option-group__actions mt-3 flex flex-wrap items-center gap-2">
+            <%= button_to "↑", move_up_admin_menu_item_option_group_path(@menu_item, group), method: :patch,
+                  form_class: "inline-flex",
+                  class: Ui::ButtonComponent.button_classes(variant: :secondary, size: :icon),
+                  aria: { label: t("bipcarte.admin.option_groups.index.move_up_aria") } %>
+            <%= button_to "↓", move_down_admin_menu_item_option_group_path(@menu_item, group), method: :patch,
+                  form_class: "inline-flex",
+                  class: Ui::ButtonComponent.button_classes(variant: :secondary, size: :icon),
+                  aria: { label: t("bipcarte.admin.option_groups.index.move_down_aria") } %>
+            <%= render Ui::ButtonComponent.new(
+              label: t("bipcarte.admin.common.edit"),
+              href: edit_admin_menu_item_option_group_path(@menu_item, group),
+              variant: :secondary,
+              size: :sm
+            ) %>
+            <%= button_to t("bipcarte.admin.common.destroy"), admin_menu_item_option_group_path(@menu_item, group), method: :delete,
+                  form_class: "inline-flex ml-auto",
+                  class: Ui::ButtonComponent.button_classes(variant: :danger, size: :sm),
+                  form: { data: { turbo_confirm: t("bipcarte.admin.option_groups.index.destroy_confirm") } } %>
           </div>
 
           <% if group.options.empty? %>
@@ -52,27 +77,46 @@
               title: t("bipcarte.admin.option_groups.index.empty_options_title"),
               description: t("bipcarte.admin.option_groups.index.empty_options_description"),
               icon: "🥗",
-              classes: "py-6"
+              classes: "mt-4 py-6"
             ) %>
           <% else %>
-            <ol class="options">
+            <ol class="options m-0 mt-3 flex list-none flex-col p-0">
               <% group.options.each do |option| %>
-                <li class="option" id="option_<%= option.id %>">
-                  <span class="option-name"><%= option.name %></span>
-                  <span class="option-price"><%= format("%.2f €", option.price_delta_cents / 100.0).tr(".", ",") %></span>
-                  <span class="option-actions">
-                    <%= button_to "↑", move_up_admin_menu_item_option_group_option_path(@menu_item, group, option), method: :patch, form_class: "inline", aria: { label: t("bipcarte.admin.option_groups.index.move_option_up_aria") } %>
-                    <%= button_to "↓", move_down_admin_menu_item_option_group_option_path(@menu_item, group, option), method: :patch, form_class: "inline", aria: { label: t("bipcarte.admin.option_groups.index.move_option_down_aria") } %>
-                    <%= link_to t("bipcarte.admin.common.edit"), edit_admin_menu_item_option_group_option_path(@menu_item, group, option) %>
-                    <%= button_to t("bipcarte.admin.common.destroy"), admin_menu_item_option_group_option_path(@menu_item, group, option), method: :delete, form_class: "inline", form: { data: { turbo_confirm: t("bipcarte.admin.option_groups.index.destroy_option_confirm") } } %>
+                <li class="option flex min-h-11 flex-wrap items-center gap-2 border-t border-border py-1" id="option_<%= option.id %>">
+                  <span class="option-name min-w-0 flex-1 break-words font-semibold text-ink"><%= option.name %></span>
+                  <span class="option-price bip-nums whitespace-nowrap text-sm font-semibold text-ink-soft"><%= format("%.2f €", option.price_delta_cents / 100.0).tr(".", ",") %></span>
+                  <span class="option-actions flex flex-wrap items-center gap-2">
+                    <%= button_to "↑", move_up_admin_menu_item_option_group_option_path(@menu_item, group, option), method: :patch,
+                          form_class: "inline-flex",
+                          class: Ui::ButtonComponent.button_classes(variant: :secondary, size: :icon),
+                          aria: { label: t("bipcarte.admin.option_groups.index.move_option_up_aria") } %>
+                    <%= button_to "↓", move_down_admin_menu_item_option_group_option_path(@menu_item, group, option), method: :patch,
+                          form_class: "inline-flex",
+                          class: Ui::ButtonComponent.button_classes(variant: :secondary, size: :icon),
+                          aria: { label: t("bipcarte.admin.option_groups.index.move_option_down_aria") } %>
+                    <%= render Ui::ButtonComponent.new(
+                      label: t("bipcarte.admin.common.edit"),
+                      href: edit_admin_menu_item_option_group_option_path(@menu_item, group, option),
+                      variant: :secondary,
+                      size: :sm
+                    ) %>
+                    <%= button_to t("bipcarte.admin.common.destroy"), admin_menu_item_option_group_option_path(@menu_item, group, option), method: :delete,
+                          form_class: "inline-flex",
+                          class: Ui::ButtonComponent.button_classes(variant: :danger, size: :sm),
+                          form: { data: { turbo_confirm: t("bipcarte.admin.option_groups.index.destroy_option_confirm") } } %>
                   </span>
                 </li>
               <% end %>
             </ol>
           <% end %>
 
-          <p>
-            <%= link_to t("bipcarte.admin.option_groups.index.add_option"), new_admin_menu_item_option_group_option_path(@menu_item, group) %>
+          <p class="mb-0 mt-3">
+            <%= render Ui::ButtonComponent.new(
+              label: t("bipcarte.admin.option_groups.index.add_option"),
+              href: new_admin_menu_item_option_group_option_path(@menu_item, group),
+              variant: :secondary,
+              size: :md
+            ) %>
           </p>
         </li>
       <% end %>

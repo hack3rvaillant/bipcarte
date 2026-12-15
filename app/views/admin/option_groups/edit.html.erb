@@ -1,7 +1,17 @@
 <% content_for :title, t("bipcarte.admin.option_groups.edit.title", name: @menu_item.name) %>
 
-<div class="admin-page">
-  <h1><%= t("bipcarte.admin.option_groups.edit.heading", group: @option_group.name, name: @menu_item.name) %></h1>
+<div class="mx-auto max-w-2xl px-4 py-4">
+  <%= render Ui::BreadcrumbComponent.new(items: [
+    { label: t("bipcarte.admin.option_groups.index.crumb_menu"), href: "/admin/menu" },
+    { label: @menu_item.name, href: edit_admin_menu_item_path(@menu_item) },
+    { label: t("bipcarte.admin.option_groups.index.crumb_options"), href: admin_menu_item_option_groups_path(@menu_item) },
+    { label: t("bipcarte.admin.option_groups.edit.crumb_current") }
+  ]) %>
+
+  <h1 class="m-0 mb-4 text-2xl font-bold break-words text-ink">
+    <%= t("bipcarte.admin.option_groups.edit.heading") %>
+    <span class="mt-1 block text-lg font-semibold text-ink-soft"><%= t("bipcarte.admin.option_groups.edit.subtitle", group: @option_group.name, name: @menu_item.name) %></span>
+  </h1>
+
   <%= render Admin::OptionGroups::FormComponent.new(menu_item: @menu_item, option_group: @option_group) %>
-  <p><%= link_to t("bipcarte.admin.common.back_to_plate_options"), admin_menu_item_option_groups_path(@menu_item) %></p>
 </div>
