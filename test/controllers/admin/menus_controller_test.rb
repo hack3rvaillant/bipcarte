@@ -82,15 +82,57 @@ class AdminMenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "li#menu_item_#{@item.id}", text: /Allergènes à vérifier/
   end
 
-  test "les suppressions sont confirmées et les compteurs par catégorie sont affichés" do
+  test "les suppressions sont confirmées avec le nom du plat ou de la catégorie et les compteurs par catégorie sont affichés" do
     sign_in_as
     get "/admin/menu"
 
     assert_response :success
-    assert_select "section#category_#{@category.id} header", text: /1 plat/
+    assert_select "section#category_#{@category.id} header", text: /1 plat(?!s)/
     assert_select "form[action='/admin/categories/#{@category.id}'] button", text: "Supprimer la catégorie"
-    assert_select "form[action='/admin/categories/#{@category.id}'][data-turbo-confirm]"
-    assert_select "form[action='/admin/menu_items/#{@item.id}'][data-turbo-confirm]"
+    assert_select "form[action='/admin/categories/#{@category.id}'][data-turbo-confirm=?]",
+                  "Supprimer la catégorie « #{@category.name} » et tous ses plats ? Cette action est définitive."
+    assert_select "form[action='/admin/menu_items/#{@item.id}'][data-turbo-confirm=?]",
+                  "Supprimer « #{@item.name} » ? Cette action est définitive."
+  end
+
+  test "les confirmations de suppression échappent les noms contenant guillemets et chevrons" do
+    sign_in_as
+    @category.update!(name: 'Menus "Spéciaux" <b>')
+    @item.update!(name: 'Kebab "Maison" <i>')
+
+    get "/admin/menu"
+
+    assert_response :success
+    assert_select "form[action='/admin/categories/#{@category.id}'][data-turbo-confirm=?]",
+                  'Supprimer la catégorie « Menus "Spéciaux" <b> » et tous ses plats ? Cette action est définitive.'
+    assert_select "form[action='/admin/menu_items/#{@item.id}'][data-turbo-confirm=?]",
+                  'Supprimer « Kebab "Maison" <i> » ? Cette action est définitive.'
+    assert_select "form[action='/admin/categories/#{@category.id}'][data-turbo-confirm*='<script']", count: 0
+  end
+
+  test "les compteurs français s'accordent : 0 plat, 1 plat, 2 plats et 3 plats" do
+    sign_in_as
+    vide = @restaurant.categories.create!(name: "Desserts", position: 1)
+
+    get "/admin/menu"
+    assert_response :success
+    assert_select "section#category_#{@category.id} header", text: /1 plat(?!s)/
+    assert_select "section#category_#{vide.id} header", text: /0 plat(?!s)/
+    assert_select "header.mb-5 p", text: /1 plat(?!s)/
+
+    @restaurant.menu_items.create!(category: @category, name: "Plat 2", price_cents: 500, position: 1)
+    @restaurant.menu_items.create!(category: @category, name: "Plat 3", price_cents: 500, position: 2)
+
+    get "/admin/menu"
+    assert_response :success
+    assert_select "section#category_#{@category.id} header", text: /3 plats/
+    assert_select "header.mb-5 p", text: /3 plats/
+    assert_select "section#category_#{vide.id} header", text: /0 plat(?!s)/
+    assert_no_match(/\b[2-9]\d* plat\b(?!s)/, response.body)
+
+    @restaurant.menu_items.create!(category: @category, name: "Plat 4", price_cents: 500, position: 3)
+    get "/admin/menu"
+    assert_select "section#category_#{@category.id} header", text: /4 plats/
   end
 
   test "la carte vide invite à créer sa première catégorie" do

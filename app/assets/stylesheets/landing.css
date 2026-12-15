@@ -36,50 +36,57 @@ body.landing-body {
   overflow-x: hidden;
 }
 
-img,
-svg {
+/*
+ * Règles d'éléments réservées à la landing (`.landing-body`) : `landing.css` est
+ * chargée sur toutes les pages par `stylesheet_link_tag :app` (Propshaft), et
+ * une règle non-layerée primerait sur `@layer base`/`@layer utilities` de
+ * l'admin — c'est ce qui écrasait `text-white` des CTA `Ui::ButtonComponent`
+ * (contraste 1,41:1). Scopées, elles ne fuient plus hors de la landing.
+ */
+:where(.landing-body) img,
+:where(.landing-body) svg {
   max-width: 100%;
   height: auto;
 }
 
-h1,
-h2,
-h3 {
+:where(.landing-body) h1,
+:where(.landing-body) h2,
+:where(.landing-body) h3 {
   line-height: 1.2;
   margin: 0 0 0.6em;
 }
 
-h1 {
+:where(.landing-body) h1 {
   font-size: 1.85rem;
 }
 
-h2 {
+:where(.landing-body) h2 {
   font-size: 1.5rem;
 }
 
-h3 {
+:where(.landing-body) h3 {
   font-size: 1.125rem;
 }
 
-p {
+:where(.landing-body) p {
   margin: 0 0 1em;
 }
 
-a {
+:where(.landing-body) a {
   color: var(--accent-dark);
   text-underline-offset: 3px;
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-summary:focus-visible {
+:where(.landing-body) a:focus-visible,
+:where(.landing-body) button:focus-visible,
+:where(.landing-body) input:focus-visible,
+:where(.landing-body) textarea:focus-visible,
+:where(.landing-body) summary:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-code {
+:where(.landing-body) code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.95em;
   background: var(--bg-alt);

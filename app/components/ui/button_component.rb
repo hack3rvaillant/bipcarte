@@ -37,8 +37,12 @@ module Ui
 
     # Classes du bouton réutilisables hors composant (ex. `button_to` qui porte
     # son propre `<form>` et ne peut pas passer par `render`).
+    # `nil` est toléré comme valeur par défaut (:primary / :md), comme le faisait
+    # l'ancien partial `shared/ui/_button` (`locals.fetch(:size, :md)`).
     def self.button_classes(variant: :primary, size: :md, block: false, classes: nil)
-      [ BASE, SIZES.fetch(size.to_sym, SIZES[:md]), VARIANTS.fetch(variant.to_sym, VARIANTS[:primary]),
+      variant_key = (variant || :primary).to_sym
+      size_key = (size || :md).to_sym
+      [ BASE, SIZES.fetch(size_key, SIZES[:md]), VARIANTS.fetch(variant_key, VARIANTS[:primary]),
         (block ? "w-full" : ""), classes ].reject(&:blank?).join(" ")
     end
 

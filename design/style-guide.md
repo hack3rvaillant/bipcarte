@@ -68,19 +68,21 @@ Espacements : l'échelle Tailwind par défaut est déjà en base 4 px (`p-4` = 1
 
 Convention : **aucune logique métier** dans un partial ; tout arrive par des `locals` (valeurs par défaut sûres). Les classes Tailwind sont écrites en clair dans les partials (scannées par Tailwind via `@source`).
 
-### 3.1 `_button`
+### 3.1 `Ui::ButtonComponent` — bouton
 
-Locals : `label`, `variant` (`:primary` `:secondary` `:ghost` `:danger` `:danger_ghost`), `size` (`:sm` `:md` `:lg`), `disabled`, `loading`, `href` (rend un lien), `block`, `type`, `class`, `id`, `data`, `aria_label`.
+Composant obligatoire (COM-68/69) : `app/components/ui/button_component.rb` + `button_component.html.erb`, rendu par `render Ui::ButtonComponent.new(...)`. L'ancien partial `shared/ui/_button` n'est plus utilisé.
+
+Arguments : `label`, `variant` (`:primary` `:secondary` `:ghost` `:danger` `:danger_ghost`), `size` (`:sm` `:md` `:lg`), `disabled`, `loading`, `href` (rend un lien), `block`, `type`, `id`, `data`, `aria_label`, `classes`.
 
 ```erb
-<%= render "shared/ui/button", label: "Commander", variant: :primary, size: :lg, block: true %>
-<%= render "shared/ui/button", label: "Ajouter un plat", variant: :secondary %>
-<%= render "shared/ui/button", label: "Retour", variant: :ghost %>
-<%= render "shared/ui/button", label: "Supprimer", variant: :danger %>
-<%= render "shared/ui/button", label: "Supprimer", variant: :danger_ghost %>
-<%= render "shared/ui/button", label: "Envoi…", loading: true %>
-<%= render "shared/ui/button", label: "Désactivé", disabled: true %>
-<%= render "shared/ui/button", label: "Voir la carte", href: "/r/bipcarte/t/abc", variant: :secondary %>
+<%= render Ui::ButtonComponent.new(label: "Commander", variant: :primary, size: :lg, block: true) %>
+<%= render Ui::ButtonComponent.new(label: "Ajouter un plat", variant: :secondary) %>
+<%= render Ui::ButtonComponent.new(label: "Retour", variant: :ghost) %>
+<%= render Ui::ButtonComponent.new(label: "Supprimer", variant: :danger) %>
+<%= render Ui::ButtonComponent.new(label: "Supprimer", variant: :danger_ghost) %>
+<%= render Ui::ButtonComponent.new(label: "Envoi…", loading: true) %>
+<%= render Ui::ButtonComponent.new(label: "Désactivé", disabled: true) %>
+<%= render Ui::ButtonComponent.new(label: "Voir la carte", href: "/r/bipcarte/t/abc", variant: :secondary) %>
 ```
 
 États : défaut, hover/active (couleur), focus clavier (`bip-focus` : contour braise 3 px, offset 2 px), disabled (`opacity-60`, `cursor-not-allowed`, attribut `disabled`), loading (`spinner` + `aria-busy="true"`). Toutes tailles ≥ 44 px (`min-h-11`, lg = 52 px). Un bouton inactif avec `href` rend un `<button disabled>` (pas de navigation). `:danger_ghost` est la variante destructrice secondaire (texte et bordure `danger`, fond transparent) pour les actions de ligne, à réserver aux suppressions secondaires confirmées par `data-turbo-confirm`.
@@ -158,8 +160,8 @@ Tons disponibles : `:neutral`, `:primary`, `:success`, `:warning`, `:danger`, `:
 <%= render "shared/ui/modal", id: "confirm-delete-7", title: "Retirer ce plat ?",
       description: "Le plat sera retiré de la carte publique immédiatement." do %>
   <div class="flex justify-end gap-3">
-    <%= render "shared/ui/button", label: "Annuler", variant: :secondary %>
-    <%= render "shared/ui/button", label: "Retirer", variant: :danger %>
+    <%= render Ui::ButtonComponent.new(label: "Annuler", variant: :secondary) %>
+    <%= render Ui::ButtonComponent.new(label: "Retirer", variant: :danger) %>
   </div>
 <% end %>
 ```

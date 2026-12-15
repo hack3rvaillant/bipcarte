@@ -65,13 +65,22 @@ module Ui
       assert_selector "button#submit-order.w-full.mt-4[data-turbo-submits-with='Envoi…'][aria-label='Valider la commande']"
     end
 
-    test "button_classes expose les mêmes classes que le rendu pour un button_to" do
-      classes = ButtonComponent.button_classes(variant: :danger, size: :sm, block: true)
+    test "button_classes expose exactement les classes rendues par le composant" do
+      render_inline(ButtonComponent.new(label: "Supprimer", variant: :danger, size: :sm, block: true))
+      rendu = Nokogiri::HTML.fragment(rendered_content).at_css("button")["class"].split
 
-      assert_includes classes, "min-h-11"
-      assert_includes classes, "bg-danger"
-      assert_includes classes, "text-sm"
-      assert_includes classes, "w-full"
+      attendu = ButtonComponent.button_classes(variant: :danger, size: :sm, block: true).split
+
+      assert_equal attendu, rendu
+      assert_includes attendu, "min-h-11"
+      assert_includes attendu, "w-full"
+    end
+
+    test "button_classes retombe sur les valeurs par défaut pour variante ou taille inconnue" do
+      defaut = ButtonComponent.button_classes(variant: :primary, size: :md)
+
+      assert_equal defaut, ButtonComponent.button_classes(variant: :inconnue, size: :xl)
+      assert_equal defaut, ButtonComponent.button_classes(variant: nil, size: nil)
     end
 
     test "échappe le libellé" do

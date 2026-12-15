@@ -32,7 +32,7 @@
       <span class="admin-shortcut__body">
         <span class="admin-shortcut__title"><%= t("bipcarte.admin.dashboard.menu_title") %></span>
         <span class="admin-shortcut__desc"><%= t("bipcarte.admin.dashboard.menu_description") %></span>
-        <span class="admin-shortcut__meta"><%= pluralize(@dashboard.categories_count, t("bipcarte.admin.dashboard.category_noun")) %> · <%= pluralize(@dashboard.menu_items_count, t("bipcarte.admin.dashboard.item_noun")) %></span>
+        <span class="admin-shortcut__meta"><%= t("bipcarte.counts.categories", count: @dashboard.categories_count) %> · <%= t("bipcarte.counts.menu_items", count: @dashboard.menu_items_count) %></span>
       </span>
       <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
     <% end %>

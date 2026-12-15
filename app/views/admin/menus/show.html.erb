@@ -2,14 +2,13 @@
 <% secondary_button = Ui::ButtonComponent.button_classes(variant: :secondary, size: :sm) %>
 <% danger_button = Ui::ButtonComponent.button_classes(variant: :danger, size: :sm) %>
 <% danger_ghost_button = Ui::ButtonComponent.button_classes(variant: :danger_ghost, size: :sm) %>
-<% item_noun = t("bipcarte.admin.menus.show.item_noun") %>
 
 <div class="admin-page">
   <header class="mb-5">
     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
       <h1 class="m-0 text-2xl font-extrabold text-ink"><%= t("bipcarte.admin.menus.show.heading") %></h1>
       <p class="m-0 text-sm text-ink-soft">
-        <%= current_restaurant.name %> · <%= pluralize(@categories.sum { |category| category.menu_items.size }, item_noun) %>
+        <%= current_restaurant.name %> · <%= t("bipcarte.counts.menu_items", count: @categories.sum { |category| category.menu_items.size }) %>
       </p>
     </div>
 
@@ -41,7 +40,7 @@
     <section id="category_<%= category.id %>" class="category mb-5 overflow-hidden rounded-lg border border-border bg-bg shadow-card">
       <header class="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-3">
         <h2 class="m-0 min-w-0 flex-1 truncate text-lg font-bold text-ink"><%= category.name %></h2>
-        <%= render Ui::BadgeComponent.new(label: pluralize(items.size, item_noun), tone: :neutral, size: :sm) %>
+        <%= render Ui::BadgeComponent.new(label: t("bipcarte.counts.menu_items", count: items.size), tone: :neutral, size: :sm) %>
       </header>
 
       <nav class="category-actions flex flex-wrap gap-2 border-b border-border px-4 py-3"
