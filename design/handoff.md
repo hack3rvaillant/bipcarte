@@ -82,7 +82,7 @@ Les classes ci-dessous existent déjà dans `design/maquettes/maquettes.css` et 
 
 | Contrôleur | Actions / cibles | Événement déclencheur | Note design |
 |---|---|---|---|
-| `cart` (existant) | `openSheet`, `closeSheet`, `groupChanged`, `addToCart`, `updateNoteCounter`, `openDrawer`, `closeDrawer` | clic « Ajouter », changement d'option, saisie note | Ajouter l'état visuel « groupe obligatoire manquant » (`.bip-error-text` sous le groupe + bouton `disabled`), la surbrillance `.bip-opt--checked`, et le compteur panier dans `.bip-cartbar-count`. |
+| `cart` (existant) | `openSheet`, `closeSheet`, `groupChanged`, `addToCart`, `updateNoteCounter`, `openDrawer`, `submitOrder` | clic « Ajouter », changement d'option, saisie note | Ajouter l'état visuel « groupe obligatoire manquant » (`.bip-error-text` sous le groupe + bouton `disabled`), la surbrillance `.bip-opt--checked`, et le compteur panier dans `.bip-cartbar-count`. |
 | `cart` (mode staff, F26) | idem + sélection table | `staff#selectTable` | Réutiliser le même contrôleur avec `data-cart-mode="staff"` ; ne pas dupliquer la logique de panier. |
 | `status_poll` (existant) | rafraîchit le suivi (frame / fetch) | polling 3 s ou Turbo Stream | Au passage `Prête` : afficher `.bip-ready-banner`, jouer le son local (après premier geste), `navigator.vibrate([200,100,200])` si autorisé. Respecter `prefers-reduced-motion`. |
 | `kitchen` (à créer avec T-09) | actions statut `En préparation` / `Prête` / `Servie` ; sonnerie | Turbo Stream nouvelle commande / changement statut | Mettre en évidence la nouvelle carte (flash 2 s) ; sonnerie locale (fichier court embarqué, pas d'URL externe) ; un seul tap par transition. |
