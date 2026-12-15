@@ -1,0 +1,474 @@
+/* --- Écran cuisine / KDS (F22, F27) — mode sombre, tablette / TV ---
+   DA : design/brand.md (tokens --bip-dark-*). Cibles tactiles >= 44 px,
+   contrastes AA vérifiés, lisible à ~2 m. Aucun appel externe. */
+
+.kitchen {
+  --kds-bg: #0b0e14;
+  --kds-surface: #151a23;
+  --kds-surface-2: #1e2531;
+  --kds-border: #2a3342;
+  --kds-ink: #f5f7fa;
+  --kds-ink-soft: #a9b3c4;
+  --kds-accent: #ffc53d;
+  --kds-status-received: #c2410c;
+  --kds-status-preparing: #b45309;
+  --kds-status-ready: #15803d;
+  --kds-focus-dark: #ffc53d;
+  --kds-focus-light: #1d4ed8;
+
+  min-height: 100vh;
+  padding: 12px 16px 32px;
+  background: var(--kds-bg);
+  color: var(--kds-ink);
+}
+
+.kitchen :focus-visible {
+  outline: 3px solid var(--kds-focus-dark);
+  outline-offset: 2px;
+}
+
+.kitchen-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--kds-border);
+}
+
+.kitchen-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kitchen-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: 36px;
+}
+
+.kitchen-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.kitchen-restaurant {
+  margin: 2px 0 0;
+  color: #cbd5e1;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.kitchen-clock {
+  margin: 0;
+  color: var(--kds-ink-soft);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-connection {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border: 2px solid #f59e0b;
+  border-radius: 8px;
+  background: #78350f;
+  color: #fef3c7;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.kitchen-connection[hidden] {
+  display: none;
+}
+
+.kitchen-notice {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 2px solid #16a34a;
+  border-radius: 8px;
+  background: #052e16;
+  color: #bbf7d0;
+  font-weight: 600;
+}
+
+.kitchen-alert {
+  border-color: #f59e0b;
+  background: #78350f;
+  color: #fef3c7;
+}
+
+.kitchen-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.kitchen-column {
+  padding: 12px;
+  border: 1px solid var(--kds-border);
+  border-top: 4px solid var(--kds-border);
+  border-radius: 12px;
+  background: var(--kds-surface);
+}
+
+.kitchen-column[data-status="received"] {
+  border-top-color: var(--kds-status-received);
+}
+
+.kitchen-column[data-status="preparing"] {
+  border-top-color: var(--kds-status-preparing);
+}
+
+.kitchen-column[data-status="ready"] {
+  border-top-color: var(--kds-status-ready);
+}
+
+.kitchen-column-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.kitchen-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--kds-surface-2);
+  color: var(--kds-ink);
+  font-size: 1.125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-column[data-status="received"] .kitchen-count {
+  background: var(--kds-status-received);
+  color: #ffffff;
+}
+
+.kitchen-column[data-status="preparing"] .kitchen-count {
+  background: var(--kds-accent);
+  color: #111827;
+}
+
+.kitchen-column[data-status="ready"] .kitchen-count {
+  background: var(--kds-status-ready);
+  color: #ffffff;
+}
+
+.kitchen-empty {
+  margin: 0;
+  padding: 20px 12px;
+  border: 1px dashed var(--kds-border);
+  border-radius: 10px;
+  color: #dbe3ee;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.kitchen-card {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-left: 8px solid var(--kds-border);
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.kitchen-card:last-child {
+  margin-bottom: 0;
+}
+
+.kitchen-card[data-order-status="received"] {
+  border-left-color: var(--kds-status-received);
+}
+
+.kitchen-card[data-order-status="preparing"] {
+  border-left-color: var(--kds-status-preparing);
+}
+
+.kitchen-card[data-order-status="ready"] {
+  border-left-color: var(--kds-status-ready);
+}
+
+.kitchen-card--fresh {
+  animation: kds-card-flash 2s ease-out;
+}
+
+@keyframes kds-card-flash {
+  0% {
+    box-shadow: 0 0 0 4px var(--kds-accent), 0 0 24px rgba(255, 197, 61, 0.85);
+  }
+
+  100% {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.kitchen-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.kitchen-ticket-number {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-table {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.kitchen-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.kitchen-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.kitchen-status-pill--received {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.kitchen-status-pill--preparing {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.kitchen-status-pill--ready {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.kitchen-timing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #334155;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitchen-age::before {
+  content: "·";
+  margin-right: 8px;
+}
+
+.kitchen-round {
+  margin-top: 10px;
+}
+
+.kitchen-round-title {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kitchen-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kitchen-line {
+  padding: 8px 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.kitchen-line:last-child {
+  border-bottom: 0;
+}
+
+.kitchen-line-main {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.kitchen-qty {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.station-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.kitchen-options {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #eef2f7;
+  color: #1e293b;
+  font-size: 1rem;
+}
+
+ul.kitchen-options {
+  padding-left: 26px;
+}
+
+.option-delta {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.kitchen-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid #b45309;
+  border-radius: 6px;
+  background: #fbbf24;
+  color: #111827;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.kitchen-allergens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid #b42318;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #7f1d1d;
+  font-size: 1rem;
+}
+
+.allergens-title {
+  font-weight: 800;
+  color: #7f1d1d;
+}
+
+.allergen-badge {
+  display: inline-block;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #b42318;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.kitchen-ticket-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.ticket-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.kitchen-card :focus-visible {
+  outline-color: var(--kds-focus-light);
+}
+
+.kitchen-card-actions {
+  margin-top: 12px;
+}
+
+.kitchen-action {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kitchen-action-preparing {
+  background: #92400e;
+}
+
+.kitchen-action-ready {
+  background: #15803d;
+}
+
+.kitchen-action-served {
+  background: #475569;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kitchen-card--fresh {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--kds-accent), 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}

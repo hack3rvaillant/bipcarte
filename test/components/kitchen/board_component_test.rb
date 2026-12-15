@@ -40,12 +40,23 @@ module Kitchen
       assert_selector "#kitchen_column_received .kitchen-count", text: "1"
     end
 
-    test "colonne vide : affiche le message et aucun compteur de carte" do
+    test "colonne vide : affiche un message explicite par colonne et aucun compteur de carte" do
       render_inline(BoardComponent.new(orders: []))
 
       assert_selector ".kitchen-column", count: 3
-      assert_selector "p.kitchen-empty", text: "Aucune commande.", count: 3
+      assert_selector "#kitchen_column_received p.kitchen-empty", text: /Aucune nouvelle commande/
+      assert_selector "#kitchen_column_preparing p.kitchen-empty", text: /Rien en préparation/
+      assert_selector "#kitchen_column_ready p.kitchen-empty", text: /Aucune commande prête/
       assert_no_selector "article.kitchen-card"
+    end
+
+    test "les compteurs de colonnes sont annoncés en aria-live" do
+      order = create_order
+
+      render_inline(BoardComponent.new(orders: [ order ]))
+
+      assert_selector "#kitchen_column_received .kitchen-count[aria-live='polite'][aria-atomic='true']", text: "1"
+      assert_selector "#kitchen_column_preparing .kitchen-count[aria-live='polite']", text: "0"
     end
 
     test "plusieurs commandes dans une même colonne sont toutes rendues" do

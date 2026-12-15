@@ -26,6 +26,12 @@ class KitchenScreenTest < ApplicationSystemTestCase
 
     assert_selector "h1", text: "Cuisine"
     assert_title "Cuisine — Bipcarte"
+    assert_selector "header.kitchen-header img.kitchen-logo[alt='Bipcarte']"
+    assert_selector "header.kitchen-header .kitchen-restaurant", text: @restaurant.name
+    assert_selector ".kitchen-clock time"
+    assert_selector ".kitchen-connection[hidden][aria-live='polite']", visible: :all
+    assert_selector "main[data-controller='kitchen']"
+    assert_selector "link[rel='stylesheet'][href*='components/kds']", visible: :all
   end
 
   test "la cuisine voit la commande avec numéro, table, tour, note et allergènes puis la fait avancer jusqu'à servie" do

@@ -1,13 +1,15 @@
 <% STATUSES.each do |status| %>
   <% column_orders = self.column_orders(status) %>
-  <section class="kitchen-column" id="kitchen_column_<%= status %>" data-status="<%= status %>">
-    <h2 class="kitchen-column-title">
+  <section class="kitchen-column" id="kitchen_column_<%= status %>" data-status="<%= status %>"
+           aria-labelledby="kitchen_column_title_<%= status %>">
+    <h2 class="kitchen-column-title" id="kitchen_column_title_<%= status %>">
       <%= section_title(status) %>
-      <span class="kitchen-count"><%= column_orders.size %></span>
+      <span class="kitchen-count" aria-live="polite" aria-atomic="true"
+            aria-label="<%= column_orders.size %> commande<%= "s" if column_orders.size > 1 %>"><%= column_orders.size %></span>
     </h2>
 
     <% if column_orders.empty? %>
-      <p class="kitchen-empty">Aucune commande.</p>
+      <p class="kitchen-empty"><%= empty_message(status) %></p>
     <% else %>
       <% column_orders.each do |order| %>
         <%= render Kitchen::OrderCardComponent.new(order: order) %>
