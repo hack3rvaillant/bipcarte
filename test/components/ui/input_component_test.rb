@@ -40,5 +40,13 @@ module Ui
 
       assert_selector "input.opacity-60.cursor-not-allowed.extra[disabled][type='email'][inputmode='decimal'][autocomplete='email'][maxlength='40'][placeholder='ex@bipcarte.fr'][data-controller='x']"
     end
+
+    test "champ numérique avec bornes min et max" do
+      render_inline(InputComponent.new(name: "option_group[min_sel]", id: "option_group_min_sel", label: "Minimum",
+                                       type: "number", min: 0, max: 5, value: 1, inputmode: "numeric"))
+
+      assert_selector "label[for='option_group_min_sel']", text: "Minimum"
+      assert_selector "input#option_group_min_sel[type='number'][min='0'][max='5'][value='1'][inputmode='numeric']"
+    end
   end
 end

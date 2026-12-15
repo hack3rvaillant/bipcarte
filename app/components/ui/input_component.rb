@@ -3,11 +3,12 @@ module Ui
   # Label visible, 16 px (pas de zoom iOS), cible >= 44 px, erreur lue par lecteur d'écran.
   class InputComponent < ViewComponent::Base
     attr_reader :name, :label, :field_id, :type, :value, :placeholder, :hint, :error,
-                :required, :disabled, :autocomplete, :inputmode, :maxlength, :classes, :data
+                :required, :disabled, :autocomplete, :inputmode, :maxlength, :min, :max,
+                :classes, :data
 
     def initialize(name: "", label: nil, id: nil, type: "text", value: nil, placeholder: nil,
                    hint: nil, error: nil, required: false, disabled: false, autocomplete: nil,
-                   inputmode: nil, maxlength: nil, classes: nil, data: {})
+                   inputmode: nil, maxlength: nil, min: nil, max: nil, classes: nil, data: {})
       @name = name
       @label = label
       @field_id = id || name.to_s.tr("_", "-")
@@ -21,6 +22,8 @@ module Ui
       @autocomplete = autocomplete
       @inputmode = inputmode
       @maxlength = maxlength
+      @min = min
+      @max = max
       @classes = classes
       @data = data
     end

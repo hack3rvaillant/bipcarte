@@ -8,6 +8,7 @@ module Ui
   class I18nDefaultTextsTest < ComponentTestCase
     LITERALS = {
       "bipcarte.ui.bottom_sheet.close" => "Fermer",
+      "bipcarte.ui.breadcrumb.aria" => "Fil d'Ariane",
       "bipcarte.ui.empty_state.default_title" => "Rien à afficher pour le moment",
       "bipcarte.ui.form_errors.default_title" => "Le formulaire contient des erreurs :",
       "bipcarte.ui.legal_footer.nav_label" => "Informations légales",

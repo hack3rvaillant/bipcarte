@@ -1,28 +1,65 @@
-<%= form_with model: [ :admin, menu_item, option_group ], class: "form" do |form| %>
+<%= form_with model: [ :admin, menu_item, option_group ], class: "form flex flex-col gap-5" do |form| %>
   <%= render Ui::FormErrorsComponent.new(object: option_group,
                                          title: t("bipcarte.admin.option_groups.form.errors_title")) %>
 
-  <p>
-    <%= form.label :name %>
-    <%= form.text_field :name, required: true %>
-  </p>
+  <%= render Ui::InputComponent.new(
+    name: "option_group[name]",
+    id: "option_group_name",
+    label: t("bipcarte.admin.option_groups.form.name"),
+    value: option_group.name,
+    required: true,
+    placeholder: t("bipcarte.admin.option_groups.form.name_placeholder"),
+    maxlength: 60
+  ) %>
 
-  <p>
-    <%= form.check_box :required %>
-    <%= form.label :required %>
-  </p>
+  <div class="flex flex-col gap-2">
+    <%= form.hidden_field :required, value: "0", id: nil %>
+    <%= render Ui::CheckboxComponent.new(
+      name: "option_group[required]",
+      id: "option_group_required",
+      label: t("bipcarte.admin.option_groups.form.required"),
+      checked: option_group.required?,
+      hint: t("bipcarte.admin.option_groups.form.required_hint")
+    ) %>
+  </div>
 
-  <p>
-    <%= form.label :min_sel, t("bipcarte.admin.option_groups.form.min_sel") %>
-    <%= form.number_field :min_sel, min: 0 %>
-  </p>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <%= render Ui::InputComponent.new(
+      name: "option_group[min_sel]",
+      id: "option_group_min_sel",
+      label: t("bipcarte.admin.option_groups.form.min_sel"),
+      type: "number",
+      value: option_group.min_sel,
+      inputmode: "numeric",
+      min: 0,
+      hint: t("bipcarte.admin.option_groups.form.min_sel_hint")
+    ) %>
+    <%= render Ui::InputComponent.new(
+      name: "option_group[max_sel]",
+      id: "option_group_max_sel",
+      label: t("bipcarte.admin.option_groups.form.max_sel"),
+      type: "number",
+      value: option_group.max_sel,
+      inputmode: "numeric",
+      min: 0,
+      hint: t("bipcarte.admin.option_groups.form.max_sel_hint")
+    ) %>
+  </div>
 
-  <p>
-    <%= form.label :max_sel, t("bipcarte.admin.option_groups.form.max_sel") %>
-    <%= form.number_field :max_sel, min: 0 %>
-  </p>
-
-  <p>
-    <%= form.submit option_group.persisted? ? t("bipcarte.admin.option_groups.form.update") : t("bipcarte.admin.option_groups.form.create") %>
-  </p>
+  <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
+    <%= render Ui::ButtonComponent.new(
+      label: option_group.persisted? ? t("bipcarte.admin.option_groups.form.update") : t("bipcarte.admin.option_groups.form.create"),
+      type: "submit",
+      variant: :primary,
+      size: :lg,
+      classes: "w-full sm:w-auto"
+    ) %>
+    <%= render Ui::ButtonComponent.new(
+      label: t("bipcarte.admin.common.cancel"),
+      href: admin_menu_item_option_groups_path(menu_item),
+      variant: :secondary,
+      size: :lg,
+      classes: "w-full sm:w-auto"
+    ) %>
+  </div>
 <% end %>
