@@ -1,12 +1,13 @@
 require "test_helper"
 
 class RateLimitPoliciesTest < ActiveSupport::TestCase
-  test "le registre déclare les 4 surfaces existantes avec leur seuil, fenêtre, clé et stockage" do
+  test "le registre déclare les 5 surfaces existantes avec leur seuil, fenêtre, clé et stockage" do
     expected = {
       customer_order: { to: 1, within: 5, storage: :database, key: :table_id, fail_mode: :fail_closed, response: :json_429 },
       staff_order: { to: 30, within: 60, storage: :database, key: :restaurant_id, fail_mode: :fail_closed, response: :html_429 },
       admin_login_ip: { to: 10, within: 180, storage: :cache, key: :remote_ip, fail_mode: :fail_closed, response: :html_429 },
-      demo_request_ip: { to: 5, within: 600, storage: :cache, key: :remote_ip, fail_mode: :fail_open, response: :redirect_alert }
+      demo_request_ip: { to: 5, within: 600, storage: :cache, key: :remote_ip, fail_mode: :fail_open, response: :redirect_alert },
+      registration_ip: { to: 5, within: 600, storage: :cache, key: :remote_ip, fail_mode: :fail_open, response: :html_429 }
     }
 
     expected.each do |name, attributes|
@@ -24,8 +25,8 @@ class RateLimitPoliciesTest < ActiveSupport::TestCase
   end
 
   test "all et names exposent exactement le registre" do
-    assert_equal %i[customer_order staff_order admin_login_ip demo_request_ip].sort, RateLimit::Policies.names.sort
-    assert_equal 4, RateLimit::Policies.all.size
+    assert_equal %i[customer_order staff_order admin_login_ip demo_request_ip registration_ip].sort, RateLimit::Policies.names.sort
+    assert_equal 5, RateLimit::Policies.all.size
     assert_equal RateLimit::Policies.names.sort, RateLimit::Policies.all.map(&:name).sort
   end
 
@@ -55,6 +56,7 @@ class RateLimitPoliciesTest < ActiveSupport::TestCase
   test "within_duration convertit la fenêtre en secondes" do
     assert_equal 3.minutes, RateLimit::Policies.fetch(:admin_login_ip).within_duration
     assert_equal 10.minutes, RateLimit::Policies.fetch(:demo_request_ip).within_duration
+    assert_equal 10.minutes, RateLimit::Policies.fetch(:registration_ip).within_duration
   end
 
   test "les entrées du registre sont gelées et validées à la construction" do

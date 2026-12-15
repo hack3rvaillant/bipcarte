@@ -29,6 +29,7 @@ Politiques en place après T1 :
 | `:staff_order` | 30 commandes / 60 s / restaurant (plafond global, décision board 15/12) | `restaurant_id` | base + verrou restaurant, fail-closed | 429 HTML + `Retry-After` |
 | `:admin_login_ip` | 10 POST / 3 min / IP (succès inclus) | `request.remote_ip` | cache, fail-closed ⇒ 503 | 429 HTML + `Retry-After` |
 | `:demo_request_ip` | 5 POST / 10 min / IP | `request.remote_ip` | cache, fail-open journalisé | 303 + flash + `Retry-After` |
+| `:registration_ip` | 5 POST / 10 min / IP (`GET /inscription` non compté) | `request.remote_ip` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
 
 Accès : `RateLimit::Policies.fetch(:demo_request_ip)` (lève `KeyError` si inconnu), `.all`, `.names`.
 Les constantes historiques de `PlaceOrder` (`RATE_LIMIT_WINDOW`, `STAFF_RATE_LIMIT_WINDOW`,
@@ -55,7 +56,7 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
 | Étage | Stockage | Politique de panne | Surfaces (après T1) |
 |---|---|---|---|
 | **Critique** | PostgreSQL, état existant en base + verrou `SELECT … FOR UPDATE` | **fail-closed** | commande client (verrou table), commande staff (verrou restaurant) |
-| **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP (`:fail_closed`), démo (`:fail_open`) |
+| **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP (`:fail_closed`), démo et inscription (`:fail_open`) |
 
 - **Étage base (`:database`)** : l'implémentation SQL + verrou existante est conservée
   (multi-process safe, pas de cache partagé) ; seuls les seuils/fenêtres et la

@@ -5,9 +5,11 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  # Chemins publics de la landing : démo/validation board sur staging sans Basic.
-  # Tout le reste (/admin, /kitchen, /display, /r/*, /manifest…) reste protégé.
-  STAGING_PUBLIC_PATHS = %w[/ /mentions-legales /cgu /demo_requests].freeze
+  # Chemins publics sans HTTP Basic sur staging (tunnel self-service COM-128) :
+  # landing, inscription, back-office admin (dont login/onboarding), cuisine,
+  # carte client /r/* ; /display et /staff restent protégés par Basic.
+  STAGING_PUBLIC_PATHS = %w[/ /mentions-legales /cgu /demo_requests /inscription].freeze
+  STAGING_PUBLIC_PREFIXES = %w[/admin /kitchen /r/].freeze
 
   # Staging uniquement (STAGING_PROTECTED=true dans la destination Kamal staging) :
   # HTTP Basic sur toute l'application sauf /up (sonde kamal-proxy) + les pages
@@ -47,7 +49,7 @@ class ApplicationController < ActionController::Base
       return unless ENV["STAGING_PROTECTED"] == "true"
 
       response.headers["X-Robots-Tag"] = "noindex, nofollow"
-      return if request.path == "/up" || STAGING_PUBLIC_PATHS.include?(request.path)
+      return if request.path == "/up" || staging_public_path?(request.path)
 
       authenticate_or_request_with_http_basic("Bipcarte staging") do |username, password|
         expected_user = ENV.fetch("STAGING_BASIC_AUTH_USER", "")
@@ -55,6 +57,18 @@ class ApplicationController < ActionController::Base
 
         ActiveSupport::SecurityUtils.secure_compare(username.to_s, expected_user) &
           ActiveSupport::SecurityUtils.secure_compare(password.to_s, expected_password)
+      end
+    end
+
+    def staging_public_path?(path)
+      return true if STAGING_PUBLIC_PATHS.include?(path)
+
+      STAGING_PUBLIC_PREFIXES.any? do |prefix|
+        if prefix.end_with?("/")
+          path.start_with?(prefix)
+        else
+          path == prefix || path.start_with?("#{prefix}/")
+        end
       end
     end
 end

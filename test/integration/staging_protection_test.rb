@@ -11,10 +11,11 @@ class StagingProtectionTest < ActionDispatch::IntegrationTest
     }
   }.freeze
 
-  test "admin is not anonymously reachable when staging protection is enabled" do
+  test "admin is reachable without Basic on staging and redirects to the login (noindex)" do
     with_staging_env do
       get "/admin"
-      assert_response :unauthorized
+      assert_response :redirect
+      assert_redirected_to "/admin/login"
       assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
     end
   end
@@ -51,10 +52,35 @@ class StagingProtectionTest < ActionDispatch::IntegrationTest
 
   test "protected areas still require basic auth on staging" do
     with_staging_env do
-      %w[/kitchen /display /r/x/t/y].each do |path|
+      %w[/display /staff].each do |path|
         get path
         assert_response :unauthorized, "#{path} devrait rester protégé par Basic"
+        assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
       end
+    end
+  end
+
+  test "le tunnel self-service est accessible sans Basic sur staging, avec noindex" do
+    with_staging_env do
+      get "/inscription"
+      assert_response :success
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+
+      get "/admin/login"
+      assert_response :success
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+
+      get "/admin/onboarding"
+      assert_response :redirect
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+
+      get "/kitchen"
+      assert_response :redirect
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+
+      get "/r/x/t/y"
+      assert_response :not_found
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
     end
   end
 

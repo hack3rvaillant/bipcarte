@@ -80,6 +80,11 @@ module RateLimit
       demo_request_ip: Policy.new(
         name: :demo_request_ip, to: 5, within: 600, storage: :cache,
         key: :remote_ip, fail_mode: :fail_open, response: :redirect_alert
+      ),
+      # Inscription self-service : 5 POST / 10 min / IP, cache, fail-open.
+      registration_ip: Policy.new(
+        name: :registration_ip, to: 5, within: 600, storage: :cache,
+        key: :remote_ip, fail_mode: :fail_open, response: :html_429
       )
     }.freeze
 

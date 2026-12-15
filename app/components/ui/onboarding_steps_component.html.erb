@@ -1,0 +1,19 @@
+<section class="admin-onboarding-steps" aria-labelledby="onboarding-steps-title">
+  <h2 id="onboarding-steps-title"><%= t("bipcarte.admin.onboarding.steps.heading") %></h2>
+
+  <ol class="admin-onboarding-steps__list">
+    <li class="admin-onboarding-steps__item">
+      <h3><%= t("bipcarte.admin.onboarding.steps.demo_title") %></h3>
+      <p><%= t("bipcarte.admin.onboarding.steps.demo_description") %></p>
+      <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.onboarding.steps.demo_cta"), disabled: true) %>
+      <p class="text-sm text-ink-soft"><%= t("bipcarte.admin.onboarding.steps.demo_unavailable") %></p>
+    </li>
+
+    <li class="admin-onboarding-steps__item">
+      <h3><%= t("bipcarte.admin.onboarding.steps.tester_title") %></h3>
+      <p><%= t("bipcarte.admin.onboarding.steps.tester_description") %></p>
+      <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.onboarding.steps.tester_cta"), disabled: true) %>
+      <p class="text-sm text-ink-soft"><%= t("bipcarte.admin.onboarding.steps.tester_unavailable") %></p>
+    </li>
+  </ol>
+</section>

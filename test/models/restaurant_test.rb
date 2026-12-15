@@ -21,6 +21,32 @@ class RestaurantTest < ActiveSupport::TestCase
     assert_not Restaurant.new(slug: "sans-nom").valid?
   end
 
+  test "dérive le slug du nom quand aucun slug n'est fourni, avec suffixe si collision" do
+    first = Restaurant.create!(name: "Kebab du Coin")
+    assert_equal "kebab-du-coin", first.slug
+
+    second = Restaurant.create!(name: "Kebab du Coin")
+    assert_equal "kebab-du-coin-2", second.slug
+
+    third = Restaurant.create!(name: "Kebab du Coin")
+    assert_equal "kebab-du-coin-3", third.slug
+  end
+
+  test "trial? et trial_expired? distinguent hors essai, essai en cours et essai expiré" do
+    hors_essai = Restaurant.create!(name: "Hors essai", slug: "hors-essai")
+    assert_not hors_essai.trial?
+    assert_not hors_essai.trial_expired?
+
+    en_cours = Restaurant.create!(name: "En cours", slug: "en-cours", trial_ends_at: 2.days.from_now)
+    assert en_cours.trial?
+    assert_not en_cours.trial_expired?
+
+    travel 3.days do
+      assert en_cours.trial?
+      assert en_cours.trial_expired?
+    end
+  end
+
   test "supprime en cascade tables, catégories, plats et commandes" do
     restaurant = Restaurant.create!(name: "Resto", slug: "resto-cascade")
     table = restaurant.tables.create!(label: "Table 1")
