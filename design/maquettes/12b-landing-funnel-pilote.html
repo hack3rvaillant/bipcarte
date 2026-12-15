@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Landing funnel pilote (COM-110) — Bipcarte</title>
+<link rel="stylesheet" href="maquettes.css">
+<style>
+/* Styles propres au funnel pilote (COM-110), préfixés .fn- — réutilisables dans landing.css */
+.fn-demo-box { background: var(--bip-color-ink); color: #fff; border-radius: var(--bip-radius-lg); padding: 16px; }
+.fn-demo-box h3 { margin: 0 0 4px; font-size: var(--bip-text-lg); }
+.fn-demo-box p { margin: 0 0 10px; font-size: var(--bip-text-sm); color: #c9d1de; }
+.fn-demo-box .fn-tag { display: inline-block; background: var(--bip-color-accent); color: var(--bip-color-ink); font-weight: var(--bip-weight-black); font-size: var(--bip-text-xs); border-radius: var(--bip-radius-pill); padding: 2px 10px; margin-bottom: 8px; }
+.fn-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fn-steps li { background: #fff; border: 1px solid var(--bip-color-border); border-radius: var(--bip-radius-lg); padding: 14px 16px; }
+.fn-steps .step-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--bip-color-primary); color: #fff; font-weight: var(--bip-weight-black); margin-bottom: 6px; }
+.fn-steps h3 { margin: 0 0 4px; font-size: var(--bip-text-md); }
+.fn-steps p { margin: 0; font-size: var(--bip-text-sm); color: var(--bip-color-ink-soft); }
+.fn-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--bip-text-sm); }
+.fn-check li { display: flex; gap: 8px; align-items: flex-start; }
+.fn-check li::before { content: "✓"; color: var(--bip-color-success); font-weight: var(--bip-weight-black); flex: 0 0 auto; }
+.fn-not { background: #fff4d6; border: 1px solid #f0d48a; color: #9a5b00; border-radius: var(--bip-radius-lg); padding: 14px 16px; }
+.fn-not h3 { margin: 0 0 6px; font-size: var(--bip-text-md); color: #7a4700; }
+.fn-not ul { margin: 0; padding-left: 18px; font-size: var(--bip-text-sm); }
+.fn-not li { margin: 3px 0; }
+.fn-form { background: #fff; border: 1px solid var(--bip-color-border); border-radius: var(--bip-radius-lg); padding: 16px; display: grid; gap: 12px; }
+.fn-field { display: grid; gap: 4px; }
+.fn-field label { font-size: var(--bip-text-sm); font-weight: var(--bip-weight-bold); color: var(--bip-color-ink); }
+.fn-field input[type="text"], .fn-field textarea, .fn-field input[type="file"] { width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid var(--bip-color-border); border-radius: var(--bip-radius-md); padding: 10px 12px; font: inherit; font-size: 16px; color: var(--bip-color-ink); background: #fff; }
+.fn-help { margin: 0; font-size: var(--bip-text-xs); color: var(--bip-color-ink-soft); }
+.fn-consent { display: flex; gap: 8px; align-items: flex-start; font-size: var(--bip-text-sm); color: var(--bip-color-ink); }
+.fn-consent input { width: 22px; height: 22px; margin-top: 2px; flex: 0 0 auto; }
+.fn-ok { background: #e7f6ee; border: 1px solid #9fd8ba; color: #0e5c3a; border-radius: var(--bip-radius-lg); padding: 16px; }
+.fn-ok h3 { margin: 0 0 4px; font-size: var(--bip-text-lg); }
+.fn-ok p { margin: 0 0 8px; font-size: var(--bip-text-sm); }
+.fn-err { background: #fdecea; border: 1px solid #f3b7b0; color: #8c1d15; border-radius: var(--bip-radius-md); padding: 10px 12px; font-size: var(--bip-text-sm); }
+.fn-specs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.fn-specs > div { background: #fff; border: 1px solid var(--bip-color-border); border-radius: var(--bip-radius-lg); padding: 14px 16px; }
+.fn-specs h3 { margin: 0 0 6px; font-size: var(--bip-text-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--bip-color-primary-strong); }
+.fn-specs ul { margin: 0; padding-left: 18px; font-size: var(--bip-text-sm); color: var(--bip-color-ink-soft); }
+.fn-desktop-hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 32px; align-items: start; }
+.fn-desktop-hero h1 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
+.fn-desktop-hero .fn-demo-box { margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="m-doc">
+  <header class="m-doc-header">
+    <div>
+      <h1>Landing — funnel pilote (COM-110)</h1>
+      <p>Évolution de la maquette 12 : CTA démo autonome + formulaire « Devenir pilote ». Copy : <code>docs/landing/copy-funnel-pilote.md</code>. Rien hors périmètre CŒUR (MVP_SPEC §2).</p>
+    </div>
+    <a class="m-back" href="index.html">← Sommaire des maquettes</a>
+  </header>
+
+  <div class="m-note-grid">
+    <div class="m-note">
+      <h3>Problème → solution</h3>
+      <p>Le prospect devait demander un rendez-vous pour voir le produit. → Un CTA démo visible au-dessus de la flottaison ouvre la démo « Kebab du Coin » sans compte ; le parcours en 3 étapes dit ce qui se passe ensuite (démo → demande → installation sous 7 jours) ; le formulaire « Devenir pilote » recueille nom, ville, contact et carte facultative. Un bloc « ce que Bipcarte ne fait pas » évite toute promesse hors MVP.</p>
+    </div>
+    <div class="m-note">
+      <h3>Règles d'écran</h3>
+      <ul>
+        <li>Mobile-first 360 px, une colonne jusqu'à 720 px ; desktop 2 colonnes (hero) et liste de features sur 2 colonnes.</li>
+        <li>CTA démo toujours libellé « Voir la démo — Kebab du Coin », cible <code>[URL_DEMO]</code> (fournie par Théo, COM-108).</li>
+        <li>Boutons ≥ 44 px (CTA hero 48–52 px), champs 16 px pour éviter le zoom iOS.</li>
+        <li>Zéro appel externe, aucune police web, aucun tracker ; mock du hero en HTML/CSS.</li>
+        <li>Le formulaire reste soumissible sans JS (Turbo en amélioration progressive).</li>
+      </ul>
+    </div>
+    <div class="m-note">
+      <h3>États couverts</h3>
+      <ul>
+        <li>Nominal : hero + CTA démo, section démo, parcours, ce que comprend / ne fait pas, formulaire vide.</li>
+        <li>Erreur : résumé + message de champ (422), formulaire re-rendu avec valeurs conservées.</li>
+        <li>Succès : bandeau <code>aria-live</code> remplaçant le formulaire, avec rappel du lien démo.</li>
+        <li>Chargement : bouton « Envoi en cours… » désactivé.</li>
+        <li>Démo indisponible : le CTA reste, pas de nouvelle promesse (état géré côté Théo COM-108).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ 1. MOBILE — HAUT DE PAGE (au-dessus de la flottaison) ============ -->
+  <section class="m-section">
+    <h2>1. Mobile 360 — au-dessus de la flottaison (écran 1)</h2>
+    <p class="lead">Le prospect qui arrive du SMS, d'un email ou d'un DM voit d'abord le produit et le bouton démo. « Devenir pilote » est le second chemin.</p>
+    <div class="m-frames">
+      <div>
+        <div class="m-phone m-phone--tall" style="height:860px">
+          <div class="m-phone-screen">
+            <div class="lp">
+              <header class="lp-header">
+                <span class="lp-brand"><span class="logo-dot" aria-hidden="true">b</span> Bipcarte</span>
+                <a class="bip-btn bip-btn--primary bip-btn--sm" href="#demo-inline" style="margin-left:auto">Voir la démo</a>
+              </header>
+
+              <section class="lp-hero" style="padding:22px 16px">
+                <p class="lp-eyebrow">Commande à table par QR code pour les fast-foods indépendants</p>
+                <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
+                <p class="lp-sub">Bipcarte installe une carte digitale derrière un QR code posé sur chaque table. Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande et règle au comptoir.<br><strong>Sans borne. Sans app. Sans matériel.</strong></p>
+
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                <p class="fn-help" style="text-align:center;margin:6px 0 10px">Démo ouverte, sans compte ni rendez-vous. Restaurant fictif.</p>
+                <p style="margin:0 0 6px;text-align:center"><a href="#devenir-pilote" style="color:var(--bip-color-primary-strong);font-weight:700;min-height:44px;display:inline-flex;align-items:center">Devenir pilote ↓</a></p>
+
+                <ul class="lp-reassure">
+                  <li>Démo ouverte : vous testez tout de suite, sans formulaire</li>
+                  <li>Sans borne, sans app, sans matériel à acheter</li>
+                  <li>Le client règle au comptoir, comme aujourd'hui</li>
+                </ul>
+              </section>
+
+              <!-- Section démo autonome -->
+              <section class="lp-section lp-section--alt" id="demo-inline">
+                <p class="lp-eyebrow" style="margin-bottom:4px">La démo, tout de suite</p>
+                <h2>Essayez Bipcarte maintenant, depuis votre téléphone.</h2>
+                <p class="lp-lead">Ouvrez la démo « Kebab du Coin » : scannez le QR d'une table, composez une commande, puis regardez le ticket arriver dans l'écran cuisine. Tout est en libre accès, sans mot de passe.</p>
+
+                <div class="fn-demo-box">
+                  <span class="fn-tag">Sans rendez-vous</span>
+                  <h3>Kebab du Coin — démo</h3>
+                  <p>Restaurant fictif de démonstration : rien n'est commandé, rien n'est encaissé.</p>
+                  <ul class="fn-check" style="color:#fff">
+                    <li>La carte d'une table, comme vos clients la verront</li>
+                    <li>Une commande complète : options, suppléments, note</li>
+                    <li>Le ticket dans l'écran cuisine (lecture seule)</li>
+                  </ul>
+                </div>
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" style="margin-top:12px" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+              </section>
+            </div>
+          </div>
+        </div>
+        <p class="fn-help" style="margin-top:8px;max-width:360px">Le href <code>[URL_DEMO-COM-108]</code> est un placeholder : l'URL exacte est fournie par Théo (COM-108), jamais inventée.</p>
+      </div>
+
+      <!-- Écran 2 : parcours pilote -->
+      <div>
+        <div class="m-phone m-phone--tall" style="height:860px">
+          <div class="m-phone-screen">
+            <div class="lp">
+              <section class="lp-section" id="devenir-pilote">
+                <p class="lp-eyebrow" style="margin-bottom:4px">Devenir pilote</p>
+                <h2>Trois étapes, et votre restaurant est en service.</h2>
+                <p class="lp-lead">Pas de rendez-vous commercial obligatoire : vous voyez d'abord le produit en vrai, puis on vous répond et on installe tout.</p>
+
+                <ol class="fn-steps">
+                  <li>
+                    <span class="step-num" aria-hidden="true">1</span>
+                    <h3>Vous testez la démo</h3>
+                    <p>Ouvrez la démo « Kebab du Coin » sur votre téléphone et passez une commande de bout en bout : carte, options, numéro, écran cuisine. Aucun compte, aucune installation.</p>
+                  </li>
+                  <li>
+                    <span class="step-num" aria-hidden="true">2</span>
+                    <h3>Vous demandez à devenir pilote</h3>
+                    <p>Remplissez le formulaire : nom du restaurant, ville, un contact. Si vous l'avez sous la main, ajoutez une photo ou un PDF de votre carte. On vous répond sous 1 jour ouvré.</p>
+                  </li>
+                  <li>
+                    <span class="step-num" aria-hidden="true">3</span>
+                    <h3>On vous installe sous 7 jours</h3>
+                    <p>On prépare votre carte (vous relisez et corrigez le brouillon avant publication), on génère et on imprime vos QR de tables, on règle l'écran cuisine et les tickets 80 mm. Vous faites votre premier service.</p>
+                  </li>
+                </ol>
+
+                <p class="fn-help" style="margin:10px 0 12px">Sans borne · Sans app · Paiement au comptoir · Démo gratuite</p>
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="#formulaire">Devenir pilote</a>
+              </section>
+
+              <!-- Ce que comprend / ne fait pas -->
+              <section class="lp-section lp-section--alt">
+                <h2>Ce que comprend l'offre pilote.</h2>
+                <p class="lp-lead">Tout ce que Bipcarte fait aujourd'hui, en clair — et rien de plus.</p>
+                <ul class="fn-check">
+                  <li>Une carte digitale par table (un QR par table)</li>
+                  <li>La commande dans le navigateur du client, sans app ni compte</li>
+                  <li>Options et suppléments, avec groupes obligatoires ou non</li>
+                  <li>Une note libre par plat (« sans oignons »)</li>
+                  <li>Panier, envoi de la commande et numéro en très grand</li>
+                  <li>Commande en plusieurs fois (Tour 1, Tour 2, Tour 3…)</li>
+                  <li>Le paiement au comptoir — jamais en ligne</li>
+                  <li>Allergènes (14), calories et labels</li>
+                  <li>Suivi de commande : Reçue, En préparation, Prête</li>
+                  <li>Alerte « commande prête » + écran d'appel</li>
+                  <li>Écran cuisine dans un navigateur, avec sonnerie</li>
+                  <li>Tickets 80 mm, un par poste</li>
+                  <li>Prise de commande par le staff (clients sans smartphone)</li>
+                  <li>Statuts côté restaurant et ruptures en un geste</li>
+                  <li>Éditeur de carte et import photo/PDF en brouillon relu</li>
+                  <li>Planche de QR codes imprimables (A4)</li>
+                  <li>Mise en service accompagnée</li>
+                </ul>
+
+                <div class="fn-not" style="margin-top:14px">
+                  <h3>Ce que Bipcarte ne fait pas aujourd'hui.</h3>
+                  <ul>
+                    <li><strong>Pas de paiement en ligne</strong> : le client règle au comptoir.</li>
+                    <li><strong>Pas d'application client</strong> : tout passe par le navigateur.</li>
+                    <li><strong>Pas de statistiques</strong> ni de tableau de bord chiffré.</li>
+                    <li><strong>Pas de réservation</strong> de table.</li>
+                    <li><strong>Pas de programme de fidélité.</strong></li>
+                    <li><strong>Pas de SMS ni de WhatsApp.</strong></li>
+                    <li><strong>Pas de multi-restaurants</strong> ni de multi-établissements.</li>
+                    <li><strong>Pas de connexion à votre caisse.</strong></li>
+                  </ul>
+                  <p class="fn-help" style="margin-top:8px;color:#7a4700">Si quelque chose vous manque, dites-le dans le formulaire : on vous répond honnêtement.</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. FORMULAIRE — ÉTATS ============ -->
+  <section class="m-section">
+    <h2>2. Formulaire « Devenir pilote » — nominal, erreur, succès</h2>
+    <p class="lead">Trois states du même bloc <code>#devenir-pilote-form</code> (remplace <code>#demo</code>).</p>
+    <div class="m-frames">
+      <!-- Nominal -->
+      <div>
+        <div class="m-phone m-phone--tall" style="height:860px">
+          <div class="m-phone-screen">
+            <div class="lp">
+              <section class="lp-section" id="formulaire">
+                <h2>Devenir pilote</h2>
+                <p class="lp-lead">Dites-nous qui vous êtes. On vous répond sous 1 jour ouvré, et on installe votre carte et vos QR sous 7 jours après accord.</p>
+                <form class="fn-form" action="#" method="post">
+                  <div class="fn-field">
+                    <label for="f-nom">Nom du restaurant</label>
+                    <input id="f-nom" type="text" placeholder="Ex. : Kebab du Coin" autocomplete="organization" maxlength="120" required>
+                  </div>
+                  <div class="fn-field">
+                    <label for="f-ville">Ville</label>
+                    <input id="f-ville" type="text" placeholder="Ex. : Saint-Médard-en-Jalles" autocomplete="address-level2" maxlength="120" required>
+                  </div>
+                  <div class="fn-field">
+                    <label for="f-contact">Téléphone ou e-mail</label>
+                    <input id="f-contact" type="text" placeholder="Ex. : 06 12 34 56 78 ou contact@monresto.fr" autocomplete="tel email" maxlength="160" required>
+                  </div>
+                  <div class="fn-field">
+                    <label for="f-carte">Votre carte (facultatif)</label>
+                    <input id="f-carte" type="file" accept="image/*,application/pdf">
+                    <p class="fn-help">Une photo de votre carte papier ou un PDF. On s'en sert uniquement pour préparer votre carte. 5 Mo max.</p>
+                  </div>
+                  <div class="fn-field">
+                    <label for="f-message">Un mot sur votre restaurant (facultatif)</label>
+                    <textarea id="f-message" rows="4" maxlength="1000" placeholder="Combien de tables ? Avez-vous une imprimante 80 mm ? Vos questions…"></textarea>
+                  </div>
+                  <label class="fn-consent" for="f-consent">
+                    <input id="f-consent" type="checkbox" required>
+                    <span>J'accepte que mes coordonnées soient utilisées pour me recontacter au sujet de ma demande de pilote. Ma carte, si je l'envoie, sert uniquement à préparer ma carte Bipcarte. Voir les <a href="[mentions-legales]">mentions légales</a>.</span>
+                  </label>
+                  <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="submit">Envoyer ma demande de pilote</button>
+                  <p class="fn-help" style="text-align:center">Vos coordonnées servent uniquement à vous recontacter au sujet de votre demande de pilote. Aucun traceur, aucune revente.</p>
+                </form>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Erreur -->
+      <div>
+        <div class="m-phone m-phone--short" style="height:560px">
+          <div class="m-phone-screen">
+            <div class="lp">
+              <section class="lp-section">
+                <h2>Devenir pilote</h2>
+                <form class="fn-form" action="#" method="post">
+                  <div class="fn-err" role="alert"><strong>Merci de corriger les champs ci-dessous.</strong></div>
+                  <div class="fn-field">
+                    <label for="e-nom">Nom du restaurant</label>
+                    <input id="e-nom" type="text" value="Kebab du Coin" aria-invalid="true" aria-describedby="e-nom-err" style="border-color:#b42318">
+                    <p class="fn-help" id="e-nom-err" style="color:#b42318">Indiquez le nom de votre restaurant.</p>
+                  </div>
+                  <div class="fn-field">
+                    <label for="e-contact">Téléphone ou e-mail</label>
+                    <input id="e-contact" type="text" value="kebab" aria-invalid="true" aria-describedby="e-contact-err" style="border-color:#b42318">
+                    <p class="fn-help" id="e-contact-err" style="color:#b42318">Ce contact ne semble pas valide. Indiquez un e-mail (ex. contact@monresto.fr) ou un numéro de téléphone.</p>
+                  </div>
+                  <div class="fn-field">
+                    <label for="e-carte">Votre carte (facultatif)</label>
+                    <input id="e-carte" type="file" aria-invalid="true" aria-describedby="e-carte-err" style="border-color:#b42318">
+                    <p class="fn-help" id="e-carte-err" style="color:#b42318">Ce fichier est trop lourd (5 Mo maximum). Envoyez une photo ou un PDF plus léger.</p>
+                  </div>
+                </form>
+              </section>
+            </div>
+          </div>
+        </div>
+        <p class="fn-help" style="margin-top:8px;max-width:360px">Erreur = statut 422, page ré-rendue, valeurs conservées, résumé en tête + message sous chaque champ, icône + texte (jamais la couleur seule).</p>
+      </div>
+
+      <!-- Succès -->
+      <div>
+        <div class="m-phone m-phone--short" style="height:560px">
+          <div class="m-phone-screen">
+            <div class="lp">
+              <section class="lp-section">
+                <h2>Devenir pilote</h2>
+                <div class="fn-ok" role="status" aria-live="polite">
+                  <h3>Merci ! Votre demande de pilote est bien enregistrée.</h3>
+                  <p>On vous répond sous 1 jour ouvré.</p>
+                  <p style="margin-bottom:10px">En attendant, vous pouvez ouvrir la démo :</p>
+                  <a class="bip-btn bip-btn--primary bip-btn--block" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <p class="fn-help" style="margin-top:8px;max-width:360px">Succès : le formulaire est remplacé par le bandeau (honeypot rempli = même écran, aucune écriture).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. DESKTOP ============ -->
+  <section class="m-section">
+    <h2>3. Desktop (≥ 1024 px) — hero + section démo</h2>
+    <div class="m-browser" style="max-width:1120px">
+      <div class="m-browser-bar"><span class="dots">●●●</span><span class="m-browser-url">bipcarte.fr</span></div>
+      <div class="m-browser-body">
+        <div class="lp">
+          <header class="lp-header" style="padding:12px 40px">
+            <span class="lp-brand"><span class="logo-dot" aria-hidden="true">b</span> Bipcarte</span>
+            <nav class="lp-nav" aria-label="Navigation principale">
+              <a href="#comment-ca-marche">Comment ça marche</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#devenir-pilote">Devenir pilote</a><a href="#faq">FAQ</a>
+            </nav>
+            <a class="bip-btn bip-btn--primary bip-btn--sm" href="[URL_DEMO-COM-108]" style="margin-left:auto">Voir la démo — Kebab du Coin</a>
+          </header>
+
+          <section class="lp-hero" style="padding:36px 40px">
+            <div class="fn-desktop-hero">
+              <div>
+                <p class="lp-eyebrow">Commande à table par QR code pour les fast-foods indépendants</p>
+                <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
+                <p class="lp-sub">Bipcarte installe une carte digitale derrière un QR code posé sur chaque table. Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande et règle au comptoir.<br><strong>Sans borne. Sans app. Sans matériel.</strong></p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+                  <a class="bip-btn bip-btn--primary bip-btn--lg" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                  <a class="bip-btn bip-btn--ghost bip-btn--lg" href="#devenir-pilote">Devenir pilote →</a>
+                </div>
+                <p class="fn-help" style="margin-top:6px">Démo ouverte, sans compte ni rendez-vous. Restaurant fictif.</p>
+                <ul class="lp-reassure">
+                  <li>Démo ouverte : vous testez tout de suite, sans formulaire</li>
+                  <li>Sans borne, sans app, sans matériel à acheter</li>
+                  <li>Le client règle au comptoir, comme aujourd'hui</li>
+                </ul>
+              </div>
+              <div class="fn-demo-box">
+                <span class="fn-tag">Sans rendez-vous</span>
+                <h3>Kebab du Coin — démo</h3>
+                <p>Scannez un QR de table, commandez, regardez le ticket arriver dans l'écran cuisine. En libre accès, sans mot de passe.</p>
+                <ul class="fn-check" style="color:#fff">
+                  <li>La carte d'une table</li>
+                  <li>Une commande complète</li>
+                  <li>L'écran cuisine en lecture seule</li>
+                </ul>
+                <a class="bip-btn bip-btn--primary bip-btn--block" style="margin-top:12px" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="lp-section lp-section--alt" style="padding:28px 40px">
+            <p class="lp-eyebrow" style="margin-bottom:4px">Devenir pilote</p>
+            <h2>Trois étapes, et votre restaurant est en service.</h2>
+            <ol class="fn-steps" style="grid-template-columns:repeat(3,1fr)">
+              <li><span class="step-num" aria-hidden="true">1</span><h3>Vous testez la démo</h3><p>Ouvrez la démo « Kebab du Coin » et passez une commande de bout en bout. Aucun compte, aucune installation.</p></li>
+              <li><span class="step-num" aria-hidden="true">2</span><h3>Vous demandez à devenir pilote</h3><p>Nom du restaurant, ville, un contact, et votre carte en photo/PDF si vous l'avez. On vous répond sous 1 jour ouvré.</p></li>
+              <li><span class="step-num" aria-hidden="true">3</span><h3>On vous installe sous 7 jours</h3><p>Votre carte relue et validée par vous, vos QR imprimés, l'écran cuisine et les tickets réglés. Vous faites votre premier service.</p></li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. SPECS ============ -->
+  <section class="m-section">
+    <h2>4. Specs & notes d'implémentation</h2>
+    <div class="fn-specs">
+      <div>
+        <h3>Placement</h3>
+        <ul>
+          <li>CTA démo dans le header collant (mobile : bouton seul) et comme bouton principal du hero, visible à 360×640 sans défilement.</li>
+          <li>Section <code>#demo-autonome</code> juste après le hero.</li>
+          <li>Section <code>#devenir-pilote</code> (3 étapes + ce que comprend / ne fait pas) avant la FAQ.</li>
+          <li>Formulaire <code>#devenir-pilote-form</code> en fin de page, ancre du bouton « Devenir pilote ».</li>
+          <li>Ancre <code>#demo</code> conservée en alias de <code>#devenir-pilote-form</code> pour ne pas casser les liens existants.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Dimensions</h3>
+        <ul>
+          <li>Conteneur lecture 72 ch max ; grille 1 colonne ≤ 720 px, 2 colonnes au-delà.</li>
+          <li>CTA hero pleine largeur en mobile, hauteur 52 px ; header 44 px.</li>
+          <li>Champs 48 px de haut, 16 px de police ; case à cocher 22 px + label cliquable.</li>
+          <li>Bloc démo sombre : padding 16 px, rayon 14 px, puces ✓.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>États</h3>
+        <ul>
+          <li>Nominal, erreur 422 (résumé + champ), succès (bandeau <code>aria-live="polite"</code>), envoi en cours (bouton désactivé « Envoi en cours… »).</li>
+          <li>Fichier : trop lourd (5 Mo), format refusé — message sous le champ.</li>
+          <li>Honeypot rempli : même écran de succès, aucune écriture.</li>
+          <li>Démo indisponible : CTA conservé, pas de message inventé.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Accessibilité</h3>
+        <ul>
+          <li>Un seul <code>h1</code> ; hiérarchie h2/h3 sans saut.</li>
+          <li><code>label</code> visible pour chaque champ ; aide liée en <code>aria-describedby</code> ; <code>aria-invalid</code> en erreur.</li>
+          <li>Focus visible 3 px braise sur tous les interactifs ; cibles ≥ 44 px.</li>
+          <li>Contraste AA : bloc démo blanc sur <code>#14181f</code> (17,8:1) ; bloc « ne fait pas » <code>#9a5b00</code> sur <code>#fff4d6</code> (5,2:1).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Impression</h3>
+        <ul>
+          <li>Rien de nouveau à imprimer : les règles 80 mm (tickets F23) et A4 (QR F32) sont inchangées.</li>
+          <li>Ajouter <code>.fn-form, .fn-not, .lp-header { break-inside: avoid; }</code> si besoin d'une impression propre de la page.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Dépendances bloquantes</h3>
+        <ul>
+          <li><code>[URL_DEMO]</code> : COM-108 (Théo). Pas d'URL inventée.</li>
+          <li>Champ fichier + accusé de réception + taille/format : COM-109 (Théo).</li>
+          <li>Intégration vue/CSS/i18n : Nora, après fusion de COM-108 et COM-109 — voir <code>design/handoff.md</code> §COM-110.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="m-back"><a href="12-landing.html">← Maquette 12 — landing actuelle</a> · <a href="index.html">Sommaire des maquettes</a></p>
+</div>
+</body>
+</html>

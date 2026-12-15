@@ -169,3 +169,42 @@ Les classes ci-dessous existent déjà dans `design/maquettes/maquettes.css` et 
 - **Style guide vivant** : `GET /styleguide` (dev/staging ; 404 en prod sauf gérant connecté).
 - **Intégration progressive (Nora, ordonnancement Théo)** : convertir écran par écran en remplaçant les classes legacy par les partials, puis supprimer les règles legacy correspondantes. Attention : `application.css`/`tables.css` sont non-layerées et priment sur les utilitaires Tailwind tant qu'elles existent. Priorités : (1) nouveaux écrans F26 `/staff`, import F31, landing COM-43 → partials obligatoires ; (2) carte client + suivi + confirmation ; (3) `/kitchen` + `/display` (mode sombre `bg-night`, `_order_number dark: true`) ; (4) admin.
 - **Docs** : `design/brand.md` et `design/maquettes/` pointent désormais vers `app/assets/tailwind/application.css` (`design_tokens.css` supprimé). Reste à Théo : `MVP_SPEC.md` §8 + `decisions.json`.
+
+---
+
+## 9. Mise à jour COM-110 — landing funnel pilote (CTA démo autonome + formulaire « Devenir pilote »)
+
+> Auteure : Mila · 15 décembre 2026. **Statut : copy + maquette prêtes ; implémentation Rails à faire par Nora après fusion de COM-108 (URL démo) et COM-109 (formulaire).**
+> Sources : copy `docs/landing/copy-funnel-pilote.md`, maquette `design/maquettes/12b-landing-funnel-pilote.html` (états nominal / erreur / succès, mobile 360 + desktop).
+
+### 9.1 Ce qui change dans la landing (vue `app/views/home/index.html.erb`)
+
+| Zone | Avant (`#demo`) | Après (COM-110) |
+|---|---|---|
+| Header (collant mobile) | CTA « Je veux une démo » → `#demo` | CTA « Voir la démo — Kebab du Coin » → `[URL_DEMO]` ; nav « Devenir pilote » → `#devenir-pilote` |
+| Hero | 2 CTA : « Je veux une démo » (`#demo`) + « Voir comment ça marche » | CTA principal « Voir la démo — Kebab du Coin » (`[URL_DEMO]`), micro-texte « Démo ouverte, sans compte ni rendez-vous. Restaurant fictif. », lien secondaire « Devenir pilote » (`#devenir-pilote`) ; 3 puces de réassurance mises à jour (copy §B) |
+| Nouvelle section `#demo-autonome` | — | Bloc sombre « Kebab du Coin — démo » (3 puces ✓, CTA démo, mention « restaurant fictif ») |
+| Nouvelle section `#devenir-pilote` | — | 3 étapes (Vous testez la démo / Vous demandez à devenir pilote / On vous installe sous 7 jours) + ligne de réassurance + bouton « Devenir pilote » → `#devenir-pilote-form` |
+| Nouveau bloc `#ce-que-comprend-le-pilote` | Section « offre pilote » existante conservée | Liste courte des features CŒUR + encadré ambre « Ce que Bipcarte ne fait pas aujourd'hui » (8 négations, copy §E) |
+| Formulaire (`#devenir-pilote-form`, alias `#demo`) | « Je veux une démo » : 4 champs + message | « Devenir pilote » : + champ fichier facultatif `menu_file` (photo/PDF), libellés et consentement (copy §F), succès avec lien démo (copy §F) |
+| FAQ | 10 questions | + Q11 et Q12 (copy §G) |
+
+- **Ancres** : conserver `id="demo"` sur le formulaire (alias de `#devenir-pilote-form`) pour ne casser aucun lien existant (emails, kit Léon, `DemoRequestsController#create` redirige déjà vers `root_path(anchor: "demo")`).
+- **CTA démo** : une seule source de vérité pour l'URL. Proposition à Théo : `LandingHelper#demo_demo_url` ou ENV validé par COM-108 ; tant que la valeur n'est pas fournie, **ne pas merger de CTA mort**.
+- **ViewComponents (règle `bin/lint-views` / Bipcarte/NoViewPartials)** : les briques réutilisables du funnel (bloc démo sombre, encadré « ne fait pas », étape 1-2-3, champ fichier) doivent être des `render Ui::…Component.new(...)`, pas des partials. Les fragments propres à la seule landing peuvent rester dans `home/index.html.erb`.
+- **i18n** : sortir les nouveaux textes dans `config/locales/fr-FR.yml` (convention COM-100/101), clés sous `bipcarte.home.funnel.*` ; pas de texte en dur dans la vue.
+- **CSS** : les styles `.fn-*` de la maquette 12b sont à porter en utilitaires Tailwind v4 (se réferer aux tokens `--bip-*`) ; aucun fichier CSS legacy à modifier. Si `landing.css` local doit porter des règles : `.fn-not` (ambre `#9a5b00` sur `#fff4d6`), `.fn-demo-box` (blanc sur `#14181f`), impression `break-inside: avoid`.
+- **Stimulus** : rien de neuf attendu. Le formulaire reste un `form_with` Turbo natif ; le champ fichier exige `multipart: true` (potentiellement `data: { turbo: false }` si COM-109 ne gère pas l'upload en fetch — à voir avec Théo).
+
+### 9.2 Tests de la landing à mettre à jour (côté Nora, avec COM-109)
+
+- `test/integration/landing_page_test.rb` : nouveaux libellés du hero (CTA démo + CTA pilote), présence de `#demo-autonome`, `#devenir-pilote`, `#ce-que-comprend-le-pilote`, `#devenir-pilote-form` ; 2 nouvelles questions FAQ ; `href` du CTA démo = URL fournie par un helper/méthode stubée (jamais une chaîne inventée dans le test).
+- `test/integration/demo_requests_test.rb` : libellés du formulaire « Devenir pilote », champ fichier, message de succès avec lien démo ; honeypot et rate-limit inchangés.
+- `test/system/landing_demo_flow_test.rb` : parcours mobile — clic CTA démo (si URL locale disponible) → retour → remplir le formulaire pilote → succès.
+- Garde-fous de contenu (spec §5.5) : les négations du bloc « Ce que Bipcarte ne fait pas » contiennent des mots comme « paiement en ligne » ou « application » → **ne pas** étendre un grep global de mots interdits ; tester les motifs non ambigus (€, /mois, abonnement, App Store, Play Store, Stripe, outil de stats).
+
+### 9.3 Ordre d'implémentation conseillé (via Théo)
+
+1. **COM-108** (Théo) : URL démo publique + `LandingHelper` ou ENV.
+2. **COM-109** (Théo) : `DemoRequest` enrichi (fichier carte, accusé de réception, notification board).
+3. **COM-110 intégration** (Nora) : vue + i18n + tests, sur la base des deux précédents. Designer : Mila disponible pour valider les captures avant/après.
