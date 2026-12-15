@@ -193,7 +193,9 @@ class AdminMenuImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='menu_import[categories][0][items][0][price_euros]'][value='8,50']"
     assert_select "form[action='#{publish_admin_menu_import_path(import)}']"
     assert_select "form[action='#{abandon_admin_menu_import_path(import)}']"
-    assert_select "#menu_import_state[aria-live='polite']"
+    assert_select "#menu_import_state[aria-live]", count: 0
+    assert_select "#menu_import_announcement.sr-only[role='status'][aria-live='polite']"
+    assert_select "form form", count: 0
   end
 
   test "PATCH update corrige un prix, supprime une ligne, ajoute un plat et préserve les options" do

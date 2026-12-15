@@ -198,4 +198,12 @@ class MenuImportTest < ActiveSupport::TestCase
     @import.status = "inconnu"
     assert_not @import.valid?
   end
+
+  test "item_needs_review? signale nom vide, nom blanc et prix nil, mais pas un prix à 0" do
+    assert MenuImport.item_needs_review?({ "name" => "   ", "price_cents" => 0 })
+    assert MenuImport.item_needs_review?({ "name" => "Plat", "price_cents" => nil })
+    assert MenuImport.item_needs_review?({ "name" => "", "price_cents" => 500 })
+    assert MenuImport.item_needs_review?({ "needs_review" => true, "name" => "Plat", "price_cents" => 500 })
+    assert_not MenuImport.item_needs_review?({ "name" => "Plat", "price_cents" => 0 })
+  end
 end

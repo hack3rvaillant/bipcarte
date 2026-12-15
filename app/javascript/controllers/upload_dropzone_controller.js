@@ -43,6 +43,10 @@ export default class extends Controller {
 
     this.errorTarget.textContent = problem || ""
     this.errorTarget.classList.toggle("hidden", !problem)
+
+    // Bloque la soumission navigateur sur un format/taille invalide ; le serveur
+    // reste la seule source d'autorisation (validation complète côté Rails).
+    this.inputTarget.setCustomValidity(problem || "")
   }
 
   problemFor(file) {

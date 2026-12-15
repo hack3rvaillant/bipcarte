@@ -6,7 +6,7 @@
 
 <%= turbo_stream_from current_restaurant, @menu_import %>
 
-<div id="menu_import_state" class="mt-4" aria-live="polite">
+<div id="menu_import_state" class="mt-4">
   <%= render Admin::MenuImportStateComponent.new(menu_import: @menu_import) %>
 </div>
 

@@ -35,10 +35,39 @@ module Admin
       menu_import.file.filename.to_s if menu_import.file.attached?
     end
 
-    # Surbrillance ambre purement visuelle (aucune règle de validation nouvelle) :
-    # un plat dont le nom ou le prix manque est signalé « à vérifier ».
+    # Surbrillance ambre purement visuelle : délègue au prédicat partagé du
+    # modèle MenuImport pour ne jamais diverger de la règle serveur.
     def item_needs_review?(item)
-      item["needs_review"] == true || item["name"].to_s.strip.blank? || item["price_cents"].nil?
+      MenuImport.item_needs_review?(item)
+    end
+
+    # Message concis pour la zone d'annonce dédiée (aria-live) : évite qu'un
+    # lecteur d'écran relise tout le brouillon à chaque remplacement Turbo.
+    ANNOUNCEMENT_KEYS = {
+      analyzing: "bipcarte.admin.menu_imports.state.analyzing_announcement",
+      failed: "bipcarte.admin.menu_imports.state.failed_title",
+      draft_empty: "bipcarte.admin.menu_imports.state.draft_empty_announcement",
+      draft_ready: "bipcarte.admin.menu_imports.state.draft_ready_announcement",
+      abandoned: "bipcarte.admin.menu_imports.state.abandoned_announcement",
+      published: "bipcarte.admin.menu_imports.state.published_announcement"
+    }.freeze
+
+    def announcement
+      I18n.t(ANNOUNCEMENT_KEYS.fetch(announcement_key))
+    end
+
+    def announcement_key
+      if menu_import.pending? || menu_import.processing?
+        :analyzing
+      elsif menu_import.failed?
+        :failed
+      elsif menu_import.draft?
+        draft_empty? ? :draft_empty : :draft_ready
+      elsif menu_import.abandoned?
+        :abandoned
+      else
+        :published
+      end
     end
 
     def any_review_field?

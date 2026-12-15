@@ -1,5 +1,6 @@
 <%# État de l'import : remplacé en direct par Turbo Streams à chaque changement
     de statut ; le repli JS (status-poll) recharge la page toutes les 3 s. %>
+<div id="menu_import_announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"><%= announcement %></div>
 <% if menu_import.pending? || menu_import.processing? %>
   <div data-controller="status-poll"
        data-status-poll-interval-value="3000"

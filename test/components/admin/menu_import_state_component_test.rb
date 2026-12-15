@@ -92,6 +92,31 @@ module Admin
       assert_text "Brouillon — non publié"
     end
 
+    test "draft : aucun formulaire niché (publier et abandonner sont hors du formulaire brouillon)" do
+      draft = { "categories" => [ { "name" => "Kebabs", "items" => [
+        { "uid" => "u1", "name" => "Kebab classique", "description" => "Viande", "price_cents" => 850,
+          "station" => "cuisine" }
+      ] } ] }
+      menu_import = build_import(status: "draft", draft: draft)
+
+      render_inline(MenuImportStateComponent.new(menu_import: menu_import))
+
+      assert_no_selector "form form"
+      assert_selector "#menu_import_announcement.sr-only[role='status'][aria-live='polite']",
+                      text: "Brouillon prêt à relire."
+      assert_selector "form#menu_import_draft_form"
+      assert_selector "button[type='submit'][form='menu_import_draft_form']",
+                      text: "Enregistrer le brouillon"
+      assert_no_selector "form#menu_import_draft_form button[form='menu_import_draft_form']"
+      assert_no_selector "form#menu_import_draft_form form[action='/admin/menu/imports/#{menu_import.id}/publish']"
+      assert_no_selector "form#menu_import_draft_form form[action='/admin/menu/imports/#{menu_import.id}/abandon']"
+      assert_equal [
+        "/admin/menu/imports/#{menu_import.id}",
+        "/admin/menu/imports/#{menu_import.id}/publish",
+        "/admin/menu/imports/#{menu_import.id}/abandon"
+      ], page.native.css("form").map { |form| form["action"] }
+    end
+
     test "draft : surligne en ambre les plats dont le nom ou le prix manque" do
       draft = { "categories" => [ { "name" => "Kebabs", "items" => [
         { "uid" => "u1", "name" => "Kebab classique", "description" => "Viande", "price_cents" => 850,

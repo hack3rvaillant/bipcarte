@@ -557,6 +557,7 @@ fr-FR:
         state:
           analyzing: "Analyse de votre carte en cours…"
           analyzing_status: "Analyse de votre carte en cours… Cette page se met à jour automatiquement."
+          analyzing_announcement: "Analyse de votre carte en cours."
           analyzing_file_html: "Fichier en cours d'analyse : « %{filename} »"
           failed_title: "L'extraction automatique a échoué."
           failed_default_message: "Saisissez votre carte manuellement."
@@ -565,8 +566,10 @@ fr-FR:
           draft_heading: "Relire et corriger le brouillon"
           draft_explanation: "Rien n'est publié tant que vous n'avez pas cliqué sur « Publier la carte »."
           draft_badge: "Brouillon — non publié"
+          draft_ready_announcement: "Brouillon prêt à relire."
           draft_empty_title: "Le brouillon ne contient aucune catégorie"
           draft_empty_description: "Relancez l'analyse avec un autre fichier ou saisissez votre carte à la main. Rien n'a été publié."
+          draft_empty_announcement: "Le brouillon ne contient aucune catégorie."
           review_banner: "Les champs surlignés en ambre sont à vérifier avant de publier (nom ou prix manquant)."
           needs_review_badge: "À vérifier"
           item_needs_name_hint: "À vérifier : nom manquant."
@@ -587,7 +590,9 @@ fr-FR:
           abandon: "Abandonner"
           abandon_confirm: "Abandonner cet import ? Votre carte ne sera pas modifiée."
           abandoned_message: "Cet import a été abandonné : votre carte n'a pas été modifiée."
+          abandoned_announcement: "Import abandonné : votre carte n'a pas été modifiée."
           published_message: "Cet import a été publié dans votre carte."
+          published_announcement: "Import publié dans votre carte."
     helpers:
       station:
         cuisine: Cuisine
