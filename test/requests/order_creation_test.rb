@@ -215,7 +215,7 @@ class OrderCreationTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Suivi de commande"
     assert_select ".order-ticket-label", "#001"
     assert_select ".order-status", "Reçue"
-    assert_select ".order-payment-note", /à régler au comptoir/
+    assert_select ".order-payment-note", /À régler au comptoir/
   end
 
   test "GET suivi et confirmation : mauvais slug ou commande d'un autre restaurant ⇒ 404" do

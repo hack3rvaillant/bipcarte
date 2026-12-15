@@ -80,7 +80,7 @@ class CustomerOrderFlowTest < ActionDispatch::SystemTestCase
     assert_selector "h1", text: "Suivi de commande"
     assert_selector ".order-ticket-label", text: "#001"
     assert_selector ".order-status", text: "Reçue"
-    assert_text "à régler au comptoir"
+    assert_text "À régler au comptoir"
   end
 
   test "erreur serveur (plat indisponible) : panier conservé, message clair, bouton réactivé" do
