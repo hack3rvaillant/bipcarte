@@ -114,5 +114,41 @@ module Customer
       assert_selector "li.order-step--current", count: 0
       assert_selector "li.order-step[aria-current]", count: 0
     end
+
+    test "expose le numéro de tour courant pour l'état d'alerte par tour" do
+      @order.order_rounds.create!
+      render_inline(OrderStatusComponent.new(order: @order))
+      assert_selector "[data-ready-alert-round='1']"
+
+      @order.order_rounds.create!
+      render_inline(OrderStatusComponent.new(order: @order.reload))
+      assert_selector "[data-ready-alert-round='2']"
+    end
+
+    test "affiche la bannière plein écran quand la commande est prête" do
+      @order.transition_to!("preparing", actor: "staff")
+      @order.transition_to!("ready", actor: "staff")
+
+      render_inline(OrderStatusComponent.new(order: @order))
+
+      assert_selector "[data-ready-banner][role='alert']"
+      assert_selector ".ready-banner-title", text: "Commande #{@order.ticket_label} prête !"
+      assert_selector ".ready-banner-number", text: @order.ticket_label
+      assert_selector ".ready-banner-payment", text: /à régler au comptoir/
+    end
+
+    test "n'affiche pas la bannière pour une commande reçue, en préparation ou servie" do
+      render_inline(OrderStatusComponent.new(order: @order))
+      assert_no_selector "[data-ready-banner]"
+
+      @order.transition_to!("preparing", actor: "staff")
+      render_inline(OrderStatusComponent.new(order: @order))
+      assert_no_selector "[data-ready-banner]"
+
+      @order.transition_to!("ready", actor: "staff")
+      @order.transition_to!("served", actor: "staff")
+      render_inline(OrderStatusComponent.new(order: @order))
+      assert_no_selector "[data-ready-banner]"
+    end
   end
 end

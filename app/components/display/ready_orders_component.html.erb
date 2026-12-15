@@ -1,7 +1,11 @@
 <% if orders.any? %>
-  <ul class="display-ready-list">
+  <ul class="display-ready-list display-ready-grid">
     <% orders.each do |order| %>
-      <li class="display-ready-order"><%= order.ticket_label %></li>
+      <li class="display-ready-order" data-ticket-label="<%= order.ticket_label %>">
+        <span class="display-ready-number"><%= order.ticket_label %></span>
+      </li>
     <% end %>
   </ul>
+<% else %>
+  <p class="display-empty" role="status">Aucune commande prête</p>
 <% end %>

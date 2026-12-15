@@ -79,6 +79,28 @@ class OrderTest < ActiveSupport::TestCase
     assert_equal [ recue.id, prete.id ].sort, @restaurant.orders.active.pluck(:id).sort
   end
 
+  test "scope ready_for_display retient uniquement les commandes prêtes du jour" do
+    prete = @restaurant.orders.create!(table: @table)
+    prete.transition_to!("preparing", actor: "staff")
+    prete.transition_to!("ready", actor: "staff")
+
+    recue = @restaurant.orders.create!(table: @table)
+    en_preparation = @restaurant.orders.create!(table: @table)
+    en_preparation.transition_to!("preparing", actor: "staff")
+    servie = @restaurant.orders.create!(table: @table)
+    servie.transition_to!("preparing", actor: "staff")
+    servie.transition_to!("ready", actor: "staff")
+    servie.transition_to!("served", actor: "staff")
+    hier = @restaurant.orders.create!(table: @table, ticket_date: Date.yesterday, ticket_number: 50)
+    hier.transition_to!("preparing", actor: "staff")
+    hier.transition_to!("ready", actor: "staff")
+
+    assert_equal [ prete.id ], @restaurant.orders.ready_for_display.pluck(:id)
+    [ recue, en_preparation, servie, hier ].each do |exclue|
+      assert_not_includes @restaurant.orders.ready_for_display.pluck(:id), exclue.id
+    end
+  end
+
   test "scope for_day filtre sur ticket_date" do
     today = @restaurant.orders.create!(table: @table)
     @restaurant.orders.create!(table: @table, ticket_date: Date.yesterday)

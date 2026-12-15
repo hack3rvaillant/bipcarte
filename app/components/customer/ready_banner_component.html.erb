@@ -1,0 +1,8 @@
+<section class="ready-banner" data-ready-banner role="alert" aria-live="assertive" aria-atomic="true"
+         aria-labelledby="ready-banner-title-<%= order.id %>">
+  <p class="ready-banner-kicker">C'est prêt !</p>
+  <h2 id="ready-banner-title-<%= order.id %>" class="ready-banner-title">Commande <%= order.ticket_label %> prête !</h2>
+  <p class="ready-banner-number" aria-hidden="true"><%= order.ticket_label %></p>
+  <p class="ready-banner-payment">Paiement : à régler au comptoir</p>
+  <button type="button" class="ready-banner-dismiss" data-action="ready-alert#dismiss">J'ai compris</button>
+</section>

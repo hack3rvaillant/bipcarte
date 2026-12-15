@@ -35,7 +35,7 @@ class OrderBroadcast
     end
 
     def broadcast_display
-      ready_orders = @restaurant.orders.for_day.where(status: "ready").order(:ticket_number)
+      ready_orders = @restaurant.orders.ready_for_display
 
       Turbo::StreamsChannel.broadcast_update_to(
         "display_#{@restaurant.id}",

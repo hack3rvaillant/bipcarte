@@ -1,10 +1,14 @@
-<div class="order-status-block" data-order-status="<%= status %>">
+<div class="order-status-block" data-order-status="<%= status %>" data-ready-alert-round="<%= order.order_rounds.maximum(:round_number) || 1 %>">
   <p class="order-status-line">
     <span class="order-status order-status--<%= status %>" data-order-status="<%= status %>"><%= order.status_label %></span>
   </p>
 
   <% if order.status == "served" %>
     <p class="order-served-message">Commande servie — merci !</p>
+  <% end %>
+
+  <% if order.status == "ready" %>
+    <%= render Customer::ReadyBannerComponent.new(order: order) %>
   <% end %>
 
   <ol class="order-steps" aria-label="Avancement de la commande">

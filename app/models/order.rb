@@ -65,6 +65,8 @@ class Order < ApplicationRecord
 
   scope :for_day, ->(date = Date.current) { where(ticket_date: date) }
   scope :active, -> { where(status: %w[received preparing ready]) }
+  # Écran /display (F19) : numéros prêts du jour, du plus récent au plus ancien.
+  scope :ready_for_display, ->(date = Date.current) { for_day(date).where(status: "ready").order(ticket_number: :desc) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
   def ticket_label

@@ -1,8 +1,13 @@
 <% content_for :title, "Suivi de commande — Bipcarte" %>
+<% content_for :head do %>
+  <noscript><meta http-equiv="refresh" content="5"></noscript>
+<% end %>
 <main class="order-tracking" data-slug="<%= @restaurant.slug %>" data-order-id="<%= @order.id %>"
       data-ticket-label="<%= @order.ticket_label %>" data-order-status="<%= @order.status %>"
-      data-controller="order-tracking">
+      data-controller="order-tracking ready-alert"
+      data-ready-alert-order-id-value="<%= @order.id %>">
   <%= turbo_stream_from "order_#{@order.id}" %>
+  <audio data-ready-alert-target="audio" preload="auto" src="<%= asset_path("bell.wav") %>" hidden></audio>
   <%= render Customer::TrackingSkeletonComponent.new %>
 
   <div class="order-tracking-content" data-order-tracking-target="content">
@@ -17,6 +22,10 @@
         <span class="order-table-label"><%= @order.table_label %></span>
       </p>
     </header>
+
+    <% unless @order.status == "served" %>
+      <button type="button" class="ready-alert-unlock" data-action="ready-alert#unlock">Activer les alertes</button>
+    <% end %>
 
     <div class="order-tracking-body">
       <div class="order-status-region" aria-live="polite" aria-atomic="true">
@@ -42,7 +51,6 @@
         <div class="order-poll" data-controller="status-poll"
              data-status-poll-interval-value="4000"
              data-status-poll-url-value="<%= customer_order_path(@restaurant.slug, @order.id) %>"></div>
-        <noscript><meta http-equiv="refresh" content="5"></noscript>
 
         <p class="order-payment-note"><span aria-hidden="true">💶</span> À régler au comptoir</p>
 
