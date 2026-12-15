@@ -398,6 +398,6 @@ end
 - [ ] `bin/rails test` vert (cliquet SimpleCov respecté) et `NO_COVERAGE=1 bin/rails test:system` (ou `bin/rails test:all`) vert.
 - [ ] `bin/rubocop` 0 offense, `bin/brakeman` vert, `bin/bundler-audit` vert (hooks overcommit — jamais `--no-verify`).
 - [ ] Aucune nouvelle gem, aucun `package.json`/`node_modules`, aucune URL externe dans le HTML.
-- [ ] Branche/worktree via Herdr : `herdr worktree create --workspace w1 --branch feat/COM-<n>-landing-integration --label COM-<n>` ; PR vers `main` (jamais de push direct sur `main`) ; ticket passé `in_review` à Inès pour revue critique ; merge par Théo après verdict APPROUVE + CI verte.
+- [ ] Branche/worktree git : `git worktree add ../bipcarte-COM-<n> -b feat/COM-<n>-landing-integration origin/main` ; PR vers `main` (jamais de push direct sur `main`) ; ticket passé `in_review` à Inès pour revue critique ; merge par Théo après verdict APPROUVE + CI verte.
 - [ ] Après déploiement staging : `/` s'ouvre sans Basic et reste `noindex` ; une demande de démo de test apparaît en base ; `/admin`, `/kitchen`, `/display` demandent toujours le Basic ; compte rendu dans le ticket (sans identifiants).
 - [ ] Commit(s) signés du coauthor Paperclip, message clair.
