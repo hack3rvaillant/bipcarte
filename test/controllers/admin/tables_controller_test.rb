@@ -228,7 +228,6 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/admin/tables"
     assert Table.exists?(table.id)
     follow_redirect!
-    assert_select "[role='alert']", text: /commande/i
     assert_select "[role='alert']", count: 1, text: /commande/i
   end
 

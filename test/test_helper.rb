@@ -65,3 +65,19 @@ module QueryCountTestHelper
 end
 
 ActiveSupport::TestCase.include QueryCountTestHelper
+
+# Vérifie que chaque lien d'ancre d'un résumé d'erreurs de formulaire pointe
+# vers un champ réellement rendu dans la page (COM-67, revue Inès).
+module FormErrorAnchorTestHelper
+  def assert_form_error_anchor_targets_exist
+    links = css_select(".bip-form-errors a[href^='#']")
+    assert links.any?, "aucun lien d'ancre dans .bip-form-errors"
+
+    links.each do |link|
+      target_id = link["href"].delete_prefix("#")
+      assert_select "##{target_id}", count: 1,
+                    message: "lien d'erreur #{link.text.strip.inspect} vers ##{target_id} sans champ cible"
+    end
+  end
+end
+ActionDispatch::IntegrationTest.include FormErrorAnchorTestHelper

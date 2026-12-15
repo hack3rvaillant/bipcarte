@@ -7,6 +7,7 @@ export default class extends Controller {
 
   connect() {
     if (!this.hasSummaryTarget) return
+    if (document.visibilityState !== "visible") return
 
     this.summaryTarget.focus()
   }

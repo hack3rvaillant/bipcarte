@@ -53,6 +53,8 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".bip-form-errors", text: /Catégorie obligatoire/
+    assert_select ".bip-form-errors a[href='#menu_item_category_id']"
+    assert_form_error_anchor_targets_exist
   end
 
   test "créer un plat avec category_id vide renvoie 422 et le message Catégorie obligatoire" do
@@ -171,6 +173,8 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :unprocessable_entity
       assert_select ".bip-form-errors li", motif
+      assert_select ".bip-form-errors a[href='#menu_item_price_euros']"
+      assert_form_error_anchor_targets_exist
     end
   end
 
@@ -185,6 +189,7 @@ class AdminMenuItemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".bip-form-errors li", /poste/i
+    assert_form_error_anchor_targets_exist
   end
 
   test "un paramètre non autorisé est ignoré par les strong params" do

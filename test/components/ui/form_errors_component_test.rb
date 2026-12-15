@@ -53,5 +53,28 @@ module Ui
 
       assert_selector ".bip-form-errors a[href='#option_name']"
     end
+
+    test "field_anchors surcharge l'id cible quand l'attribut d'erreur diffère du champ" do
+      menu_item = @restaurant.menu_items.new(name: "Plat", price_euros: "abc")
+      menu_item.valid?
+
+      render_inline(FormErrorsComponent.new(object: menu_item,
+                                            field_anchors: { price_cents: "menu_item_price_euros" }))
+
+      assert_selector ".bip-form-errors a[href='#menu_item_price_euros']"
+      assert_no_selector ".bip-form-errors a[href='#menu_item_price_cents']"
+    end
+
+    test "field_anchors avec nil supprime le lien vers un champ absent" do
+      menu_item = @restaurant.menu_items.new(name: "Plat", price_euros: "5,00")
+      menu_item.valid?
+
+      render_inline(FormErrorsComponent.new(object: menu_item,
+                                            field_anchors: { category: nil }))
+
+      assert_selector ".bip-form-errors li"
+      assert_no_selector ".bip-form-errors a[href='#menu_item_category']"
+      assert_no_selector ".bip-form-errors a"
+    end
   end
 end

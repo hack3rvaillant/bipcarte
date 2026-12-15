@@ -20,10 +20,8 @@ export default class extends Controller {
   update() {
     const offline = navigator.onLine === false
     this.bannerTarget.hidden = !offline
-    if (this.hasMessageTarget) {
-      this.messageTarget.textContent = offline
-        ? "Vos données restent affichées. Vérifiez votre réseau puis réessayez."
-        : "Connexion rétablie."
+    if (offline && this.hasMessageTarget) {
+      this.messageTarget.textContent = "Vos données restent affichées. Vérifiez votre réseau puis réessayez."
     }
   }
 

@@ -10,10 +10,10 @@ module Ui
       assert_selector ".bip-banner__message", text: "Réessayez."
     end
 
-    test "ton avertissement : role=alert" do
+    test "ton avertissement : role=status (pas d'annonce agressive)" do
       render_inline(BannerComponent.new(tone: :warn, message: "Connexion instable."))
 
-      assert_selector ".bip-banner.bip-banner--warn[role='alert']"
+      assert_selector ".bip-banner.bip-banner--warn[role='status']"
       assert_no_selector ".bip-banner__title"
     end
 

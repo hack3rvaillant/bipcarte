@@ -9,7 +9,7 @@ module Ui
       success: "bip-banner bip-banner--success"
     }.freeze
     ICONS = { error: "⛔", warn: "⚠", info: "ℹ", success: "✓" }.freeze
-    ALERT_TONES = %i[error warn].freeze
+    ALERT_TONES = %i[error].freeze
 
     attr_reader :tone, :title, :message, :classes
 
