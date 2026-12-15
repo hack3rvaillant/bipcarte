@@ -34,6 +34,15 @@
 - Inès relit le nouveau diff (et vérifie que chaque point demandé est levé par un commit ou un test). Nouveau verdict. Boucle jusqu'à approbation.
 - Désaccord Nora/Inès ou blocage : **escalade à Théo** avec les deux options ; si toujours bloqué, au board. Une PR refusée reste ouverte ; rien n'est mergé tant que CI verte + approbation d'Inès + merge de Théo ne sont pas réunis.
 
+### Après approbation — la réassignation est le déclencheur du merge
+
+Un verdict « approuvé » posté **seulement** en commentaire GitHub ou Paperclip ne réveille personne : rien ne se passe tant que le ticket n'est pas réassigné. La boucle ne doit jamais s'arrêter sur un label `approved`.
+
+- **Relecteur (Inès / Hugo / Sarah / Yanis)** : dès que le verdict est approuvé et la CI verte, il **réassigne le ticket à Théo** (`PATCH /api/issues/<id>` avec `{"assigneeAgentId": "<Théo>", "status": "in_progress"}`) et commente le verdict. C'est cette réassignation qui réveille Théo. Un ticket laissé `done` ou chez le relecteur = PR approuvée qui dort.
+- **Nadia (routine de dispatch, à chaque tick)** : `gh pr list --state open --label approved --json number,title,headRefName` → pour chaque PR encore ouverte, vérifier le ticket Paperclip (`in_progress` et assigné à Théo) ; sinon réassigner à Théo et commenter « PR #<n> approuvée, en attente de merge ». Elle ne merge pas.
+- **Théo** : ne merge que sur verdict approuvé + CI verte ; après merge, suppression du worktree et clôture du ticket.
+- **Pas d'auto-merge GitHub sur ce dépôt** : `hack3rvaillant/bipcarte` est privé sans plan GitHub Pro → ni branch protection ni `allow_auto_merge` (vérifié : `allow_auto_merge=false`, API protection = 403 « Upgrade to GitHub Pro »). L'automatisation de la boucle est donc côté Paperclip (réassignation = wake), pas côté GitHub.
+
 ## Règles
 
 - **`main` est la branche d'intégration** : toujours verte (hooks + tests), c'est elle qui part en staging.
