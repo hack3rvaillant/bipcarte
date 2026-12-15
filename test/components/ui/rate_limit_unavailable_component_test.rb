@@ -10,5 +10,15 @@ module Ui
       assert_text "Le service est momentanément indisponible. Merci de réessayer dans quelques instants."
       assert_no_selector "a"
     end
+
+    test "rend un document HTML complet (doctype, lang fr-FR, charset, viewport, title)" do
+      render_inline(RateLimitUnavailableComponent.new)
+
+      assert_includes rendered_content, "<!DOCTYPE html>"
+      assert_includes rendered_content, "<html lang=\"fr-FR\">"
+      assert_includes rendered_content, "<meta charset=\"utf-8\">"
+      assert_includes rendered_content, "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+      assert_includes rendered_content, "<title>Service momentanément indisponible</title>"
+    end
   end
 end

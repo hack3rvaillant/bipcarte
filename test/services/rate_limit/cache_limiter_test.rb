@@ -129,6 +129,31 @@ class RateLimitCacheLimiterTest < ActiveSupport::TestCase
     assert_not_includes [ email_hash, token_hash ], "token-table-secret"
   end
 
+  test "reset_at disparu en cours de fenêtre : réécrit, Retry-After continue de décroître" do
+    limiter(:admin_login_ip).check
+    reset_key = "rate_limit:admin_login_ip:#{RateLimit::Log.key_hash('10.0.0.1')}:reset_at"
+    @store.delete(reset_key)
+
+    after_eviction = limiter(:admin_login_ip).check
+    assert_equal :allowed, after_eviction.decision
+    assert_includes 179..180, after_eviction.retry_after
+    assert @store.read(reset_key), "le reset_at doit être réécrit quand il a disparu"
+
+    later = travel_to(Time.current + 10.seconds) { limiter(:admin_login_ip).check }
+    assert_includes 169..171, later.retry_after
+    assert_operator later.retry_after, :<, after_eviction.retry_after
+  end
+
+  test "un reset_at résiduel est remplacé quand un nouveau compteur démarre (count == 1)" do
+    reset_key = "rate_limit:admin_login_ip:#{RateLimit::Log.key_hash('10.0.0.1')}:reset_at"
+    @store.write(reset_key, (Time.current + 300).to_f, expires_in: 1.hour)
+
+    first = limiter(:admin_login_ip).check
+
+    assert_equal :allowed, first.decision
+    assert_includes 179..180, first.retry_after
+  end
+
   test "refuse une politique qui n'est pas stockée en cache" do
     assert_raises(ArgumentError) do
       RateLimit::CacheLimiter.new(RateLimit::Policies.fetch(:customer_order), key: "1", store: @store)

@@ -1,4 +1,17 @@
-<main role="alert" class="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
-  <h1 class="m-0 text-xl font-bold text-ink"><%= title %></h1>
-  <p class="m-0 text-sm text-ink-soft"><%= message %></p>
-</main>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#c2410c">
+    <title><%= title %></title>
+    <%= helpers.stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= helpers.stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  </head>
+  <body>
+    <main role="alert" class="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
+      <h1 class="m-0 text-xl font-bold text-ink"><%= title %></h1>
+      <p class="m-0 text-sm text-ink-soft"><%= message %></p>
+    </main>
+  </body>
+</html>

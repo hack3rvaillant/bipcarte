@@ -105,6 +105,11 @@ class RateLimitContractTest < ActionDispatch::IntegrationTest
 
     assert_response :service_unavailable
     assert_retry_after_header(within: 180)
+    assert_match(/\A<!DOCTYPE html>/i, response.body)
+    assert_select "html[lang='fr-FR']"
+    assert_select "head meta[charset]"
+    assert_select "head meta[name='viewport']"
+    assert_select "head title", text: "Service momentanément indisponible"
     assert_includes response.body, "Le service est momentanément indisponible."
     assert_no_match(/Email ou mot de passe incorrect/, response.body)
 

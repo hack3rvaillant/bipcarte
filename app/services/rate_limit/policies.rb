@@ -17,6 +17,12 @@ module RateLimit
   #   par politique via RateLimit::CacheLimiter / RateLimit::StoreWrapper.
   module Policies
     Policy = Struct.new(:name, :to, :within, :storage, :key, :fail_mode, :response, keyword_init: true) do
+      def initialize(**attributes)
+        super(**attributes)
+        validate!
+        freeze
+      end
+
       def within_duration
         within.seconds
       end
@@ -36,6 +42,17 @@ module RateLimit
       def fail_open?
         fail_mode == :fail_open
       end
+
+      private
+        def validate!
+          raise ArgumentError, "Politique invalide (name) : #{name.inspect}" unless name.is_a?(Symbol)
+          raise ArgumentError, "Politique #{name} : to doit être un entier > 0" unless to.is_a?(Integer) && to.positive?
+          raise ArgumentError, "Politique #{name} : within doit être un entier > 0" unless within.is_a?(Integer) && within.positive?
+          raise ArgumentError, "Politique #{name} : stockage inconnu #{storage.inspect}" unless STORAGES.include?(storage)
+          raise ArgumentError, "Politique #{name} : fail_mode inconnu #{fail_mode.inspect}" unless FAIL_MODES.include?(fail_mode)
+          raise ArgumentError, "Politique #{name} : réponse inconnue #{response.inspect}" unless RESPONSES.include?(response)
+          raise ArgumentError, "Politique #{name} : l'étage :database est toujours :fail_closed" if database? && !fail_closed?
+        end
     end
 
     STORAGES = %i[database cache].freeze

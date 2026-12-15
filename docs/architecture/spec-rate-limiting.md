@@ -139,7 +139,7 @@ Précisions :
 - Nouveau : `app/services/rate_limit/policies.rb`, `app/services/rate_limit/...`
   (enforcement cache/DB, wrapper de store avec détection `nil`, réponse 429/503 + header),
   `app/controllers/concerns/rate_limit_responder.rb` (si nécessaire), cop
-  `rubocop/cop/bipcarte/rate_limit_policy.rb` + config, `config/locales/fr-FR.yml`
+  `lib/rubocop/cop/bipcarte/rate_limit_policy.rb` + config, `config/locales/fr-FR.yml`
   (nouvelles clés `bipcarte.rate_limit.*`), `docs/architecture/rate-limiting.md`.
 - Modifiés : `app/controllers/admin/sessions_controller.rb`,
   `app/controllers/demo_requests_controller.rb`,

@@ -56,4 +56,32 @@ class RateLimitPoliciesTest < ActiveSupport::TestCase
     assert_equal 3.minutes, RateLimit::Policies.fetch(:admin_login_ip).within_duration
     assert_equal 10.minutes, RateLimit::Policies.fetch(:demo_request_ip).within_duration
   end
+
+  test "les entrées du registre sont gelées et validées à la construction" do
+    assert RateLimit::Policies.all.all?(&:frozen?)
+    assert_raises(FrozenError) { RateLimit::Policies.fetch(:customer_order).to = 99 }
+
+    base = { name: :test, to: 1, within: 5, storage: :cache, key: :remote_ip,
+      fail_mode: :fail_open, response: :json_429 }
+    assert_raises(ArgumentError) { RateLimit::Policies::Policy.new(**base, to: 0) }
+    assert_raises(ArgumentError) { RateLimit::Policies::Policy.new(**base, within: 0) }
+    assert_raises(ArgumentError) { RateLimit::Policies::Policy.new(**base, storage: :memcached) }
+    assert_raises(ArgumentError) { RateLimit::Policies::Policy.new(**base, fail_mode: :fail_whatever) }
+    assert_raises(ArgumentError) { RateLimit::Policies::Policy.new(**base, response: :xml) }
+    assert_raises(ArgumentError) do
+      RateLimit::Policies::Policy.new(**base, storage: :database, fail_mode: :fail_open)
+    end
+  end
+
+  test "chaque appel applicatif à CacheLimiter.new lit sa politique via RateLimit::Policies.fetch" do
+    callers = Dir[Rails.root.join("app/**/*.rb")]
+      .reject { |path| path.include?("/app/services/rate_limit/") }
+      .select { |path| File.read(path).include?("CacheLimiter.new") }
+
+    assert callers.any?, "au moins un contrôleur doit utiliser CacheLimiter"
+    callers.each do |path|
+      assert_match(/RateLimit::Policies\.fetch\(/, File.read(path),
+        "#{path} doit lire sa politique dans le registre")
+    end
+  end
 end

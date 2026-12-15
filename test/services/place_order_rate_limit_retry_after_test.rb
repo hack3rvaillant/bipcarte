@@ -69,6 +69,22 @@ class PlaceOrderRateLimitRetryAfterTest < ActiveSupport::TestCase
     assert_equal RateLimit::Policies.fetch(:staff_order).to, PlaceOrder::STAFF_RATE_LIMIT_MAX
   end
 
+  test "le seuil client vient réellement du registre : avec to: 2, 2 commandes passent, la 3e est refusée" do
+    policy = RateLimit::Policies::Policy.new(name: :customer_order_test, to: 2, within: 5,
+      storage: :database, key: :table_id, fail_mode: :fail_closed, response: :json_429)
+    service = PlaceOrder.new(table: @table, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ])
+
+    assert_nil service.send(:client_rate_limit_state, policy: policy)
+
+    @restaurant.orders.create!(table: @table, status: "received")
+    assert_nil service.send(:client_rate_limit_state, policy: policy), "la 2e commande doit être admise"
+
+    @restaurant.orders.create!(table: @table, status: "received")
+    state = service.send(:client_rate_limit_state, policy: policy)
+    assert state, "la 3e commande doit être refusée"
+    assert_equal 2, state[:count]
+  end
+
   private
 
   def result_retry_after(logs)

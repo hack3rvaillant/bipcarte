@@ -264,6 +264,22 @@ class PlaceOrderRoundTest < ActiveSupport::TestCase
     assert_equal 1, order.order_rounds.count
   end
 
+  test "tour créé entre la vérification et le verrou : le verrou retrouve le tour et renvoie reused" do
+    order = place_order
+    travel 6.seconds do
+      existing = order.order_rounds.create!(idempotency_key: "cle-sous-verrou")
+      service = PlaceOrder.new(table: order.table, order: order,
+        items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ], idempotency_key: "cle-sous-verrou")
+      # Simule la course : la pré-vérification hors verrou ne voit rien, le verrou retrouve le tour.
+      service.define_singleton_method(:idempotent_record) { nil }
+
+      result = service.call
+
+      assert result.reused?
+      assert_equal existing.id, result.round.id
+    end
+  end
+
   test "un conflit d'unicité sur la clé d'idempotence renvoie le tour déjà créé" do
     order = place_order
     travel 6.seconds do

@@ -59,13 +59,15 @@ module RateLimit
     end
 
     # Fenêtre fixe ancrée au premier POST : le reset_at est écrit au 1er compteur
-    # et relu ensuite (fallback désormais + within si l'entrée a disparu).
+    # (count == 1), relu ensuite, et réécrit s'il a disparu du store en cours de
+    # fenêtre (éviction LRU, TTL, write en échec) pour que Retry-After continue
+    # de désigner la vraie fin de fenêtre au lieu de repartir de now + within.
     def window_reset_at(count)
       stored = @store.read(reset_key)
-      return Time.at(stored) if stored
+      return Time.at(stored) if stored && count > 1
 
       reset_at = Time.current + @policy.within_duration
-      @store.write(reset_key, reset_at.to_f, expires_in: @policy.within_duration) if count == 1
+      @store.write(reset_key, reset_at.to_f, expires_in: @policy.within_duration)
       reset_at
     end
 

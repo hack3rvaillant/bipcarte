@@ -37,8 +37,14 @@ Les constantes historiques de `PlaceOrder` (`RATE_LIMIT_WINDOW`, `STAFF_RATE_LIM
 **Garde-fou bloquant** : le cop maison `Bipcarte/RateLimitPolicy` (`.rubocop.yml`, severity
 `error`, exécuté par `bin/rubocop` en hook overcommit et en CI) interdit :
 - toute macro Rails `rate_limit` hors de `app/services/rate_limit/` et des tests ;
-- toute constante de seuil (`RATE_LIMIT_MAX`, `*_RATE_LIMIT_WINDOW`, …) en dur hors du
-  registre (un alias qui référence explicitement `RateLimit::Policies` est accepté).
+- toute constante de seuil **dont le nom correspond au motif**
+  `*RATE_LIMIT_{MAX,TO,WINDOW,WITHIN,LIMIT,SECONDS}` en dur hors du registre (un alias
+  qui référence explicitement `RateLimit::Policies` est accepté).
+
+Le motif de nom ne couvre pas une constante arbitraire (ex. `LOGIN_MAX_ATTEMPTS`) ni une
+borne inline : c'est pourquoi un test dédié vérifie que chaque appel applicatif à
+`RateLimit::CacheLimiter.new` lit sa politique via `RateLimit::Policies.fetch`, et que
+chaque entrée du registre est gelée et validée à la construction.
 
 Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::CacheLimiter`
 (étage cache) ou `PlaceOrder` (étage base). Tests de police :
@@ -58,7 +64,10 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
   compteur staff de la fenêtre).
 - **Étage cache (`:cache`)** : `RateLimit::CacheLimiter` incrémente un compteur à fenêtre
   fixe (`rate_limit:<policy>:<sha256(clé) tronqué>`) et stocke le `reset_at` au 1er
-  comptage. Le compteur est incrémenté avant comparaison : chaque POST compte, y compris
+  comptage. Si le `reset_at` a disparu du store en cours de fenêtre (éviction LRU, TTL,
+  `write` en échec), il est réécrit à la requête suivante (ou remplacé au démarrage d'un
+  nouveau compteur) pour que `Retry-After` continue de désigner la fin de fenêtre. Le
+  compteur est incrémenté avant comparaison : chaque POST compte, y compris
   les requêtes ensuite invalides (comportement Rails `rate_limit` conservé).
 
 ## 3. Panne de store (F1 de l'audit)
@@ -93,8 +102,10 @@ Décision selon la politique du registre (`RateLimit::CacheLimiter#check`) :
   statut 429, + en-tête `Retry-After`.
 - **Démo** : comportement existant conservé — 303 vers `/#demo` + flash alert — + en-tête
   `Retry-After`.
-- **503 fail-closed** : corps HTML générique i18n, statut 503, en-tête `Retry-After` ;
-  jamais de redirection vers le login.
+- **503 fail-closed** : **document HTML complet** (doctype, `html[lang]`, `head` avec
+  charset/viewport/title et feuilles de style), corps générique i18n
+  (`Ui::RateLimitUnavailableComponent`), statut 503, en-tête `Retry-After` ; jamais de
+  redirection vers le login.
 
 Les messages applicatifs nouveaux passent par `config/locales/fr-FR.yml`
 (`bipcarte.rate_limit.*`). Les messages existants de `PlaceOrder` ne sont pas migrés
@@ -114,6 +125,9 @@ requête** — jamais d'IP, d'email, de jeton ni de clé brute :
 `key_hash` = 16 premiers caractères hexadécimaux du SHA-256 de la clé applicative
 (`RateLimit::Log.key_hash`) ; le même hachage est utilisé dans la clé de cache, de sorte
 que l'IP ou le jeton en clair n'est jamais stocké dans Solid Cache ni dans les logs.
+Limite connue : ce hachage non salé reste inversable pour un espace de clés faible
+(IPv4) ; le passage à un HMAC avec secret applicatif (emails en T2) est à arbitrer avec
+Théo avant T2.
 
 Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étage base
 (`PlaceOrder` journalise `allowed`/`rejected` pour les commandes client et staff), ce que

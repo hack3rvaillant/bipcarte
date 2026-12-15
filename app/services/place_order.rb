@@ -112,8 +112,7 @@ class PlaceOrder
   # État des limites en base (étage critique, fail-closed) : renvoie nil si la
   # requête passe, ou { count:, retry_after: } si elle est refusée. Les seuils
   # et fenêtres viennent de RateLimit::Policies.
-  def client_rate_limit_state(now = Time.current)
-    policy = CLIENT_RATE_LIMIT_POLICY
+  def client_rate_limit_state(now = Time.current, policy: CLIENT_RATE_LIMIT_POLICY)
     cutoff = now - policy.within_duration
     staff_orders = OrderEvent.where(actor: "staff", from_status: nil).select(:order_id)
     orders = @table.orders.where("orders.created_at > ?", cutoff)
@@ -126,7 +125,7 @@ class PlaceOrder
       .where("order_rounds.round_number > 1 OR orders.id NOT IN (?)", staff_orders)
 
     timestamps = orders.pluck(:created_at) + rounds.pluck(:created_at)
-    return nil if timestamps.empty?
+    return nil if timestamps.size < policy.to
 
     latest = timestamps.max
     {
@@ -136,20 +135,18 @@ class PlaceOrder
     }
   end
 
-  def staff_rate_limit_state(now = Time.current)
-    policy = STAFF_RATE_LIMIT_POLICY
+  def staff_rate_limit_state(now = Time.current, policy: STAFF_RATE_LIMIT_POLICY)
     cutoff = now - policy.within_duration
     scope = OrderEvent.where(actor: "staff", from_status: nil)
       .joins(:order)
       .where(orders: { restaurant_id: @restaurant.id })
       .where("orders.created_at > ?", cutoff)
-    count = scope.count
-    return nil if count < policy.to
+    timestamps = scope.pluck("orders.created_at")
+    return nil if timestamps.size < policy.to
 
-    oldest = scope.minimum("orders.created_at")
     {
-      count: count,
-      retry_after: RateLimit::RetryAfter.compute(oldest + policy.within_duration,
+      count: timestamps.size,
+      retry_after: RateLimit::RetryAfter.compute(timestamps.min + policy.within_duration,
         now: now, within: policy.within)
     }
   end
