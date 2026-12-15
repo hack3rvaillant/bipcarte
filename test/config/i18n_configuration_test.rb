@@ -50,4 +50,10 @@ class I18nConfigurationTest < ActiveSupport::TestCase
   test "les messages applicatifs sont servis depuis fr-FR" do
     assert_equal "Cuisine", I18n.t("bipcarte.helpers.station.cuisine")
   end
+
+  test "une clé de traduction absente lève une erreur en test (cliquet)" do
+    assert_raises(I18n::MissingTranslationData) do
+      I18n.t("cle.absente")
+    end
+  end
 end

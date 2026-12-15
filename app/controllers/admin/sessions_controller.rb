@@ -22,7 +22,7 @@ module Admin
         redirect_to after_authentication_url
       else
         # Message générique : jamais d'indication sur l'existence de l'email (pas d'énumération).
-        flash.now[:alert] = "Email ou mot de passe incorrect"
+        flash.now[:alert] = t("bipcarte.flash.admin.sessions.invalid_credentials")
         render :new, status: :unprocessable_entity
       end
     end

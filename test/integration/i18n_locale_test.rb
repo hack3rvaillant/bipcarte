@@ -25,7 +25,16 @@ class I18nLocaleTest < ActionDispatch::IntegrationTest
   end
 
   test "la locale de la requête ne fuit pas hors de la requête" do
-    get "/?locale=en"
+    locales_avant = I18n.available_locales
+    I18n.available_locales = [ :"fr-FR", :en ]
+    begin
+      get "/?locale=en"
+
+      assert_response :success
+      assert_equal "en", response.headers["Content-Language"]
+    ensure
+      I18n.available_locales = locales_avant
+    end
 
     assert_equal :"fr-FR", I18n.locale
   end
@@ -37,5 +46,6 @@ class I18nLocaleTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "fr-FR", response.headers["Content-Language"]
+    assert_select "html[lang='fr-FR']", 1
   end
 end

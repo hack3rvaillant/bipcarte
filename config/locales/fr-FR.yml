@@ -80,11 +80,16 @@ fr-FR:
     mailers:
       demo_request:
         subject: Nouvelle demande de démo — %{restaurant_name}
+    customer:
+      orders:
+        not_found: "Table ou commande introuvable."
     flash:
       demo_requests:
         created: "Merci ! Votre demande est bien enregistrée. Nous vous recontactons sous 1 jour ouvré au numéro ou à l'adresse indiqués. À très vite !"
         rate_limited: "Vous avez envoyé trop de demandes récemment. Réessayez dans quelques minutes ou écrivez-nous à %{email}."
       admin:
+        sessions:
+          invalid_credentials: Email ou mot de passe incorrect
         menu_imports:
           analysis_launched: Analyse de la carte lancée.
           draft_saved: Brouillon enregistré.
