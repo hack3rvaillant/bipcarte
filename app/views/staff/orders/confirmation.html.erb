@@ -1,14 +1,14 @@
-<% content_for :title, "Commande #{@order.ticket_label} — Bipcarte" %>
+<% content_for :title, t("bipcarte.staff.orders.confirmation.title", ticket: @order.ticket_label) %>
 <main class="order-confirmation staff-confirmation" data-order-id="<%= @order.id %>"
       data-ticket-label="<%= @order.ticket_label %>">
-  <p class="confirmation-kicker">Commande envoyée en cuisine</p>
-  <p class="confirmation-ticket-number staff-confirmation-ticket-number" aria-label="Numéro de commande"><%= @order.ticket_label %></p>
+  <p class="confirmation-kicker"><%= t("bipcarte.staff.orders.confirmation.sent") %></p>
+  <p class="confirmation-ticket-number staff-confirmation-ticket-number" aria-label="<%= t("bipcarte.staff.orders.confirmation.ticket_aria") %>"><%= @order.ticket_label %></p>
   <p class="staff-confirmation-table"><%= @order.table.label %></p>
-  <p class="confirmation-payment-note">Paiement : à régler au comptoir</p>
-  <p class="staff-announce">Annoncez le numéro au client.</p>
+  <p class="confirmation-payment-note"><%= t("bipcarte.staff.orders.confirmation.payment") %></p>
+  <p class="staff-announce"><%= t("bipcarte.staff.orders.confirmation.announce") %></p>
 
-  <section class="staff-confirmation-recap" aria-label="Récapitulatif de la commande">
-    <h2>Récapitulatif</h2>
+  <section class="staff-confirmation-recap" aria-label="<%= t("bipcarte.staff.orders.confirmation.recap_aria") %>">
+    <h2><%= t("bipcarte.staff.orders.confirmation.recap_heading") %></h2>
     <ul>
       <% @rounds.each do |round| %>
         <% round.order_items.each do |item| %>
@@ -18,7 +18,7 @@
               — <%= item.options_snapshot.map { |option| option["name"] }.join(", ") %>
             <% end %>
             <% if item.note.present? %>
-              — Note : <%= item.note %>
+              <%= t("bipcarte.staff.orders.confirmation.note", note: item.note) %>
             <% end %>
           </li>
         <% end %>
@@ -26,8 +26,8 @@
     </ul>
   </section>
 
-  <nav class="staff-confirmation-actions" aria-label="Actions">
-    <%= link_to "Nouvelle commande", staff_path, class: "button-primary" %>
-    <%= link_to "Écran cuisine", kitchen_path, class: "button-secondary" %>
+  <nav class="staff-confirmation-actions" aria-label="<%= t("bipcarte.staff.orders.confirmation.actions_aria") %>">
+    <%= link_to t("bipcarte.staff.orders.confirmation.new_order"), staff_path, class: "button-primary" %>
+    <%= link_to t("bipcarte.staff.orders.confirmation.kitchen_link"), kitchen_path, class: "button-secondary" %>
   </nav>
 </main>

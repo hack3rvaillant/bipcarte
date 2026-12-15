@@ -1,4 +1,4 @@
-<% content_for :title, "Cuisine — Bipcarte" %>
+<% content_for :title, t("bipcarte.kitchen.index.title") %>
 <main class="kitchen" data-controller="kitchen"
       data-kitchen-poll-interval-value="3000"
       data-kitchen-restaurant-id="<%= current_restaurant.id %>">
@@ -11,7 +11,7 @@
         <img src="<%= asset_path("bipcarte-logo-sombre.svg") %>" alt="Bipcarte"
              class="kitchen-logo" width="140" height="36">
         <div>
-          <h1>Cuisine</h1>
+          <h1><%= t("bipcarte.kitchen.index.heading") %></h1>
           <p class="kitchen-restaurant"><%= current_restaurant.name %></p>
         </div>
       </div>
@@ -24,7 +24,7 @@
     <noscript><meta http-equiv="refresh" content="3"></noscript>
 
     <p class="kitchen-connection" data-kds-screen-target="banner" role="status" aria-live="polite" hidden>
-      <strong>Reconnexion…</strong> L'écran se met à jour automatiquement toutes les 3 s.
+      <strong><%= t("bipcarte.kitchen.index.reconnecting") %></strong> <%= t("bipcarte.kitchen.index.auto_refresh") %>
     </p>
 
     <% if notice.present? %>

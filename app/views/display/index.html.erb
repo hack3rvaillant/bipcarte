@@ -1,4 +1,4 @@
-<% content_for :title, "Commandes prêtes — Bipcarte" %>
+<% content_for :title, t("bipcarte.display.index.title") %>
 <% content_for :head do %>
   <noscript><meta http-equiv="refresh" content="5"></noscript>
 <% end %>
@@ -10,7 +10,7 @@
 
   <header class="display-header">
     <p class="display-brand">Bipcarte</p>
-    <h1>Commandes prêtes</h1>
+    <h1><%= t("bipcarte.display.index.heading") %></h1>
     <% if @restaurant %>
       <p class="display-restaurant-name"><%= @restaurant.name %></p>
     <% end %>

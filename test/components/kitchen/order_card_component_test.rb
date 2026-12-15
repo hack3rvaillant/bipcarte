@@ -121,5 +121,18 @@ module Kitchen
 
       assert_selector ".kitchen-status-pill--received", text: "Reçue"
     end
+
+    test "l'âge de la commande bascule à l'instant, en minutes puis en heures" do
+      order = create_order_with_rounds
+      order.update_column(:created_at, 7.minutes.ago)
+
+      render_inline(OrderCardComponent.new(order: order))
+      assert_selector ".kitchen-age", text: "il y a 7 min"
+
+      order.update_column(:created_at, 2.hours.ago)
+
+      render_inline(OrderCardComponent.new(order: order))
+      assert_selector ".kitchen-age", text: "il y a 2 h"
+    end
   end
 end
