@@ -3,7 +3,10 @@ class PlaceOrder
   # Toute entrée invalide lève CartError (→ 422 côté contrôleur), jamais une 500.
   # Les règles métier (plat/options/min-max/note) restent dans CartLine.
   class Payload
-    I18N_SCOPE = "bipcarte.place_order.errors.payload"
+    I18N_SCOPE = "#{PlaceOrder::I18N_SCOPE}.payload"
+    # Clé partagée avec PlaceOrder (même message pour un identifiant de plat invalide
+    # côté payload et un plat introuvable côté service) : une clé = une chaîne.
+    MENU_ITEM_NOT_FOUND_KEY = "#{PlaceOrder::I18N_SCOPE}.menu_item_not_found"
 
     MAX_QUANTITY = 99
 
@@ -35,7 +38,7 @@ class PlaceOrder
     end
 
     def parse_menu_item_id(value)
-      raise CartError, I18n.t("bipcarte.place_order.errors.menu_item_not_found") unless value.is_a?(Integer) && value.positive?
+      raise CartError, I18n.t(MENU_ITEM_NOT_FOUND_KEY) unless value.is_a?(Integer) && value.positive?
 
       value
     end

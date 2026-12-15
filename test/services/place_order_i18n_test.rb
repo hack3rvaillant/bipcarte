@@ -82,13 +82,54 @@ class PlaceOrderI18nTest < ActiveSupport::TestCase
 
   test "panier invalide sans détail : message issu de la clé fr-FR" do
     service = PlaceOrder.new(table: @table, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ])
-    faux_panier = Struct.new(:valid?, :lines).new(false, [])
-    service.define_singleton_method(:build_cart) { faux_panier }
 
-    result = service.call
+    assert_equal I18n.t("bipcarte.place_order.errors.cart_invalid"), service.send(:cart_error_for, Cart.new([]))
+    assert_equal "Panier invalide.", service.send(:cart_error_for, Cart.new([]))
+  end
 
-    assert_equal I18n.t("bipcarte.place_order.errors.cart_invalid"), result.error
-    assert_equal "Panier invalide.", result.error
+  test "tour ajouté par le staff au-delà du quota : message client historique (iso-comportement)" do
+    PlaceOrder::STAFF_RATE_LIMIT_MAX.times do
+      commande = @restaurant.orders.create!(table: @table, status: "received")
+      commande.order_events.create!(from_status: nil, to_status: "received", actor: "staff")
+    end
+    commande = @restaurant.orders.create!(table: @table, status: "received")
+    commande.order_events.create!(from_status: nil, to_status: "received", actor: "staff")
+
+    result = PlaceOrder.new(table: @table, order: commande, actor: "staff",
+      items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ]).call
+
+    assert result.rate_limited?
+    # Avant COM-95, persist_round renvoyait RATE_LIMIT_MESSAGE pour tous les acteurs :
+    # le texte affiché reste identique, seule la clé i18n a changé.
+    assert_equal I18n.t("bipcarte.place_order.errors.rate_limited"), result.error
+    assert_equal "Veuillez patienter quelques secondes avant de passer une nouvelle commande.", result.error
+    assert_equal 0, commande.order_rounds.count
+  end
+
+  test "toutes les clés i18n attendues de PlaceOrder existent dans fr-FR" do
+    cles = {
+      "bipcarte.place_order.errors.rate_limited" => {},
+      "bipcarte.place_order.errors.staff_rate_limited" => {},
+      "bipcarte.place_order.errors.idempotency_key_invalid" => {},
+      "bipcarte.place_order.errors.table_inactive" => {},
+      "bipcarte.place_order.errors.menu_item_not_found" => {},
+      "bipcarte.place_order.errors.menu_item_unavailable" => { name: "Kebab" },
+      "bipcarte.place_order.errors.order_not_found" => {},
+      "bipcarte.place_order.errors.order_closed" => {},
+      "bipcarte.place_order.errors.cart_invalid" => {},
+      "bipcarte.place_order.errors.payload.cart_empty" => {},
+      "bipcarte.place_order.errors.payload.line_invalid" => {},
+      "bipcarte.place_order.errors.payload.quantity_invalid" => { max: PlaceOrder::Payload::MAX_QUANTITY },
+      "bipcarte.place_order.errors.payload.options_invalid" => {},
+      "bipcarte.place_order.errors.payload.note_invalid" => {},
+      "bipcarte.place_order.errors.payload.note_too_long" => { max: CartLine::MAX_NOTE_LENGTH }
+    }
+
+    cles.each do |cle, options|
+      valeur = I18n.t(cle, **options)
+      assert_kind_of String, valeur, "clé i18n manquante : #{cle}"
+      assert valeur.present?, "clé i18n vide : #{cle}"
+    end
   end
 
   test "payload : messages issus des clés fr-FR" do

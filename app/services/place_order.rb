@@ -295,6 +295,9 @@ class PlaceOrder
       elsif @order.status == "served"
         Result.new(order: @order, error: I18n.t("#{I18N_SCOPE}.order_closed"), rejection: :invalid)
       elsif (limited = rate_limited_result(message: I18n.t("#{I18N_SCOPE}.rate_limited"), order: @order))
+        # F07 : ce chemin renvoyait historiquement la clé client pour tous les acteurs
+        # (y compris staff). On reste strictement iso-comportement (COM-95 : aucun texte
+        # visible modifié) plutôt que d'introduire le message staff ici.
         limited
       else
         RateLimit::Log.allowed(policy: rate_limit_policy, key: rate_limit_key)
