@@ -198,6 +198,21 @@ class MenuImportJobTest < ActiveJob::TestCase
     assert_equal 1, @client.calls.size, "le retry ne retraite pas un import abandonné"
   end
 
+  test "un import failed peut être relancé par le job et aboutir en brouillon" do
+    @client.handler = -> { raise MenuImportVision::InvalidResponse, "Réponse illisible." }
+    import = create_import
+    MenuImportJob.perform_now(import)
+    assert import.reload.failed?
+
+    @client.handler = -> { payload }
+    MenuImportJob.perform_now(import)
+
+    import.reload
+    assert import.draft?, "mark_processing! depuis failed doit être autorisé"
+    assert_equal 1, import.draft["categories"].size
+    assert_nil import.error_code
+  end
+
   test "un import abandonné ou publié n'est pas retraité par le job" do
     import = create_import(status: "abandoned")
     MenuImportJob.perform_now(import)

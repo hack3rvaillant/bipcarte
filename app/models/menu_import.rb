@@ -3,7 +3,10 @@
 # extrait par MenuImportVision. Rien n'est publié tant que le gérant n'a pas
 # cliqué « Publier la carte » : publish! est la seule porte vers Category/MenuItem.
 class MenuImport < ApplicationRecord
+  include AASM
+
   STATUSES = %w[pending processing draft failed abandoned published].freeze
+  ABANDONABLE_STATUSES = %w[pending processing draft failed].freeze
 
   belongs_to :restaurant
   has_one_attached :file
@@ -15,9 +18,48 @@ class MenuImport < ApplicationRecord
 
   after_update_commit :broadcast_status_update, if: :saved_change_to_status?
 
-  STATUSES.each do |name|
-    define_method("#{name}?") { status == name }
+  # State machine des statuts d'import de carte (COM-85), persistée sur la
+  # colonne string `status` existante. Les événements AASM portent des noms
+  # propres pour ne pas écraser l'API publique existante (mark_processing!,
+  # mark_draft!, mark_failed!, abandon!, publish!).
+  aasm column: :status, whiny_transitions: true, whiny_persistence: true do
+    state :pending, initial: true
+    state :processing
+    state :draft
+    state :failed
+    state :abandoned
+    state :published
+
+    # Le job peut (re)lancer un import pending, processing ou failed.
+    event :start_processing do
+      transitions from: %i[pending processing failed], to: :processing
+    end
+
+    event :complete_draft do
+      transitions from: :processing, to: :draft
+    end
+
+    # Un échec est possible pendant l'extraction (processing) ou sur un
+    # brouillon, et rejouable sur un import déjà failed.
+    event :fail_import do
+      transitions from: %i[processing draft failed], to: :failed
+    end
+
+    event :mark_abandoned do
+      transitions from: ABANDONABLE_STATUSES.map(&:to_sym), to: :abandoned
+    end
+
+    event :mark_published do
+      transitions from: :draft, to: :published
+    end
   end
+
+  # API publique unique : les événements AASM restent internes (aasm.fire!).
+  private :start_processing, :start_processing!, :start_processing_without_validation!,
+          :complete_draft, :complete_draft!, :complete_draft_without_validation!,
+          :fail_import, :fail_import!, :fail_import_without_validation!,
+          :mark_abandoned, :mark_abandoned!, :mark_abandoned_without_validation!,
+          :mark_published, :mark_published!, :mark_published_without_validation!
 
   # Un échec d'extraction oriente le gérant vers la saisie manuelle (F30).
   def manual_entry_required?
@@ -25,16 +67,19 @@ class MenuImport < ApplicationRecord
   end
 
   def mark_processing!
-    update!(status: "processing", error_code: nil, error_message: nil)
+    assign_attributes(error_code: nil, error_message: nil)
+    aasm.fire!(:start_processing)
   end
 
   def mark_draft!(draft_hash)
-    update!(status: "draft", draft: draft_hash, error_code: nil, error_message: nil)
+    assign_attributes(draft: draft_hash, error_code: nil, error_message: nil)
+    aasm.fire!(:complete_draft)
   end
 
   def mark_failed!(error)
-    update!(status: "failed", draft: {}, error_code: error_code_for(error),
-            error_message: user_message_for(error))
+    assign_attributes(draft: {}, error_code: error_code_for(error),
+                      error_message: user_message_for(error))
+    aasm.fire!(:fail_import)
   end
 
   # Utilisé par MenuImportJob : un abandon (ou une publication) survenu pendant
@@ -47,15 +92,13 @@ class MenuImport < ApplicationRecord
     true
   end
 
-  ABANDONABLE_STATUSES = %w[pending processing draft failed].freeze
-
   # N'abandonne qu'un import encore en cours de cycle de vie : un import publié
   # (ou déjà abandonné) n'est jamais rétrogradé. Retourne false sinon.
   def abandon!
     abandoned = false
     with_lock do
-      if ABANDONABLE_STATUSES.include?(status)
-        update!(status: "abandoned")
+      if may_mark_abandoned?
+        aasm.fire!(:mark_abandoned)
         abandoned = true
       end
     end
@@ -91,7 +134,7 @@ class MenuImport < ApplicationRecord
             create_menu_item!(category, item_data)
           end
         end
-        update!(status: "published")
+        aasm.fire!(:mark_published)
         published = true
       end
     end
