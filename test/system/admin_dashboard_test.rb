@@ -24,6 +24,25 @@ class AdminDashboardTest < ApplicationSystemTestCase
     assert_selector "header nav a[href='/admin/menu'][aria-current='page']", text: "Carte"
   end
 
+  test "les états vides du tableau de bord guident le gérant" do
+    ui_sign_in_as_admin
+    visit "/admin"
+
+    assert_selector "[role='status']", text: "Aucune table active pour le moment"
+    assert_selector "[role='status']", text: "Votre carte est vide"
+    assert_selector "a.admin-shortcut--unavailable[href='/admin/tables']", text: "Voir la carte client"
+    assert_no_selector "a.admin-shortcut[target='_blank']"
+  end
+
+  test "une table active ouvre la carte client depuis le tableau de bord" do
+    restaurants(:bipcarte).tables.create!(label: "Table 4", token: "table-com58-sys", active: true)
+    ui_sign_in_as_admin
+    visit "/admin"
+
+    assert_no_selector "[role='status']", text: "Aucune table active"
+    assert_selector "a.admin-shortcut[href='/r/kebab-admin/t/table-com58-sys'][target='_blank']", text: "Voir la carte client"
+  end
+
   test "les écrans admin secondaires s'affichent" do
     ui_sign_in_as_admin
 

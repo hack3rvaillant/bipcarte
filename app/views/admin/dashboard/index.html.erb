@@ -1,5 +1,4 @@
 <% content_for :title, "Admin — Bipcarte" %>
-<% preview = ClientMenuPreview.new(current_restaurant) %>
 
 <div class="admin-dashboard">
   <header class="admin-page-header">
@@ -9,7 +8,7 @@
     </p>
   </header>
 
-  <% if @tables_count.zero? %>
+  <% if @dashboard.tables_inactive? %>
     <%= render Ui::BannerComponent.new(
       tone: :info,
       title: "Aucune table active pour le moment",
@@ -18,7 +17,7 @@
     ) %>
   <% end %>
 
-  <% if @categories_count.zero? %>
+  <% if @dashboard.menu_empty? %>
     <%= render Ui::BannerComponent.new(
       tone: :info,
       title: "Votre carte est vide",
@@ -33,7 +32,7 @@
       <span class="admin-shortcut__body">
         <span class="admin-shortcut__title">Carte</span>
         <span class="admin-shortcut__desc">Ajoutez, modifiez ou masquez vos plats et leurs options.</span>
-        <span class="admin-shortcut__meta"><%= pluralize(@categories_count, "catégorie") %> · <%= pluralize(@menu_items_count, "plat") %></span>
+        <span class="admin-shortcut__meta"><%= pluralize(@dashboard.categories_count, "catégorie") %> · <%= pluralize(@dashboard.menu_items_count, "plat") %></span>
       </span>
       <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
     <% end %>
@@ -43,7 +42,7 @@
       <span class="admin-shortcut__body">
         <span class="admin-shortcut__title">Tables &amp; QR</span>
         <span class="admin-shortcut__desc">Créez vos tables et imprimez la planche de QR codes A4.</span>
-        <span class="admin-shortcut__meta"><%= pluralize(@tables_count, "table") %></span>
+        <span class="admin-shortcut__meta"><%= @dashboard.active_tables_label %></span>
       </span>
       <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
     <% end %>
@@ -58,13 +57,13 @@
       <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
     <% end %>
 
-    <% if preview.available? %>
-      <%= link_to preview.path, class: "admin-shortcut bip-focus", target: "_blank", rel: "noopener" do %>
+    <% if @dashboard.preview.available? %>
+      <%= link_to @dashboard.preview.path, class: "admin-shortcut bip-focus", target: "_blank", rel: "noopener" do %>
         <span class="admin-shortcut__icon" aria-hidden="true">👀</span>
         <span class="admin-shortcut__body">
           <span class="admin-shortcut__title">Voir la carte client</span>
           <span class="admin-shortcut__desc">Ouvrez la carte telle que vos clients la voient sur leur téléphone.</span>
-          <span class="admin-shortcut__meta"><%= preview.table.label %> · nouvel onglet</span>
+          <span class="admin-shortcut__meta"><%= @dashboard.preview.table.label %> · nouvel onglet</span>
         </span>
         <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
       <% end %>

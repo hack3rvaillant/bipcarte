@@ -23,14 +23,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <%
-    current_path = request.path
-    nav_items = [
-      ["Tableau de bord", admin_root_path, current_path == admin_root_path],
-      ["Carte", admin_menu_path, current_path.start_with?("/admin/menu", "/admin/categories")],
-      ["Tables", admin_tables_path, current_path.start_with?("/admin/tables")]
-    ]
-  %>
+  <% nav_items = [["Tableau de bord", admin_root_path, :dashboard], ["Carte", admin_menu_path, :menu], ["Tables", admin_tables_path, :tables]] %>
 
   <body class="admin-body">
     <a class="admin-skip-link" href="#contenu">Aller au contenu</a>
@@ -43,8 +36,8 @@
           <% end %>
 
           <nav class="admin-nav" aria-label="Navigation gérant">
-            <% nav_items.each do |label, href, active| %>
-              <%= link_to label, href, class: "admin-nav__link", aria: { current: (active ? "page" : nil) }.compact %>
+            <% nav_items.each do |label, href, section| %>
+              <%= link_to label, href, class: "admin-nav__link", aria: { current: (admin_nav_active?(section) ? "page" : nil) }.compact %>
             <% end %>
             <%= button_to "Déconnexion", admin_logout_path, method: :delete, form_class: "admin-nav__logout" %>
           </nav>
