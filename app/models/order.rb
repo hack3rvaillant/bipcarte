@@ -27,7 +27,7 @@ class Order < ApplicationRecord
   # string `status` existante. `requires_lock` verrouille la ligne (SELECT ... FOR
   # UPDATE) dans la transaction AASM : deux clics concurrents sont sérialisés et le
   # second voit le statut déjà avancé, donc échoue proprement.
-  aasm column: :status, whiny_transitions: true, requires_lock: true do
+  aasm column: :status, whiny_transitions: true, whiny_persistence: true, requires_lock: true do
     state :received, initial: true
     state :preparing
     state :ready
