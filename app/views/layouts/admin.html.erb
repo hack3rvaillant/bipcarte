@@ -12,6 +12,8 @@
 
     <%= yield :head %>
 
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
     <link rel="icon" href="<%= image_path("brand/bipcarte-favicon.png") %>" type="image/png" sizes="32x32">
     <link rel="icon" href="<%= image_path("brand/bipcarte-favicon.svg") %>" type="image/svg+xml">
     <link rel="apple-touch-icon" href="<%= image_path("brand/bipcarte-apple-touch-icon.png") %>" sizes="180x180">
@@ -21,20 +23,45 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <%
+    current_path = request.path
+    nav_items = [
+      ["Tableau de bord", admin_root_path, current_path == admin_root_path],
+      ["Carte", admin_menu_path, current_path.start_with?("/admin/menu", "/admin/categories")],
+      ["Tables", admin_tables_path, current_path.start_with?("/admin/tables")]
+    ]
+  %>
+
+  <body class="admin-body">
+    <a class="admin-skip-link" href="#contenu">Aller au contenu</a>
+
     <% if authenticated? %>
-      <header>
-        <nav>
-          <%= link_to "Carte", "/admin/menu" %>
-          <%= link_to "Tables", "/admin/tables" %>
-          <%= button_to "Déconnexion", admin_logout_path, method: :delete %>
-        </nav>
+      <header class="admin-header">
+        <div class="admin-header__inner">
+          <%= link_to admin_root_path, class: "admin-brand" do %>
+            <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "Bipcarte", width: 124, height: 32, class: "admin-brand__logo" %>
+          <% end %>
+
+          <nav class="admin-nav" aria-label="Navigation gérant">
+            <% nav_items.each do |label, href, active| %>
+              <%= link_to label, href, class: "admin-nav__link", aria: { current: (active ? "page" : nil) }.compact %>
+            <% end %>
+            <%= button_to "Déconnexion", admin_logout_path, method: :delete, form_class: "admin-nav__logout" %>
+          </nav>
+        </div>
       </header>
     <% end %>
 
     <%= render Ui::NetworkBannerComponent.new %>
-    <%= render Ui::FlashComponent.new(notice: notice, alert: alert) %>
 
-    <%= yield %>
+    <% if notice.present? || alert.present? %>
+      <div class="admin-flash">
+        <%= render Ui::FlashComponent.new(notice: notice, alert: alert) %>
+      </div>
+    <% end %>
+
+    <main id="contenu" class="admin-main">
+      <%= yield %>
+    </main>
   </body>
 </html>

@@ -1,7 +1,7 @@
 <% content_for :title, "Nouveau groupe d'options — #{@menu_item.name} — Bipcarte" %>
 
-<main>
+<div class="admin-page">
   <h1>Nouveau groupe d'options — <%= @menu_item.name %></h1>
   <%= render Admin::OptionGroups::FormComponent.new(menu_item: @menu_item, option_group: @option_group) %>
   <p><%= link_to "← Retour aux options du plat", admin_menu_item_option_groups_path(@menu_item) %></p>
-</main>
+</div>

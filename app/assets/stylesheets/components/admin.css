@@ -1,0 +1,277 @@
+/* Admin — coque commune (en-tête, navigation, conteneur, flash) et tableau de bord.
+ * Référence design : design/maquettes/08-admin-menu.html et 11-admin-commandes.html.
+ * Les tokens --bip-* viennent de app/assets/tailwind/application.css. */
+
+.admin-body {
+  min-height: 100vh;
+  background: var(--bip-color-surface, #f7f8fa);
+  color: var(--bip-color-ink, #14181f);
+}
+
+/* Lien d'évitement : hors écran tant qu'il n'a pas le focus clavier. */
+.admin-skip-link {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  z-index: calc(var(--bip-z-overlay, 60) + 1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--bip-radius-md, 10px);
+  background: var(--bip-color-primary, #c2410c);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-skip-link:focus {
+  top: 8px;
+}
+
+/* En-tête : logo Bipcarte, navigation claire, déconnexion distincte. */
+.admin-header {
+  background: var(--bip-color-bg, #fff);
+  border-bottom: 1px solid var(--bip-color-border, #dce0e7);
+}
+
+.admin-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 8px 16px;
+}
+
+.admin-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: var(--bip-radius-sm, 6px);
+  text-decoration: none;
+}
+
+.admin-brand__logo {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+
+.admin-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--bip-radius-md, 10px);
+  color: var(--bip-color-ink, #14181f);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-nav__link:hover {
+  background: var(--bip-color-surface, #f7f8fa);
+  color: var(--bip-color-primary-strong, #9a3412);
+}
+
+.admin-nav__link[aria-current="page"] {
+  background: var(--bip-color-primary, #c2410c);
+  color: #fff;
+}
+
+.admin-nav__link[aria-current="page"]:hover {
+  background: var(--bip-color-primary-strong, #9a3412);
+  color: #fff;
+}
+
+.admin-nav__logout {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.admin-nav__logout button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--bip-color-border, #dce0e7);
+  border-radius: var(--bip-radius-md, 10px);
+  background: var(--bip-color-bg, #fff);
+  color: var(--bip-color-ink, #14181f);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-nav__logout button:hover {
+  border-color: var(--bip-color-danger, #b42318);
+  color: var(--bip-color-danger, #b42318);
+}
+
+.admin-flash {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+}
+
+.admin-main {
+  display: block;
+  min-height: 50vh;
+}
+
+/* Conteneur commun des vues admin sans gabarit propre (formulaires, imports…). */
+.admin-page {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* Tableau de bord /admin */
+.admin-dashboard {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.admin-page-header {
+  margin-bottom: 16px;
+}
+
+.admin-page-header h1 {
+  margin: 0 0 4px;
+  font-size: var(--bip-text-2xl, 1.75rem);
+  line-height: 1.15;
+}
+
+.admin-page-subtitle {
+  margin: 0;
+  color: var(--bip-color-ink-soft, #4b5565);
+}
+
+.admin-dashboard__banner {
+  margin-bottom: 12px;
+}
+
+.admin-shortcuts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.admin-shortcut {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 16px;
+  border: 1px solid var(--bip-color-border, #dce0e7);
+  border-radius: var(--bip-radius-lg, 14px);
+  background: var(--bip-color-bg, #fff);
+  color: var(--bip-color-ink, #14181f);
+  text-decoration: none;
+  box-shadow: var(--bip-shadow-sm, 0 1px 2px rgba(20, 24, 31, 0.08));
+}
+
+.admin-shortcut:hover {
+  border-color: var(--bip-color-primary, #c2410c);
+  background: var(--bip-color-primary-soft, #fff6ef);
+}
+
+.admin-shortcut__icon {
+  flex: 0 0 auto;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.admin-shortcut__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-shortcut__title {
+  color: var(--bip-color-ink, #14181f);
+  font-size: var(--bip-text-lg, 1.125rem);
+  font-weight: 700;
+}
+
+.admin-shortcut:hover .admin-shortcut__title {
+  color: var(--bip-color-primary-strong, #9a3412);
+}
+
+.admin-shortcut__desc {
+  color: var(--bip-color-ink-soft, #4b5565);
+  font-size: var(--bip-text-sm, 0.875rem);
+}
+
+.admin-shortcut__meta {
+  margin-top: 4px;
+  color: var(--bip-color-ink-soft, #4b5565);
+  font-size: var(--bip-text-xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-shortcut__arrow {
+  flex: 0 0 auto;
+  color: var(--bip-color-primary, #c2410c);
+  font-weight: 700;
+}
+
+.admin-shortcut--unavailable {
+  background: var(--bip-color-surface, #f7f8fa);
+}
+
+.admin-shortcut--unavailable .admin-shortcut__title,
+.admin-shortcut--unavailable .admin-shortcut__arrow {
+  color: var(--bip-color-ink-soft, #4b5565);
+}
+
+@media (min-width: 640px) {
+  .admin-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-header__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-nav {
+    width: 100%;
+  }
+
+  .admin-nav__logout {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  .admin-skip-link,
+  .admin-header,
+  .admin-flash,
+  .admin-main > .admin-page {
+    display: none !important;
+  }
+
+  .admin-body {
+    background: #fff;
+  }
+}

@@ -1,5 +1,7 @@
 <% content_for :title, "Import de carte — Admin Bipcarte" %>
 
+<div class="admin-page">
+
 <h1>Import de carte</h1>
 
 <%= turbo_stream_from current_restaurant, @menu_import %>
@@ -9,3 +11,4 @@
 </div>
 
 <p><%= link_to "Retour à la carte", admin_menu_path %></p>
+</div>
