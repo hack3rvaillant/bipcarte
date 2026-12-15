@@ -8,10 +8,6 @@
   <div class="order-tracking-content" data-order-tracking-target="content">
     <%= render Customer::TrackingNetworkBannerComponent.new %>
 
-    <% if @order.status == "ready" %>
-      <%= render Customer::ReadyBannerComponent.new(order: @order) %>
-    <% end %>
-
     <header class="order-tracking-header">
       <h1 class="order-tracking-title">Suivi de commande</h1>
       <p class="order-ticket-label" aria-label="Numéro de commande"><%= @order.ticket_label %></p>

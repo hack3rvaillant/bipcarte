@@ -60,6 +60,21 @@ class CustomerOrderTrackingUiTest < ActionDispatch::SystemTestCase
     assert_selector ".order-skeleton", visible: :visible
     assert_selector ".order-tracking-content", visible: :hidden
 
+    # Visite Turbo annulée/relancée : le contenu doit être restauré.
+    page.execute_script("document.dispatchEvent(new CustomEvent('turbo:visit'))")
+    assert_selector ".order-skeleton", visible: :hidden
+    assert_selector ".order-tracking-content", visible: :visible
+
+    page.execute_script(<<~JS)
+      document.dispatchEvent(new CustomEvent("turbo:before-visit", {
+        detail: { url: window.location.href }
+      }))
+    JS
+    assert_selector ".order-skeleton", visible: :visible
+    page.execute_script("window.dispatchEvent(new Event('popstate'))")
+    assert_selector ".order-skeleton", visible: :hidden
+    assert_selector ".order-tracking-content", visible: :visible
+
     visit "/r/bipcarte/o/#{order.id}"
     page.execute_script("window.dispatchEvent(new Event('offline'))")
     assert_selector ".order-network-banner", visible: :visible, text: /Connexion perdue/
@@ -69,19 +84,15 @@ class CustomerOrderTrackingUiTest < ActionDispatch::SystemTestCase
     assert_selector ".order-network-banner", visible: :hidden
   end
 
-  test "commande prête : bannière « C'est prêt ! » affichée puis rangeable" do
+  test "commande prête : pastille Prête, étape courante et récapitulatif visibles" do
     order = seeded_order
     %w[preparing ready].each { |status| order.transition_to!(status, actor: "staff") }
 
     visit "/r/bipcarte/o/#{order.id}"
 
-    assert_selector ".order-ready-banner[role='alert']", visible: :visible, text: "C'est prêt !"
-    assert_selector ".order-ready-banner .order-ready-number", text: "#001"
     assert_selector ".order-status--ready", text: "Prête"
-
-    click_button "J'ai compris"
-
-    assert_selector ".order-ready-banner", visible: :hidden
+    assert_selector "li.order-step--current[data-step='ready'][aria-current='step']", text: "Prête"
+    assert_no_selector ".order-ready-banner"
     assert_selector ".order-ticket-label", visible: :visible, text: "#001"
     assert_selector ".order-payment-note", visible: :visible, text: /À régler au comptoir/
   end
@@ -94,16 +105,36 @@ class CustomerOrderTrackingUiTest < ActionDispatch::SystemTestCase
 
     assert_selector ".order-served-message", text: "Commande servie — merci !"
     assert_selector "a.order-add-button", text: "Commander autre chose"
-    assert_no_selector ".order-ready-banner"
     assert_no_selector ".order-payment-note"
   end
 
-  test "commande introuvable : page 404 avec Réessayer et retour à l'accueil" do
+  test "commande introuvable : page 404 avec retour à l'accueil primaire et Réessayer secondaire" do
     visit "/r/bipcarte/o/999999"
 
     assert_selector ".order-error h1", text: "Commande introuvable"
-    assert_selector "a.order-retry-button", text: "Réessayer"
-    assert_selector "a.order-secondary-link", text: "Retour à l'accueil"
+    assert_selector "a.order-retry-button.order-retry-button--primary", text: "Retour à l'accueil"
+    assert_selector "a.order-secondary-link", text: "Réessayer"
+  end
+
+  test "360 px : récapitulatif multi-tours complet sans débordement horizontal" do
+    order = seeded_order
+    round_two = order.order_rounds.create!(round_number: 2)
+    round_two.order_items.create!(
+      menu_item: @menu_item, name_snapshot: "Frites maison XXL", unit_price_cents: 450,
+      qty: 2, station: "cuisine", note: "sans sel, sauce à part",
+      options_snapshot: [ { "group_name" => "Sauce", "name" => "Samouraï" },
+                          { "group_name" => "Boisson", "name" => "Coca-Cola zéro" } ]
+    )
+
+    visit "/r/bipcarte/o/#{order.id}"
+
+    debordement = page.evaluate_script("document.documentElement.scrollWidth - window.innerWidth")
+    assert_operator debordement, :<=, 0, "débordement horizontal de #{debordement}px à 360px"
+
+    assert_selector ".order-recap-line", count: 2
+    assert_selector ".order-recap-line", text: /Tour 1/
+    assert_selector ".order-recap-line", text: /Tour 2/
+    assert_selector ".order-recap-total", text: /19,90 €/
   end
 
   private

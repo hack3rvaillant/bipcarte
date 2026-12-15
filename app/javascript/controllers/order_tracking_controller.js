@@ -9,7 +9,12 @@ export default class extends Controller {
 
   connect() {
     this.beforeVisit = (event) => this.showSkeletonIfSamePage(event)
-    this.fetchError = () => this.showNetworkBanner()
+    this.restoreOnVisit = () => this.restoreContent()
+    this.restoreOnPopstate = () => this.restoreContent()
+    this.fetchError = () => {
+      this.restoreContent()
+      this.showNetworkBanner()
+    }
     this.offline = () => this.showNetworkBanner()
     this.online = () => {
       this.hideNetworkBanner()
@@ -17,7 +22,9 @@ export default class extends Controller {
     }
 
     document.addEventListener("turbo:before-visit", this.beforeVisit)
+    document.addEventListener("turbo:visit", this.restoreOnVisit)
     document.addEventListener("turbo:fetch-request-error", this.fetchError)
+    window.addEventListener("popstate", this.restoreOnPopstate)
     window.addEventListener("offline", this.offline)
     window.addEventListener("online", this.online)
 
@@ -26,7 +33,9 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("turbo:before-visit", this.beforeVisit)
+    document.removeEventListener("turbo:visit", this.restoreOnVisit)
     document.removeEventListener("turbo:fetch-request-error", this.fetchError)
+    window.removeEventListener("popstate", this.restoreOnPopstate)
     window.removeEventListener("offline", this.offline)
     window.removeEventListener("online", this.online)
   }
@@ -54,6 +63,11 @@ export default class extends Controller {
 
   showNetworkBanner() {
     if (this.hasNetworkBannerTarget) this.networkBannerTarget.hidden = false
+  }
+
+  restoreContent() {
+    if (this.hasSkeletonTarget) this.skeletonTarget.hidden = true
+    if (this.hasContentTarget) this.contentTarget.hidden = false
   }
 
   hideNetworkBanner() {

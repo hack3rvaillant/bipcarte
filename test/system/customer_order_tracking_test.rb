@@ -59,17 +59,6 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     assert_no_selector "[data-controller='status-poll']"
   end
 
-  test "le client voit la bannière quand la commande est prête" do
-    order = @restaurant.orders.create!(table: @table)
-    %w[preparing ready].each { |status| order.transition_to!(status, actor: "staff") }
-
-    visit "/r/bipcarte/o/#{order.id}"
-
-    assert_selector ".order-ready-banner", text: "C'est prêt !"
-    assert_selector ".order-ready-banner .order-ready-number", text: "#001"
-    assert_selector ".order-status", text: "Prête"
-  end
-
   test "le client voit la fin de parcours quand la commande est servie" do
     order = @restaurant.orders.create!(table: @table)
     %w[preparing ready served].each { |status| order.transition_to!(status, actor: "staff") }
@@ -92,12 +81,13 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     assert_selector "a[href='/r/bipcarte/o/#{order.id}']", text: "Voir le suivi"
   end
 
-  test "un slug inconnu renvoie une page 404 avec bouton Réessayer" do
+  test "un slug inconnu renvoie une page 404 avec retour à l'accueil primaire" do
     order = @restaurant.orders.create!(table: @table)
 
     visit "/r/inconnu/o/#{order.id}"
 
     assert_selector "h1", text: "Commande introuvable"
-    assert_selector "a.order-retry-button", text: "Réessayer"
+    assert_selector "a.order-retry-button.order-retry-button--primary", text: "Retour à l'accueil"
+    assert_selector "a.order-secondary-link", text: "Réessayer"
   end
 end

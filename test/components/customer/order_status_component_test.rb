@@ -76,6 +76,35 @@ module Customer
       assert_selector "li.order-step--upcoming", count: 0
     end
 
+    test "verrouille step_state et step_marker pour chacun des 4 statuts" do
+      expectations = {
+        "received" => { states: %w[current upcoming upcoming], markers: %w[1 2 3] },
+        "preparing" => { states: %w[done current upcoming], markers: %w[✓ 2 3] },
+        "ready" => { states: %w[done done current], markers: %w[✓ ✓ 3] },
+        "served" => { states: %w[done done done], markers: %w[✓ ✓ ✓] }
+      }
+
+      transitions = {
+        "received" => [],
+        "preparing" => %w[preparing],
+        "ready" => %w[preparing ready],
+        "served" => %w[preparing ready served]
+      }
+
+      expectations.each do |status, expected|
+        order = @restaurant.orders.create!(table: @table)
+        transitions[status].each { |s| order.transition_to!(s, actor: "staff") }
+
+        component = OrderStatusComponent.new(order: order)
+        OrderStatusComponent::STEPS.each_with_index do |step, index|
+          assert_equal expected[:states][index], component.step_state(step[:status]),
+                       "step_state #{step[:status]} pour #{status}"
+          assert_equal expected[:markers][index], component.step_marker(step[:status]),
+                       "step_marker #{step[:status]} pour #{status}"
+        end
+      end
+    end
+
     test "quand la commande est servie, toutes les étapes sont faites et aucune n'est courante" do
       %w[preparing ready served].each { |status| @order.transition_to!(status, actor: "staff") }
 
