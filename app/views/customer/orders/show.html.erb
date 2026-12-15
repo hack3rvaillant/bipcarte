@@ -1,4 +1,4 @@
-<% content_for :title, "Suivi de commande — Bipcarte" %>
+<% content_for :title, t("bipcarte.customer.orders.show.title") %>
 <% content_for :head do %>
   <noscript><meta http-equiv="refresh" content="5"></noscript>
 <% end %>
@@ -14,8 +14,8 @@
     <%= render Customer::TrackingNetworkBannerComponent.new %>
 
     <header class="order-tracking-header">
-      <h1 class="order-tracking-title">Suivi de commande</h1>
-      <p class="order-ticket-label" aria-label="Numéro de commande"><%= @order.ticket_label %></p>
+      <h1 class="order-tracking-title"><%= t("bipcarte.customer.orders.show.heading") %></h1>
+      <p class="order-ticket-label" aria-label="<%= t("bipcarte.customer.orders.show.order_number_label") %>"><%= @order.ticket_label %></p>
       <p class="order-tracking-meta">
         <span class="order-restaurant-name"><%= @restaurant.name %></span>
         <span class="order-meta-sep" aria-hidden="true">·</span>
@@ -24,7 +24,7 @@
     </header>
 
     <% unless @order.status == "served" %>
-      <button type="button" class="ready-alert-unlock" data-action="ready-alert#unlock">Activer les alertes</button>
+      <button type="button" class="ready-alert-unlock" data-action="ready-alert#unlock"><%= t("bipcarte.customer.orders.show.enable_alerts") %></button>
     <% end %>
 
     <div class="order-tracking-body">
@@ -35,12 +35,12 @@
       </div>
 
       <% if @order.status == "served" %>
-        <section class="order-served" aria-label="Commande terminée">
+        <section class="order-served" aria-label="<%= t("bipcarte.customer.orders.show.served_label") %>">
           <%# Le message « Commande servie — merci ! » est rendu par OrderStatusComponent
               (dans #order_status_<id>), pour apparaître aussi via le Turbo Stream. %>
-          <p class="order-served-text">Bon appétit ! Une autre envie ?</p>
+          <p class="order-served-text"><%= t("bipcarte.customer.orders.show.served_text") %></p>
           <% if @order.table.active? %>
-            <%= link_to "Commander autre chose",
+            <%= link_to t("bipcarte.customer.orders.show.order_another"),
                   customer_menu_path(@restaurant.slug, @order.table.token),
                   class: "order-back-link" %>
           <% end %>
@@ -52,16 +52,16 @@
              data-status-poll-interval-value="4000"
              data-status-poll-url-value="<%= customer_order_path(@restaurant.slug, @order.id) %>"></div>
 
-        <p class="order-payment-note"><span aria-hidden="true">💶</span> À régler au comptoir</p>
+        <p class="order-payment-note"><span aria-hidden="true">💶</span> <%= t("bipcarte.customer.orders.show.payment_note") %></p>
 
         <%= render Customer::OrderRecapComponent.new(order: @order) %>
 
         <% if @order.table.active? %>
           <div class="order-add-block">
-            <%= link_to "＋ Ajouter un plat",
+            <%= link_to t("bipcarte.customer.orders.show.add_item"),
                   customer_menu_path(@restaurant.slug, @order.table.token, order_id: @order.id),
                   class: "order-add-button" %>
-            <p class="order-add-hint">La nouvelle sélection s'ajoute au même ticket, sans changer votre numéro.</p>
+            <p class="order-add-hint"><%= t("bipcarte.customer.orders.show.add_hint") %></p>
           </div>
         <% end %>
       <% end %>

@@ -38,6 +38,31 @@ module Customer
       assert_selector ".order-served-message", text: /merci/i, count: 1
     end
 
+    test "le libellé de statut et le message servi viennent des clés i18n fr-FR" do
+      @order.transition_to!("preparing", actor: "staff")
+      @order.transition_to!("ready", actor: "staff")
+      @order.transition_to!("served", actor: "staff")
+
+      render_inline(OrderStatusComponent.new(order: @order))
+
+      assert_selector "span.order-status[data-order-status='served']",
+                      text: I18n.t("bipcarte.orders.statuses.served")
+      assert_selector ".order-served-message",
+                      text: I18n.t("bipcarte.orders.status_component.served_message")
+    end
+
+    test "les libellés de la frise des 3 étapes viennent des clés i18n fr-FR" do
+      render_inline(OrderStatusComponent.new(order: @order))
+
+      assert_selector "ol.order-steps[aria-label='#{I18n.t("bipcarte.orders.status_component.steps_label")}']"
+      assert_selector "li.order-step[data-step='received'] .order-step-label",
+                      text: I18n.t("bipcarte.orders.statuses.received")
+      assert_selector "li.order-step[data-step='preparing'] .order-step-label",
+                      text: I18n.t("bipcarte.orders.statuses.preparing")
+      assert_selector "li.order-step[data-step='ready'] .order-step-label",
+                      text: I18n.t("bipcarte.orders.statuses.ready")
+    end
+
     test "n'affiche aucun message servi pour une commande active" do
       render_inline(OrderStatusComponent.new(order: @order))
 

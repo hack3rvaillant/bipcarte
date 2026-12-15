@@ -125,9 +125,92 @@ fr-FR:
     mailers:
       demo_request:
         subject: Nouvelle demande de démo — %{restaurant_name}
+    orders:
+      takeaway: "À emporter"
+      statuses:
+        received: Reçue
+        preparing: En préparation
+        ready: Prête
+        served: Servie
+      status_component:
+        served_message: "Commande servie — merci !"
+        steps_label: Avancement de la commande
+      ready_banner_component:
+        kicker: "C'est prêt !"
+        title: "Commande %{ticket} prête !"
+        payment_note: "Paiement : à régler au comptoir"
+        dismiss: "J'ai compris"
+      recap_component:
+        heading: Votre commande
+        section_label: Votre commande
+        round_title: "Tour %{number}"
+        round_tag: "Tour %{number}"
+        note: "Note : %{note}"
+        total_ttc: Total TTC
+      tracking_skeleton_component:
+        loading: Chargement de votre commande…
+      tracking_network_banner_component:
+        offline: Connexion perdue. Votre commande reste affichée.
+        retry: Réessayer
     customer:
+      menus:
+        show:
+          title: "Carte — Bipcarte"
+          heading: Carte
+          add_mode_label: Ajout à une commande en cours
+          add_mode_prefix: Ajout à la commande
+          add_mode_suffix: (tour suivant)
+          view_tracking: Voir le suivi
+          active_orders_label: Commandes en cours
+          active_orders_heading: Vos commandes en cours
+          categories_label: Catégories
+          kcal: "%{kcal} kcal"
+          price_ttc: "Prix TTC :"
+          labels_label: Labels
+          allergens: "Allergènes :"
+          no_allergens: aucun allergène renseigné
+          add: Ajouter
+          required: Obligatoire
+          note_label: Note pour ce plat (facultatif)
+          close: Fermer
+          add_to_cart: Ajouter au panier
+          cart_toggle: Panier
+          cart_toggle_aria_label: "Panier, 0 article"
+          cart_title: Votre panier
+          cart_empty: Votre panier est vide.
+          total_ttc: "Total TTC :"
+          submit: Commander
+          submit_add_round: Ajouter au tour
+        not_found:
+          title: "Table introuvable — Bipcarte"
+          heading: Table introuvable
+          body: "Cette table n'existe pas ou n'est plus active. Scannez à nouveau le QR code posé sur votre table."
       orders:
         not_found: "Table ou commande introuvable."
+        show:
+          title: "Suivi de commande — Bipcarte"
+          heading: Suivi de commande
+          order_number_label: Numéro de commande
+          served_label: Commande terminée
+          served_text: "Bon appétit ! Une autre envie ?"
+          order_another: Commander autre chose
+          payment_note: "À régler au comptoir"
+          enable_alerts: Activer les alertes
+          add_item: "＋ Ajouter un plat"
+          add_hint: "La nouvelle sélection s'ajoute au même ticket, sans changer votre numéro."
+        confirmation:
+          title: "Commande %{ticket} — Bipcarte"
+          kicker: Commande enregistrée
+          order_number_label: Numéro de commande
+          tagline: Commandez, on vous appelle.
+          payment_note: "Paiement : à régler au comptoir"
+          view_tracking: Voir le suivi
+        not_found_page:
+          title: "Commande introuvable — Bipcarte"
+          heading: Commande introuvable
+          body: "Ce lien de suivi n'est plus valide. Rescannez le QR code de votre table pour retrouver votre commande."
+          home: "Retour à l'accueil"
+          retry: Réessayer
     flash:
       demo_requests:
         created: "Merci ! Votre demande est bien enregistrée. Nous vous recontactons sous 1 jour ouvré au numéro ou à l'adresse indiqués. À très vite !"

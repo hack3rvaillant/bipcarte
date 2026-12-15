@@ -4,19 +4,19 @@
   </p>
 
   <% if order.status == "served" %>
-    <p class="order-served-message">Commande servie — merci !</p>
+    <p class="order-served-message"><%= t("bipcarte.orders.status_component.served_message") %></p>
   <% end %>
 
   <% if order.status == "ready" %>
     <%= render Customer::ReadyBannerComponent.new(order: order) %>
   <% end %>
 
-  <ol class="order-steps" aria-label="Avancement de la commande">
+  <ol class="order-steps" aria-label="<%= t("bipcarte.orders.status_component.steps_label") %>">
     <% STEPS.each do |step| %>
       <% state = step_state(step[:status]) %>
       <li class="order-step order-step--<%= state %>" data-step="<%= step[:status] %>"<% if state == "current" %> aria-current="step"<% end %>>
         <span class="order-step-marker" aria-hidden="true"><%= step_marker(step[:status]) %></span>
-        <span class="order-step-label"><%= step[:label] %></span>
+        <span class="order-step-label"><%= t("bipcarte.orders.statuses.#{step[:status]}") %></span>
       </li>
     <% end %>
   </ol>

@@ -9,9 +9,9 @@ module Customer
   # incluse) pour qu'un remplacement de fragment suffise.
   class OrderStatusComponent < ViewComponent::Base
     STEPS = [
-      { status: "received", label: "Reçue" },
-      { status: "preparing", label: "En préparation" },
-      { status: "ready", label: "Prête" }
+      { status: "received" },
+      { status: "preparing" },
+      { status: "ready" }
     ].freeze
 
     attr_reader :order, :status
