@@ -196,7 +196,7 @@ Un MVP est livré quand, sur un vrai restaurant (ou jeu de données réaliste) :
 | M1 | Carte client (F02, F03, F04, F15, F16) + admin carte (F30) + tables/QR (F01, F32) | Un client peut parcourir la carte d'une table |
 | M2 | Commande (F06, F07), **prise de commande par le staff (F26)**, KDS (F22), tickets (F23), statuts (F27), suivi client (F18) | Parcours complet testable (QR + staff) |
 | M3 | Alerte prête + écran d'appel (F19), ruptures (F28), paiement caisse mention (F10) | DoD 1–6 vérifiés |
-| M4 | Import de carte (F31), durcissement sécurité/perf, pilote chez 1 restaurateur | DoD 7–8 vérifiés, mise en production pilote |
+| M4 | Import de carte (F31), **landing publique `bipcarte.fr`** (brief `docs/landing/brief.md`, spec technique `docs/landing/spec-technique.md`), durcissement sécurité/perf, pilote chez 1 restaurateur | DoD 7–8 vérifiés, mise en production pilote |
 
 ---
 
