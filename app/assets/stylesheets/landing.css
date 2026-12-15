@@ -2,14 +2,15 @@
 
 :root {
   color-scheme: light;
-  --ink: #1a1a1a;
-  --muted: #4b5563;
+  /* Palette Bipcarte alignée sur design/brand.md §3 (raison : identité braise #c2410c). */
+  --ink: #14181f;
+  --muted: #4b5565;
   --bg: #ffffff;
-  --bg-alt: #f6f5f1;
-  --border: #d8d4ca;
-  --accent: #b91c1c;
-  --accent-dark: #991b1b;
-  --error: #b91c1c;
+  --bg-alt: #f7f8fa;
+  --border: #dce0e7;
+  --accent: #c2410c;
+  --accent-dark: #9a3412;
+  --error: #b42318;
   --focus: #1d4ed8;
   --radius: 12px;
 }
@@ -128,11 +129,18 @@ code {
 }
 
 .brand {
-  font-size: 1.35rem;
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink);
   text-decoration: none;
-  padding: 10px 4px;
+  padding: 4px 0;
+}
+
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 44px;
 }
 
 .site-nav {

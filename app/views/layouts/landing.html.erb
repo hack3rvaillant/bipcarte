@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#c2410c">
     <title><%= content_for?(:title) ? yield(:title) : "Bipcarte — Commande à table par QR code, sans borne ni app" %></title>
     <meta name="description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Vos clients scannent le QR de leur table, commandent depuis leur téléphone et vous les appelez quand c'est prêt. Sans borne, sans app, sans matériel. Démo gratuite." %>">
     <%= csrf_meta_tags %>
@@ -31,9 +32,9 @@
     <meta name="application-name" content="Bipcarte">
     <meta name="mobile-web-app-capable" content="yes">
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="icon" href="<%= image_path("brand/bipcarte-favicon.png") %>" type="image/png" sizes="32x32">
+    <link rel="icon" href="<%= image_path("brand/bipcarte-favicon.svg") %>" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="<%= image_path("brand/bipcarte-apple-touch-icon.png") %>" sizes="180x180">
 
     <%= stylesheet_link_tag "landing", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
@@ -46,7 +47,9 @@
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/" aria-label="Bipcarte — accueil">Bipcarte</a>
+        <a class="brand" href="/" aria-label="Bipcarte — accueil">
+          <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "", width: 186, height: 48, class: "brand-logo" %>
+        </a>
 
         <nav class="site-nav" aria-label="Navigation principale">
           <ul>
