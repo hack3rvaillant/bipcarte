@@ -182,10 +182,26 @@ def fmt(valeur: str) -> str:
     return valeur.replace("|", "\\|") if valeur else "—"
 
 
+def titre_commune(slug: str) -> str:
+    """Titre lisible du pipeline : nom du dossier avec la casse d'origine du slug."""
+    exceptions = {
+        "saint-medard-en-jalles": "Saint-Médard-en-Jalles (33160)",
+        "bordeaux-bacalan": "Bordeaux Bacalan (33300)",
+        "bordeaux-ginko": "Bordeaux Ginko (33300)",
+    }
+    if slug in exceptions:
+        return exceptions[slug]
+    morceaux = []
+    for mot in slug.split("-"):
+        morceaux.append(exceptions.get(mot, mot.capitalize()))
+    return " ".join(morceaux)
+
+
 def construire_pipeline(
     references: list[dict[str, str]],
     suivi: list[dict[str, str]],
     today: dt.date,
+    commune: str = "saint-medard-en-jalles",
 ) -> str:
     refs_par_nom = {r["nom"]: r for r in references}
     total = len(suivi)
@@ -204,7 +220,7 @@ def construire_pipeline(
         return f"{num * 100 / den:.1f} %"
 
     lignes = []
-    lignes.append("# Pipeline de prospection — Saint-Médard-en-Jalles (33160)")
+    lignes.append(f"# Pipeline de prospection — {titre_commune(commune)}")
     lignes.append("")
     lignes.append(
         f"Généré le {today.isoformat()} par `prospection/scripts/maj_pipeline.py` "
@@ -415,7 +431,7 @@ def main() -> int:
             print(f"  - {erreur}", file=sys.stderr)
         return 1
 
-    contenu = construire_pipeline(references, suivi, today)
+    contenu = construire_pipeline(references, suivi, today, commune=args.commune)
     chemin_pipeline.write_text(contenu, encoding="utf-8")
 
     comptes: dict[str, int] = {}
