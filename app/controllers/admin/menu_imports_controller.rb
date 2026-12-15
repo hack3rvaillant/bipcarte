@@ -9,15 +9,29 @@ module Admin
     end
 
     def create
-      MenuImportFileValidator.validate!(params[:file])
+      outcome = RateLimit::MenuImportLimiter.new(current_restaurant).reserve do
+        MenuImportFileValidator.validate!(params[:file])
 
-      @menu_import = current_restaurant.menu_imports.new(status: "pending")
-      @menu_import.file.attach(params[:file])
-      if @menu_import.save
-        MenuImportJob.perform_later(@menu_import)
-        redirect_to admin_menu_import_path(@menu_import), notice: t("bipcarte.flash.admin.menu_imports.analysis_launched")
+        import = current_restaurant.menu_imports.new(status: "pending")
+        import.file.attach(params[:file])
+        import.save
+        import
+      end
+
+      if outcome.fail_closed?
+        RateLimit::Responder.service_unavailable(self, retry_after: outcome.retry_after)
+      elsif outcome.rate_limited?
+        @menu_import = current_restaurant.menu_imports.new
+        flash.now[:alert] = rate_limit_message(outcome.reason)
+        RateLimit::Responder.html_429(self, retry_after: outcome.retry_after, template: :new)
       else
-        render :new, status: :unprocessable_entity
+        @menu_import = outcome.import
+        if @menu_import.persisted?
+          MenuImportJob.perform_later(@menu_import)
+          redirect_to admin_menu_import_path(@menu_import), notice: t("bipcarte.flash.admin.menu_imports.analysis_launched")
+        else
+          render :new, status: :unprocessable_entity
+        end
       end
     rescue MenuImportFileValidator::InvalidFile => e
       @menu_import = current_restaurant.menu_imports.new
@@ -65,6 +79,14 @@ module Admin
 
       def set_menu_import
         @menu_import = current_restaurant.menu_imports.find(params[:id])
+      end
+
+      def rate_limit_message(reason)
+        if reason == :in_flight
+          t("bipcarte.rate_limit.menu_import.in_flight")
+        else
+          t("bipcarte.rate_limit.menu_import.hourly")
+        end
       end
 
       def form_params

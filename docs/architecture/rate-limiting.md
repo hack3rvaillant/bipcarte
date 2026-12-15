@@ -19,7 +19,9 @@ struct Policy(name:, to:, within:, storage:, key:, fail_mode:, response:)
 - `storage` : `:database` (étage critique) ou `:cache` (étage bord, `Rails.cache` / Solid Cache) ;
 - `key` : nature de la clé (`:table_id`, `:restaurant_id`, `:remote_ip`, …) ;
 - `fail_mode` : `:fail_closed` ou `:fail_open` (imposé `:fail_closed` pour `:database`) ;
-- `response` : `:json_429`, `:html_429`, `:redirect_alert`, `:service_unavailable`.
+- `response` : `:json_429`, `:html_429`, `:redirect_alert`, `:service_unavailable` ;
+- `in_flight_limit` : optionnel, réservé à l'étage base — plafond d'objets simultanés
+  « en vol » (ex. imports `pending`/`processing`), validé entier > 0.
 
 Politiques en place après T1 :
 
@@ -27,6 +29,7 @@ Politiques en place après T1 :
 |---|---|---|---|---|
 | `:customer_order` | 1 commande / 5 s / table | `table_id` | base + verrou table, fail-closed | 429 JSON + `Retry-After` |
 | `:staff_order` | 30 commandes / 60 s / restaurant (plafond global, décision board 15/12) | `restaurant_id` | base + verrou restaurant, fail-closed | 429 HTML + `Retry-After` |
+| `:menu_import` | 5 imports / 60 min / restaurant **et** au plus 2 imports `pending`/`processing` simultanés (`in_flight_limit`) | `restaurant_id` | base + verrou restaurant, fail-closed | 429 HTML + `Retry-After` |
 | `:admin_login_ip` | 10 POST / 3 min / IP (succès inclus) | `request.remote_ip` | cache, fail-closed ⇒ 503 | 429 HTML + `Retry-After` |
 | `:demo_request_ip` | 5 POST / 10 min / IP | `request.remote_ip` | cache, fail-open journalisé | 303 + flash + `Retry-After` |
 
@@ -54,7 +57,7 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
 
 | Étage | Stockage | Politique de panne | Surfaces (après T1) |
 |---|---|---|---|
-| **Critique** | PostgreSQL, état existant en base + verrou `SELECT … FOR UPDATE` | **fail-closed** | commande client (verrou table), commande staff (verrou restaurant) |
+| **Critique** | PostgreSQL, état existant en base + verrou `SELECT … FOR UPDATE` | **fail-closed** | commande client (verrou table), commande staff (verrou restaurant), import de carte (verrou restaurant) |
 | **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP (`:fail_closed`), démo (`:fail_open`) |
 
 - **Étage base (`:database`)** : l'implémentation SQL + verrou existante est conservée
@@ -62,6 +65,21 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
   journalisation passent par le registre et les services `RateLimit::*`. Un refus renvoie
   `retry_after` calculé sur la fin de fenêtre (dernier compteur client, plus ancien
   compteur staff de la fenêtre).
+- **Import de carte (`RateLimit::MenuImportLimiter`, T3)** : la vérification et la création
+  de l'import se font dans la même transaction sous verrou du restaurant
+  (`SELECT … FOR UPDATE`), donc deux POST concurrents sont sérialisés et le plafond de
+  2 imports `pending`/`processing` n'est jamais dépassé. Ordre : contrôle du plafond
+  in-flight (`in_flight_limit`), puis quota horaire (comptage des `menu_imports.created_at`
+  des 60 dernières minutes ; `Retry-After` = temps restant avant sortie du plus ancien
+  import compté). Un refus intervient **avant** `MenuImportFileValidator.validate!`,
+  l'attachement du fichier et `MenuImportJob.perform_later` : aucun `MenuImport`, aucun
+  blob, aucun job, aucun quota vision consommé. Le quota horaire se compte sur les
+  imports réellement créés (un fichier invalide ou un refus ne consomme rien). En cas de
+  panne PostgreSQL pendant la vérification : décision `:fail_closed`, log
+  `rate_limit.store_unavailable`, réponse 503 générique (`Ui::RateLimitUnavailableComponent`)
+  avec `Retry-After` — jamais de passage silencieux. Refus : 429 HTML (rendu `:new` +
+  flash i18n `bipcarte.rate_limit.menu_import.*`), en-tête `Retry-After` borné par la
+  fenêtre de 3600 s.
 - **Étage cache (`:cache`)** : `RateLimit::CacheLimiter` incrémente un compteur à fenêtre
   fixe (`rate_limit:<policy>:<sha256(clé) tronqué>`) et stocke le `reset_at` au 1er
   comptage. Si le `reset_at` a disparu du store en cours de fenêtre (éviction LRU, TTL,
@@ -149,12 +167,18 @@ Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étag
   `place_order_test.rb`, `place_order_round_test.rb`.
 - Cop : `test/lib/rubocop/cop/bipcarte/rate_limit_policy_cop_test.rb`.
 - Composant 503 : `test/components/ui/rate_limit_unavailable_component_test.rb`.
+- Import de carte (T3) : `test/services/rate_limit/menu_import_limiter_test.rb`,
+  `test/requests/menu_import_rate_limit_test.rb` (matrice §5 points 1–4 : 5/60 min,
+  plafond in-flight, refus avant validation/attachement/job, `Retry-After`, isolation,
+  expiration, fail-closed 503) et
+  `test/services/menu_import_rate_limit_concurrency_test.rb` (point 5 : rafale 4 threads
+  × 3 tours + vérification par verrou `pg_locks`).
 
 ## 7. Suite du chantier
 
 - **T2** : compteur login par compte (5 échecs / 15 min, hash email), succès non compté
   et remettant à zéro, 429 identique anti-énumération.
-- **T3** : import de carte plafonné (5/h/restaurant + 2 jobs en attente).
+- **T3** : import de carte plafonné (5/h/restaurant + 2 jobs en attente) — livré.
 - **T4** : surfaces de lecture (`menu_availability`, page carte) et enveloppe authentifiée
   (KDS, staff, back-office) en `:fail_open`.
 - **T5** : anti-flood panier invalide (20 POST/60 s/table, cache `:fail_open`).

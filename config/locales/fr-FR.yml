@@ -71,6 +71,9 @@ fr-FR:
       service_unavailable:
         title: "Service momentanément indisponible"
         message: "Le service est momentanément indisponible. Merci de réessayer dans quelques instants."
+      menu_import:
+        in_flight: "Deux analyses de carte sont déjà en cours pour votre restaurant. Attendez qu'elles se terminent avant d'en lancer une nouvelle."
+        hourly: "Vous avez déjà lancé 5 analyses de carte dans la dernière heure. Réessayez plus tard."
     # Compteurs accordés en français : 0 et 1 au singulier, 2+ au pluriel
     # (règle de pluralisation rails-i18n fr, là où `ActionView#pluralize` suit
     # les inflections anglaises de la locale et rendait « 3 plat »).

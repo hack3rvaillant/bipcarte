@@ -16,7 +16,7 @@ module RateLimit
   # - Étage bord (:cache) : Rails.cache (Solid Cache en prod), panne explicite
   #   par politique via RateLimit::CacheLimiter / RateLimit::StoreWrapper.
   module Policies
-    Policy = Struct.new(:name, :to, :within, :storage, :key, :fail_mode, :response, keyword_init: true) do
+    Policy = Struct.new(:name, :to, :within, :storage, :key, :fail_mode, :response, :in_flight_limit, keyword_init: true) do
       def initialize(**attributes)
         super(**attributes)
         validate!
@@ -52,6 +52,9 @@ module RateLimit
           raise ArgumentError, "Politique #{name} : fail_mode inconnu #{fail_mode.inspect}" unless FAIL_MODES.include?(fail_mode)
           raise ArgumentError, "Politique #{name} : réponse inconnue #{response.inspect}" unless RESPONSES.include?(response)
           raise ArgumentError, "Politique #{name} : l'étage :database est toujours :fail_closed" if database? && !fail_closed?
+          return if in_flight_limit.nil?
+          raise ArgumentError, "Politique #{name} : in_flight_limit doit être un entier > 0" unless in_flight_limit.is_a?(Integer) && in_flight_limit.positive?
+          raise ArgumentError, "Politique #{name} : in_flight_limit réservé à l'étage :database" unless database?
         end
     end
 
@@ -70,6 +73,14 @@ module RateLimit
       staff_order: Policy.new(
         name: :staff_order, to: 30, within: 60, storage: :database,
         key: :restaurant_id, fail_mode: :fail_closed, response: :html_429
+      ),
+      # Import de carte (F31) : 5 imports / 60 min / restaurant ET au plus 2
+      # imports `pending`/`processing` en parallèle (plafond de jobs en attente
+      # pour protéger Solid Queue), base + verrou restaurant, fail-closed.
+      menu_import: Policy.new(
+        name: :menu_import, to: 5, within: 3600, storage: :database,
+        key: :restaurant_id, fail_mode: :fail_closed, response: :html_429,
+        in_flight_limit: 2
       ),
       # Login gérant — IP : 10 POST / 3 min / IP (succès inclus), cache, fail-closed.
       admin_login_ip: Policy.new(

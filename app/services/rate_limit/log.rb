@@ -21,10 +21,11 @@ module RateLimit
             count: count, decision: "allowed")
     end
 
-    def rejected(policy:, key:, count:, retry_after:)
-      write(:warn, "rate_limit.rejected", policy: policy.name, key_hash: key_hash(key),
-            count: count, to: policy.to, within: policy.within, retry_after: retry_after,
-            decision: "rate_limited")
+    def rejected(policy:, key:, count:, retry_after:, reason: nil)
+      payload = { policy: policy.name, key_hash: key_hash(key), count: count, to: policy.to,
+                  within: policy.within, retry_after: retry_after, decision: "rate_limited" }
+      payload[:reason] = reason.to_s if reason
+      write(:warn, "rate_limit.rejected", payload)
     end
 
     def store_unavailable(policy:, key:, decision:, error_class: nil)
