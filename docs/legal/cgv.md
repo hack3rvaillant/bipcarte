@@ -45,7 +45,7 @@ Les présentes CGV sont destinées exclusivement à des professionnels. Elles ne
 - **offre pilote** : 0 € HT pendant 60 jours, dans les conditions du contrat de pilote (`docs/legal/contrat-pilote.md`) ;
 - **abonnement de droit commun** : 39 € HT par mois et par établissement, TVA en sus, sans engagement ;
 - **tarif early adopter** : 29 € HT par mois la première année, réservé aux 10 premiers clients payants ;
-- **premier mois offert** aux restaurants ayant réalisé un pilote ;
+- **premier mois offert** aux cinq (5) restaurants pilotes sélectionnés par Bipcarte ;
 - **facturation hors produit** : facture mensuelle adressée par e-mail, réglée par virement SEPA ou via un lien de paiement externe ; aucun encaissement de l'abonnement n'est réalisé dans l'application.
 
 Les conditions détaillées figurent dans le contrat d'abonnement (`docs/legal/contrat-abonnement.md`) et dans le contrat de pilote.

@@ -52,7 +52,7 @@ En cas de contradiction, le présent contrat prévaut sur les CGV/CGU, et le DPA
 
 4.2. **Tarif early adopter : 29 € HT par mois pendant la première année**, TVA en sus, réservé aux **10 premiers restaurants ayant souscrit un abonnement payant**. Le tarif early adopter s'applique pendant **12 mois à compter de la première facture d'abonnement** ; à son terme, le tarif de droit commun en vigueur s'applique (39 € HT par mois à la date du présent contrat), moyennant un préavis écrit d'au moins 30 jours prévu à l'article 3.4 des CGV.
 
-4.3. **Premier mois offert** : les restaurants ayant signé un contrat de pilote (`docs/legal/contrat-pilote.md`) bénéficient d'un premier mois d'abonnement offert (0 € HT) lors du passage à l'abonnement. Ce mois offert précède le premier mois facturé.
+4.3. **Premier mois offert** : les cinq (5) restaurants pilotes sélectionnés par Bipcarte ayant signé un contrat de pilote (`docs/legal/contrat-pilote.md`) bénéficient d'un premier mois d'abonnement offert (0 € HT) lors du passage à l'abonnement. Ce mois offert précède le premier mois facturé.
 
 4.4. **Facturation hors produit.** L'abonnement est facturé **mensuellement, hors de l'application** : facture envoyée par e-mail au contact du Restaurant, réglée par virement SEPA ou via un lien de paiement externe. **Aucun encaissement de l'abonnement n'est réalisé dans l'application Bipcarte.** L'échéance de paiement est fixée à `[À COMPLÉTER PAR LE BOARD : délai de paiement, recommandation : 30 jours à compter de la date de facture]`.
 
