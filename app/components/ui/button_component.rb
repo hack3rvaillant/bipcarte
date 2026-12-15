@@ -16,11 +16,11 @@ module Ui
     }.freeze
 
     attr_reader :label, :variant, :size, :disabled, :loading, :href, :block, :type,
-                :element_id, :data, :aria_label, :classes
+                :element_id, :data, :aria_label, :aria_controls, :form, :classes
 
     def initialize(label:, variant: :primary, size: :md, disabled: false, loading: false,
                    href: nil, block: false, type: "button", id: nil, data: {}, aria_label: nil,
-                   classes: nil)
+                   aria_controls: nil, form: nil, classes: nil)
       @label = label
       @variant = variant.to_sym
       @size = size.to_sym
@@ -32,6 +32,8 @@ module Ui
       @element_id = id
       @data = data
       @aria_label = aria_label
+      @aria_controls = aria_controls
+      @form = form
       @classes = classes
     end
 

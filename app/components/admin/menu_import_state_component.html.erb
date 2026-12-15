@@ -3,123 +3,332 @@
 <% if menu_import.pending? || menu_import.processing? %>
   <div data-controller="status-poll"
        data-status-poll-interval-value="3000"
-       data-status-poll-url-value="<%= admin_menu_import_path(menu_import) %>">
-    <%= render Ui::SkeletonComponent.new(lines: 3, photo: true, label: t("bipcarte.admin.menu_imports.state.analyzing")) %>
-    <p role="status"><%= t("bipcarte.admin.menu_imports.state.analyzing_status") %></p>
+       data-status-poll-url-value="<%= admin_menu_import_path(menu_import) %>"
+       class="flex flex-col gap-4">
+    <div class="rounded-lg border border-border bg-surface p-4">
+      <%= render Ui::SkeletonComponent.new(lines: 3, photo: true, label: t("bipcarte.admin.menu_imports.state.analyzing")) %>
+    </div>
+
+    <p role="status" class="m-0 text-md font-semibold text-ink">
+      <%= t("bipcarte.admin.menu_imports.state.analyzing_status") %>
+    </p>
+    <% if file_name.present? %>
+      <p class="m-0 text-sm text-ink-soft">
+        <%= t("bipcarte.admin.menu_imports.state.analyzing_file_html", filename: tag.span(file_name, class: "font-semibold text-ink")) %>
+      </p>
+    <% end %>
   </div>
 <% elsif menu_import.failed? %>
-  <%= render Ui::BannerComponent.new(
-    tone: :error,
-    title: t("bipcarte.admin.menu_imports.state.failed_title"),
-    message: [ menu_import.error_message.presence || t("bipcarte.admin.menu_imports.state.failed_default_message"),
-               (t("bipcarte.admin.menu_imports.state.file_kept", filename: menu_import.file.filename) if menu_import.file.attached?) ].compact.join(" ")
-  ) %>
-  <p><%= link_to t("bipcarte.admin.menu_imports.state.enter_manually"), admin_menu_path %></p>
-  <p><%= link_to t("bipcarte.admin.common.import_another_file"), new_admin_menu_import_path %></p>
+  <div class="flex flex-col gap-4">
+    <%= render Ui::BannerComponent.new(
+      tone: :error,
+      title: t("bipcarte.admin.menu_imports.state.failed_title"),
+      message: [ menu_import.error_message.presence || t("bipcarte.admin.menu_imports.state.failed_default_message"),
+                 (t("bipcarte.admin.menu_imports.state.file_kept", filename: file_name) if file_name.present?) ].compact.join(" ")
+    ) %>
+
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <%= render Ui::ButtonComponent.new(
+        label: t("bipcarte.admin.menu_imports.state.enter_manually"),
+        href: admin_menu_path,
+        variant: :primary,
+        block: true,
+        classes: "sm:flex-1"
+      ) %>
+      <%= render Ui::ButtonComponent.new(
+        label: t("bipcarte.admin.common.import_another_file"),
+        href: new_admin_menu_import_path,
+        variant: :secondary,
+        block: true,
+        classes: "sm:flex-1"
+      ) %>
+    </div>
+  </div>
 <% elsif menu_import.draft? %>
-  <h2><%= t("bipcarte.admin.menu_imports.state.draft_heading") %></h2>
-  <p><%= t("bipcarte.admin.menu_imports.state.draft_explanation") %></p>
-  <% station_options = [ [ helpers.station_label("cuisine"), "cuisine" ], [ helpers.station_label("bar"), "bar" ] ] %>
+  <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="m-0 text-xl font-bold text-ink"><%= t("bipcarte.admin.menu_imports.state.draft_heading") %></h2>
+      <p class="m-0 mt-1 text-sm text-ink-soft">
+        <%= summary %> · <%= t("bipcarte.admin.menu_imports.state.draft_explanation") %>
+      </p>
+    </div>
+    <%= render Ui::BadgeComponent.new(label: t("bipcarte.admin.menu_imports.state.draft_badge"), tone: :warning, dot: true) %>
+  </div>
 
-  <%= form_with url: admin_menu_import_path(menu_import), method: :patch, local: true,
-                data: { controller: "menu-import" } do %>
-    <% Array(menu_import.draft["categories"]).each_with_index do |category, ci| %>
-      <section class="category" data-menu-import-category data-category-index="<%= ci %>">
-        <div>
-          <%= label_tag "menu_import_categories_#{ci}_name", t("bipcarte.admin.menu_imports.state.category_name_label") %>
-          <%= text_field_tag "menu_import[categories][#{ci}][name]", category["name"],
-                             id: "menu_import_categories_#{ci}_name" %>
-          <%= label_tag "menu_import_categories_#{ci}__destroy" do %>
-            <%= check_box_tag "menu_import[categories][#{ci}][_destroy]", "1", false,
-                              id: "menu_import_categories_#{ci}__destroy" %>
-            <%= t("bipcarte.admin.menu_imports.state.remove_category") %>
-          <% end %>
-        </div>
+  <% if draft_empty? %>
+    <%= render Ui::EmptyStateComponent.new(
+      title: t("bipcarte.admin.menu_imports.state.draft_empty_title"),
+      description: t("bipcarte.admin.menu_imports.state.draft_empty_description"),
+      icon: "📄",
+      action_label: t("bipcarte.admin.common.import_another_file"),
+      action_href: new_admin_menu_import_path
+    ) %>
+    <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+      <%= render Ui::ButtonComponent.new(
+        label: t("bipcarte.admin.menu_imports.state.enter_manually"),
+        href: admin_menu_path,
+        variant: :primary,
+        block: true,
+        classes: "sm:flex-1"
+      ) %>
+      <%= form_with url: abandon_admin_menu_import_path(menu_import), method: :post,
+                     data: { turbo_confirm: t("bipcarte.admin.menu_imports.state.abandon_confirm") },
+                     class: "sm:flex-1" do %>
+        <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.menu_imports.state.abandon"), variant: :secondary, type: "submit", block: true) %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= form_with url: admin_menu_import_path(menu_import), method: :patch, local: true,
+                  id: "menu_import_draft_form", class: "flex flex-col gap-4",
+                  data: { controller: "menu-import" } do %>
+      <% if any_review_field? %>
+        <%= render Ui::BannerComponent.new(
+          tone: :warn,
+          message: t("bipcarte.admin.menu_imports.state.review_banner")
+        ) %>
+      <% end %>
 
-        <div data-menu-import-target="rows">
-          <% Array(category["items"]).each_with_index do |item, ii| %>
-            <% prefix = "menu_import[categories][#{ci}][items][#{ii}]" %>
-            <% dom_id_prefix = "menu_import_categories_#{ci}_items_#{ii}" %>
-            <div class="menu-item" data-menu-import-row>
-              <%= hidden_field_tag "#{prefix}[uid]", item["uid"], id: "#{dom_id_prefix}_uid" %>
-              <%= label_tag "#{dom_id_prefix}_name", t("bipcarte.admin.menu_imports.state.item_name_label") %>
-              <%= text_field_tag "#{prefix}[name]", item["name"], id: "#{dom_id_prefix}_name" %>
-              <%= label_tag "#{dom_id_prefix}_description", MenuItem.human_attribute_name(:description) %>
-              <%= text_field_tag "#{prefix}[description]", item["description"], id: "#{dom_id_prefix}_description" %>
-              <%= label_tag "#{dom_id_prefix}_price_euros", t("bipcarte.admin.menu_imports.state.price_label") %>
-              <%= text_field_tag "#{prefix}[price_euros]",
-                                 format("%.2f", item["price_cents"].to_i / 100.0).tr(".", ","),
-                                 id: "#{dom_id_prefix}_price_euros" %>
-              <%= label_tag "#{dom_id_prefix}_station", t("bipcarte.admin.menu_imports.state.station_label") %>
-              <%= select_tag "#{prefix}[station]",
-                             options_for_select(station_options, item["station"] || "cuisine"),
-                             id: "#{dom_id_prefix}_station" %>
-              <%= label_tag "#{dom_id_prefix}__destroy" do %>
-                <%= check_box_tag "#{prefix}[_destroy]", "1", false, id: "#{dom_id_prefix}__destroy" %>
-                <%= t("bipcarte.admin.menu_imports.state.remove_item") %>
-              <% end %>
+      <% categories.each_with_index do |category, ci| %>
+        <% items = Array(category["items"]) %>
+        <% rows_id = "menu_import_categories_#{ci}_items" %>
+        <%= render Ui::CardComponent.new(padding: :md) do %>
+          <div data-menu-import-category data-category-index="<%= ci %>" class="flex flex-col gap-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div class="flex-1">
+                <%= render Ui::InputComponent.new(
+                  name: "menu_import[categories][#{ci}][name]",
+                  id: "menu_import_categories_#{ci}_name",
+                  label: t("bipcarte.admin.menu_imports.state.category_name_label"),
+                  value: category["name"],
+                  classes: "font-semibold"
+                ) %>
+              </div>
+              <div class="sm:pt-6">
+                <%= render Ui::CheckboxComponent.new(
+                  name: "menu_import[categories][#{ci}][_destroy]",
+                  id: "menu_import_categories_#{ci}__destroy",
+                  label: t("bipcarte.admin.menu_imports.state.remove_category"),
+                  value: "1"
+                ) %>
+              </div>
             </div>
-          <% end %>
 
-          <%# Ligne vide (index numérique suivant) : permet d'ajouter un plat même sans JavaScript. %>
-          <% blank_index = Array(category["items"]).size %>
-          <% blank_prefix = "menu_import[categories][#{ci}][items][#{blank_index}]" %>
-          <% blank_dom = "menu_import_categories_#{ci}_items_#{blank_index}" %>
-          <div class="menu-item" data-menu-import-row>
-            <%= label_tag "#{blank_dom}_name", t("bipcarte.admin.menu_imports.state.add_item_name_label") %>
-            <%= text_field_tag "#{blank_prefix}[name]", nil, id: "#{blank_dom}_name" %>
-            <%= label_tag "#{blank_dom}_description", MenuItem.human_attribute_name(:description) %>
-            <%= text_field_tag "#{blank_prefix}[description]", nil, id: "#{blank_dom}_description" %>
-            <%= label_tag "#{blank_dom}_price_euros", t("bipcarte.admin.menu_imports.state.price_label") %>
-            <%= text_field_tag "#{blank_prefix}[price_euros]", nil, id: "#{blank_dom}_price_euros" %>
-            <%= label_tag "#{blank_dom}_station", t("bipcarte.admin.menu_imports.state.station_label") %>
-            <%= select_tag "#{blank_prefix}[station]",
-                           options_for_select(station_options, "cuisine"),
-                           id: "#{blank_dom}_station" %>
+            <p class="m-0 text-sm font-semibold text-ink-soft">
+              <%= helpers.pluralize(items.size, "plat") %>
+            </p>
+
+            <div id="<%= rows_id %>" data-menu-import-target="rows" class="flex flex-col gap-3">
+              <% items.each_with_index do |item, ii| %>
+                <% prefix = "menu_import[categories][#{ci}][items][#{ii}]" %>
+                <% dom_id_prefix = "menu_import_categories_#{ci}_items_#{ii}" %>
+                <% review = item_needs_review?(item) %>
+                <div class="rounded-lg border <%= review ? "border-warning bg-warning-soft" : "border-border bg-bg" %> p-3"
+                     data-menu-import-row>
+                  <%= hidden_field_tag "#{prefix}[uid]", item["uid"], id: "#{dom_id_prefix}_uid" %>
+                  <% if review %>
+                    <div class="mb-2">
+                      <%= render Ui::BadgeComponent.new(label: t("bipcarte.admin.menu_imports.state.needs_review_badge"), tone: :warning, size: :sm) %>
+                    </div>
+                  <% end %>
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                      <%= render Ui::InputComponent.new(
+                        name: "#{prefix}[name]",
+                        id: "#{dom_id_prefix}_name",
+                        label: t("bipcarte.admin.menu_imports.state.item_name_label"),
+                        value: item["name"],
+                        hint: (t("bipcarte.admin.menu_imports.state.item_needs_name_hint") if item["name"].to_s.strip.blank?),
+                        classes: (item["name"].to_s.strip.blank? ? "border-warning! bg-warning-soft!" : nil)
+                      ) %>
+                    </div>
+                    <div class="sm:col-span-2">
+                      <%= render Ui::InputComponent.new(
+                        name: "#{prefix}[description]",
+                        id: "#{dom_id_prefix}_description",
+                        label: MenuItem.human_attribute_name(:description),
+                        value: item["description"]
+                      ) %>
+                    </div>
+                    <div>
+                      <%= render Ui::InputComponent.new(
+                        name: "#{prefix}[price_euros]",
+                        id: "#{dom_id_prefix}_price_euros",
+                        label: t("bipcarte.admin.menu_imports.state.price_label"),
+                        value: price_value(item),
+                        placeholder: "8,50",
+                        inputmode: "decimal",
+                        hint: (t("bipcarte.admin.menu_imports.state.item_needs_price_hint") if item["price_cents"].nil?),
+                        classes: (item["price_cents"].nil? ? "border-warning! bg-warning-soft!" : nil)
+                      ) %>
+                    </div>
+                    <div>
+                      <%= render Ui::SelectComponent.new(
+                        name: "#{prefix}[station]",
+                        id: "#{dom_id_prefix}_station",
+                        label: t("bipcarte.admin.menu_imports.state.station_label"),
+                        options: station_options,
+                        selected: item["station"] || "cuisine"
+                      ) %>
+                    </div>
+                  </div>
+                  <div class="mt-2">
+                    <%= render Ui::CheckboxComponent.new(
+                      name: "#{prefix}[_destroy]",
+                      id: "#{dom_id_prefix}__destroy",
+                      label: t("bipcarte.admin.menu_imports.state.remove_item"),
+                      value: "1"
+                    ) %>
+                  </div>
+                </div>
+              <% end %>
+
+              <%# Ligne vide (index numérique suivant) : permet d'ajouter un plat même sans JavaScript. %>
+              <% blank_index = items.size %>
+              <% blank_prefix = "menu_import[categories][#{ci}][items][#{blank_index}]" %>
+              <% blank_dom = "menu_import_categories_#{ci}_items_#{blank_index}" %>
+              <div class="rounded-lg border border-dashed border-border bg-surface p-3" data-menu-import-row>
+                <p class="m-0 mb-2 text-sm font-semibold text-ink-soft"><%= t("bipcarte.admin.menu_imports.state.new_item_heading") %></p>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div class="sm:col-span-2">
+                    <%= render Ui::InputComponent.new(
+                      name: "#{blank_prefix}[name]",
+                      id: "#{blank_dom}_name",
+                      label: t("bipcarte.admin.menu_imports.state.add_item_name_label"),
+                      value: nil
+                    ) %>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <%= render Ui::InputComponent.new(
+                      name: "#{blank_prefix}[description]",
+                      id: "#{blank_dom}_description",
+                      label: MenuItem.human_attribute_name(:description)
+                    ) %>
+                  </div>
+                  <div>
+                    <%= render Ui::InputComponent.new(
+                      name: "#{blank_prefix}[price_euros]",
+                      id: "#{blank_dom}_price_euros",
+                      label: t("bipcarte.admin.menu_imports.state.price_label"),
+                      placeholder: "8,50",
+                      inputmode: "decimal"
+                    ) %>
+                  </div>
+                  <div>
+                    <%= render Ui::SelectComponent.new(
+                      name: "#{blank_prefix}[station]",
+                      id: "#{blank_dom}_station",
+                      label: t("bipcarte.admin.menu_imports.state.station_label"),
+                      options: station_options,
+                      selected: "cuisine"
+                    ) %>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <template data-menu-import-target="template">
+              <div class="rounded-lg border border-border bg-bg p-3" data-menu-import-row>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div class="sm:col-span-2">
+                    <%= render Ui::InputComponent.new(
+                      name: "menu_import[categories][#{ci}][items][__INDEX__][name]",
+                      id: "menu_import_categories_#{ci}_items___INDEX___name",
+                      label: t("bipcarte.admin.menu_imports.state.item_name_label")
+                    ) %>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <%= render Ui::InputComponent.new(
+                      name: "menu_import[categories][#{ci}][items][__INDEX__][description]",
+                      id: "menu_import_categories_#{ci}_items___INDEX___description",
+                      label: MenuItem.human_attribute_name(:description)
+                    ) %>
+                  </div>
+                  <div>
+                    <%= render Ui::InputComponent.new(
+                      name: "menu_import[categories][#{ci}][items][__INDEX__][price_euros]",
+                      id: "menu_import_categories_#{ci}_items___INDEX___price_euros",
+                      label: t("bipcarte.admin.menu_imports.state.price_label"),
+                      placeholder: "8,50",
+                      inputmode: "decimal"
+                    ) %>
+                  </div>
+                  <div>
+                    <%= render Ui::SelectComponent.new(
+                      name: "menu_import[categories][#{ci}][items][__INDEX__][station]",
+                      id: "menu_import_categories_#{ci}_items___INDEX___station",
+                      label: t("bipcarte.admin.menu_imports.state.station_label"),
+                      options: station_options,
+                      selected: "cuisine"
+                    ) %>
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <div>
+              <%= render Ui::ButtonComponent.new(
+                label: t("bipcarte.admin.menu_imports.state.add_item"),
+                variant: :secondary,
+                data: { action: "menu-import#addRow" },
+                aria_controls: rows_id,
+                block: true,
+                classes: "sm:w-auto sm:self-start"
+              ) %>
+            </div>
           </div>
-        </div>
-
-        <template data-menu-import-target="template">
-          <div class="menu-item" data-menu-import-row>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___name", t("bipcarte.admin.menu_imports.state.item_name_label") %>
-            <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][name]", nil,
-                               id: "menu_import_categories_#{ci}_items___INDEX___name" %>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___description", MenuItem.human_attribute_name(:description) %>
-            <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][description]", nil,
-                               id: "menu_import_categories_#{ci}_items___INDEX___description" %>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___price_euros", t("bipcarte.admin.menu_imports.state.price_label") %>
-            <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][price_euros]", nil,
-                               id: "menu_import_categories_#{ci}_items___INDEX___price_euros" %>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___station", t("bipcarte.admin.menu_imports.state.station_label") %>
-            <%= select_tag "menu_import[categories][#{ci}][items][__INDEX__][station]",
-                           options_for_select(station_options, "cuisine"),
-                           id: "menu_import_categories_#{ci}_items___INDEX___station" %>
-          </div>
-        </template>
-
-        <button type="button" data-action="menu-import#addRow"><%= t("bipcarte.admin.menu_imports.state.add_item") %></button>
-      </section>
+        <% end %>
+      <% end %>
     <% end %>
 
-    <%= submit_tag t("bipcarte.admin.menu_imports.state.save_draft") %>
+    <div class="sticky bottom-0 z-10 -mx-4 mt-2 border-t border-border bg-bg/95 px-4 py-3 shadow-bar backdrop-blur">
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <%= form_with url: publish_admin_menu_import_path(menu_import), method: :post,
+                      data: { turbo_confirm: t("bipcarte.admin.menu_imports.state.publish_confirm") } do %>
+          <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.menu_imports.state.publish"), variant: :primary, type: "submit", block: true) %>
+        <% end %>
+        <%= render Ui::ButtonComponent.new(
+          label: t("bipcarte.admin.menu_imports.state.save_draft"),
+          variant: :secondary,
+          type: "submit",
+          form: "menu_import_draft_form",
+          block: true
+        ) %>
+        <%= form_with url: abandon_admin_menu_import_path(menu_import), method: :post,
+                      data: { turbo_confirm: t("bipcarte.admin.menu_imports.state.abandon_confirm") } do %>
+          <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.menu_imports.state.abandon"), variant: :secondary, type: "submit", block: true) %>
+        <% end %>
+      </div>
+      <p class="m-0 mt-2 text-center text-xs text-ink-soft">
+        <%= t("bipcarte.admin.menu_imports.state.publish_footnote") %>
+      </p>
+    </div>
   <% end %>
-
-  <div class="import-actions">
-    <%= button_to t("bipcarte.admin.menu_imports.state.publish"), publish_admin_menu_import_path(menu_import), method: :post,
-                  form: { data: { turbo_confirm: t("bipcarte.admin.menu_imports.state.publish_confirm") } } %>
-    <%= button_to t("bipcarte.admin.menu_imports.state.abandon"), abandon_admin_menu_import_path(menu_import), method: :post,
-                  form: { data: { turbo_confirm: t("bipcarte.admin.menu_imports.state.abandon_confirm") } } %>
-  </div>
 <% elsif menu_import.abandoned? %>
-  <%= render Ui::BannerComponent.new(
-    tone: :info,
-    message: t("bipcarte.admin.menu_imports.state.abandoned_message")
-  ) %>
-  <p><%= link_to t("bipcarte.admin.common.import_another_file"), new_admin_menu_import_path %></p>
+  <div class="flex flex-col gap-4">
+    <%= render Ui::BannerComponent.new(
+      tone: :info,
+      message: t("bipcarte.admin.menu_imports.state.abandoned_message")
+    ) %>
+    <%= render Ui::ButtonComponent.new(
+      label: t("bipcarte.admin.common.import_another_file"),
+      href: new_admin_menu_import_path,
+      variant: :primary,
+      block: true,
+      classes: "sm:w-auto sm:self-start"
+    ) %>
+  </div>
 <% elsif menu_import.published? %>
-  <%= render Ui::BannerComponent.new(
-    tone: :success,
-    message: t("bipcarte.admin.menu_imports.state.published_message")
-  ) %>
-  <p><%= link_to t("bipcarte.admin.common.view_menu"), admin_menu_path %></p>
+  <div class="flex flex-col gap-4">
+    <%= render Ui::BannerComponent.new(
+      tone: :success,
+      message: t("bipcarte.admin.menu_imports.state.published_message")
+    ) %>
+    <%= render Ui::ButtonComponent.new(
+      label: t("bipcarte.admin.common.view_menu"),
+      href: admin_menu_path,
+      variant: :primary,
+      block: true,
+      classes: "sm:w-auto sm:self-start"
+    ) %>
+  </div>
 <% end %>
