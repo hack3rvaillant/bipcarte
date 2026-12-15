@@ -1,5 +1,5 @@
-<% content_for :title, "Nouvelle table — Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.tables.new.title") %>
 <div class="admin-tables">
-  <h1>Nouvelle table</h1>
+  <h1><%= t("bipcarte.admin.tables.new.heading") %></h1>
   <%= render Admin::Tables::FormComponent.new(table: @table) %>
 </div>

@@ -1,10 +1,10 @@
-<% content_for :title, "Nouvelle catégorie — Admin Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.categories.new.title") %>
 
 <div class="admin-page">
 
-<h1>Nouvelle catégorie</h1>
+<h1><%= t("bipcarte.admin.categories.new.heading") %></h1>
 
 <%= render Admin::Categories::FormComponent.new(category: @category) %>
 
-<p><%= link_to "Retour à la carte", admin_menu_path %></p>
+<p><%= link_to t("bipcarte.admin.common.back_to_menu"), admin_menu_path %></p>
 </div>

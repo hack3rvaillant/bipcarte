@@ -1,20 +1,20 @@
-<% content_for :title, "Modifier un plat — Admin Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.menu_items.edit.title") %>
 
 <div class="admin-page">
 
-<h1>Modifier « <%= @menu_item.name %> »</h1>
+<h1><%= t("bipcarte.admin.menu_items.edit.heading", name: @menu_item.name) %></h1>
 
-<p>Catégorie : <%= @menu_item.category.name %></p>
+<p><%= t("bipcarte.admin.menu_items.edit.category", name: @menu_item.category.name) %></p>
 
 <%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
 
-<p><%= link_to "Groupes d'options et options", admin_menu_item_option_groups_path(@menu_item) %></p>
+<p><%= link_to t("bipcarte.admin.menu_items.edit.options_link"), admin_menu_item_option_groups_path(@menu_item) %></p>
 
 <% if @menu_item.photo.attached? %>
-  <p>Photo actuelle :</p>
-  <%= image_tag url_for(@menu_item.photo), alt: "Photo : #{@menu_item.name}", width: 96, height: 96 %>
-  <%= button_to "Supprimer la photo", photo_admin_menu_item_path(@menu_item), method: :delete %>
+  <p><%= t("bipcarte.admin.menu_items.edit.current_photo") %></p>
+  <%= image_tag url_for(@menu_item.photo), alt: t("bipcarte.admin.menu_items.edit.photo_alt", name: @menu_item.name), width: 96, height: 96 %>
+  <%= button_to t("bipcarte.admin.menu_items.edit.delete_photo"), photo_admin_menu_item_path(@menu_item), method: :delete %>
 <% end %>
 
-<p><%= link_to "Retour à la carte", admin_menu_path %></p>
+<p><%= link_to t("bipcarte.admin.common.back_to_menu"), admin_menu_path %></p>
 </div>

@@ -1,41 +1,41 @@
-<% content_for :title, "Tables — Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.tables.index.title") %>
 <div class="admin-tables">
   <header class="admin-tables-header">
-    <h1>Tables</h1>
+    <h1><%= t("bipcarte.admin.tables.index.heading") %></h1>
     <div class="admin-tables-actions">
-      <%= link_to "Nouvelle table", new_admin_table_path, class: "button" %>
-      <%= link_to "Imprimer les QR (A4)", print_admin_tables_path, class: "button button-secondary" %>
+      <%= link_to t("bipcarte.admin.tables.index.new_table"), new_admin_table_path, class: "button" %>
+      <%= link_to t("bipcarte.admin.tables.index.print"), print_admin_tables_path, class: "button button-secondary" %>
     </div>
   </header>
 
   <% if @tables.empty? %>
     <%= render Ui::EmptyStateComponent.new(
-      title: "Aucune table pour le moment",
-      description: "Créez votre première table pour générer son QR code et permettre à vos clients de commander.",
+      title: t("bipcarte.admin.tables.index.empty_title"),
+      description: t("bipcarte.admin.tables.index.empty_description"),
       icon: "🪑",
-      action_label: "Créer ma première table",
+      action_label: t("bipcarte.admin.tables.index.empty_action"),
       action_href: new_admin_table_path
     ) %>
   <% else %>
     <table class="tables-list">
       <thead>
         <tr>
-          <th scope="col">Libellé</th>
-          <th scope="col">Statut</th>
-          <th scope="col">Lien client (stable)</th>
-          <th scope="col">Actions</th>
+          <th scope="col"><%= t("bipcarte.admin.tables.index.col_label") %></th>
+          <th scope="col"><%= t("bipcarte.admin.tables.index.col_status") %></th>
+          <th scope="col"><%= t("bipcarte.admin.tables.index.col_url") %></th>
+          <th scope="col"><%= t("bipcarte.admin.tables.index.col_actions") %></th>
         </tr>
       </thead>
       <tbody>
         <% @tables.each do |table| %>
           <tr id="table_<%= table.id %>" data-table-id="<%= table.id %>" data-active="<%= table.active %>">
             <td class="table-label"><%= table.label %></td>
-            <td class="table-status"><%= table.active? ? "Active" : "Inactive" %></td>
+            <td class="table-status"><%= table.active? ? t("bipcarte.admin.tables.index.active") : t("bipcarte.admin.tables.index.inactive") %></td>
             <td class="table-url"><code><%= table.scan_path %></code></td>
             <td class="table-actions">
-              <%= link_to "Modifier", edit_admin_table_path(table) %>
-              <%= button_to "Supprimer", admin_table_path(table), method: :delete,
-                    form: { data: { turbo_confirm: "Supprimer cette table ? Son QR ne fonctionnera plus." } },
+              <%= link_to t("bipcarte.admin.common.edit"), edit_admin_table_path(table) %>
+              <%= button_to t("bipcarte.admin.common.destroy"), admin_table_path(table), method: :delete,
+                    form: { data: { turbo_confirm: t("bipcarte.admin.tables.index.destroy_confirm") } },
                     class: "link-danger" %>
             </td>
           </tr>

@@ -1,28 +1,28 @@
 <%= form_with model: [ :admin, menu_item, option_group ], class: "form" do |form| %>
   <%= render Ui::FormErrorsComponent.new(object: option_group,
-                                         title: "Le groupe d'options n'a pas pu être enregistré :") %>
+                                         title: t("bipcarte.admin.option_groups.form.errors_title")) %>
 
   <p>
-    <%= form.label :name, "Nom" %>
+    <%= form.label :name %>
     <%= form.text_field :name, required: true %>
   </p>
 
   <p>
     <%= form.check_box :required %>
-    <%= form.label :required, "Obligatoire" %>
+    <%= form.label :required %>
   </p>
 
   <p>
-    <%= form.label :min_sel, "Minimum" %>
+    <%= form.label :min_sel, t("bipcarte.admin.option_groups.form.min_sel") %>
     <%= form.number_field :min_sel, min: 0 %>
   </p>
 
   <p>
-    <%= form.label :max_sel, "Maximum" %>
+    <%= form.label :max_sel, t("bipcarte.admin.option_groups.form.max_sel") %>
     <%= form.number_field :max_sel, min: 0 %>
   </p>
 
   <p>
-    <%= form.submit option_group.persisted? ? "Enregistrer" : "Créer le groupe d'options" %>
+    <%= form.submit option_group.persisted? ? t("bipcarte.admin.option_groups.form.update") : t("bipcarte.admin.option_groups.form.create") %>
   </p>
 <% end %>

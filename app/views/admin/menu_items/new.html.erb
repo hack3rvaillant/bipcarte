@@ -1,14 +1,14 @@
-<% content_for :title, "Nouveau plat — Admin Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.menu_items.new.title") %>
 
 <div class="admin-page">
 
-<h1>Nouveau plat</h1>
+<h1><%= t("bipcarte.admin.menu_items.new.heading") %></h1>
 
 <% if @menu_item.category.present? %>
-  <p>Catégorie : <%= @menu_item.category.name %></p>
+  <p><%= t("bipcarte.admin.menu_items.new.category", name: @menu_item.category.name) %></p>
 <% end %>
 
 <%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
 
-<p><%= link_to "Retour à la carte", admin_menu_path %></p>
+<p><%= link_to t("bipcarte.admin.common.back_to_menu"), admin_menu_path %></p>
 </div>

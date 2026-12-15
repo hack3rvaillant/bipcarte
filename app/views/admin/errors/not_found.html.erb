@@ -1,11 +1,11 @@
-<% content_for :title, "Page introuvable — Admin Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.errors.not_found.title") %>
 
 <div class="admin-error-page admin-page">
   <%= render Ui::EmptyStateComponent.new(
-    title: "Cette page n'existe pas",
-    description: "L'élément demandé est introuvable ou ne fait pas partie de votre restaurant.",
+    title: t("bipcarte.admin.errors.not_found.heading"),
+    description: t("bipcarte.admin.errors.not_found.description"),
     icon: "⚠️",
-    action_label: "Retour au tableau de bord",
+    action_label: t("bipcarte.admin.errors.not_found.action"),
     action_href: admin_root_path
   ) %>
 </div>
