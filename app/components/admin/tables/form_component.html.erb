@@ -2,19 +2,19 @@
   <%= render Ui::FormErrorsComponent.new(object: table) %>
 
   <div class="form-field">
-    <%= form.label :label, "Libellé" %>
+    <%= form.label :label %>
     <%= form.text_field :label, required: true, maxlength: 60, autofocus: true %>
-    <p class="form-hint">Ce libellé apparaît sur l'étiquette imprimée (ex. « Table 7 »).</p>
+    <p class="form-hint"><%= t("bipcarte.admin.tables.form.label_hint") %></p>
   </div>
 
   <div class="form-field form-field-checkbox">
     <%= form.check_box :active %>
-    <%= form.label :active, "Table active" %>
-    <p class="form-hint">Une table inactive disparaît de la planche de QR codes et son lien ne peut plus commander.</p>
+    <%= form.label :active, t("bipcarte.admin.tables.form.active") %>
+    <p class="form-hint"><%= t("bipcarte.admin.tables.form.active_hint") %></p>
   </div>
 
   <div class="form-actions">
-    <%= form.submit table.persisted? ? "Enregistrer" : "Créer la table" %>
-    <%= link_to "Annuler", admin_tables_path %>
+    <%= form.submit table.persisted? ? t("bipcarte.admin.tables.form.update") : t("bipcarte.admin.tables.form.create") %>
+    <%= link_to t("bipcarte.admin.common.cancel"), admin_tables_path %>
   </div>
 <% end %>

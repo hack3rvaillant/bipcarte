@@ -1,8 +1,8 @@
-<% content_for :title, "Import de carte — Admin Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.menu_imports.show.title") %>
 
 <div class="admin-page">
 
-<h1>Import de carte</h1>
+<h1><%= t("bipcarte.admin.menu_imports.show.heading") %></h1>
 
 <%= turbo_stream_from current_restaurant, @menu_import %>
 
@@ -10,5 +10,5 @@
   <%= render Admin::MenuImportStateComponent.new(menu_import: @menu_import) %>
 </div>
 
-<p><%= link_to "Retour à la carte", admin_menu_path %></p>
+<p><%= link_to t("bipcarte.admin.common.back_to_menu"), admin_menu_path %></p>
 </div>

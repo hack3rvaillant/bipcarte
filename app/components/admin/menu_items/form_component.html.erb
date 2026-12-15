@@ -13,57 +13,57 @@
   <%= f.hidden_field :category_id if menu_item.new_record? %>
 
   <div>
-    <%= f.label :name, "Nom" %>
+    <%= f.label :name %>
     <%= f.text_field :name, required: true %>
   </div>
 
   <div>
-    <%= f.label :description, "Description" %>
+    <%= f.label :description %>
     <%= f.text_area :description, rows: 3 %>
   </div>
 
   <div>
-    <%= f.label :price_euros, "Prix (€)" %>
+    <%= f.label :price_euros, t("bipcarte.admin.menu_items.form.price_euros") %>
     <%= f.text_field :price_euros, value: menu_item.price_euros, inputmode: "decimal", required: true %>
   </div>
 
   <div>
-    <%= f.label :kcal, "Calories (kcal)" %>
+    <%= f.label :kcal, t("bipcarte.admin.menu_items.form.kcal") %>
     <%= f.number_field :kcal, min: 0 %>
   </div>
 
   <div>
-    <%= f.label :photo, "Photo" %>
+    <%= f.label :photo, t("bipcarte.admin.menu_items.form.photo") %>
     <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp" %>
-    <p>JPG, PNG ou WEBP — 5 Mo maximum.</p>
+    <p><%= t("bipcarte.admin.menu_items.form.photo_hint") %></p>
   </div>
 
   <div>
     <%= f.check_box :available %>
-    <%= f.label :available, "Disponible à la vente" %>
+    <%= f.label :available, t("bipcarte.admin.menu_items.form.available") %>
   </div>
 
   <fieldset>
-    <legend>Poste</legend>
+    <legend><%= MenuItem.human_attribute_name(:station) %></legend>
     <% MenuItem::STATIONS.each do |station| %>
       <%= f.radio_button :station, station, id: "menu_item_station_#{station}" %>
-      <%= f.label :station, station.capitalize, for: "menu_item_station_#{station}" %>
+      <%= f.label :station, helpers.station_label(station), for: "menu_item_station_#{station}" %>
     <% end %>
   </fieldset>
 
   <fieldset>
-    <legend>Labels</legend>
+    <legend><%= t("bipcarte.admin.menu_items.form.labels") %></legend>
     <%= f.collection_check_boxes :labels, MenuItem::LABELS, :to_s, :itself do |b| %>
       <span><%= b.check_box %><%= b.label %></span>
     <% end %>
   </fieldset>
 
   <fieldset>
-    <legend>Allergènes</legend>
+    <legend><%= t("bipcarte.admin.menu_items.form.allergens") %></legend>
     <%= f.collection_check_boxes :allergens, MenuItem::ALLERGENS, :to_s, :itself do |b| %>
       <span><%= b.check_box %><%= b.label %></span>
     <% end %>
   </fieldset>
 
-  <%= f.submit menu_item.persisted? ? "Enregistrer le plat" : "Créer le plat" %>
+  <%= f.submit menu_item.persisted? ? t("bipcarte.admin.menu_items.form.update") : t("bipcarte.admin.menu_items.form.create") %>
 <% end %>

@@ -4,34 +4,35 @@
   <div data-controller="status-poll"
        data-status-poll-interval-value="3000"
        data-status-poll-url-value="<%= admin_menu_import_path(menu_import) %>">
-    <%= render Ui::SkeletonComponent.new(lines: 3, photo: true, label: "Analyse de votre carte en cours…") %>
-    <p role="status">Analyse de votre carte en cours… Cette page se met à jour automatiquement.</p>
+    <%= render Ui::SkeletonComponent.new(lines: 3, photo: true, label: t("bipcarte.admin.menu_imports.state.analyzing")) %>
+    <p role="status"><%= t("bipcarte.admin.menu_imports.state.analyzing_status") %></p>
   </div>
 <% elsif menu_import.failed? %>
   <%= render Ui::BannerComponent.new(
     tone: :error,
-    title: "L'extraction automatique a échoué.",
-    message: [ menu_import.error_message.presence || "Saisissez votre carte manuellement.",
-               ("Votre fichier « #{menu_import.file.filename} » est conservé." if menu_import.file.attached?) ].compact.join(" ")
+    title: t("bipcarte.admin.menu_imports.state.failed_title"),
+    message: [ menu_import.error_message.presence || t("bipcarte.admin.menu_imports.state.failed_default_message"),
+               (t("bipcarte.admin.menu_imports.state.file_kept", filename: menu_import.file.filename) if menu_import.file.attached?) ].compact.join(" ")
   ) %>
-  <p><%= link_to "Saisir ma carte manuellement", admin_menu_path %></p>
-  <p><%= link_to "Importer un autre fichier", new_admin_menu_import_path %></p>
+  <p><%= link_to t("bipcarte.admin.menu_imports.state.enter_manually"), admin_menu_path %></p>
+  <p><%= link_to t("bipcarte.admin.common.import_another_file"), new_admin_menu_import_path %></p>
 <% elsif menu_import.draft? %>
-  <h2>Relire et corriger le brouillon</h2>
-  <p>Rien n'est publié tant que vous n'avez pas cliqué sur « Publier la carte ».</p>
+  <h2><%= t("bipcarte.admin.menu_imports.state.draft_heading") %></h2>
+  <p><%= t("bipcarte.admin.menu_imports.state.draft_explanation") %></p>
+  <% station_options = [ [ helpers.station_label("cuisine"), "cuisine" ], [ helpers.station_label("bar"), "bar" ] ] %>
 
   <%= form_with url: admin_menu_import_path(menu_import), method: :patch, local: true,
                 data: { controller: "menu-import" } do %>
     <% Array(menu_import.draft["categories"]).each_with_index do |category, ci| %>
       <section class="category" data-menu-import-category data-category-index="<%= ci %>">
         <div>
-          <%= label_tag "menu_import_categories_#{ci}_name", "Nom de la catégorie" %>
+          <%= label_tag "menu_import_categories_#{ci}_name", t("bipcarte.admin.menu_imports.state.category_name_label") %>
           <%= text_field_tag "menu_import[categories][#{ci}][name]", category["name"],
                              id: "menu_import_categories_#{ci}_name" %>
           <%= label_tag "menu_import_categories_#{ci}__destroy" do %>
             <%= check_box_tag "menu_import[categories][#{ci}][_destroy]", "1", false,
                               id: "menu_import_categories_#{ci}__destroy" %>
-            Supprimer cette catégorie
+            <%= t("bipcarte.admin.menu_imports.state.remove_category") %>
           <% end %>
         </div>
 
@@ -41,21 +42,21 @@
             <% dom_id_prefix = "menu_import_categories_#{ci}_items_#{ii}" %>
             <div class="menu-item" data-menu-import-row>
               <%= hidden_field_tag "#{prefix}[uid]", item["uid"], id: "#{dom_id_prefix}_uid" %>
-              <%= label_tag "#{dom_id_prefix}_name", "Nom du plat" %>
+              <%= label_tag "#{dom_id_prefix}_name", t("bipcarte.admin.menu_imports.state.item_name_label") %>
               <%= text_field_tag "#{prefix}[name]", item["name"], id: "#{dom_id_prefix}_name" %>
-              <%= label_tag "#{dom_id_prefix}_description", "Description" %>
+              <%= label_tag "#{dom_id_prefix}_description", MenuItem.human_attribute_name(:description) %>
               <%= text_field_tag "#{prefix}[description]", item["description"], id: "#{dom_id_prefix}_description" %>
-              <%= label_tag "#{dom_id_prefix}_price_euros", "Prix (€)" %>
+              <%= label_tag "#{dom_id_prefix}_price_euros", t("bipcarte.admin.menu_imports.state.price_label") %>
               <%= text_field_tag "#{prefix}[price_euros]",
                                  format("%.2f", item["price_cents"].to_i / 100.0).tr(".", ","),
                                  id: "#{dom_id_prefix}_price_euros" %>
-              <%= label_tag "#{dom_id_prefix}_station", "Poste" %>
+              <%= label_tag "#{dom_id_prefix}_station", t("bipcarte.admin.menu_imports.state.station_label") %>
               <%= select_tag "#{prefix}[station]",
-                             options_for_select([ [ "Cuisine", "cuisine" ], [ "Bar", "bar" ] ], item["station"] || "cuisine"),
+                             options_for_select(station_options, item["station"] || "cuisine"),
                              id: "#{dom_id_prefix}_station" %>
               <%= label_tag "#{dom_id_prefix}__destroy" do %>
                 <%= check_box_tag "#{prefix}[_destroy]", "1", false, id: "#{dom_id_prefix}__destroy" %>
-                Supprimer ce plat
+                <%= t("bipcarte.admin.menu_imports.state.remove_item") %>
               <% end %>
             </div>
           <% end %>
@@ -65,60 +66,60 @@
           <% blank_prefix = "menu_import[categories][#{ci}][items][#{blank_index}]" %>
           <% blank_dom = "menu_import_categories_#{ci}_items_#{blank_index}" %>
           <div class="menu-item" data-menu-import-row>
-            <%= label_tag "#{blank_dom}_name", "Ajouter un plat (nom)" %>
+            <%= label_tag "#{blank_dom}_name", t("bipcarte.admin.menu_imports.state.add_item_name_label") %>
             <%= text_field_tag "#{blank_prefix}[name]", nil, id: "#{blank_dom}_name" %>
-            <%= label_tag "#{blank_dom}_description", "Description" %>
+            <%= label_tag "#{blank_dom}_description", MenuItem.human_attribute_name(:description) %>
             <%= text_field_tag "#{blank_prefix}[description]", nil, id: "#{blank_dom}_description" %>
-            <%= label_tag "#{blank_dom}_price_euros", "Prix (€)" %>
+            <%= label_tag "#{blank_dom}_price_euros", t("bipcarte.admin.menu_imports.state.price_label") %>
             <%= text_field_tag "#{blank_prefix}[price_euros]", nil, id: "#{blank_dom}_price_euros" %>
-            <%= label_tag "#{blank_dom}_station", "Poste" %>
+            <%= label_tag "#{blank_dom}_station", t("bipcarte.admin.menu_imports.state.station_label") %>
             <%= select_tag "#{blank_prefix}[station]",
-                           options_for_select([ [ "Cuisine", "cuisine" ], [ "Bar", "bar" ] ], "cuisine"),
+                           options_for_select(station_options, "cuisine"),
                            id: "#{blank_dom}_station" %>
           </div>
         </div>
 
         <template data-menu-import-target="template">
           <div class="menu-item" data-menu-import-row>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___name", "Nom du plat" %>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___name", t("bipcarte.admin.menu_imports.state.item_name_label") %>
             <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][name]", nil,
                                id: "menu_import_categories_#{ci}_items___INDEX___name" %>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___description", "Description" %>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___description", MenuItem.human_attribute_name(:description) %>
             <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][description]", nil,
                                id: "menu_import_categories_#{ci}_items___INDEX___description" %>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___price_euros", "Prix (€)" %>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___price_euros", t("bipcarte.admin.menu_imports.state.price_label") %>
             <%= text_field_tag "menu_import[categories][#{ci}][items][__INDEX__][price_euros]", nil,
                                id: "menu_import_categories_#{ci}_items___INDEX___price_euros" %>
-            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___station", "Poste" %>
+            <%= label_tag "menu_import_categories_#{ci}_items___INDEX___station", t("bipcarte.admin.menu_imports.state.station_label") %>
             <%= select_tag "menu_import[categories][#{ci}][items][__INDEX__][station]",
-                           options_for_select([ [ "Cuisine", "cuisine" ], [ "Bar", "bar" ] ], "cuisine"),
+                           options_for_select(station_options, "cuisine"),
                            id: "menu_import_categories_#{ci}_items___INDEX___station" %>
           </div>
         </template>
 
-        <button type="button" data-action="menu-import#addRow">Ajouter un plat</button>
+        <button type="button" data-action="menu-import#addRow"><%= t("bipcarte.admin.menu_imports.state.add_item") %></button>
       </section>
     <% end %>
 
-    <%= submit_tag "Enregistrer le brouillon" %>
+    <%= submit_tag t("bipcarte.admin.menu_imports.state.save_draft") %>
   <% end %>
 
   <div class="import-actions">
-    <%= button_to "Publier la carte", publish_admin_menu_import_path(menu_import), method: :post,
-                  form: { data: { turbo_confirm: "Publier cette carte ? Les catégories et plats du brouillon seront ajoutés à votre carte." } } %>
-    <%= button_to "Abandonner", abandon_admin_menu_import_path(menu_import), method: :post,
-                  form: { data: { turbo_confirm: "Abandonner cet import ? Votre carte ne sera pas modifiée." } } %>
+    <%= button_to t("bipcarte.admin.menu_imports.state.publish"), publish_admin_menu_import_path(menu_import), method: :post,
+                  form: { data: { turbo_confirm: t("bipcarte.admin.menu_imports.state.publish_confirm") } } %>
+    <%= button_to t("bipcarte.admin.menu_imports.state.abandon"), abandon_admin_menu_import_path(menu_import), method: :post,
+                  form: { data: { turbo_confirm: t("bipcarte.admin.menu_imports.state.abandon_confirm") } } %>
   </div>
 <% elsif menu_import.abandoned? %>
   <%= render Ui::BannerComponent.new(
     tone: :info,
-    message: "Cet import a été abandonné : votre carte n'a pas été modifiée."
+    message: t("bipcarte.admin.menu_imports.state.abandoned_message")
   ) %>
-  <p><%= link_to "Importer un autre fichier", new_admin_menu_import_path %></p>
+  <p><%= link_to t("bipcarte.admin.common.import_another_file"), new_admin_menu_import_path %></p>
 <% elsif menu_import.published? %>
   <%= render Ui::BannerComponent.new(
     tone: :success,
-    message: "Cet import a été publié dans votre carte."
+    message: t("bipcarte.admin.menu_imports.state.published_message")
   ) %>
-  <p><%= link_to "Voir la carte", admin_menu_path %></p>
+  <p><%= link_to t("bipcarte.admin.common.view_menu"), admin_menu_path %></p>
 <% end %>

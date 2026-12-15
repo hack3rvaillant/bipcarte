@@ -2,9 +2,9 @@
   <%= render Ui::FormErrorsComponent.new(object: category) %>
 
   <div>
-    <%= f.label :name, "Nom" %>
+    <%= f.label :name %>
     <%= f.text_field :name, required: true %>
   </div>
 
-  <%= f.submit category.persisted? ? "Enregistrer la catégorie" : "Créer la catégorie" %>
+  <%= f.submit category.persisted? ? t("bipcarte.admin.categories.form.update") : t("bipcarte.admin.categories.form.create") %>
 <% end %>

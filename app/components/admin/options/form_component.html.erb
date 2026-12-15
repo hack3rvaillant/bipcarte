@@ -1,19 +1,19 @@
 <%= form_with model: [ :admin, menu_item, option_group, option ], class: "form" do |form| %>
   <%= render Ui::FormErrorsComponent.new(object: option,
-                                         title: "L'option n'a pas pu être enregistrée :",
+                                         title: t("bipcarte.admin.options.form.errors_title"),
                                          field_anchors: { price_delta_cents: "option_price_delta_euros" }) %>
 
   <p>
-    <%= form.label :name, "Nom" %>
+    <%= form.label :name %>
     <%= form.text_field :name, required: true %>
   </p>
 
   <p>
-    <%= form.label :price_delta_euros, "Supplément (€)" %>
-    <%= form.text_field :price_delta_euros, inputmode: "decimal", placeholder: "0,80" %>
+    <%= form.label :price_delta_euros, t("bipcarte.admin.options.form.price_delta_euros") %>
+    <%= form.text_field :price_delta_euros, inputmode: "decimal", placeholder: t("bipcarte.admin.options.form.price_delta_euros_placeholder") %>
   </p>
 
   <p>
-    <%= form.submit option.persisted? ? "Enregistrer" : "Ajouter l'option" %>
+    <%= form.submit option.persisted? ? t("bipcarte.admin.options.form.update") : t("bipcarte.admin.options.form.create") %>
   </p>
 <% end %>

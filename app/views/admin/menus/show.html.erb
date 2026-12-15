@@ -1,22 +1,22 @@
-<% content_for :title, "Carte — Admin Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.menus.show.title") %>
 
 <div class="admin-page">
 
-<h1>Carte</h1>
+<h1><%= t("bipcarte.admin.menus.show.heading") %></h1>
 
 <div class="admin-menu__preview">
   <%= client_menu_preview_link(current_restaurant) %>
 </div>
 
-<p><%= link_to "Nouvelle catégorie", new_admin_category_path %></p>
-<p><%= link_to "Importer ma carte (photo ou PDF)", new_admin_menu_import_path %></p>
+<p><%= link_to t("bipcarte.admin.menus.show.new_category"), new_admin_category_path %></p>
+<p><%= link_to t("bipcarte.admin.menus.show.import"), new_admin_menu_import_path %></p>
 
 <% if @categories.empty? %>
   <%= render Ui::EmptyStateComponent.new(
-    title: "Votre carte est vide",
-    description: "Commencez par créer une catégorie, puis ajoutez vos plats. Vous pouvez aussi importer votre carte papier en photo ou en PDF.",
+    title: t("bipcarte.admin.menus.show.empty_title"),
+    description: t("bipcarte.admin.menus.show.empty_description"),
     icon: "🍽️",
-    action_label: "Créer une catégorie",
+    action_label: t("bipcarte.admin.menus.show.new_category_action"),
     action_href: new_admin_category_path
   ) %>
 <% end %>
@@ -26,43 +26,43 @@
     <h2><%= category.name %></h2>
 
     <nav class="category-actions">
-      <%= link_to "Modifier", edit_admin_category_path(category) %>
-      <%= button_to "Monter", move_up_admin_category_path(category), method: :patch %>
-      <%= button_to "Descendre", move_down_admin_category_path(category), method: :patch %>
-      <%= button_to "Supprimer la catégorie", admin_category_path(category), method: :delete %>
-      <%= link_to "Ajouter un plat", new_admin_menu_item_path(category_id: category.id) %>
+      <%= link_to t("bipcarte.admin.common.edit"), edit_admin_category_path(category) %>
+      <%= button_to t("bipcarte.admin.common.move_up"), move_up_admin_category_path(category), method: :patch %>
+      <%= button_to t("bipcarte.admin.common.move_down"), move_down_admin_category_path(category), method: :patch %>
+      <%= button_to t("bipcarte.admin.menus.show.delete_category"), admin_category_path(category), method: :delete %>
+      <%= link_to t("bipcarte.admin.menus.show.add_item"), new_admin_menu_item_path(category_id: category.id) %>
     </nav>
 
     <ul class="menu-items">
       <% category.menu_items.each do |item| %>
         <li id="menu_item_<%= item.id %>" class="menu-item">
           <% if item.photo.attached? %>
-            <%= image_tag url_for(item.photo), alt: "Photo : #{item.name}", width: 64, height: 64 %>
+            <%= image_tag url_for(item.photo), alt: t("bipcarte.admin.menus.show.photo_alt", name: item.name), width: 64, height: 64 %>
           <% end %>
 
           <span class="name"><%= item.name %></span>
           <span class="price"><%= item.price_euros.tr(".", ",") %> €</span>
           <% if item.kcal.present? %><span class="kcal"><%= item.kcal %> kcal</span><% end %>
-          <span class="station">Poste : <%= item.station %></span>
-          <% unless item.available %><span class="sold-out" role="status">Épuisé</span><% end %>
+          <span class="station"><%= t("bipcarte.admin.menus.show.station", station: item.station) %></span>
+          <% unless item.available %><span class="sold-out" role="status"><%= t("bipcarte.admin.menus.show.sold_out") %></span><% end %>
           <% if item.labels.any? %><span class="labels"><%= item.labels.join(", ") %></span><% end %>
           <% if item.allergens.any? %>
-            <span class="allergens">Allergènes : <%= item.allergens.join(", ") %></span>
+            <span class="allergens"><%= t("bipcarte.admin.menus.show.allergens", allergens: item.allergens.join(", ")) %></span>
           <% end %>
 
           <nav class="item-actions">
-            <%= link_to "Modifier", edit_admin_menu_item_path(item) %>
-            <%= link_to "Options", admin_menu_item_option_groups_path(item) %>
-            <%= button_to "Monter", move_up_admin_menu_item_path(item), method: :patch %>
-            <%= button_to "Descendre", move_down_admin_menu_item_path(item), method: :patch %>
+            <%= link_to t("bipcarte.admin.common.edit"), edit_admin_menu_item_path(item) %>
+            <%= link_to t("bipcarte.admin.menus.show.options"), admin_menu_item_option_groups_path(item) %>
+            <%= button_to t("bipcarte.admin.common.move_up"), move_up_admin_menu_item_path(item), method: :patch %>
+            <%= button_to t("bipcarte.admin.common.move_down"), move_down_admin_menu_item_path(item), method: :patch %>
             <% if item.available %>
-              <%= button_to "Marquer épuisé", toggle_available_admin_menu_item_path(item, available: false), method: :patch,
-                            aria: { label: "Marquer épuisé : #{item.name}" } %>
+              <%= button_to t("bipcarte.admin.menus.show.mark_sold_out"), toggle_available_admin_menu_item_path(item, available: false), method: :patch,
+                            aria: { label: t("bipcarte.admin.menus.show.mark_sold_out_aria", name: item.name) } %>
             <% else %>
-              <%= button_to "Remettre en vente", toggle_available_admin_menu_item_path(item, available: true), method: :patch,
-                            aria: { label: "Remettre en vente : #{item.name}" } %>
+              <%= button_to t("bipcarte.admin.menus.show.put_back_on_sale"), toggle_available_admin_menu_item_path(item, available: true), method: :patch,
+                            aria: { label: t("bipcarte.admin.menus.show.put_back_on_sale_aria", name: item.name) } %>
             <% end %>
-            <%= button_to "Supprimer", admin_menu_item_path(item), method: :delete %>
+            <%= button_to t("bipcarte.admin.common.destroy"), admin_menu_item_path(item), method: :delete %>
           </nav>
         </li>
       <% end %>

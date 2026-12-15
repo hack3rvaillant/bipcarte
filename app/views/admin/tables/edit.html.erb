@@ -1,6 +1,6 @@
-<% content_for :title, "Modifier #{@table.label} — Bipcarte" %>
+<% content_for :title, t("bipcarte.admin.tables.edit.title", label: @table.label) %>
 <div class="admin-tables">
-  <h1>Modifier <%= @table.label %></h1>
-  <p class="table-url-note">Lien client stable : <code><%= @table.scan_path %></code> — il ne change jamais (token figé).</p>
+  <h1><%= t("bipcarte.admin.tables.edit.heading", label: @table.label) %></h1>
+  <p class="table-url-note"><%= t("bipcarte.admin.tables.edit.stable_url_prefix") %> <code><%= @table.scan_path %></code> <%= t("bipcarte.admin.tables.edit.stable_url_suffix") %></p>
   <%= render Admin::Tables::FormComponent.new(table: @table) %>
 </div>
