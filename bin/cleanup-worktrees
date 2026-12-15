@@ -4,14 +4,20 @@
 # Nettoyage des worktrees git dont la branche a été mergée (COM-93).
 #
 # Supprime les worktrees (sauf le worktree principal et celui qui contient le
-# répertoire courant) dont la branche est mergée dans main/origin/main (ou dont
-# la branche distante a été supprimée après merge) ET dont l'arbre de travail
-# est propre. La branche locale associée est supprimée après le retrait.
+# répertoire courant) dont la branche est mergée dans main/origin/main ET dont
+# l'arbre de travail est propre. La branche locale associée est supprimée après
+# le retrait, uniquement lorsque le merge est prouvé.
 #
 # Garde-fous :
+# - jamais de suppression d'un worktree qui a `main` (ou une branche cible)
+#   checked out : la branche `main` n'est jamais supprimée ;
 # - jamais de suppression d'un worktree sale (modifications/untracked) ;
-# - une branche fraîche créée depuis main (tracking origin/main ou main, sans
-#   commit propre) n'est pas considérée comme mergée ;
+# - une branche fraîche créée depuis main (sans commit propre par rapport à
+#   main/origin/main, qu'elle ait un upstream ou non) n'est jamais touchée ;
+# - une branche dont la branche distante a été supprimée ("[gone]") n'est
+#   considérée comme mergée par squash que si ses changements sont prouvés
+#   présents dans main/origin/main (sinon conservée : PR fermée sans merge,
+#   branche distante supprimée par erreur) ;
 # - les worktrees en HEAD détaché (scratchs de revue) ne sont supprimés
 #   qu'après un délai d'inactivité (--detached-min-age-hours, 24 h par défaut) ;
 # - les entrées administratives orphelines sont élaguées (`git worktree prune`).
@@ -23,13 +29,15 @@ require "optparse"
 
 class CleanupWorktrees
   TARGET_REFS = %w[refs/heads/main refs/remotes/origin/main].freeze
-  MAIN_TRACKING = %w[main origin/main].freeze
+  MAIN_BRANCHES = %w[main].freeze
 
   def initialize(dry_run: false, detached_min_age_hours: 24)
     @dry_run = dry_run
     @detached_min_age = detached_min_age_hours * 3600
     @removed = 0
     @skipped = 0
+    @pruned = 0
+    @first_parent_cache = {}
   end
 
   def run
@@ -46,9 +54,10 @@ class CleanupWorktrees
       process(wt)
     end
 
+    count_orphans_in_administrative_entries
     git("worktree", "prune") unless @dry_run
 
-    puts "Terminé : #{@removed} worktree(s) supprimé(s), #{@skipped} conservé(s)."
+    puts "Terminé : #{@removed} worktree(s) supprimé(s), #{@skipped} conservé(s), #{@pruned} orphelin(s) élagué(s)."
     0
   end
 
@@ -61,7 +70,7 @@ class CleanupWorktrees
     # Le premier worktree listé par porcelain est toujours le worktree principal.
     def primary_worktree
       first = worktrees.first
-      first ? File.realpath(first[:path]) : nil
+      first ? real_path(first[:path]) : nil
     end
 
     def merged_target_refs
@@ -97,23 +106,24 @@ class CleanupWorktrees
       return skip(path, "répertoire courant") if current_directory_inside?(path)
       return skip(path, "verrouillé") if wt[:locked]
       return skip(path, "bare") if wt[:bare]
+      return skip(path, "branche protégée (#{label})") if protected_branch?(branch)
 
-      unless Dir.exist?(path)
-        puts "orphelin élagué : #{path}"
-        return
-      end
+      # Entrée administrative orpheline : comptée et élaguée en fin de run.
+      return unless Dir.exist?(path)
 
       return skip(path, "branche fraîche basée sur main (#{label})") if fresh_branch_at_main?(path, branch)
-      return skip(path, "non mergé dans main (#{label})") unless merged?(path, wt[:head], branch)
       return skip(path, "activité récente (#{label})") if detached?(branch) && recent_activity?(path)
+
+      verdict = merge_verdict(path, wt[:head], branch)
+      return skip(path, "non mergé dans main (#{label})") unless verdict
       return skip(path, "modifications en cours (#{label})") unless clean?(path)
 
-      remove(wt, path, label)
+      remove(wt, path, label, verdict)
     rescue StandardError => e
       skip(path, "erreur : #{e.message}")
     end
 
-    def remove(wt, path, label)
+    def remove(wt, path, label, verdict)
       if @dry_run
         puts "[dry-run] supprimerait #{path} (#{label})"
         @removed += 1
@@ -128,8 +138,8 @@ class CleanupWorktrees
       end
 
       branch = wt[:branch]&.sub("refs/heads/", "")
-      if branch && !branch.empty? && branch != current_branch
-        _, deleted = git("branch", "-D", branch)
+      if branch && !branch.empty? && !protected_branch?(branch) && branch != current_branch
+        deleted = delete_branch(branch, verdict)
         puts "supprimé : #{path} (branche #{deleted ? branch + ' supprimée' : branch + ' non supprimée'})"
       else
         puts "supprimé : #{path} (#{label})"
@@ -137,36 +147,107 @@ class CleanupWorktrees
       @removed += 1
     end
 
+    # Suppression de branche uniquement sur preuve de merge :
+    # - :ancestor → `git branch -d` (sûr) ; repli sur -D seulement si -d échoue
+    #   alors que l'ascendance vers main est déjà prouvée ;
+    # - :squash → -D autorisé seulement parce que merge_verdict a prouvé que les
+    #   changements sont présents dans main/origin/main.
+    def delete_branch(branch, verdict)
+      if verdict == :ancestor
+        _, deleted = git("branch", "-d", branch)
+        return true if deleted
+
+        _, deleted = git("branch", "-D", branch)
+        deleted
+      else
+        _, deleted = git("branch", "-D", branch)
+        deleted
+      end
+    end
+
+    def protected_branch?(branch)
+      branch && (MAIN_BRANCHES.include?(branch) || TARGET_REFS.include?("refs/heads/#{branch}"))
+    end
+
     def detached?(branch)
       branch.nil? || branch.empty?
     end
 
+    # Une branche sans commit propre par rapport à main/origin/main : HEAD égal
+    # au sommet d'une cible, ou HEAD sur la chaîne first-parent d'une cible
+    # (branche tout juste créée depuis main, upstream configuré ou non, même si
+    # main a avancé depuis via un merge --no-ff).
     def fresh_branch_at_main?(path, branch)
       return false if detached?(branch)
 
-      upstream, ok = git_capture("-C", path, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
-      return false unless ok && MAIN_TRACKING.include?(upstream.strip)
+      head, ok = git_capture("-C", path, "rev-parse", "HEAD")
+      return false unless ok
 
-      # Une branche qui pointe exactement sur son upstream main n'a encore rien produit.
-      head, _ = git_capture("-C", path, "rev-parse", "HEAD")
-      upstream_sha, _ = git_capture("-C", path, "rev-parse", "@{upstream}")
-      head.strip == upstream_sha.strip
+      head = head.strip
+      @targets.any? do |ref|
+        tip, ok = git_capture("-C", path, "rev-parse", ref)
+        next false unless ok
+        next true if head == tip.strip
+
+        _, ancestor = git_capture("-C", path, "merge-base", "--is-ancestor", head, ref)
+        ancestor && first_parent_chain(ref).include?(head)
+      end
     end
 
-    def merged?(path, head, branch)
+    def first_parent_chain(ref)
+      @first_parent_cache[ref] ||= begin
+        out, ok = git_capture("rev-list", "--first-parent", ref)
+        ok ? out.split("\n") : []
+      end
+    end
+
+    # Renvoie :ancestor (merge normal), :squash (merge squash prouvé) ou false.
+    def merge_verdict(path, head, branch)
       return false unless head
 
       ancestor = @targets.any? do |ref|
         _, ok = git_capture("merge-base", "--is-ancestor", head, ref)
         ok
       end
-      return true if ancestor
+      return :ancestor if ancestor
       return false if detached?(branch)
 
-      # Merge squash : le commit n'est pas ancêtre de main, mais la branche
-      # distante a été supprimée au merge (tracking "[gone]").
+      # Branche distante supprimée : nécessaire pour un squash-merge, jamais
+      # suffisant (une PR fermée sans merge ou une suppression par erreur laisse
+      # le même état "[gone]"). On exige la preuve que les changements sont
+      # présents dans main/origin/main.
       track, ok = git_capture("for-each-ref", "--format=%(upstream:track)", "refs/heads/#{branch}")
-      ok && track.strip.include?("gone")
+      return false unless ok && track.strip.include?("gone")
+      return :squash if changes_present_in_targets?(path, head)
+
+      false
+    end
+
+    def changes_present_in_targets?(path, head)
+      @targets.any? do |ref|
+        changes_present_in_target?(path, head, ref)
+      end
+    end
+
+    # Preuve 1 : tous les fichiers modifiés par la branche (depuis le merge-base)
+    # ont, dans la cible, exactement le contenu de la branche.
+    # Preuve 2 : chaque commit de la branche a un patch équivalent dans la cible
+    # (git cherry sans "+"), utile si main a retouché les mêmes fichiers après.
+    def changes_present_in_target?(path, head, ref)
+      base, ok = git_capture("-C", path, "merge-base", ref, head)
+      return false unless ok && !base.strip.empty?
+
+      changed, ok = git_capture("-C", path, "diff", "--name-only", base.strip, head)
+      return false unless ok
+
+      paths = changed.split("\n")
+      return false if paths.empty?
+
+      _, same = git_capture("-C", path, "diff", "--quiet", ref, head, "--", *paths)
+      return true if same
+
+      cherry, ok = git_capture("-C", path, "cherry", ref, head)
+      ok && !cherry.empty? && cherry.lines.none? { |line| line.start_with?("+") }
     end
 
     def recent_activity?(path)
@@ -182,14 +263,47 @@ class CleanupWorktrees
     end
 
     def current_directory_inside?(path)
-      real = File.realpath(path)
+      real = real_path(path)
+      return false unless real
+
       @root == real || @root.start_with?(real + File::SEPARATOR)
     rescue Errno::ENOENT
       false
     end
 
+    # Les entrées administratives de worktrees déjà supprimés du disque sont
+    # comptées puis élaguées par `git worktree prune`.
+    def count_orphans_in_administrative_entries
+      return if @dry_run
+
+      out, ok = git_capture("worktree", "list", "--porcelain")
+      return unless ok
+
+      out.split("\n\n").each do |block|
+        line = block.lines.find { |l| l.start_with?("worktree ") }
+        next unless line
+
+        wt_path = line.sub("worktree ", "").strip
+        next if Dir.exist?(wt_path)
+        next if same_path?(wt_path, @primary)
+
+        puts "orphelin élagué : #{wt_path}"
+        @pruned += 1
+      end
+    end
+
+    def real_path(path)
+      File.realpath(path)
+    rescue Errno::ENOENT
+      nil
+    end
+
     def same_path?(a, b)
-      b && a == b
+      ra = File.expand_path(a)
+      rb = File.expand_path(b)
+      ra = File.realpath(ra) if File.exist?(ra)
+      rb = File.realpath(rb) if rb && File.exist?(rb)
+      !rb.nil? && ra == rb
     end
 
     def current_branch

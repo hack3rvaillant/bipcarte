@@ -49,13 +49,24 @@
   Pour une feature visible : validation board sur `https://staging.bipcarte.fr` avant merge.
 - Worktree supprimé après merge (`git worktree remove`), branche supprimée (`git branch -d`).
 - **Nettoyage automatique** : `bin/cleanup-worktrees` supprime tous les worktrees de la machine
-  dont le HEAD est déjà ancêtre de `main`/`origin/main` et dont l'arbre est propre, puis leur
-  branche (`git branch -D`) et élague les entrées orphelines (`git worktree prune`). Il est
-  déclenché automatiquement par le hook overcommit `PostMerge` à chaque merge/pull, et peut être
-  lancé à la main (`bin/cleanup-worktrees --dry-run` pour prévisualiser). Garde-fous : les
-  worktrees non mergés, verrouillés, sales, contenant le répertoire courant, les branches
-  fraîches créées depuis `main` et les HEAD détachés récents (< 24 h, `--detached-min-age-hours`)
-  sont conservés.
+  dont l'arbre est propre et dont le merge est **prouvé** dans `main`/`origin/main`, puis leur
+  branche locale et élague les entrées orphelines (`git worktree prune`, comptées dans le
+  récapitulatif). Un merge est prouvé soit par ascendance (merge `--no-ff`/fast-forward : branche
+  supprimée avec `git branch -d`, repli `-D` uniquement sur cette preuve), soit par **squash-merge
+  prouvé** : branche distante supprimée (`[gone]`) **et** changements de la branche présents dans
+  `main`/`origin/main` (fichiers modifiés identiques ou patches équivalents). Le simple état
+  `[gone]` ne suffit jamais : une PR fermée sans merge ou une branche distante supprimée par
+  erreur est conservée (aucun `git branch -D` sans preuve). Le script est déclenché
+  automatiquement par le hook overcommit `PostMerge` à chaque merge/pull, et peut être lancé à la
+  main (`bin/cleanup-worktrees --dry-run` pour prévisualiser). Garde-fous : la branche `main` (et
+  tout worktree qui l'a checked out) n'est jamais supprimée ; les worktrees non mergés,
+  verrouillés, sales, contenant le répertoire courant, les branches fraîches sans commit propre
+  par rapport à `main`/`origin/main` (qu'elles aient un upstream ou non) et les HEAD détachés
+  récents (< 24 h, `--detached-min-age-hours`) sont conservés.
+- **Signature des hooks overcommit** : toute modification de `.overcommit.yml` exige
+  `bundle exec overcommit --sign` (voir `QUALITE.md` §1). La signature étant locale à chaque clone,
+  après tout pull/merge qui modifie `.overcommit.yml`, relancer `bundle exec overcommit --sign`
+  dans le clone concerné, sinon les hooks échouent (`ConfigurationSignatureChanged`).
 
 ## Worktrees git (commandes de référence)
 

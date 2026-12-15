@@ -74,7 +74,8 @@ PreCommit:
     enabled: true
 
 # Nettoyage automatique des worktrees mergés après chaque merge/pull (COM-93).
-# Ne supprime que les worktrees propres dont le HEAD est ancêtre de main.
+# Ne supprime que les worktrees propres dont le merge est prouvé dans main
+# (ascendance ou squash-merge prouvé) ; voir bin/cleanup-worktrees.
 PostMerge:
   CleanupWorktrees:
     enabled: true
