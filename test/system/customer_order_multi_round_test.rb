@@ -50,7 +50,7 @@ class CustomerOrderMultiRoundTest < ActionDispatch::SystemTestCase
     assert_current_path "/r/bipcarte/o/#{order.id}"
     assert_selector ".order-ticket-label", text: "#001"
     assert_selector ".order-status", text: "Reçue"
-    assert_text "à régler au comptoir"
+    assert_text "À régler au comptoir"
 
     order.transition_to!("preparing", actor: "staff")
     visit current_path
