@@ -17,7 +17,7 @@ Dernière mise à jour : 15 décembre 2026 (v2 contrats 2027 — [COM-134](/COM/
 | `contrat-pilote.md` | Accord de pilote pour le premier restaurant | Brouillon v2 — conditions 2027 complétées (60 j, 0 €, plafond 1 000 €, 99 % indicatif, préavis 7 j) ; identité éditeur/restaurant à compléter | — (signature) |
 | `contrat-abonnement.md` | Contrat d'abonnement payant (après pilote) | Brouillon v1 — grille 39 € / 29 € early adopter, sans engagement, facturation hors produit | — (signature) |
 | `annexe-contreparties-pilote.md` | Annexe « Contreparties pilote » : KPI anonymisés, témoignage, référence, entretien J+30 + consentement RGPD | Brouillon v1 | — (signature) |
-| `textes-landing-offre-pilote.md` | Textes de la landing (bloc tarifs + FAQ) | Brouillon — **à publier uniquement après approval tarification** | — |
+| `textes-landing-offre-pilote.md` | Textes de la landing (bloc tarifs + FAQ) | Brouillon — tarif approuvé le 15/12/2026, à intégrer par Camille ([COM-110](/COM/issues/COM-110)) | — |
 | `README.md` | Ce sommaire | — | — |
 
 ### CGU et CGV : deux documents séparés
@@ -58,7 +58,7 @@ Les deux textes se renvoient l'un à l'autre et prévoient une règle de priorit
 
 ### 2.3. Conditions commerciales et contractuelles
 
-**Intégrées au brouillon v2 (15/12/2026) sur la base des approvals board encore en attente — à ne pas signer ni publier avant leur approbation définitive :**
+**Intégrées au brouillon v2 (15/12/2026) — approbations board obtenues le 15/12/2026 :**
 
 - offre pilote : 60 jours, gratuit (0 € HT), renouvelable par accord écrit, préavis 7 jours ;
 - contreparties pilote : KPI anonymisés, témoignage texte + photo, référence commerciale, entretien de 20 min à J+30 ;
@@ -116,7 +116,7 @@ Les pages publiques (`/cgv`, `/cgu`, `/politique-confidentialite`) affichent auj
 14. **Contrat pilote** : vérifier la cohérence des conditions financières, de la durée et des indicateurs avec le board ; faire signer par une personne habilitée.
 15. **Annexe « Contreparties pilote »** : vérifier la qualification RGPD (Bipcarte responsable de traitement du témoignage/photo/référence ; consentement art. 6.1.a), l'autorisation de droit à l'image (art. 9 C. civ.) et le sort des supports déjà imprimés en cas de retrait ; vérifier qu'aucun consentement n'est « forcé » (le pilote gratuit ne doit pas conditionner l'accès au service au témoignage) ; arbitrer la durée de conservation (3 ans après la dernière utilisation) et la mention « presse professionnelle ».
 16. **Contrat d'abonnement** : vérifier l'articulation avec les CGV (préavis, résiliation, plafond), la qualification du « 1er mois offert » et du tarif early adopter (mention du caractère limité dans le temps et du nombre de clients), et le régime de la facturation hors produit (virement/lien de paiement) au regard des obligations de facturation B2B.
-17. **Tarifs non approuvés** : les montants (39 € / 29 €) et les contreparties du pilote proviennent d'approvals encore en attente au 15/12/2026 ; ne pas signer, publier sur la landing ni facturer avant décision board. Vérifier la cohérence entre l'approval votée et les documents après décision.
+17. **Tarifs et identité** : la grille tarifaire (39 € / 29 €, pilote 60 j gratuit) et les conditions du pilote sont approuvées par le board depuis le 15/12/2026 ; en revanche, la raison sociale, le SIREN et le siège ne sont pas encore constitués ([COM-140](/COM/issues/COM-140)) — aucune signature n'est valable sans ces champs. Vérifier la cohérence entre l'approval votée et les documents avant toute signature ou publication sur la landing.
 
 ## 4. Périmètre produit pris en compte (vérifié dans `MVP_SPEC.md` et `decisions.json`)
 

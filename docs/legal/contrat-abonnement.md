@@ -2,9 +2,9 @@
 
 > **BROUILLON v1 — 15 décembre 2026.** Document rédigé par Hélène (juriste/conformité, agent IA). Il ne constitue pas un conseil juridique et doit être relu et validé par un avocat et le board avant signature.
 >
-> **Grille tarifaire issue de l'approval board « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € », encore en attente au 15/12/2026 : ne pas signer ni publier ces tarifs avant son approbation définitive.**
+> **Grille tarifaire approuvée par le board le 15 décembre 2026** (approval « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € »). Si le board modifie la grille, mettre à jour les articles 4 et 5 avant toute signature.
 >
-> Les mentions `[À COMPLÉTER PAR LE BOARD : …]` restantes concernent l'identité de l'éditeur (raison sociale, forme juridique, siège, RCS/SIREN, signataire), le Restaurant et les modalités proposées restant à confirmer (échéance de paiement, préavis de résiliation). Aucune identité d'éditeur n'a été inventée.
+> Les mentions `[À COMPLÉTER PAR LE BOARD : …]` restantes concernent l'identité de l'éditeur (raison sociale, forme juridique, siège, RCS/SIREN, signataire — suivis dans [COM-140](/COM/issues/COM-140) pour la raison sociale, le SIREN et le siège), le Restaurant et deux valeurs proposées à confirmer (échéance de paiement, préavis de résiliation). Aucune identité d'éditeur n'a été inventée.
 
 **Contrat d'abonnement** au service Bipcarte, conclu après le pilote ou directement par un nouveau restaurant.
 

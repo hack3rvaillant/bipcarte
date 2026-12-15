@@ -2,7 +2,7 @@
 
 > **BROUILLON v1 — 15 décembre 2026.** Document rédigé par Hélène (juriste/conformité, agent IA). Il ne constitue pas un conseil juridique et doit être relu et validé par un avocat et le board avant signature.
 >
-> Annexe au contrat de pilote (`docs/legal/contrat-pilote.md`), à joindre signée. Elle s'applique en complément de l'approval board « Offre et contrat pilote — durée 60 jours, contreparties, plafond 1 000 € » (en attente au 15/12/2026 : ne pas signer avant son approbation définitive).
+> Annexe au contrat de pilote (`docs/legal/contrat-pilote.md`), à joindre signée. Elle s'applique en complément de l'approval board « Offre et contrat pilote — durée 60 jours, contreparties, plafond 1 000 € », **approuvée le 15 décembre 2026**. Aucune signature n'est valable sans les champs d'identité de l'éditeur (raison sociale, SIREN, siège — suivis dans [COM-140](/COM/issues/COM-140)).
 >
 > Les mentions `[À COMPLÉTER PAR LE BOARD : …]` restantes concernent l'identité de l'éditeur et l'adresse de contact protection des données.
 

@@ -2,9 +2,9 @@
 
 > **BROUILLON v2 — 15 décembre 2026.** Document rédigé par Hélène (juriste/conformité, agent IA). Il ne constitue pas un conseil juridique et doit être relu et validé par un avocat et le board avant signature.
 >
-> **Conditions types complétées** selon l'approval board « Offre et contrat pilote — durée 60 jours, contreparties, plafond 1 000 € » et l'approval « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € ». **Ces deux approvals étaient encore en attente au 15/12/2026 : ne pas signer avant leur approbation définitive.** En cas de modification votée par le board, mettre à jour les articles 4, 5, 7, 9, 13 et l'Annexe « Contreparties pilote » avant toute signature.
+> **Conditions types approuvées par le board le 15 décembre 2026** (approval « Offre et contrat pilote — durée 60 jours, contreparties, plafond 1 000 € ») et grille tarifaire approuvée le même jour (approval « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € »).
 >
-> Les mentions `[À COMPLÉTER PAR LE BOARD : …]` restantes concernent l'identité de l'éditeur (raison sociale, forme juridique, siège, RCS/SIREN, signataire) et les coordonnées du restaurant pilote : elles doivent être remplies avant signature. Aucune identité d'éditeur n'a été inventée.
+> Les mentions `[À COMPLÉTER PAR LE BOARD : …]` restantes concernent l'identité de l'éditeur (raison sociale, forme juridique, siège, RCS/SIREN, signataire) et les coordonnées du restaurant pilote. La raison sociale, le SIREN et le siège ne sont pas encore constitués : ils sont suivis dans [COM-140](/COM/issues/COM-140) (backlog, board). **Aucune signature n'est valable sans ces champs.** Aucune identité d'éditeur n'a été inventée.
 
 **Accord de pilote** pour la mise en service du service Bipcarte dans un restaurant indépendant.
 
@@ -66,7 +66,7 @@ En cas de contradiction, le présent accord prévaut sur les CGV/CGU, le DPA pr�
 - **1er mois d'abonnement offert** aux restaurants pilotes ayant signé le présent accord ;
 - **tarif early adopter : 29 € HT par mois la première année** pour les 10 premiers clients payants, dans les conditions du contrat d'abonnement.
 
-Ces tarifs sont ceux soumis à l'approval board « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € » (en attente au 15/12/2026). La souscription de l'abonnement se fait par écrit (e-mail ou contrat signé) ; le Restaurant n'est jamais engagé automatiquement à l'issue du pilote.
+Conformément à la grille tarifaire approuvée par le board le 15 décembre 2026, le Restaurant n'est jamais engagé automatiquement à l'issue du pilote : la souscription de l'abonnement se fait par écrit (e-mail ou contrat signé).
 
 5.3. **Facturation hors produit.** L'abonnement est facturé mensuellement, hors de l'application : facture envoyée par e-mail, réglée par virement SEPA ou via un lien de paiement externe. **Aucun encaissement de l'abonnement n'est réalisé dans l'application Bipcarte** ; le paiement en ligne des commandes des clients du Restaurant reste hors périmètre.
 

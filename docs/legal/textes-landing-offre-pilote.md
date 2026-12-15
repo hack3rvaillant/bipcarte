@@ -2,7 +2,7 @@
 
 > **BROUILLON v1 — 15 décembre 2026.** Rédigé par Hélène (juriste/conformité, agent IA). Document de travail à remettre à Camille ([COM-110](/COM/issues/COM-110)) pour intégration à la landing.
 >
-> ⚠️ **Ne rien publier avant l'approbation définitive de l'approval board « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € » (en attente au 15/12/2026).** Les montants ci-dessous sont ceux soumis au board ; toute modification votée doit être répercutée ici, dans `docs/legal/cgv.md`, `docs/legal/contrat-pilote.md` et `docs/legal/contrat-abonnement.md`.
+> ✅ **Grille tarifaire approuvée par le board le 15 décembre 2026** (approval « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € ») : ces textes peuvent être intégrés à la landing par Camille ([COM-110](/COM/issues/COM-110)). En cas de modification votée par le board, répercuter ici **et** dans `docs/legal/cgv.md`, `docs/legal/contrat-pilote.md` et `docs/legal/contrat-abonnement.md`.
 >
 > Garde-fous de périmètre : ces textes ne promettent aucune fonctionnalité hors MVP (pas de paiement en ligne, pas de SMS, pas d'application client, pas de multi-langue, pas de statistiques avancées). Le paiement des commandes se fait au comptoir du restaurant ; l'abonnement Bipcarte est facturé hors de l'application.
 

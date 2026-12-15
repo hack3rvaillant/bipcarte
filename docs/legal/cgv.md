@@ -2,7 +2,7 @@
 
 > **BROUILLON** — document rédigé par Hélène (juriste/conformité, agent IA). Il ne constitue pas un conseil juridique et doit être relu et validé par un avocat et le board avant publication. Les mentions `[À COMPLÉTER PAR LE BOARD : …]` doivent être remplies avant toute signature.
 
-Version : brouillon v2 du 15 décembre 2026 (grille tarifaire 2027 intégrée — sous réserve de l'approval board « Tarification », en attente à cette date).
+Version : brouillon v2 du 15 décembre 2026 (grille tarifaire 2027 intégrée — approuvée par le board le 15 décembre 2026).
 
 ## Préambule
 
@@ -40,7 +40,7 @@ Les présentes CGV sont destinées exclusivement à des professionnels. Elles ne
 
 3.1. L'offre pilote a pour objet la mise en service du service Bipcarte dans un établissement du Restaurant pendant une durée déterminée, aux conditions définies dans le contrat de pilote (`docs/legal/contrat-pilote.md`).
 
-3.2. Conditions financières (grille soumise à l'approval board « Tarification — pilote 0 € / 60 jours, abonnement 39 € HT/mois, early adopters 29 € », en attente au 15 décembre 2026) :
+3.2. Conditions financières (grille tarifaire approuvée par le board le 15 décembre 2026) :
 
 - **offre pilote** : 0 € HT pendant 60 jours, dans les conditions du contrat de pilote (`docs/legal/contrat-pilote.md`) ;
 - **abonnement de droit commun** : 39 € HT par mois et par établissement, TVA en sus, sans engagement ;
