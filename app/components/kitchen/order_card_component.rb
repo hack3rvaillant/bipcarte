@@ -13,5 +13,26 @@ module Kitchen
         with_round(round: round)
       end
     end
+
+    def status_class
+      "kitchen-card kitchen-card--#{order.status}"
+    end
+
+    def status_pill_class
+      "kitchen-status-pill kitchen-status-pill--#{order.status}"
+    end
+
+    def order_time
+      order.created_at.strftime("%H:%M")
+    end
+
+    def elapsed_label
+      minutes = ((Time.current - order.created_at) / 60).floor
+      return "à l'instant" if minutes < 1
+      return "il y a #{minutes} min" if minutes < 60
+
+      hours = minutes / 60
+      "il y a #{hours} h"
+    end
   end
 end

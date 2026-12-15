@@ -11,7 +11,7 @@
         </p>
 
         <% if item.options_snapshot_list.any? %>
-          <ul class="kitchen-options">
+          <ul class="kitchen-options kds-options">
             <% item.options_snapshot_list.each do |option| %>
               <li class="kitchen-option">
                 <% if option["group_name"].present? %>
@@ -28,11 +28,11 @@
         <% end %>
 
         <% if item.note.present? %>
-          <p class="kitchen-note">Note : <%= item.note %></p>
+          <p class="kitchen-note kds-note">Note : <%= item.note %></p>
         <% end %>
 
         <% if item.allergen_labels.any? %>
-          <p class="kitchen-allergens">
+          <p class="kitchen-allergens kds-allergens">
             <span class="allergens-title">Allergènes :</span>
             <% item.allergen_labels.each do |label| %>
               <span class="allergen-badge"><%= label %></span>

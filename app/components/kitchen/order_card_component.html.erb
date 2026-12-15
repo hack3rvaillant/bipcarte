@@ -1,9 +1,17 @@
-<article class="kitchen-card" id="kitchen_order_<%= order.id %>"
+<article class="<%= status_class %>" id="kitchen_order_<%= order.id %>"
          data-kitchen-order-id="<%= order.id %>" data-order-status="<%= order.status %>">
   <header class="kitchen-card-header">
     <p class="kitchen-ticket-number"><%= order.ticket_label %></p>
     <p class="kitchen-table"><%= order.table_label %></p>
   </header>
+
+  <p class="kitchen-card-status">
+    <span class="<%= status_pill_class %>"><%= order.status_label %></span>
+    <span class="kitchen-timing">
+      <time datetime="<%= order.created_at.iso8601 %>"><%= order_time %></time>
+      <span class="kitchen-age" data-kds-age data-created-at="<%= order.created_at.iso8601 %>"><%= elapsed_label %></span>
+    </span>
+  </p>
 
   <% rounds.each do |round| %>
     <%= round %>

@@ -100,5 +100,26 @@ module Kitchen
       assert_no_selector "footer.kitchen-card-actions button"
       assert_no_selector "footer.kitchen-card-actions form"
     end
+
+    test "porte une bande et un libellé de statut lisibles, l'heure et le temps écoulé" do
+      order = create_order_with_rounds
+      order.transition_to!("preparing", actor: "staff")
+
+      render_inline(OrderCardComponent.new(order: order))
+
+      assert_selector "article.kitchen-card.kitchen-card--preparing[data-order-status='preparing']"
+      assert_selector ".kitchen-status-pill.kitchen-status-pill--preparing", text: "En préparation"
+      assert_selector ".kitchen-timing time[datetime='#{order.created_at.iso8601}']",
+        text: order.created_at.strftime("%H:%M")
+      assert_selector ".kitchen-age[data-created-at='#{order.created_at.iso8601}']", text: /à l'instant|il y a/
+    end
+
+    test "le libellé de statut est celui de la commande : Reçue à la création" do
+      order = create_order_with_rounds
+
+      render_inline(OrderCardComponent.new(order: order))
+
+      assert_selector ".kitchen-status-pill--received", text: "Reçue"
+    end
   end
 end
