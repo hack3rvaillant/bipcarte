@@ -46,6 +46,21 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
    si une entrée pointe sur un fichier disparu) ; voir
    `docs/architecture/vues-viewcomponents.md`). N'hésitez pas à en ajouter
    pour toute convention importante du projet (nommage, périmètre, sécurité) plutôt que de compter sur la revue humaine.
+   **State machines (AASM obligatoire)** : tout modèle qui gère un cycle de vie de statut (colonne
+   `status`/`state` ou suffixée `*_status`/`*_state`, enum Rails sur `status`/`state`, validation d'inclusion, constante
+   `*_TRANSITIONS`, méthode `transition_to!`, mises à jour de `status` vers plusieurs valeurs) doit
+   utiliser la gem **AASM** (`include AASM` + bloc `aasm`), jamais une machine maison. Imposé de
+   façon déterministe par le cop `Bipcarte/StateMachineAasm`
+   (`lib/rubocop/cop/bipcarte/state_machine_aasm.rb`, `Enabled: true`, `Severity: error`,
+   `Include: app/models/**/*.rb`, vérifié par `bin/rubocop` en hook overcommit et en CI) **et** par
+   le test de garde `test/lib/bipcarte/state_machine_aasm_guard_test.rb`, qui lit `db/schema.rb` et
+   exige `include AASM` dans chaque modèle `app/models/*.rb` dont la table a une colonne `status`,
+   `state` ou suffixée `*_status`/`*_state`. Toute exception (colonne technique sans cycle de vie)
+   doit être une entrée justifiée de la liste blanche `EXEMPTIONS` du test, validée par Théo (CTO) ;
+   un test échoue si une entrée pointe vers un modèle disparu. Exemption validée à ce jour :
+   `OrderEvent` (journal d'audit des transitions de `Order`, `from_status`/`to_status` figés à la
+   création, aucune transition), exemptée aussi du cop par `# rubocop:disable Bipcarte/StateMachineAasm`
+   en tête de `app/models/order_event.rb`.
 
 1. **Test rouge d'abord** : pour toute feature ou correction, écrire le test qui échoue avant le code.
 2. **Chaque feature CŒUR (F01–F32)** doit être couverte par :

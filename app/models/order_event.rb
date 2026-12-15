@@ -1,3 +1,4 @@
+# rubocop:disable Bipcarte/StateMachineAasm -- journal d'audit (from_status/to_status figés), pas une state machine ; exemption validée par Théo (COM-86)
 class OrderEvent < ApplicationRecord
   belongs_to :order
 
@@ -11,3 +12,4 @@ class OrderEvent < ApplicationRecord
     self.created_at ||= Time.current
   end
 end
+# rubocop:enable Bipcarte/StateMachineAasm
