@@ -1,6 +1,7 @@
 <% content_for :title, "Carte — Bipcarte" %>
 <main class="customer-menu mx-auto w-full max-w-client px-4 pt-3 pb-28 text-ink" data-controller="cart menu-availability"
       data-cart-slug="<%= @restaurant.slug %>" data-cart-token="<%= @table.token %>"
+      <% if @add_order %>data-cart-order-id="<%= @add_order.id %>"<% end %>
       data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>"
       data-menu-availability-url-value="<%= customer_menu_availability_path(@restaurant.slug, @table.token) %>"
       data-menu-availability-interval-value="3000">
@@ -16,6 +17,13 @@
 
   <%# F28 : annonce des plats retirés à chaud (épuisés) par le polling de disponibilité. %>
   <p class="menu-rupture-notice" data-menu-availability-target="notice" role="status" hidden></p>
+
+  <% if @add_order %>
+    <section class="add-mode-banner" aria-label="Ajout à une commande en cours">
+      <p>Ajout à la commande <strong><%= @add_order.ticket_label %></strong> (tour suivant)</p>
+      <%= link_to "Voir le suivi", customer_order_path(@restaurant.slug, @add_order.id), class: "order-link" %>
+    </section>
+  <% end %>
 
   <% if @active_orders.any? %>
     <section class="active-orders mt-3 rounded-lg border border-primary bg-primary-soft p-3" aria-label="Commandes en cours">
@@ -174,7 +182,7 @@
     </p>
     <p class="cart-error" data-cart-error role="alert"></p>
     <div class="cart-actions">
-      <%= render Ui::ButtonComponent.new(label: "Commander", variant: :primary, type: "button", block: true,
+      <%= render Ui::ButtonComponent.new(label: @add_order ? "Ajouter au tour" : "Commander", variant: :primary, type: "button", block: true,
             disabled: true, classes: "cart-submit",
             data: { cart_target: "submit", action: "cart#submitOrder" }) %>
     </div>

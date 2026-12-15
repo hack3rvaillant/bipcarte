@@ -319,6 +319,32 @@ class PlaceOrderTest < ActiveSupport::TestCase
     assert_equal 1, @table.orders.count
   end
 
+  test "collision d'index unique sans clé d'idempotence : retry puis succès au second essai" do
+    service = PlaceOrder.new(table: @table, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ])
+    original = service.method(:persist_order)
+    essais = 0
+    service.define_singleton_method(:persist_order) do |cart|
+      essais += 1
+      raise ActiveRecord::RecordNotUnique, "collision de ticket simulée" if essais == 1
+
+      original.call(cart)
+    end
+
+    result = service.call
+
+    assert result.success?, result.error
+    assert_equal 2, essais
+    assert_equal 1, Order.count
+  end
+
+  test "panier invalide sans erreur de ligne : message générique" do
+    service = PlaceOrder.new(table: @table, items: [])
+    ligne = CartLine.new(menu_item: @eau, option_ids: [], note: nil, quantity: 1)
+    ligne.define_singleton_method(:valid?) { false }
+
+    assert_equal "Panier invalide.", service.send(:cart_error_for, Cart.new([ ligne ]))
+  end
+
   test "collision d'index unique persistante : abandon propre après 3 tentatives (pas de 500 silencieuse)" do
     service = PlaceOrder.new(table: @table, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ],
                              idempotency_key: "cle-collision-boucle")

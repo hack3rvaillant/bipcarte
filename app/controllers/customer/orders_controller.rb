@@ -30,11 +30,14 @@ module Customer
       @order = @restaurant.orders.find(params[:order_id])
     end
 
-    # GET /r/:slug/o/:order_id — suivi de commande (F18 partiel : statut Reçue + F10).
+    # GET /r/:slug/o/:order_id — suivi de commande (F18 : numéro persistant, statut
+    # Reçue / En préparation / Prête, rafraîchissement ≤ 5 s, tours F07).
     # Scopé par restaurant.slug + id : pas d'accès inter-restaurants (IDOR).
     def show
       @restaurant = Restaurant.find_by!(slug: params[:slug])
-      @order = @restaurant.orders.find(params[:order_id])
+      @order = @restaurant.orders
+        .includes(:table, order_rounds: { order_items: :menu_item })
+        .find(params[:order_id])
     end
 
     private

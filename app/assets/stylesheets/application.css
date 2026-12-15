@@ -773,3 +773,108 @@ body {
 .staff-confirmation-actions a {
   min-height: 48px;
 }
+
+/* --- Suivi client F18/F07 : en-tête persistant, tours et ajout --- */
+.order-restaurant-name {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.order-table-label {
+  margin: 0;
+  color: var(--bipcarte-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.order-status-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.order-add-button,
+.order-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: 12px 0;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--bipcarte-accent);
+  color: #ffffff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.order-back-link {
+  background: var(--bipcarte-ink);
+}
+
+.order-served-message {
+  margin: 12px 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.order-rounds {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.order-rounds h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+
+.order-round {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--bipcarte-border);
+  border-radius: 12px;
+  background: var(--bipcarte-surface);
+}
+
+.order-round-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.order-round-lines {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.order-round-line {
+  margin-bottom: 4px;
+}
+
+.order-line-name {
+  font-weight: 700;
+}
+
+.order-line-options,
+.order-line-note {
+  display: block;
+  color: var(--bipcarte-muted);
+  font-size: 0.9375rem;
+}
+
+/* Bandeau « ajout au tour suivant » sur la carte client (F07) */
+.add-mode-banner {
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid var(--bipcarte-accent);
+  border-radius: 12px;
+  background: var(--bipcarte-surface);
+  text-align: center;
+}
+
+.add-mode-banner p {
+  margin: 0 0 8px;
+}

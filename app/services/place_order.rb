@@ -33,7 +33,7 @@ class PlaceOrder
 
   class CartError < StandardError; end
 
-  Result = Struct.new(:order, :error, :rejection, keyword_init: true) do
+  Result = Struct.new(:order, :round, :error, :rejection, keyword_init: true) do
     def success?
       error.nil?
     end
@@ -47,7 +47,7 @@ class PlaceOrder
     end
   end
 
-  def initialize(table:, items:, idempotency_key: nil, actor: "client")
+  def initialize(table:, items:, idempotency_key: nil, actor: "client", order: nil)
     actor = actor.to_s
     raise ArgumentError, "Acteur inconnu : #{actor.inspect}" unless ACTORS.include?(actor)
 
@@ -56,14 +56,16 @@ class PlaceOrder
     @items = items
     @idempotency_key = idempotency_key.to_s.strip.presence
     @actor = actor
+    @order = order
   end
 
   def call
     return invalid("Clé d'idempotence invalide.") if @idempotency_key&.length.to_i > MAX_IDEMPOTENCY_KEY_LENGTH
+    return invalid("Commande introuvable.") if @order && @order.table_id != @table.id
 
     if @idempotency_key
-      existing = @table.orders.find_by(idempotency_key: @idempotency_key)
-      return Result.new(order: existing, rejection: :reused) if existing
+      existing = idempotent_record
+      return reused_result(existing) if existing
     end
 
     return invalid("Cette table n'est pas active.") unless @table.active
@@ -73,7 +75,7 @@ class PlaceOrder
     cart = build_cart
     return invalid(cart_error_for(cart)) unless cart.valid?
 
-    create_order(cart)
+    @order ? create_round(cart) : create_order(cart)
   rescue CartError => e
     invalid(e.message)
   end
@@ -81,13 +83,38 @@ class PlaceOrder
   private
 
   def invalid(message)
-    Result.new(error: message, rejection: :invalid)
+    Result.new(order: @order, error: message, rejection: :invalid)
+  end
+
+  def idempotent_record
+    if @order
+      @order.order_rounds.find_by(idempotency_key: @idempotency_key)
+    else
+      @table.orders.find_by(idempotency_key: @idempotency_key)
+    end
+  end
+
+  def reused_result(record)
+    if @order
+      Result.new(order: @order, round: record, rejection: :reused)
+    else
+      Result.new(order: record, rejection: :reused)
+    end
   end
 
   def client_rate_limited?
-    @table.orders.where("orders.created_at > ?", Time.current - RATE_LIMIT_WINDOW)
-      .where.not(id: OrderEvent.where(actor: "staff", from_status: nil).select(:order_id))
-      .exists?
+    cutoff = Time.current - RATE_LIMIT_WINDOW
+    staff_orders = OrderEvent.where(actor: "staff", from_status: nil).select(:order_id)
+    @table.orders.where("orders.created_at > ?", cutoff)
+      .where.not(id: staff_orders)
+      .exists? ||
+      OrderRound.joins(:order).where(orders: { table_id: @table.id })
+        .where("order_rounds.created_at > ?", cutoff)
+        # Le 1er tour d'une commande créée par le staff n'entre pas dans le quota client
+        # (une commande staff ne bloque pas le client), mais les tours ajoutés ensuite
+        # (round_number > 1) comptent tous, quelle que soit l'origine de la commande.
+        .where("order_rounds.round_number > 1 OR orders.id NOT IN (?)", staff_orders)
+        .exists?
   end
 
   def staff_rate_limited?
@@ -103,7 +130,9 @@ class PlaceOrder
   end
 
   def rate_limited?
-    @actor == "staff" ? staff_rate_limited? : client_rate_limited?
+    return staff_rate_limited? if @actor == "staff"
+
+    client_rate_limited?
   end
 
   def build_cart
@@ -183,6 +212,51 @@ class PlaceOrder
       menu_item.lock!
       raise CartError, "« #{menu_item.name} » n'est plus disponible." unless menu_item.available
     end
+  end
+
+  # F07 : ajoute un tour à une commande existante (même commande, même ticket).
+  # Le verrou de table sérialise le quota de rate-limit avec les nouvelles commandes ;
+  # le verrou de commande sérialise la numérotation des tours (index unique en filet).
+  def create_round(cart)
+    attempts = 0
+    begin
+      attempts += 1
+      result = persist_round(cart)
+      result.order.broadcast_update_later if result.success? && !result.reused?
+      result
+    rescue ActiveRecord::RecordNotUnique
+      existing = @idempotency_key && @order.order_rounds.find_by(idempotency_key: @idempotency_key)
+      return Result.new(order: @order, round: existing, rejection: :reused) if existing
+
+      retry if attempts < 3
+      raise
+    end
+  end
+
+  def persist_round(cart)
+    ActiveRecord::Base.transaction do
+      @table.lock!
+      @order.lock!
+
+      existing = @idempotency_key && @order.order_rounds.find_by(idempotency_key: @idempotency_key)
+      if existing
+        Result.new(order: @order, round: existing, rejection: :reused)
+      elsif @order.status == "served"
+        Result.new(order: @order, error: "Cette commande est terminée.", rejection: :invalid)
+      elsif rate_limited?
+        Result.new(order: @order, error: RATE_LIMIT_MESSAGE, rejection: :rate_limited)
+      else
+        Result.new(order: @order, round: create_round_records(cart))
+      end
+    end
+  end
+
+  def create_round_records(cart)
+    verify_availability!(cart)
+    round = @order.order_rounds.create!(idempotency_key: @idempotency_key)
+    cart.lines.each { |line| create_order_item(round, line) }
+    @order.reopen_for_new_round!
+    round
   end
 
   def create_order_item(round, line)

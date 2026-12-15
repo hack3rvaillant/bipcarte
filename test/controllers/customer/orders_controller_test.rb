@@ -45,4 +45,89 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal "Table ou commande introuvable.", response.parsed_body["error"]
   end
+
+  test "le suivi affiche l'en-tête persistant : numéro en grand, resto, table, statut Reçue et paiement comptoir" do
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_response :success
+    assert_select ".order-ticket-label", text: "#001"
+    assert_select ".order-restaurant-name", text: "Kebab du Coin"
+    assert_select ".order-table-label", text: "Table 7"
+    assert_select ".order-status[data-order-status='received']", text: "Reçue"
+    assert_select ".order-payment-note", text: /à régler au comptoir/
+    assert_select "turbo-cable-stream-source"
+  end
+
+  test "le suivi reflète les statuts En préparation puis Prête" do
+    @order.transition_to!("preparing", actor: "staff")
+    get "/r/bipcarte/o/#{@order.id}"
+    assert_select ".order-status[data-order-status='preparing']", text: "En préparation"
+
+    @order.transition_to!("ready", actor: "staff")
+    get "/r/bipcarte/o/#{@order.id}"
+    assert_select ".order-status[data-order-status='ready']", text: "Prête"
+  end
+
+  test "le suivi se rafraîchit seul en ≤ 5 s (polling) et survit au rechargement" do
+    get "/r/bipcarte/o/#{@order.id}"
+    first_body = response.body
+
+    assert_response :success
+    assert_select "[data-controller='status-poll'][data-status-poll-url-value=?]", "/r/bipcarte/o/#{@order.id}" do |elements|
+      interval = elements.sole["data-status-poll-interval-value"].to_i
+      assert_operator interval, :>, 0
+      assert_operator interval, :<=, 5000
+    end
+    assert_select "noscript meta[http-equiv='refresh'][content='5']"
+
+    get "/r/bipcarte/o/#{@order.id}"
+    assert_equal first_body, response.body
+
+    @order.transition_to!("preparing", actor: "staff")
+    get "/r/bipcarte/o/#{@order.id}"
+    assert_select ".order-status", text: "En préparation"
+  end
+
+  test "une rafale de rechargements/polling du suivi ne crée aucune écriture en base" do
+    assert_no_difference [ "Order.count", "OrderRound.count", "OrderItem.count", "OrderEvent.count" ] do
+      10.times { get "/r/bipcarte/o/#{@order.id}" }
+    end
+  end
+
+  test "le suivi affiche le bouton Ajouter vers la carte de la table en mode ajout" do
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_select "a.order-add-button[href=?]", "/r/bipcarte/t/table-12-abc123?order_id=#{@order.id}", text: "Ajouter"
+  end
+
+  test "le suivi affiche les tours et leurs lignes, y compris Tour 2" do
+    category = @restaurant.categories.create!(name: "Kebabs")
+    kebab = @restaurant.menu_items.create!(category: category, name: "Kebab", price_cents: 850)
+    round1 = @order.order_rounds.create!
+    round1.order_items.create!(menu_item: kebab, name_snapshot: "Kebab", unit_price_cents: 850, qty: 1, station: "cuisine")
+    round2 = @order.order_rounds.create!
+    round2.order_items.create!(menu_item: kebab, name_snapshot: "Eau minérale", unit_price_cents: 200, qty: 2,
+      station: "bar")
+
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_select ".order-round[data-round-number='1'] .order-round-title", text: "Tour 1"
+    assert_select ".order-round[data-round-number='1'] .order-line-name", text: "Kebab"
+    assert_select ".order-round[data-round-number='2'] .order-round-title", text: "Tour 2"
+    assert_select ".order-round[data-round-number='2'] .order-line-name", text: "Eau minérale"
+  end
+
+  test "une commande servie affiche Servie / merci et sort de la file active (plus de polling ni d'ajout)" do
+    @order.transition_to!("preparing", actor: "staff")
+    @order.transition_to!("ready", actor: "staff")
+    @order.transition_to!("served", actor: "staff")
+
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_response :success
+    assert_select ".order-status[data-order-status='served']", text: "Servie"
+    assert_select ".order-served-message", text: /merci/i, count: 1
+    assert_select "[data-controller='status-poll']", count: 0
+    assert_select "a.order-add-button", count: 0
+  end
 end

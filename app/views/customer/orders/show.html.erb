@@ -1,10 +1,64 @@
 <% content_for :title, "Suivi de commande — Bipcarte" %>
 <main class="order-tracking" data-slug="<%= @restaurant.slug %>" data-order-id="<%= @order.id %>"
-      data-ticket-label="<%= @order.ticket_label %>">
+      data-ticket-label="<%= @order.ticket_label %>" data-order-status="<%= @order.status %>">
+  <%= turbo_stream_from "order_#{@order.id}" %>
+
   <header class="order-tracking-header">
-    <p class="order-ticket-label"><%= @order.ticket_label %></p>
+    <p class="order-ticket-label" aria-label="Numéro de commande"><%= @order.ticket_label %></p>
     <h1>Suivi de commande</h1>
-    <p class="order-status" data-order-status="<%= @order.status %>"><%= @order.status_label %></p>
-    <p class="order-payment-note">Paiement : à régler au comptoir</p>
+    <p class="order-restaurant-name"><%= @restaurant.name %></p>
+    <p class="order-table-label"><%= @order.table_label %></p>
   </header>
+
+  <div id="order_status_<%= @order.id %>" class="order-status-wrapper" aria-live="polite">
+    <%= render Customer::OrderStatusComponent.new(order: @order) %>
+  </div>
+
+  <p class="order-payment-note">Paiement : à régler au comptoir</p>
+
+  <% if @order.status == "served" %>
+    <%# Le message « Commande servie — merci ! » est rendu par OrderStatusComponent
+        (dans #order_status_<id>), pour apparaître aussi via le Turbo Stream. %>
+    <%= link_to "Retour à la carte", customer_menu_path(@restaurant.slug, @order.table.token),
+          class: "order-back-link" %>
+  <% else %>
+    <%# Repli polling ≤ 5 s quand Action Cable n'est pas disponible : la page se
+        recharge toutes les 4 s (et le Turbo Stream met à jour le statut en direct). %>
+    <div class="order-poll" data-controller="status-poll"
+         data-status-poll-interval-value="4000"
+         data-status-poll-url-value="<%= customer_order_path(@restaurant.slug, @order.id) %>"></div>
+    <noscript><meta http-equiv="refresh" content="5"></noscript>
+
+    <% if @order.table.active? %>
+      <%= link_to "Ajouter", customer_menu_path(@restaurant.slug, @order.table.token, order_id: @order.id),
+            class: "order-add-button" %>
+    <% end %>
+  <% end %>
+
+  <% if @order.order_rounds.any? %>
+    <section class="order-rounds" aria-label="Tours de commande">
+      <h2>Votre commande</h2>
+      <% @order.order_rounds.sort_by(&:round_number).each do |round| %>
+        <section class="order-round" data-round-number="<%= round.round_number %>">
+          <h3 class="order-round-title">Tour <%= round.round_number %></h3>
+          <ul class="order-round-lines">
+            <% round.order_items.sort_by(&:id).each do |item| %>
+              <li class="order-round-line">
+                <span class="order-line-qty"><%= item.qty %> ×</span>
+                <span class="order-line-name"><%= item.name_snapshot %></span>
+                <% if item.options_snapshot_list.any? %>
+                  <span class="order-line-options">
+                    <%= item.options_snapshot_list.map { |option| option["name"] }.join(", ") %>
+                  </span>
+                <% end %>
+                <% if item.note.present? %>
+                  <span class="order-line-note">Note : <%= item.note %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </section>
+  <% end %>
 </main>

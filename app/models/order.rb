@@ -61,7 +61,7 @@ class Order < ApplicationRecord
   validates :idempotency_key, uniqueness: { scope: :table_id }, allow_nil: true
 
   before_validation :assign_ticket_number, on: :create
-  after_create_commit :enqueue_order_broadcast
+  after_create_commit :broadcast_update_later
 
   scope :for_day, ->(date = Date.current) { where(ticket_date: date) }
   scope :active, -> { where(status: %w[received preparing ready]) }
@@ -94,6 +94,29 @@ class Order < ApplicationRecord
     self
   rescue AASM::InvalidTransition
     raise InvalidTransition, "Transition invalide : #{status} → #{new_status}."
+  end
+
+  # F07 : un nouveau tour arrive sur la commande. Au MVP, le statut de la commande
+  # suit le tour actif : une commande déjà En préparation ou Prête repasse Reçue
+  # (événement horodaté, acteur client) pour que la cuisine traite le nouveau tour.
+  # Une commande servie est close et refuse tout nouveau tour.
+  def reopen_for_new_round!
+    transaction do
+      lock!
+      return self if status == "received"
+      raise InvalidTransition, "Cette commande est terminée." if status == "served"
+
+      from = status
+      update!(status: "received")
+      order_events.create!(from_status: from, to_status: "received", actor: "client")
+    end
+    self
+  end
+
+  # Le broadcast est un effet de bord : une file saturée ou un échec de diffusion
+  # ne doit jamais faire échouer la création, la transition ou l'ajout de tour.
+  def broadcast_update_later
+    enqueue_order_broadcast
   end
 
   # Transaction interne : séquence journalière par restaurant.
