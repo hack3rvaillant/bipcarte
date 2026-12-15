@@ -81,6 +81,44 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     assert_selector "a[href='/r/bipcarte/o/#{order.id}']", text: "Voir le suivi"
   end
 
+  test "le suivi affiche la bannière plein écran quand la commande est prête" do
+    order = @restaurant.orders.create!(table: @table)
+    order.transition_to!("preparing", actor: "staff")
+    order.transition_to!("ready", actor: "staff")
+
+    visit "/r/bipcarte/o/#{order.id}"
+
+    assert_selector "main[data-controller='ready-alert']"
+    assert_selector "[data-ready-banner][role='alert'][aria-live='assertive']"
+    assert_selector ".ready-banner-title", text: "Commande #{order.ticket_label} prête !"
+    assert_selector ".ready-banner-number", text: order.ticket_label
+    assert_text "à régler au comptoir"
+    assert_button "J'ai compris"
+    assert_button "Activer les alertes"
+    assert_selector "audio[data-ready-alert-target='audio'][src*='bell']", visible: false
+  end
+
+  test "la bannière prête est absente avant le statut prêt et après servie" do
+    order = @restaurant.orders.create!(table: @table)
+
+    visit "/r/bipcarte/o/#{order.id}"
+    assert_no_selector "[data-ready-banner]"
+
+    order.transition_to!("preparing", actor: "staff")
+    visit current_path
+    assert_no_selector "[data-ready-banner]"
+
+    order.transition_to!("ready", actor: "staff")
+    visit current_path
+    assert_selector "[data-ready-banner]"
+
+    order.transition_to!("served", actor: "staff")
+    visit current_path
+    assert_no_selector "[data-ready-banner]"
+    assert_selector ".order-served-message"
+    assert_no_button "Activer les alertes"
+  end
+
   test "un slug inconnu renvoie une page 404 avec retour à l'accueil primaire" do
     order = @restaurant.orders.create!(table: @table)
 

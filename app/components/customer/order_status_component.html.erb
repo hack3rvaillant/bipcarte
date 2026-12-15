@@ -7,6 +7,10 @@
     <p class="order-served-message">Commande servie — merci !</p>
   <% end %>
 
+  <% if order.status == "ready" %>
+    <%= render Customer::ReadyBannerComponent.new(order: order) %>
+  <% end %>
+
   <ol class="order-steps" aria-label="Avancement de la commande">
     <% STEPS.each do |step| %>
       <% state = step_state(step[:status]) %>

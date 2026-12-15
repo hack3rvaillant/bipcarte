@@ -67,6 +67,38 @@ class OrderBroadcastJobTest < ActiveJob::TestCase
     display = capture_broadcasts("display_#{@restaurant.id}") { OrderBroadcastJob.perform_now(order.id) }.sole
     assert_includes display, "display_ready_orders"
     assert_includes display, order.ticket_label
+    assert_includes display, "display-ready-number"
+  end
+
+  test "quand une commande passe Prête, le suivi reçoit la bannière plein écran" do
+    order = create_order
+    order.transition_to!("preparing", actor: "staff")
+
+    preparing = capture_broadcasts("order_#{order.id}") { OrderBroadcastJob.perform_now(order.id) }.sole
+    assert_not_includes preparing, "data-ready-banner"
+
+    order.transition_to!("ready", actor: "staff")
+    ready = capture_broadcasts("order_#{order.id}") { OrderBroadcastJob.perform_now(order.id) }.sole
+    assert_includes ready, "order_status_#{order.id}"
+    assert_includes ready, "data-ready-banner"
+    assert_includes ready, 'role="alert"'
+    assert_includes ready, "Commande #{order.ticket_label} prête !"
+    assert_includes ready, "à régler au comptoir"
+  end
+
+  test "quand une commande passe Servie, /display retire le numéro et le suivi retire la bannière" do
+    order = create_order
+    order.transition_to!("preparing", actor: "staff")
+    order.transition_to!("ready", actor: "staff")
+    order.transition_to!("served", actor: "staff")
+
+    display = capture_broadcasts("display_#{@restaurant.id}") { OrderBroadcastJob.perform_now(order.id) }.sole
+    assert_not_includes display, order.ticket_label
+    assert_includes display, "Aucune commande prête"
+
+    tracking = capture_broadcasts("order_#{order.id}") { OrderBroadcastJob.perform_now(order.id) }.sole
+    assert_not_includes tracking, "data-ready-banner"
+    assert_includes tracking, "Commande servie"
   end
 
   test "échec du broadcast : la transition reste commitée, le job ne lève pas et ne boucle pas" do

@@ -1,8 +1,10 @@
 <% content_for :title, "Suivi de commande — Bipcarte" %>
 <main class="order-tracking" data-slug="<%= @restaurant.slug %>" data-order-id="<%= @order.id %>"
       data-ticket-label="<%= @order.ticket_label %>" data-order-status="<%= @order.status %>"
-      data-controller="order-tracking">
+      data-controller="order-tracking ready-alert"
+      data-ready-alert-order-id-value="<%= @order.id %>">
   <%= turbo_stream_from "order_#{@order.id}" %>
+  <audio data-ready-alert-target="audio" preload="auto" src="<%= asset_path("bell.wav") %>" hidden></audio>
   <%= render Customer::TrackingSkeletonComponent.new %>
 
   <div class="order-tracking-content" data-order-tracking-target="content">
@@ -17,6 +19,10 @@
         <span class="order-table-label"><%= @order.table_label %></span>
       </p>
     </header>
+
+    <% unless @order.status == "served" %>
+      <button type="button" class="ready-alert-unlock" data-action="ready-alert#unlock">Activer les alertes</button>
+    <% end %>
 
     <div class="order-tracking-body">
       <div class="order-status-region" aria-live="polite" aria-atomic="true">

@@ -59,6 +59,10 @@ class CustomerOrderMultiRoundTest < ActionDispatch::SystemTestCase
     order.transition_to!("ready", actor: "staff")
     visit current_path
     assert_selector ".order-status", text: "Prête"
+    # F19 : la bannière plein écran « prête » masque la page tant qu'elle n'est pas acquittée.
+    assert_selector "[data-ready-banner]"
+    click_button "J'ai compris"
+    assert_selector "[data-ready-banner]", visible: false
 
     # Le rate-limit est de 1 commande / 5 s / table : on simule le délai réel écoulé
     # entre la commande initiale et l'ajout du tour suivant (tests dédiés au 429 dans

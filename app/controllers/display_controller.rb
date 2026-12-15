@@ -1,10 +1,12 @@
 class DisplayController < ApplicationController
-  # Écran d'appel public pour l'instant ; sa protection sera tranchée en M2.
+  # Écran d'appel public (F19) : TV ou tablette du restaurant, lecture seule,
+  # aucune session ni contrôle staff, aucune donnée personnelle.
   allow_unauthenticated_access
 
   def index
     # MVP mono-établissement : abonné aux commandes prêtes du premier restaurant.
-    # L'écran complet (plein écran, texte très grand) est livré par T-11 (F19).
+    # Le filtrage par restaurant empêche toute fuite inter-établissements (pas d'IDOR).
     @restaurant = Restaurant.order(:id).first
+    @ready_orders = @restaurant ? @restaurant.orders.ready_for_display : []
   end
 end
