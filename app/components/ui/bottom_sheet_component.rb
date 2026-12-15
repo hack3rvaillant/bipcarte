@@ -1,5 +1,5 @@
 module Ui
-  # Bottom sheet mobile-first (<dialog> natif) — équivalent du partial shared/ui/_bottom_sheet (COM-47).
+  # Bottom sheet mobile-first (<dialog> natif) — composant du design system (COM-47/COM-68).
   class BottomSheetComponent < ViewComponent::Base
     TITLE_TAGS = %i[h2 h3 h4].freeze
 
@@ -12,7 +12,7 @@ module Ui
       @subtitle = subtitle
       @open = open
       @inline = inline
-      @title_tag = TITLE_TAGS.include?(title_tag.to_sym) ? title_tag.to_sym : :h2
+      @title_tag = TITLE_TAGS.include?(title_tag&.to_sym) ? title_tag.to_sym : :h2
       @classes = classes
       @data = data
       @aria = aria

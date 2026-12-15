@@ -51,5 +51,11 @@ module Ui
       assert_selector "dialog#s h2", text: "Panier"
       assert_no_selector "script"
     end
+
+    test "title_tag nil retombe sur h2 sans erreur" do
+      render_inline(BottomSheetComponent.new(id: "s", title: "Panier", title_tag: nil))
+
+      assert_selector "dialog#s h2", text: "Panier"
+    end
   end
 end

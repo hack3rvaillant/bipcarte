@@ -13,6 +13,20 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
     .option .note-input .sheet-error .add-button
   ].freeze
 
+  # Sélecteurs legacy partagés encore utilisés par les écrans non migrés
+  # (/staff F26, admin) : doivent rester définis dans `@layer base` tant que ces
+  # écrans ne sont pas convertis (revue Inès — rebase sur main).
+  LEGACY_SHARED_SELECTORS = %w[
+    button-primary button-secondary option-group option-group-name
+    option-group-meta option-group-required option-name option-delta
+    item-name item-description menu-restaurant-name
+  ].freeze
+
+  MIGRATED_VIEW_PATHS = %w[
+    app/views/customer/menus/show.html.erb
+    app/views/customer/menus/not_found.html.erb
+  ].freeze
+
   setup do
     @restaurant = Restaurant.create!(name: "Kebab du Coin", slug: "bipcarte")
     @table = @restaurant.tables.create!(label: "Table 7", token: "table-12-abc123", active: true)
@@ -64,7 +78,7 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "button.cart-toggle.bip-focus.min-h-12", text: /Panier \(0\)/
-    assert_select "dialog#cart-drawer.bottom-sheet[data-cart-target='drawer']"
+    assert_select "dialog#cart-drawer.bottom-sheet[data-cart-target='drawer'][aria-label='Votre panier']"
     assert_select "dialog#cart-drawer .cart-total-value.bip-nums", text: "0,00 €"
   end
 
@@ -103,9 +117,39 @@ class CustomerMenusDesignSystemTest < ActionDispatch::IntegrationTest
       ".admin-option-groups .option-name doit rester stylé")
   end
 
+  test "les sélecteurs legacy encore utilisés par les écrans non migrés restent définis dans @layer base" do
+    css = application_css
+    base_layer = css[/@layer\s+base\s*\{(.*?)^\}/m, 1]
+    assert base_layer, "application.css doit déclarer un bloc @layer base"
+
+    # Garde inverse : tout sélecteur legacy supprimé qui est encore référencé par
+    # une vue/composant non migré (/staff, admin, cuisine) doit rester défini.
+    used_classes = unmigrated_view_class_tokens
+    LEGACY_SHARED_SELECTORS.each do |selector|
+      next unless used_classes.include?(selector)
+
+      assert_match(/^\s*\.#{Regexp.escape(selector)}\s*\{/, base_layer,
+        ".#{selector} est encore utilisé par un écran non migré et doit rester défini dans @layer base")
+    end
+  end
+
   private
 
   def application_css
     File.read(Rails.root.join("app/assets/stylesheets/application.css"))
+  end
+
+  # Classes référencées par les vues/composants hors écrans migrés (carte client,
+  # styleguide) via `class="..."`, `class: "..."` ou `classes: "..."`.
+  def unmigrated_view_class_tokens
+    root = Rails.root.to_s
+    files = Dir.glob(Rails.root.join("app/views/**/*.erb")) +
+      Dir.glob(Rails.root.join("app/components/**/*.{rb,erb}"))
+    files.reject do |path|
+      relative = path.delete_prefix("#{root}/")
+      MIGRATED_VIEW_PATHS.include?(relative) || relative.start_with?("app/views/styleguide/")
+    end.flat_map do |path|
+      File.read(path).scan(/\bclass(?:Name|es)?\s*[:=]\s*["']([^"']*)["']/).flatten.flat_map(&:split)
+    end.uniq
   end
 end

@@ -166,7 +166,7 @@
   </button>
 
   <%= render Ui::BottomSheetComponent.new(id: "cart-drawer", title: "Votre panier", classes: "cart-drawer",
-        data: { cart_target: "drawer" }) do %>
+        data: { cart_target: "drawer" }, aria: { label: "Votre panier" }) do %>
     <p class="cart-empty m-0 text-ink-soft" data-cart-target="empty">Votre panier est vide.</p>
     <ul class="cart-lines m-0 list-none p-0" data-cart-target="lines"></ul>
     <p class="cart-total m-0 mt-3 border-t-2 border-border pt-3 text-lg font-bold text-ink">

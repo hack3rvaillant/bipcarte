@@ -56,6 +56,92 @@ body {
     outline: 3px solid var(--bipcarte-accent);
     outline-offset: 2px;
   }
+
+  /*
+   * Règles legacy encore utilisées par les écrans non migrés `/staff` (F26) et
+   * admin. Placées dans `base` : les utilitaires Tailwind de la carte client
+   * migrée priment toujours, mais les écrans legacy conservent leur rendu.
+   * À retirer au lot qui migre `/staff` et l'admin (COM-73).
+   */
+  .menu-restaurant-name {
+    margin: 4px 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .item-name {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .item-description {
+    margin: 12px 0 8px;
+  }
+
+  .button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--bipcarte-accent);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border: 1px solid var(--bipcarte-border);
+    border-radius: 10px;
+    background: var(--bipcarte-bg);
+    color: var(--bipcarte-ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .option-group {
+    margin: 0 0 14px;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--bipcarte-border);
+    border-radius: 10px;
+  }
+
+  .option-group-name {
+    padding: 0 4px;
+    font-weight: 700;
+  }
+
+  .option-group-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 6px;
+    color: var(--bipcarte-muted);
+    font-size: 0.875rem;
+  }
+
+  .option-group-required {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+  }
+
+  .option-name {
+    flex: 1 1 auto;
+  }
+
+  .option-delta {
+    color: var(--bipcarte-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
 }
 
 /* Admin (non encore migré) : stylage conservé du composant .option-group. */
