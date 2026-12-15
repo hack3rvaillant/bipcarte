@@ -18,9 +18,9 @@
       <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
         <% @active_orders.each do |order| %>
           <li>
-            <%= render "shared/ui/button", label: order.ticket_label,
+            <%= render Ui::ButtonComponent.new(label: order.ticket_label,
                   href: customer_order_path(@restaurant.slug, order.id),
-                  variant: :primary, class: "order-link" %>
+                  variant: :primary, classes: "order-link") %>
           </li>
         <% end %>
       </ul>
@@ -50,7 +50,7 @@
               <span class="item-summary-text flex min-w-0 flex-1 flex-col gap-1">
                 <span class="item-name text-md font-bold text-ink"><%= item.name %></span>
                 <span class="item-meta flex items-baseline gap-2.5">
-                  <%= render "shared/ui/price", amount: item.price_cents / 100.0, size: :md, class: "item-price" %>
+                  <%= render Ui::PriceComponent.new(amount: item.price_cents / 100.0, size: :md, classes: "item-price") %>
                   <% if item.kcal.present? %>
                     <span class="item-kcal-summary text-sm text-ink-soft"><%= item.kcal %> kcal</span>
                   <% end %>
@@ -68,7 +68,7 @@
               <% end %>
 
               <p class="item-detail-price m-0 mt-1 font-bold">
-                Prix TTC : <%= render "shared/ui/price", amount: item.price_cents / 100.0, size: :md %>
+                Prix TTC : <%= render Ui::PriceComponent.new(amount: item.price_cents / 100.0, size: :md) %>
               </p>
 
               <% if item.kcal.present? %>
@@ -78,7 +78,7 @@
               <% if item.label_names.any? %>
                 <ul class="item-labels m-2 flex list-none flex-wrap gap-1.5 p-0" aria-label="Labels">
                   <% item.label_names.each do |label| %>
-                    <li><%= render "shared/ui/badge", label: label, tone: :success, size: :sm, class: "item-label" %></li>
+                    <li><%= render Ui::BadgeComponent.new(label: label, tone: :success, size: :sm, classes: "item-label") %></li>
                   <% end %>
                 </ul>
               <% end %>
@@ -92,16 +92,16 @@
                 <% end %>
               </p>
 
-              <%= render "shared/ui/button", label: "Ajouter", variant: :primary, size: :md, block: true,
-                    class: "add-button mt-3", data: { action: "cart#openSheet", item_id: item.id } %>
+              <%= render Ui::ButtonComponent.new(label: "Ajouter", variant: :primary, size: :md, block: true,
+                    classes: "add-button mt-3", data: { action: "cart#openSheet", item_id: item.id }) %>
             </div>
           </details>
 
           <%# Panneau (bottom sheet) d'options F04 + note F05 : alimente le panier local (JS Stimulus). %>
-          <%= render "shared/ui/bottom_sheet", id: "item-sheet-#{item.id}", title: item.name,
-                title_tag: :h3, subtitle: item.price_label, class: "item-sheet",
+          <%= render Ui::BottomSheetComponent.new(id: "item-sheet-#{item.id}", title: item.name,
+                title_tag: :h3, subtitle: item.price_label, classes: "item-sheet",
                 data: { cart_sheet: true, item_id: item.id, item_name: item.name, price_cents: item.price_cents },
-                aria: { label: item.name } do %>
+                aria: { label: item.name }) do %>
             <form class="item-sheet-form" data-action="submit->cart#addToCart change->cart#groupChanged">
               <% item.option_groups.each do |group| %>
                 <fieldset class="option-group mb-3.5 rounded-lg border border-border p-3"
@@ -111,7 +111,7 @@
                   <legend class="option-group-name px-1 font-bold"><%= group.name %></legend>
                   <p class="option-group-meta m-0 mb-1.5 flex items-center gap-2 text-sm text-ink-soft">
                     <% if group.required %>
-                      <%= render "shared/ui/badge", label: "Obligatoire", tone: :danger, size: :sm, class: "option-group-required" %>
+                      <%= render Ui::BadgeComponent.new(label: "Obligatoire", tone: :danger, size: :sm, classes: "option-group-required") %>
                     <% end %>
                     <span class="option-group-constraint"><%= group.constraint_label %></span>
                   </p>
@@ -135,18 +135,18 @@
               <% end %>
 
               <div class="note-field my-3">
-                <%= render "shared/ui/textarea", name: "note", id: "note-#{item.id}",
-                      label: "Note pour ce plat (facultatif)", rows: 2, maxlength: 140, class: "note-input",
-                      data: { cart_note: true, action: "input->cart#updateNoteCounter" } %>
+                <%= render Ui::TextareaComponent.new(name: "note", id: "note-#{item.id}",
+                      label: "Note pour ce plat (facultatif)", rows: 2, maxlength: 140, classes: "note-input",
+                      data: { cart_note: true, action: "input->cart#updateNoteCounter" }) %>
                 <p class="note-counter m-0 mt-1 text-right text-sm text-ink-soft" data-cart-note-counter>0/140</p>
               </div>
 
               <p class="sheet-error m-0 mb-2 min-h-5 text-sm font-semibold text-danger" data-cart-error role="alert"></p>
 
               <div class="sheet-actions flex gap-2.5">
-                <%= render "shared/ui/button", label: "Fermer", variant: :secondary, type: "button",
-                      class: "flex-1", data: { action: "cart#closeSheet" } %>
-                <%= render "shared/ui/button", label: "Ajouter au panier", variant: :primary, type: "submit", class: "flex-1" %>
+                <%= render Ui::ButtonComponent.new(label: "Fermer", variant: :secondary, type: "button",
+                      classes: "flex-1", data: { action: "cart#closeSheet" }) %>
+                <%= render Ui::ButtonComponent.new(label: "Ajouter au panier", variant: :primary, type: "submit", classes: "flex-1") %>
               </div>
             </form>
           <% end %>
@@ -160,8 +160,8 @@
     Panier (<span data-cart-target="count">0</span>)
   </button>
 
-  <%= render "shared/ui/bottom_sheet", id: "cart-drawer", title: "Votre panier", class: "cart-drawer",
-        data: { cart_target: "drawer" } do %>
+  <%= render Ui::BottomSheetComponent.new(id: "cart-drawer", title: "Votre panier", classes: "cart-drawer",
+        data: { cart_target: "drawer" }) do %>
     <p class="cart-empty m-0 text-ink-soft" data-cart-target="empty">Votre panier est vide.</p>
     <ul class="cart-lines m-0 list-none p-0" data-cart-target="lines"></ul>
     <p class="cart-total m-0 mt-3 border-t-2 border-border pt-3 text-lg font-bold text-ink">

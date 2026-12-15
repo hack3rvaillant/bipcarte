@@ -2,11 +2,11 @@ module Ui
   # Zone de texte — équivalent du partial shared/ui/_textarea (COM-47).
   class TextareaComponent < ViewComponent::Base
     attr_reader :name, :label, :field_id, :value, :hint, :error, :rows, :maxlength,
-                :placeholder, :required, :disabled, :classes
+                :placeholder, :required, :disabled, :classes, :data
 
     def initialize(name: "", label: nil, id: nil, value: nil, hint: nil, error: nil,
                    rows: 3, maxlength: nil, placeholder: nil, required: false, disabled: false,
-                   classes: nil)
+                   classes: nil, data: {})
       @name = name
       @label = label
       @field_id = id || name.to_s.tr("_", "-")
@@ -19,6 +19,7 @@ module Ui
       @required = required
       @disabled = disabled
       @classes = classes
+      @data = data
     end
 
     def hint_id

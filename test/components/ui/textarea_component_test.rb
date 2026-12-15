@@ -32,5 +32,12 @@ module Ui
       assert_selector "textarea.extra[required][disabled][placeholder='Sans oignons…'][maxlength='140']"
       assert_selector "label span.text-danger", text: "*"
     end
+
+    test "data est transmis au textarea pour brancher Stimulus" do
+      render_inline(TextareaComponent.new(name: "note", label: "Note",
+                                          data: { cart_note: true, action: "input->cart#updateNoteCounter" }))
+
+      assert_selector "textarea[data-cart-note='true'][data-action='input->cart#updateNoteCounter']"
+    end
   end
 end

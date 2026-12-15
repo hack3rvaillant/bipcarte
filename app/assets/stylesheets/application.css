@@ -11,9 +11,9 @@
 
 /*
  * Socle historique conservé tant que le preflight Tailwind est omis et que tous
- * les écrans ne sont pas migrés vers les partials shared/ui (COM-73).
+ * les écrans ne sont pas migrés vers les composants Ui::* du design system (COM-73).
  * La carte client est migrée : ses règles legacy ont été supprimées, elle ne
- * s'appuie plus que sur les utilitaires Tailwind et les partials du design system.
+ * s'appuie plus que sur les utilitaires Tailwind et les composants du design system.
  */
 :root {
   color-scheme: light;
