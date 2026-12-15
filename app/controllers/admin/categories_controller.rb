@@ -11,7 +11,7 @@ module Admin
       @category.position = next_position
 
       if @category.save
-        redirect_to admin_menu_path, notice: "Catégorie « #{@category.name} » créée."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.categories.created", name: @category.name)
       else
         render :new, status: :unprocessable_entity
       end
@@ -22,7 +22,7 @@ module Admin
 
     def update
       if @category.update(category_params)
-        redirect_to admin_menu_path, notice: "Catégorie « #{@category.name} » modifiée."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.categories.updated", name: @category.name)
       else
         render :edit, status: :unprocessable_entity
       end
@@ -30,9 +30,9 @@ module Admin
 
     def destroy
       if @category.destroy
-        redirect_to admin_menu_path, notice: "Catégorie supprimée."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.categories.destroyed")
       else
-        redirect_to admin_menu_path, alert: "Suppression impossible : cette catégorie contient des plats."
+        redirect_to admin_menu_path, alert: t("bipcarte.flash.admin.categories.destroy_blocked")
       end
     end
 

@@ -5,12 +5,12 @@ module Admin
       preview = ClientMenuPreview.new(restaurant)
 
       if preview.available?
-        link_to "Voir la carte client", preview.path, target: "_blank", rel: "noopener"
+        link_to I18n.t("bipcarte.helpers.menu_preview.view_client_menu"), preview.path, target: "_blank", rel: "noopener"
       else
         safe_join([
-          tag.span("Créez d'abord une table pour voir la carte client."),
+          tag.span(I18n.t("bipcarte.helpers.menu_preview.no_table")),
           " ",
-          link_to("Gérer les tables", ClientMenuPreview::TABLES_PATH)
+          link_to(I18n.t("bipcarte.helpers.menu_preview.manage_tables"), ClientMenuPreview::TABLES_PATH)
         ])
       end
     end

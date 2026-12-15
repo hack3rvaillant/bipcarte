@@ -3,6 +3,6 @@ class DemoRequestMailer < ApplicationMailer
 
   def notify(demo_request, to:)
     @demo_request = demo_request
-    mail(to: to, subject: "Nouvelle demande de démo — #{demo_request.restaurant_name}")
+    mail(to: to, subject: I18n.t("bipcarte.mailers.demo_request.subject", restaurant_name: demo_request.restaurant_name))
   end
 end

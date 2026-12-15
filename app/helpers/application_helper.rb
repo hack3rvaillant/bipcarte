@@ -1,21 +1,14 @@
 module ApplicationHelper
-  STATION_LABELS = {
-    "cuisine" => "Cuisine",
-    "bar" => "Bar"
-  }.freeze
-
-  KITCHEN_SECTION_TITLES = {
-    "received" => "Nouvelles",
-    "preparing" => "En préparation",
-    "ready" => "Prêtes"
-  }.freeze
-
+  # Libellés de poste et de colonnes KDS : traduits depuis config/locales/fr-FR.yml.
+  # Une valeur inconnue retombe sur une forme lisible (jamais de clé manquante affichée).
   def station_label(station)
-    STATION_LABELS.fetch(station.to_s, station.to_s.capitalize)
+    key = station.to_s
+    I18n.t("bipcarte.helpers.station.#{key}", default: key.capitalize)
   end
 
   def kitchen_section_title(status)
-    KITCHEN_SECTION_TITLES.fetch(status.to_s, status.to_s)
+    key = status.to_s
+    I18n.t("bipcarte.helpers.kitchen_section.#{key}", default: key)
   end
 
   # Supplément d'option affiché en ticket/cuisine : « +2,50 € » ou nil si inclus.

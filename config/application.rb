@@ -23,5 +23,16 @@ module Bipcarte
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # i18n (COM-84) : le français fr-FR est la langue de base ET la seule locale
+    # disponible pour le moment. Les textes applicatifs vivent dans
+    # config/locales/fr-FR.yml ; les messages Rails (erreurs de validation, dates,
+    # nombres) viennent de la gem rails-i18n (chargée pour les locales déclarées ici).
+    # Ajouter une langue = décision produit explicite, puis compléter
+    # config.i18n.available_locales et le fichier de locale correspondant.
+    config.i18n.default_locale = :"fr-FR"
+    config.i18n.available_locales = [ :"fr-FR" ]
+    # Toute locale non déclarée (I18n.locale = :en, paramètre ?locale=en) est refusée.
+    config.i18n.enforce_available_locales = true
   end
 end

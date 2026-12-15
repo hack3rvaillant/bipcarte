@@ -14,7 +14,7 @@ module Admin
 
       if category_id.blank?
         @menu_item.valid?
-        @menu_item.errors.add(:category, "Catégorie obligatoire")
+        @menu_item.errors.add(:category, t("bipcarte.flash.admin.menu_items.category_required"))
         @categories = current_restaurant.categories.ordered
         render :new, status: :unprocessable_entity
         return
@@ -24,7 +24,7 @@ module Admin
       @menu_item.position = next_position(@menu_item.category)
 
       if @menu_item.save
-        redirect_to admin_menu_path, notice: "Plat « #{@menu_item.name} » créé."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.menu_items.created", name: @menu_item.name)
       else
         @categories = current_restaurant.categories.ordered
         render :new, status: :unprocessable_entity
@@ -37,7 +37,7 @@ module Admin
 
     def update
       if @menu_item.update(menu_item_update_params)
-        redirect_to admin_menu_path, notice: "Plat « #{@menu_item.name} » modifié."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.menu_items.updated", name: @menu_item.name)
       else
         @categories = current_restaurant.categories.ordered
         render :edit, status: :unprocessable_entity
@@ -46,15 +46,15 @@ module Admin
 
     def destroy
       if @menu_item.destroy
-        redirect_to admin_menu_path, notice: "Plat supprimé."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.menu_items.destroyed")
       else
-        redirect_to admin_menu_path, alert: "Suppression impossible : ce plat a déjà été commandé."
+        redirect_to admin_menu_path, alert: t("bipcarte.flash.admin.menu_items.destroy_blocked")
       end
     end
 
     def destroy_photo
       @menu_item.photo.purge if @menu_item.photo.attached?
-      redirect_to admin_menu_path, notice: "Photo supprimée."
+      redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.menu_items.photo_destroyed")
     end
 
     def toggle_available
@@ -62,7 +62,7 @@ module Admin
         disponible = requested_availability
         # Valeur invalide : on ne touche pas à l'état du plat (pas de re-bascule surprise).
         if disponible.nil?
-          redirect_to admin_menu_path, alert: "Valeur de disponibilité invalide."
+          redirect_to admin_menu_path, alert: t("bipcarte.flash.admin.menu_items.invalid_availability")
           return
         end
         # Bascule explicite idempotente (F28) : un double clic sur « Marquer épuisé »
@@ -72,7 +72,7 @@ module Admin
         @menu_item.update!(available: !@menu_item.available)
       end
       redirect_to admin_menu_path,
-                  notice: @menu_item.available ? "Plat remis en vente." : "Plat marqué épuisé."
+                  notice: @menu_item.available ? t("bipcarte.flash.admin.menu_items.available") : t("bipcarte.flash.admin.menu_items.unavailable")
     end
 
     def move_up

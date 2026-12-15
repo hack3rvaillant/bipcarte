@@ -11,7 +11,7 @@ module Kitchen
       order.transition_to!(params[:status], actor: "staff")
 
       respond_to do |format|
-        format.html { redirect_to kitchen_path, notice: "Commande #{order.ticket_label} : #{order.status_label}." }
+        format.html { redirect_to kitchen_path, notice: t("bipcarte.flash.kitchen.order_transitions.updated", ticket: order.ticket_label, status: order.status_label) }
         format.json { render json: { status: order.status, status_label: order.status_label } }
       end
     rescue Order::InvalidTransition => error

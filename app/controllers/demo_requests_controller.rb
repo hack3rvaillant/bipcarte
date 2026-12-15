@@ -2,15 +2,12 @@ class DemoRequestsController < ApplicationController
   allow_unauthenticated_access
   layout "landing"
 
-  SUCCESS_NOTICE = "Merci ! Votre demande est bien enregistrée. " \
-    "Nous vous recontactons sous 1 jour ouvré au numéro ou à l'adresse indiqués. À très vite !"
-
   # Backpressure : 5 demandes de démo par IP et par tranche de 10 minutes.
   rate_limit to: 5, within: 10.minutes, only: :create,
     by: -> { request.remote_ip },
     with: -> {
       redirect_to root_path(anchor: "demo"), status: :see_other,
-        alert: "Vous avez envoyé trop de demandes récemment. Réessayez dans quelques minutes ou écrivez-nous à #{helpers.landing_contact_email}."
+        alert: t("bipcarte.flash.demo_requests.rate_limited", email: helpers.landing_contact_email)
     }
 
   def create
@@ -35,7 +32,7 @@ class DemoRequestsController < ApplicationController
     end
 
     def redirect_to_landing_success
-      redirect_to root_path(anchor: "demo"), status: :see_other, notice: SUCCESS_NOTICE
+      redirect_to root_path(anchor: "demo"), status: :see_other, notice: t("bipcarte.flash.demo_requests.created")
     end
 
     # La demande est enregistrée AVANT la notification : un échec d'envoi ou

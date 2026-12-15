@@ -9,7 +9,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
     get "/"
 
     assert_response :success
-    assert_select "html[lang='fr']", 1
+    assert_select "html[lang='fr-FR']", 1
     assert_select "title", TITLE
     assert_select "meta[name='description'][content=?]", DESCRIPTION
   end

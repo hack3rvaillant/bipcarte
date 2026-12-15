@@ -15,7 +15,7 @@ module Admin
       @menu_import.file.attach(params[:file])
       if @menu_import.save
         MenuImportJob.perform_later(@menu_import)
-        redirect_to admin_menu_import_path(@menu_import), notice: "Analyse de la carte lancée."
+        redirect_to admin_menu_import_path(@menu_import), notice: t("bipcarte.flash.admin.menu_imports.analysis_launched")
       else
         render :new, status: :unprocessable_entity
       end
@@ -30,12 +30,12 @@ module Admin
 
     def update
       unless @menu_import.draft?
-        redirect_to admin_menu_import_path(@menu_import), alert: "Ce brouillon n'est plus modifiable."
+        redirect_to admin_menu_import_path(@menu_import), alert: t("bipcarte.flash.admin.menu_imports.draft_not_editable")
         return
       end
 
       @menu_import.update!(draft: edited_draft)
-      redirect_to admin_menu_import_path(@menu_import), notice: "Brouillon enregistré."
+      redirect_to admin_menu_import_path(@menu_import), notice: t("bipcarte.flash.admin.menu_imports.draft_saved")
     rescue InvalidDraft => e
       flash.now[:alert] = e.message
       render :show, status: :unprocessable_entity
@@ -43,19 +43,19 @@ module Admin
 
     def publish
       if @menu_import.publish!
-        redirect_to admin_menu_path, notice: "Carte publiée : les catégories et plats du brouillon ont été ajoutés à votre carte."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.menu_imports.published")
       else
         redirect_to admin_menu_import_path(@menu_import),
-                    alert: @menu_import.errors.full_messages.to_sentence.presence || "Publication impossible."
+                    alert: @menu_import.errors.full_messages.to_sentence.presence || t("bipcarte.flash.admin.menu_imports.publish_failed")
       end
     end
 
     def abandon
       if @menu_import.abandon!
-        redirect_to admin_menu_path, notice: "Import abandonné : votre carte n'a pas été modifiée."
+        redirect_to admin_menu_path, notice: t("bipcarte.flash.admin.menu_imports.abandoned")
       else
         redirect_to admin_menu_import_path(@menu_import),
-                    alert: "Cet import ne peut plus être abandonné (déjà publié ou déjà abandonné)."
+                    alert: t("bipcarte.flash.admin.menu_imports.cannot_abandon")
       end
     end
 
@@ -88,7 +88,7 @@ module Admin
         end
 
         if categories.empty? || categories.all? { |c| c["items"].empty? }
-          raise InvalidDraft, "Le brouillon doit contenir au moins un plat."
+          raise InvalidDraft, t("bipcarte.flash.admin.menu_imports.invalid_draft_empty")
         end
 
         { "categories" => categories }
@@ -101,7 +101,9 @@ module Admin
         return if name.blank?
 
         price_cents = MenuItem.euros_to_cents(item[:price_euros])
-        raise InvalidDraft, "Prix invalide pour « #{name} » (ex. 8,50)." if item[:price_euros].to_s.strip.blank? || price_cents.nil?
+        if item[:price_euros].to_s.strip.blank? || price_cents.nil?
+          raise InvalidDraft, t("bipcarte.flash.admin.menu_imports.invalid_price", name: name)
+        end
 
         station = item[:station].presence_in(MenuItem::STATIONS) || "cuisine"
         uid = item[:uid].to_s.presence || SecureRandom.hex(4)

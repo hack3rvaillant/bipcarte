@@ -5,7 +5,7 @@ class LegalPagesRoutesTest < ActionDispatch::IntegrationTest
     get "/mentions-legales"
 
     assert_response :success
-    assert_select "html[lang='fr']", 1
+    assert_select "html[lang='fr-FR']", 1
     assert_select "h1", "Mentions légales"
     [
       "1. Éditeur du site",
@@ -28,7 +28,7 @@ class LegalPagesRoutesTest < ActionDispatch::IntegrationTest
     get "/cgu"
 
     assert_response :success
-    assert_select "html[lang='fr']", 1
+    assert_select "html[lang='fr-FR']", 1
     assert_select "h1", /Conditions générales d'utilisation/
     [
       "Article 1 — Accès au Service",

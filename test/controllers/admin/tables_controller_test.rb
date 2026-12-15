@@ -115,7 +115,7 @@ class AdminTablesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".bip-form-errors[role='alert']", text: /Label/
+    assert_select ".bip-form-errors[role='alert']", text: /Libellé doit être rempli\(e\)/
   end
 
   test "POST /admin/tables refuse un libellé déjà utilisé dans le restaurant" do
