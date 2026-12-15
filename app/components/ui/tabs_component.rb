@@ -3,7 +3,7 @@ module Ui
   class TabsComponent < ViewComponent::Base
     attr_reader :items, :label, :size
 
-    def initialize(items: [], label: "Filtres", size: :md)
+    def initialize(items: [], label: I18n.t("bipcarte.ui.tabs.default_label"), size: :md)
       @items = items
       @label = label
       @size = size.to_sym

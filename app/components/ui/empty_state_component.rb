@@ -3,7 +3,7 @@ module Ui
   class EmptyStateComponent < ViewComponent::Base
     attr_reader :title, :description, :icon, :action_label, :action_href, :classes
 
-    def initialize(title: "Rien à afficher pour le moment", description: nil, icon: "🍽️",
+    def initialize(title: I18n.t("bipcarte.ui.empty_state.default_title"), description: nil, icon: "🍽️",
                    action_label: nil, action_href: nil, classes: nil)
       @title = title
       @description = description

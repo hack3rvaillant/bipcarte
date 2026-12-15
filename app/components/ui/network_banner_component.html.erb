@@ -5,11 +5,11 @@
      data-network-banner-target="banner">
   <span class="bip-banner__icon" aria-hidden="true">⚠</span>
   <div class="bip-banner__body">
-    <p class="bip-banner__title">Connexion perdue</p>
+    <p class="bip-banner__title"><%= t("bipcarte.ui.network_banner.title") %></p>
     <p class="bip-banner__message" data-network-banner-target="message">
-      Vos données restent affichées. Vérifiez votre réseau puis réessayez.
+      <%= t("bipcarte.ui.network_banner.message") %>
     </p>
   </div>
   <button type="button" class="bip-banner__action"
-          data-action="network-banner#retry">Réessayer</button>
+          data-action="network-banner#retry"><%= t("bipcarte.ui.network_banner.retry") %></button>
 </div>

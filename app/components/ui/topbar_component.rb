@@ -3,7 +3,8 @@ module Ui
   class TopbarComponent < ViewComponent::Base
     attr_reader :title, :subtitle, :back_href, :back_label, :dark, :sticky, :right
 
-    def initialize(title: "Bipcarte", subtitle: nil, back_href: nil, back_label: "Retour",
+    def initialize(title: I18n.t("bipcarte.ui.topbar.default_title"), subtitle: nil, back_href: nil,
+                   back_label: I18n.t("bipcarte.ui.topbar.default_back_label"),
                    right: nil, dark: false, sticky: true)
       @title = title
       @subtitle = subtitle

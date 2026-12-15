@@ -12,7 +12,7 @@ module Ui
 
     attr_reader :object, :title, :field_anchors
 
-    def initialize(object:, title: "Le formulaire contient des erreurs :", field_anchors: {})
+    def initialize(object:, title: I18n.t("bipcarte.ui.form_errors.default_title"), field_anchors: {})
       @object = object
       @title = title
       @field_anchors = field_anchors.to_h.transform_keys(&:to_sym)

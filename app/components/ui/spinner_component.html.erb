@@ -3,5 +3,5 @@
     <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3"></circle>
     <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
   </svg>
-  <span class="<%= label.present? ? "" : "sr-only" %>"><%= label.presence || "Chargement…" %></span>
+  <span class="<%= label.present? ? "" : "sr-only" %>"><%= label.presence || t("bipcarte.ui.spinner.label") %></span>
 </span>

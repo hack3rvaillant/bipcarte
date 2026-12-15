@@ -1,4 +1,5 @@
 require "test_helper"
+require "cgi"
 
 class LandingPageTest < ActionDispatch::IntegrationTest
   TITLE = "Bipcarte — Commande à table par QR code, sans borne ni app"
@@ -43,7 +44,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
       "Je veux une démo",
       "© 2026 Bipcarte — Tous droits réservés."
     ].each do |text|
-      assert_includes response.body, text
+      assert_includes CGI.unescapeHTML(response.body), text
     end
   end
 
