@@ -44,13 +44,13 @@ uniquement).
 
 | Mécanisme | Implémentation | Effet |
 |---|---|---|
-| Cooldown 5xx | `Rails.cache` clé `ops:http_5xx_spike_alert:cooldown`, TTL `OPS_5XX_COOLDOWN_MINUTES` (30 min) | au plus une alerte 5xx par 30 min, même si le pic persiste |
-| Déduplication jobs | clé `ops:recurring_job_failure_alert:treated:<id>` par `FailedExecution`, TTL 7 jours | une même exécution en échec n'est jamais signalée deux fois |
-| Cooldown jobs | clé `ops:recurring_job_failure_alert:cooldown:<ClassName>`, TTL `OPS_RECURRING_JOB_COOLDOWN_HOURS` (24 h) | une seule alerte par classe de job et par 24 h ; si le job échoue encore après 24 h, l'alerte repart |
-| Cooldown disque | clé `ops:disk_space_alert:<severity>:<montage>`, TTL `OPS_DISK_COOLDOWN_HOURS` (24 h) | une alerte par montage et par niveau ; une aggravation warning → critical alerte à nouveau |
+| Cooldown 5xx | `Rails.cache` clé `ops:http_5xx_spike_alert:cooldown`, TTL `OPS_5XX_COOLDOWN_MINUTES` (30 min) | au plus une alerte 5xx par 30 min, même si le pic persiste ; cooldown posé **seulement** si l'alerte est partie (`AlertNotifier.notify` → `true`) |
+| Déduplication jobs | clé `ops:recurring_job_failure_alert:treated:<id>` par `FailedExecution`, TTL 7 jours | une même exécution en échec n'est jamais signalée deux fois ; marquée **seulement** si l'alerte est partie |
+| Cooldown jobs | clé `ops:recurring_job_failure_alert:cooldown:<ClassName>`, TTL `OPS_RECURRING_JOB_COOLDOWN_HOURS` (24 h) | une seule alerte par classe de job et par 24 h ; si le job échoue encore après 24 h, l'alerte repart ; posé seulement si l'alerte est partie |
+| Cooldown disque | clé `ops:disk_space_alert:<severity>:<montage>`, TTL `OPS_DISK_COOLDOWN_HOURS` (24 h) | une alerte par montage et par niveau ; une aggravation warning → critical alerte à nouveau ; posé seulement si l'alerte est partie |
 | Fenêtre 5xx | `OPS_5XX_WINDOW_MINUTES` (5 min), lecture bornée aux `OPS_5XX_LOG_TAIL_BYTES` (2 Mo) derniers octets du log | pas de double comptage d'une fenêtre déjà alertée |
 | Anti-double-exécution | `pg_try_advisory_lock` par job | une exécution concurrente sort immédiatement |
-| Échec d'alerting | `AlertNotifier` et les jobs absorbent les exceptions (`rescue StandardError`, log de la classe seule) | l'alerte ne casse jamais un job ni une requête ; si l'envoi d'une alerte de job échoue, l'exécution n'est **pas** marquée traitée et sera retentée |
+| Échec d'alerting | `AlertNotifier.notify` ne lève jamais : il retourne `false` (pas de canal, webhook 5xx, timeout, URL invalide) ; les jobs absorbent aussi les exceptions éventuelles (`rescue StandardError`, log de la classe seule) | l'alerte ne casse jamais un job ni une requête ; si l'envoi échoue, ni l'exécution n'est marquée traitée ni le cooldown n'est posé : l'alerte est retentée à la passe suivante |
 
 En production, `Rails.cache` est Solid Cache (base `_cache`), donc les clés de
 cooldown persistent entre redémarrages et entre conteneurs. En test,
@@ -118,8 +118,12 @@ Toutes viennent de l'environnement (jamais commitées). Les variables
    - redéployer, vérifier que le fichier se remplit et que
      `tail -n 5 /var/log/bipcarte/production.log` montre des lignes
      `Completed 200 OK`.
-   Tant que ce fichier n'existe pas, `Http5xxSpikeAlertJob` est un no-op
-   documenté (log info, aucune alerte) : il ne casse rien.
+   > **Attention — no-op par défaut en production.** Tant que
+   > `OPS_RAILS_LOG_TO_FILE=true` n'est pas posé et que `OPS_RAILS_LOG_PATH`
+   > ne pointe pas vers un fichier existant (volume monté ci-dessous),
+   > `Http5xxSpikeAlertJob` est un **no-op silencieux** (log info « journal
+   > introuvable », aucune alerte) : il ne casse rien mais ne surveille rien.
+   > C'est une action humaine à faire au déploiement.
    En développement/test, le chemin est déjà `log/development.log` /
    `log/test.log` (ou `OPS_RAILS_LOG_PATH`).
 4. **Vérifier l'environnement du conteneur** (sans afficher les valeurs) :

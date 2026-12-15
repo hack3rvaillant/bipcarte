@@ -127,6 +127,50 @@ class RecurringJobFailureAlertJobTest < ActiveJob::TestCase
     assert_equal 1, calls.size
   end
 
+  test "notify retourne false (cas réel d'échec d'envoi) : exécution non marquée, réessayée au run suivant" do
+    create_failed_job
+
+    first_calls = []
+    with_alert_notifier(->(**kwargs) { first_calls << kwargs; false }) do
+      RecurringJobFailureAlertJob.perform_now
+    end
+    assert_equal 1, first_calls.size
+
+    # Le cooldown n'a pas été posé et l'exécution n'est pas marquée : la passe
+    # suivante réessaie l'alerte.
+    second_calls = run_job_with_recorder
+    assert_equal 1, second_calls.size
+    assert_includes second_calls.first[:body], "job=PurgeExpiredOrdersJob"
+  end
+
+  test "un échec de notification ne bloque pas l'alerte des autres classes de job" do
+    create_failed_job(class_name: "PurgeExpiredOrdersJob")
+    create_failed_job(class_name: "BackupFreshnessCheckJob")
+
+    sent_classes = []
+    with_alert_notifier(->(**kwargs) {
+      if kwargs[:body].include?("job=PurgeExpiredOrdersJob")
+        false
+      else
+        sent_classes << kwargs[:body]
+        true
+      end
+    }) do
+      RecurringJobFailureAlertJob.perform_now
+    end
+
+    assert_equal 1, sent_classes.size
+    retried = run_job_with_recorder
+    assert_equal 1, retried.size
+    assert_includes retried.first[:body], "job=PurgeExpiredOrdersJob"
+  end
+
+  test "les échecs de plus de 30 jours sont ignorés" do
+    create_failed_job(at: 31.days.ago)
+
+    assert_empty run_job_with_recorder
+  end
+
   test "une exécution déjà traitée n'est pas re-signalée même après le cooldown" do
     create_failed_job
     assert_equal 1, run_job_with_recorder.size

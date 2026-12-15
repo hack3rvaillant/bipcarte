@@ -6,7 +6,8 @@
 # `df -P`). Alerte via AlertNotifier si l'occupation dépasse :
 # - OPS_DISK_WARN_PERCENT (défaut 85 %) → severity warning,
 # - OPS_DISK_CRITICAL_PERCENT (défaut 95 %) → severity critical.
-# Cooldown par montage et par sévérité (OPS_DISK_COOLDOWN_HOURS, défaut 24 h).
+# Cooldown par montage et par sévérité (OPS_DISK_COOLDOWN_HOURS, défaut 24 h),
+# posé seulement si l'alerte est partie (AlertNotifier.notify retourne true).
 # Une sonde muette (df en échec) ou un échec d'AlertNotifier ne casse jamais le job.
 class DiskSpaceAlertJob < ApplicationJob
   include Ops::AdvisoryLock
@@ -61,20 +62,23 @@ class DiskSpaceAlertJob < ApplicationJob
     end
 
     def alert(mount, percent, severity)
-      cooldown_hours = integer_env("OPS_DISK_COOLDOWN_HOURS", DEFAULT_COOLDOWN_HOURS)
-      Rails.cache.write(cooldown_key(mount, severity), true, expires_in: cooldown_hours.hours)
-
       warn_percent = integer_env("OPS_DISK_WARN_PERCENT", DEFAULT_WARN_PERCENT)
       critical_percent = integer_env("OPS_DISK_CRITICAL_PERCENT", DEFAULT_CRITICAL_PERCENT)
 
-      AlertNotifier.notify(
+      sent = AlertNotifier.notify(
         title: "Bipcarte — disque presque plein (#{mount} #{percent} %)",
         body: "montage=#{mount} utilisation=#{percent} % seuils=#{warn_percent}/#{critical_percent} %",
         severity: severity,
         source: SOURCE_NAME
       )
+      return false unless sent
+
+      cooldown_hours = integer_env("OPS_DISK_COOLDOWN_HOURS", DEFAULT_COOLDOWN_HOURS)
+      Rails.cache.write(cooldown_key(mount, severity), true, expires_in: cooldown_hours.hours)
+      true
     rescue StandardError => error
       Rails.logger.error("DiskSpaceAlertJob: échec de l'alerte (#{error.class.name})")
+      false
     end
 
     def cooldown_active?(mount, severity)

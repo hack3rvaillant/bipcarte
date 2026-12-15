@@ -7,8 +7,10 @@
 #   (OPS_RECURRING_JOB_COOLDOWN_HOURS, défaut 24 h) ;
 # - chaque exécution déjà signalée est marquée traitée dans Rails.cache
 #   (Solid Cache, TTL 7 jours) pour ne jamais re-signaler deux fois la même ;
-# - si AlertNotifier échoue (exception), l'exécution n'est PAS marquée et sera
-#   retraitée à l'exécution suivante ; le job ne lève jamais.
+# - AlertNotifier.notify ne lève pas : il retourne false en cas d'échec d'envoi
+#   (webhook en erreur, timeout, pas de canal). Dans ce cas l'exécution n'est
+#   PAS marquée et le cooldown n'est pas posé : l'alerte est retraitée à la
+#   passe suivante ; le job ne lève jamais.
 # Aucune PII : seuls la classe du job, le compteur, la tâche récurrente
 # éventuelle et la date du dernier échec sont envoyés (jamais le message
 # d'erreur ni les arguments du job).
@@ -44,28 +46,35 @@ class RecurringJobFailureAlertJob < ApplicationJob
       end
     end
 
+    # Borné aux 30 derniers jours pour ne pas charger indéfiniment de vieux
+    # échecs (Solid Queue ne les purge pas par défaut).
     def failed_executions
-      SolidQueue::FailedExecution.includes(:job).order(:created_at).to_a
+      SolidQueue::FailedExecution.includes(:job)
+        .where("solid_queue_failed_executions.created_at >= ?", 30.days.ago)
+        .order(:created_at)
+        .to_a
     end
 
     def alert_class_failures(class_name, pending)
-      result = AlertNotifier.notify(
+      sent = AlertNotifier.notify(
         title: "Bipcarte — job Solid Queue en échec",
         body: body_for(class_name, pending),
         severity: :critical,
         source: SOURCE_NAME
       )
+      return false unless sent
+
       mark_treated(class_name, pending)
-      result
+      true
     rescue StandardError => error
       Rails.logger.error("RecurringJobFailureAlertJob: échec de l'alerte (#{error.class.name})")
-      nil
+      false
     end
 
     def body_for(class_name, pending)
       parts = [ "job=#{class_name}", "échecs=#{pending.size}" ]
-      task_key = SolidQueue::RecurringExecution.where(job_id: pending.first.job_id).pick(:task_key)
-      parts << "tache=#{task_key}" if task_key.present?
+      task_keys = SolidQueue::RecurringExecution.where(job_id: pending.map(&:job_id)).distinct.pluck(:task_key).compact
+      parts << "tache=#{task_keys.join(',')}" if task_keys.any?
       parts << "dernier=#{pending.last.created_at.utc.iso8601}"
       parts.join(" ")
     end

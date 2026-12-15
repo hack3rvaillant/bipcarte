@@ -7,8 +7,9 @@
 # - total >= OPS_5XX_MIN_REQUESTS (défaut 20) et 5xx > OPS_5XX_ALERT_PERCENT %
 #   (défaut 5 %).
 # Cooldown anti-spam (`OPS_5XX_COOLDOWN_MINUTES`, défaut 30 min) via Rails.cache
-# (Solid Cache en production). Aucune PII : seuls les compteurs et la fenêtre
-# figurent dans l'alerte. Un échec d'AlertNotifier ne casse jamais le job.
+# (Solid Cache en production), posé seulement si l'alerte est partie
+# (`AlertNotifier.notify` retourne true). Aucune PII : seuls les compteurs et la
+# fenêtre figurent dans l'alerte. Un échec d'AlertNotifier ne casse jamais le job.
 class Http5xxSpikeAlertJob < ApplicationJob
   include Ops::AdvisoryLock
   include Ops::EnvConfig
@@ -62,18 +63,21 @@ class Http5xxSpikeAlertJob < ApplicationJob
     def notify(result)
       return if Rails.cache.exist?(COOLDOWN_CACHE_KEY)
 
-      cooldown_minutes = integer_env("OPS_5XX_COOLDOWN_MINUTES", DEFAULT_COOLDOWN_MINUTES)
-      Rails.cache.write(COOLDOWN_CACHE_KEY, true, expires_in: cooldown_minutes.minutes)
-
-      AlertNotifier.notify(
+      sent = AlertNotifier.notify(
         title: "Bipcarte — pic d'erreurs 5xx",
         body: "5xx=#{result.server_errors} requêtes=#{result.total_requests} (#{result.error_percent} %) " \
               "fenêtre=#{integer_env('OPS_5XX_WINDOW_MINUTES', DEFAULT_WINDOW_MINUTES)} min",
         severity: :critical,
         source: SOURCE_NAME
       )
+      return false unless sent
+
+      cooldown_minutes = integer_env("OPS_5XX_COOLDOWN_MINUTES", DEFAULT_COOLDOWN_MINUTES)
+      Rails.cache.write(COOLDOWN_CACHE_KEY, true, expires_in: cooldown_minutes.minutes)
+      true
     rescue StandardError => error
       Rails.logger.error("Http5xxSpikeAlertJob: échec de l'alerte (#{error.class.name})")
+      false
     end
 
     def log_path

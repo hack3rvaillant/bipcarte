@@ -191,4 +191,17 @@ class Http5xxSpikeAlertJobTest < ActiveJob::TestCase
       end
     end
   end
+
+  test "notify retourne false (cas réel) : pas de cooldown, ré-alerte au run suivant" do
+    write_log(count_200: 500, count_5xx: 30)
+
+    first_calls = []
+    with_alert_notifier(->(**kwargs) { first_calls << kwargs; false }) do
+      Http5xxSpikeAlertJob.perform_now
+    end
+    assert_equal 1, first_calls.size
+
+    second_calls = run_job_with_recorder
+    assert_equal 1, second_calls.size
+  end
 end
