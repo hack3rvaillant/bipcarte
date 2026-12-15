@@ -56,6 +56,7 @@ Source de vérité du périmètre : `MVP_SPEC.md` + `decisions.json`. Chaque tâ
 - T-08 panier + envoi (F06) avec confirmation plein écran numéro en grand.
 - T-09 KDS `/kitchen` (F22) + tickets par poste (F23) + statuts (F27).
 - T-10 suivi client (F18) + tours multiples (F07) + mention paiement comptoir (F10).
+- T-15 prise de commande par le staff (F26) — décision board du 14/12/2026 : écran `/staff` protégé par la session du personnel (choix de la table, plats, options, notes, quantités, prix recalculés serveur), envoi via le **même pipeline** que la commande QR (statut `reçue`, n° de ticket journalier, visible dans `/kitchen`, tickets 80 mm par poste, tours F07, statuts F27) ; client illectronique sans page de suivi obligatoire (numéro annoncé, ticket papier, paiement comptoir F10) ; aucun PII. **Dépend de T-08 (COM-22, création de commande) et de T-09 (COM-23, KDS/tickets).**
 
 ## M3 — Service (extrait)
 - T-11 alerte « prête » + `/display` (F19).
