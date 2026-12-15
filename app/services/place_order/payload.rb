@@ -3,6 +3,8 @@ class PlaceOrder
   # Toute entrée invalide lève CartError (→ 422 côté contrôleur), jamais une 500.
   # Les règles métier (plat/options/min-max/note) restent dans CartLine.
   class Payload
+    I18N_SCOPE = "bipcarte.place_order.errors.payload"
+
     MAX_QUANTITY = 99
 
     Line = Struct.new(:menu_item_id, :qty, :option_ids, :note, keyword_init: true)
@@ -12,7 +14,7 @@ class PlaceOrder
     end
 
     def lines
-      raise CartError, "Le panier est vide." unless @items.is_a?(Array) && @items.any?
+      raise CartError, I18n.t("#{I18N_SCOPE}.cart_empty") unless @items.is_a?(Array) && @items.any?
 
       @items.map { |raw| parse_line(raw) }
     end
@@ -20,7 +22,7 @@ class PlaceOrder
     private
 
     def parse_line(raw)
-      raise CartError, "Ligne de panier invalide." unless raw.is_a?(Hash)
+      raise CartError, I18n.t("#{I18N_SCOPE}.line_invalid") unless raw.is_a?(Hash)
 
       attributes = raw.to_h.stringify_keys
 
@@ -33,14 +35,14 @@ class PlaceOrder
     end
 
     def parse_menu_item_id(value)
-      raise CartError, "Plat introuvable." unless value.is_a?(Integer) && value.positive?
+      raise CartError, I18n.t("bipcarte.place_order.errors.menu_item_not_found") unless value.is_a?(Integer) && value.positive?
 
       value
     end
 
     def parse_quantity(value)
       unless value.is_a?(Integer) && value.between?(1, MAX_QUANTITY)
-        raise CartError, "Quantité invalide (entier entre 1 et #{MAX_QUANTITY} attendu)."
+        raise CartError, I18n.t("#{I18N_SCOPE}.quantity_invalid", max: MAX_QUANTITY)
       end
 
       value
@@ -50,7 +52,7 @@ class PlaceOrder
       return [] if value.nil?
 
       unless value.is_a?(Array) && value.all? { |id| id.is_a?(Integer) && id.positive? }
-        raise CartError, "Options invalides."
+        raise CartError, I18n.t("#{I18N_SCOPE}.options_invalid")
       end
 
       value.uniq
@@ -60,10 +62,10 @@ class PlaceOrder
       return nil if value.nil?
       # PostgreSQL refuse l'octet NUL dans une colonne text (ArgumentError ⇒ 500) :
       # on le rejette ici en 422 pour tenir le contrat « toute violation ⇒ CartError ».
-      raise CartError, "Note invalide." unless value.is_a?(String) && !value.include?("\u0000")
+      raise CartError, I18n.t("#{I18N_SCOPE}.note_invalid") unless value.is_a?(String) && !value.include?("\u0000")
 
       if value.length > CartLine::MAX_NOTE_LENGTH
-        raise CartError, "La note est trop longue (#{CartLine::MAX_NOTE_LENGTH} caractères maximum)."
+        raise CartError, I18n.t("#{I18N_SCOPE}.note_too_long", max: CartLine::MAX_NOTE_LENGTH)
       end
 
       value

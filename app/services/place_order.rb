@@ -32,11 +32,11 @@ class PlaceOrder
   # Alias historiques : les seuils vivent dans RateLimit::Policies (registre unique).
   RATE_LIMIT_WINDOW = RateLimit::Policies.fetch(:customer_order).within
   MAX_IDEMPOTENCY_KEY_LENGTH = 128
-  RATE_LIMIT_MESSAGE = "Veuillez patienter quelques secondes avant de passer une nouvelle commande."
 
   STAFF_RATE_LIMIT_WINDOW = RateLimit::Policies.fetch(:staff_order).within
   STAFF_RATE_LIMIT_MAX = RateLimit::Policies.fetch(:staff_order).to
-  STAFF_RATE_LIMIT_MESSAGE = "Trop de commandes en peu de temps. Veuillez patienter un instant avant de réessayer."
+
+  I18N_SCOPE = "bipcarte.place_order.errors"
 
   class CartError < StandardError; end
 
@@ -67,15 +67,17 @@ class PlaceOrder
   end
 
   def call
-    return invalid("Clé d'idempotence invalide.") if @idempotency_key&.length.to_i > MAX_IDEMPOTENCY_KEY_LENGTH
-    return invalid("Commande introuvable.") if @order && @order.table_id != @table.id
+    if @idempotency_key&.length.to_i > MAX_IDEMPOTENCY_KEY_LENGTH
+      return invalid(I18n.t("#{I18N_SCOPE}.idempotency_key_invalid"))
+    end
+    return invalid(I18n.t("#{I18N_SCOPE}.order_not_found")) if @order && @order.table_id != @table.id
 
     if @idempotency_key
       existing = idempotent_record
       return reused_result(existing) if existing
     end
 
-    return invalid("Cette table n'est pas active.") unless @table.active
+    return invalid(I18n.t("#{I18N_SCOPE}.table_inactive")) unless @table.active
 
     # Le panier est validé AVANT le rate-limit : un panier invalide doit renvoyer 422
     # (vraie erreur : plat indisponible, option invalide…) et non 429.
@@ -160,7 +162,8 @@ class PlaceOrder
   end
 
   def rate_limit_message
-    @actor == "staff" ? STAFF_RATE_LIMIT_MESSAGE : RATE_LIMIT_MESSAGE
+    key = @actor == "staff" ? "staff_rate_limited" : "rate_limited"
+    I18n.t("#{I18N_SCOPE}.#{key}")
   end
 
   def rate_limit_state
@@ -185,8 +188,8 @@ class PlaceOrder
 
   def build_line(line)
     menu_item = @restaurant.menu_items.find_by(id: line.menu_item_id)
-    raise CartError, "Plat introuvable." unless menu_item
-    raise CartError, "« #{menu_item.name} » n'est plus disponible." unless menu_item.available
+    raise CartError, I18n.t("#{I18N_SCOPE}.menu_item_not_found") unless menu_item
+    raise CartError, unavailable_message(menu_item) unless menu_item.available
 
     CartLine.new(
       menu_item: menu_item,
@@ -213,7 +216,7 @@ class PlaceOrder
 
   def cart_error_for(cart)
     messages = cart.lines.flat_map { |line| line.errors.full_messages }
-    messages.any? ? messages.uniq.join(" ") : "Panier invalide."
+    messages.any? ? messages.uniq.join(" ") : I18n.t("#{I18N_SCOPE}.cart_invalid")
   end
 
   # Transaction unique sérialisée : verrou de ligne (SELECT … FOR UPDATE) sur la table
@@ -254,8 +257,12 @@ class PlaceOrder
   def verify_availability!(cart)
     cart.lines.map(&:menu_item).uniq(&:id).sort_by(&:id).each do |menu_item|
       menu_item.lock!
-      raise CartError, "« #{menu_item.name} » n'est plus disponible." unless menu_item.available
+      raise CartError, unavailable_message(menu_item) unless menu_item.available
     end
+  end
+
+  def unavailable_message(menu_item)
+    I18n.t("#{I18N_SCOPE}.menu_item_unavailable", name: menu_item.name)
   end
 
   # F07 : ajoute un tour à une commande existante (même commande, même ticket).
@@ -286,8 +293,8 @@ class PlaceOrder
       if existing
         Result.new(order: @order, round: existing, rejection: :reused)
       elsif @order.status == "served"
-        Result.new(order: @order, error: "Cette commande est terminée.", rejection: :invalid)
-      elsif (limited = rate_limited_result(message: RATE_LIMIT_MESSAGE, order: @order))
+        Result.new(order: @order, error: I18n.t("#{I18N_SCOPE}.order_closed"), rejection: :invalid)
+      elsif (limited = rate_limited_result(message: I18n.t("#{I18N_SCOPE}.rate_limited"), order: @order))
         limited
       else
         RateLimit::Log.allowed(policy: rate_limit_policy, key: rate_limit_key)
