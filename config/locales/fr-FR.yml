@@ -1066,6 +1066,7 @@ fr-FR:
       index:
         title: "Cuisine — Bipcarte"
         heading: Cuisine
+        brand: Bipcarte
         reconnecting: "Reconnexion…"
         auto_refresh: "L'écran se met à jour automatiquement toutes les 3 s."
       board:
