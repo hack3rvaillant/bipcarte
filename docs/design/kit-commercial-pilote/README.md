@@ -15,21 +15,25 @@ Aucun fichier externe, aucune police tierce, aucun traceur : tout est autonome.
 | `partage-carre-1080.png` (+ `.html` source) | Visuel carré réseaux / WhatsApp / stories | 1080 × 1080 px |
 | `partage-banniere-1200.png` (+ `.html` source) | Bannière de partage (LinkedIn, e-mail, Open Graph) | 1200 × 630 px |
 
-Captures de contrôle (rendus des PDF) : `docs/design/captures/COM-135/`.
+Captures de contrôle (rendus des PDF) : `docs/design/captures/COM-135/`
+(avant tarif) et `docs/design/captures/COM-144/` (grille tarifaire et corrections QA).
 
 ## Règles éditoriales et commerciales
 
-- **Aucun prix** dans ces documents tant que l'approval tarification n'est pas
-  approuvée : la seule formulation commerciale est **« Offre pilote — nous consulter. »**
-  (aligné sur `docs/landing/brief.md` et `docs/landing/copy.fr.md` §8).
-- **Quand le tarif est validé par le board**, ajouter une seule ligne dans la carte
-  noire de pied de `offre-pilote-a4.html` (au-dessus du bloc contact) :
-  `Tarif pilote : XX € TTC — [périmètre exact validé]`, puis régénérer le PDF.
-  Mettre aussi la landing à jour dans le même commit pour rester cohérent.
+- **Tarif validé par le board le 15/12** (approval tarification), à afficher tel quel
+  sur l'offre pilote A4 et la landing :
+  - **Pilote : 0 € pendant 60 jours** (installation, formation, support inclus), puis
+    **39 € HT/mois** — 1er mois offert aux 5 pilotes. Formulation : « 60 jours offerts
+    puis 39 € HT/mois ».
+  - **Early adopters : 29 € HT/mois la 1re année** pour les 10 premiers clients payants.
+  - Mentions : **facturation hors produit** (aucun paiement en ligne dans l'app),
+    **sans engagement**.
+- **Aucun prix** sur le chevalet QR et le gabarit cas client (supports terrain et cas
+  client) : le tarif figure uniquement sur `offre-pilote-a4.pdf` et la landing.
 - Promesse unique : **« Commandez, on vous appelle. »** Mention systématique
   **« À régler au comptoir »**. Aucune feature hors MVP promise (pas de paiement en
   ligne, pas de fidélité, pas de livraison, pas de borne).
-- Deux champs entre crochets à remplacer avant diffusion de l'offre :
+- Trois champs entre crochets à remplacer avant diffusion de l'offre :
   `[Nom du contact]`, `[Téléphone]`, `[E-mail]`.
 
 ## Impression
@@ -40,7 +44,7 @@ Captures de contrôle (rendus des PDF) : `docs/design/captures/COM-135/`.
   Plier le long de la ligne pointillée « Plier ici » au milieu de la feuille.
   Le verso est déjà pivoté à 180° : une fois plié, les deux faces se lisent à l'endroit.
   Le carré en pointillés (64 × 64 mm) est l'emplacement du QR : y coller ou imprimer
-  le QR généré dans Admin › Tables › planche QR (même libellé « Scannez pour commander »,
+  le QR généré dans Admin › Tables, bouton « Imprimer les QR (A4) » (même libellé « Scannez pour commander »,
   1 QR par table, zone blanche de 3,5 mm autour du QR). Écrire le n° de table sur la
   ligne « Table » (ou l'ajouter avant impression, un chevalet par table).
   Impression conseillée : papier épais 200–250 g/m² pour qu'il tienne debout.

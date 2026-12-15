@@ -37,15 +37,16 @@
   }
 
   /* --- Recto (haut de la feuille) --- */
-  .front { padding: 11mm 13mm 10mm; display: flex; flex-direction: column; gap: 4mm; }
+  .front { padding: 8mm 13mm 6mm; display: flex; flex-direction: column; gap: 4mm; }
   .front-header { display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
   .logo { height: 12mm; width: auto; display: block; }
-  .front-body { flex: 1; display: grid; grid-template-columns: 1fr 64mm; gap: 9mm; align-items: center; }
-  .front-left { display: flex; flex-direction: column; gap: 3mm; }
+  .front-body { flex: 1; display: grid; grid-template-columns: 1fr 64mm; gap: 9mm; align-items: stretch; }
+  .front-left { display: flex; flex-direction: column; justify-content: space-between; gap: 4mm; }
+  .front-mid { display: flex; flex-direction: column; gap: 3.6mm; }
   .eyebrow {
     margin: 0; font-size: 9pt; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--braise-fonce);
   }
-  .front h1 { margin: 0; font-size: 35pt; line-height: 1.02; font-weight: 850; letter-spacing: -.02em; }
+  .front h1 { margin: 0; font-size: 37pt; line-height: 1.02; font-weight: 850; letter-spacing: -.02em; }
   .table-line {
     display: flex; align-items: baseline; gap: 2.4mm; font-size: 12pt; font-weight: 800; color: var(--encre);
     margin-top: 1.5mm;
@@ -54,9 +55,9 @@
     flex: 1; min-width: 28mm; border-bottom: 0.6mm solid var(--encre); height: 8mm;
   }
   .front .promise {
-    margin: 1mm 0 0; font-size: 15pt; font-weight: 850; color: var(--braise); letter-spacing: -.01em;
+    margin: 1mm 0 0; font-size: 16pt; font-weight: 850; color: var(--braise); letter-spacing: -.01em;
   }
-  .front .hint { margin: 0; font-size: 9.2pt; line-height: 1.35; color: var(--encre-douce); }
+  .front .hint { margin: 0; font-size: 9.6pt; line-height: 1.35; color: var(--encre-douce); }
 
   .qr-slot {
     width: 64mm; height: 64mm; border: 0.5mm dashed #9aa3b2; border-radius: 3mm;
@@ -71,7 +72,7 @@
   .qr-caption {
     margin: 2mm 0 0; text-align: center; font-size: 8pt; line-height: 1.3; color: var(--encre-douce);
   }
-  .qr-col { display: flex; flex-direction: column; align-items: center; }
+  .qr-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
   /* --- Verso (bas de la feuille, pivoté 180°) --- */
   .back {
@@ -121,8 +122,10 @@
     <div class="front-body">
       <div class="front-left">
         <h1>Scannez<br>pour commander</h1>
-        <div class="table-line"><span>Table</span><span class="blank" aria-hidden="true"></span></div>
-        <p class="promise">Commandez, on vous appelle.</p>
+        <div class="front-mid">
+          <div class="table-line"><span>Table</span><span class="blank" aria-hidden="true"></span></div>
+          <p class="promise">Commandez, on vous appelle.</p>
+        </div>
         <p class="hint">Ouvrez l'appareil photo de votre téléphone et visez le QR code. Pas d'application, pas de compte.</p>
       </div>
 
@@ -144,7 +147,7 @@
             <rect x="49" y="49" width="6" height="6" fill="#9aa3b2"/>
           </svg>
           <p class="qr-label">Emplacement du QR<br>de la table</p>
-          <p class="qr-sub">Collez ici le QR généré dans<br>Admin › Tables › planche QR</p>
+          <p class="qr-sub">Collez ici le QR imprimé depuis<br>Admin › Tables ›<br>« Imprimer les QR (A4) »</p>
         </div>
         <p class="qr-caption">QR de la table · à imprimer à 100 %</p>
       </div>
@@ -187,7 +190,7 @@
 
     <footer class="back-foot">
       <span class="pay">À régler au comptoir</span>
-      <span>Un client sans smartphone ? Le personnel prend sa commande à la caisse.</span>
+      <span>Un client sans smartphone ? Le personnel prend sa commande au comptoir.</span>
       <span class="site">bipcarte.fr</span>
     </footer>
   </section>
