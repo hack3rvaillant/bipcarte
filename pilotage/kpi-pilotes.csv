@@ -1,0 +1,6 @@
+restaurant_id,restaurant,ville,statut,date_installation,date_maj,semaine_reference,commandes_semaine,commandes_jour_moyen,commandes_qr,commandes_staff,part_qr_pct,part_staff_pct,panier_moyen_eur,temps_preparation_median_min,incidents_total_semaine,incidents_bloquants_ouverts,adoption_salle_pct,nps,semaines_sous_20,seuil_alerte,alerte_camille_envoyee_le,source
+P-01,À désigner,,a_installer,,,,,,,,,,,,,,,,,,,
+P-02,À désigner,,a_installer,,,,,,,,,,,,,,,,,,,
+P-03,À désigner,,a_installer,,,,,,,,,,,,,,,,,,,
+P-04,À désigner,,a_installer,,,,,,,,,,,,,,,,,,,
+P-05,À désigner,,a_installer,,,,,,,,,,,,,,,,,,,
