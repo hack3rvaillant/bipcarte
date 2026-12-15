@@ -65,6 +65,51 @@ fr-FR:
         file: Fichier
         status: Statut
   bipcarte:
+    menu_import:
+      already_published: "Cet import a déjà été publié ou n'est plus un brouillon."
+      nothing_to_publish: "Le brouillon ne contient aucun plat à publier."
+      failure:
+        not_configured: "L'extraction automatique n'est pas disponible pour le moment. Saisissez votre carte manuellement."
+        unavailable: "Le service d'extraction n'a pas répondu à temps ou est momentanément indisponible. Saisissez votre carte manuellement, ou réessayez plus tard."
+        invalid_response: "La carte n'a pas pu être lue automatiquement. Saisissez votre carte manuellement."
+        unexpected: "L'extraction a échoué. Saisissez votre carte manuellement."
+    menu_import_file_validator:
+      missing_file: "Aucun fichier fourni."
+      heic_unsupported: "Les photos HEIC ne sont pas prises en charge : convertissez-les en JPEG ou importez un PDF."
+      unsupported_format: "Format non pris en charge : importez une photo JPEG/PNG ou un PDF."
+      file_too_large: "Le fichier ne doit pas dépasser 10 Mo."
+      file_empty: "Le fichier est vide."
+      content_type_mismatch: "Le contenu du fichier ne correspond pas à son type déclaré."
+      too_many_pages: "Le PDF contient %{pages} pages (%{max_pages} maximum) : découpez votre carte ou importez des photos JPEG/PNG."
+    menu_import_vision:
+      missing_api_key: "Clé API vision absente."
+      timeout: "Délai d'extraction dépassé."
+      unreachable: "Service d'extraction injoignable (%{error})."
+      api_unavailable: "API vision indisponible (HTTP %{code})."
+      api_rejected: "Réponse de l'API vision refusée (HTTP %{code})."
+      api_empty_content: "Réponse de l'API vision sans contenu."
+      api_not_json: "Réponse de l'API vision non-JSON."
+      not_configured: "Service d'extraction non configuré."
+      invalid_response: "Réponse d'extraction invalide."
+      invalid_response_missing_categories: "Réponse d'extraction invalide : catégories manquantes."
+      invalid_response_no_items: "Réponse d'extraction invalide : aucun plat extrait."
+      invalid_response_not_json: "Réponse d'extraction non-JSON."
+      invalid_category: "Catégorie invalide."
+      category_without_name: "Catégorie sans nom."
+      category_items_missing: "Catégorie « %{name} » : liste de plats manquante."
+      invalid_item: "Plat invalide dans « %{category} »."
+      item_without_name: "Plat sans nom dans « %{category} »."
+      invalid_price: "Prix invalide pour « %{name} »."
+      invalid_station: "Poste invalide pour « %{name} »."
+      invalid_options: "Options invalides pour « %{name} »."
+      invalid_option_group: "Groupe d'options invalide pour « %{name} »."
+      option_group_without_name: "Groupe d'options sans nom pour « %{name} »."
+      option_choices_missing: "Choix manquants pour « %{name} »."
+      option_choices_empty: "Aucun choix pour « %{name} »."
+      invalid_selection_bounds: "Bornes de sélection invalides pour « %{group} » (plat « %{item} »)."
+      invalid_option_choice: "Choix d'option invalide pour « %{name} »."
+      option_choice_without_name: "Choix d'option sans nom pour « %{name} »."
+      invalid_price_delta: "Supplément invalide pour « %{name} »."
     helpers:
       station:
         cuisine: Cuisine

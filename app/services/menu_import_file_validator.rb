@@ -29,26 +29,26 @@ class MenuImportFileValidator
   end
 
   def validate!
-    raise InvalidFile, "Aucun fichier fourni." if @upload.blank?
+    raise InvalidFile, message(:missing_file) if @upload.blank?
 
     content_type = @upload.content_type.to_s.downcase
     filename = @upload.original_filename.to_s
     extension = File.extname(filename).downcase
 
     if HEIC_TYPES.include?(content_type) || HEIC_EXTENSIONS.include?(extension)
-      raise InvalidFile, "Les photos HEIC ne sont pas prises en charge : convertissez-les en JPEG ou importez un PDF."
+      raise InvalidFile, message(:heic_unsupported)
     end
 
     type = TYPES[content_type]
     if type.nil? || !type[:extensions].include?(extension)
-      raise InvalidFile, "Format non pris en charge : importez une photo JPEG/PNG ou un PDF."
+      raise InvalidFile, message(:unsupported_format)
     end
 
     size = @upload.size.to_i
-    raise InvalidFile, "Le fichier ne doit pas dépasser 10 Mo." if size > MAX_BYTES
-    raise InvalidFile, "Le fichier est vide." if size.zero?
+    raise InvalidFile, message(:file_too_large) if size > MAX_BYTES
+    raise InvalidFile, message(:file_empty) if size.zero?
 
-    raise InvalidFile, "Le contenu du fichier ne correspond pas à son type déclaré." unless magic_matches?(type)
+    raise InvalidFile, message(:content_type_mismatch) unless magic_matches?(type)
 
     validate_pdf_pages! if type[:magic] == "%PDF-".b
 
@@ -56,6 +56,10 @@ class MenuImportFileValidator
   end
 
   private
+
+    def message(key, **options)
+      I18n.t("bipcarte.menu_import_file_validator.#{key}", **options)
+    end
 
     # Un PDF de carte dépasse rarement 5 pages. Au-delà, on refuse avec un message
     # actionnable plutôt que d'envoyer un document entier à l'API vision. Le
@@ -66,8 +70,7 @@ class MenuImportFileValidator
       pages = pdf_page_count
       return if pages.zero? || pages <= MAX_PDF_PAGES
 
-      raise InvalidFile, "Le PDF contient #{pages} pages (#{MAX_PDF_PAGES} maximum) : " \
-                         "découpez votre carte ou importez des photos JPEG/PNG."
+      raise InvalidFile, message(:too_many_pages, pages: pages, max_pages: MAX_PDF_PAGES)
     end
 
     def pdf_page_count

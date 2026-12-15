@@ -58,7 +58,7 @@ class MenuImportVision
     end
 
     def extract(blob:)
-      raise NotConfigured, "Clé API vision absente." unless configured?
+      raise NotConfigured, message(:missing_api_key) unless configured?
 
       data = Base64.strict_encode64(blob.download)
       payload = {
@@ -73,12 +73,16 @@ class MenuImportVision
       response = @transport.call(endpoint, payload.to_json, { "Content-Type" => "application/json" })
       parse_response(response)
     rescue Net::OpenTimeout, Net::ReadTimeout, Timeout::Error
-      raise TimeoutError, "Délai d'extraction dépassé."
+      raise TimeoutError, message(:timeout)
     rescue SocketError, Errno::ECONNREFUSED, Errno::ECONNRESET, EOFError, IOError => e
-      raise TransientError, "Service d'extraction injoignable (#{e.class.name})."
+      raise TransientError, message(:unreachable, error: e.class.name)
     end
 
     private
+
+      def message(key, **options)
+        I18n.t("bipcarte.menu_import_vision.#{key}", **options)
+      end
 
       def api_key
         ENV["VISION_API_KEY"].presence || Rails.application.credentials.dig(:vision, :api_key).presence
@@ -101,17 +105,17 @@ class MenuImportVision
       def parse_response(response)
         code = response.code.to_i
         if code == 429 || code >= 500
-          raise TransientError, "API vision indisponible (HTTP #{code})."
+          raise TransientError, message(:api_unavailable, code: code)
         end
-        raise InvalidResponse, "Réponse de l'API vision refusée (HTTP #{code})." unless code == 200
+        raise InvalidResponse, message(:api_rejected, code: code) unless code == 200
 
         body = JSON.parse(response.body.to_s)
         content = body.dig("choices", 0, "message", "content")
-        raise InvalidResponse, "Réponse de l'API vision sans contenu." if content.blank?
+        raise InvalidResponse, message(:api_empty_content) if content.blank?
 
         JSON.parse(content)
       rescue JSON::ParserError
-        raise InvalidResponse, "Réponse de l'API vision non-JSON."
+        raise InvalidResponse, message(:api_not_json)
       end
 
       def http_post(uri, body, headers)
@@ -134,7 +138,7 @@ class MenuImportVision
   # Retourne le brouillon normalisé ; lève NotConfigured / TransientError /
   # TimeoutError / InvalidResponse en cas d'échec (aucune donnée publiée).
   def call
-    raise NotConfigured, "Service d'extraction non configuré." unless @client.configured?
+    raise NotConfigured, message(:not_configured) unless @client.configured?
 
     raw = @client.extract(blob: @menu_import.file.blob)
     normalize(raw)
@@ -143,10 +147,10 @@ class MenuImportVision
   def normalize(raw)
     data = stringify(raw)
     categories = data["categories"]
-    raise ValidationError, "Réponse d'extraction invalide : catégories manquantes." unless categories.is_a?(Array) && categories.any?
+    raise ValidationError, message(:invalid_response_missing_categories) unless categories.is_a?(Array) && categories.any?
 
     normalized = categories.map { |category| normalize_category(category) }
-    raise ValidationError, "Réponse d'extraction invalide : aucun plat extrait." if normalized.all? { |c| c["items"].empty? }
+    raise ValidationError, message(:invalid_response_no_items) if normalized.all? { |c| c["items"].empty? }
 
     { "categories" => normalized }
   end
@@ -171,6 +175,10 @@ class MenuImportVision
 
   private
 
+    def message(key, **options)
+      I18n.t("bipcarte.menu_import_vision.#{key}", **options)
+    end
+
     def stringify(raw)
       case raw
       when String
@@ -178,32 +186,32 @@ class MenuImportVision
       when Hash
         JSON.parse(raw.to_json)
       else
-        raise ValidationError, "Réponse d'extraction invalide."
+        raise ValidationError, message(:invalid_response)
       end
     rescue JSON::ParserError
-      raise InvalidResponse, "Réponse d'extraction non-JSON."
+      raise InvalidResponse, message(:invalid_response_not_json)
     end
 
     def normalize_category(category)
-      raise ValidationError, "Catégorie invalide." unless category.is_a?(Hash)
+      raise ValidationError, message(:invalid_category) unless category.is_a?(Hash)
 
       name = category["name"].to_s.strip
-      raise ValidationError, "Catégorie sans nom." if name.blank?
+      raise ValidationError, message(:category_without_name) if name.blank?
 
       items = category["items"]
-      raise ValidationError, "Catégorie « #{name} » : liste de plats manquante." unless items.is_a?(Array)
+      raise ValidationError, message(:category_items_missing, name: name) unless items.is_a?(Array)
 
       { "name" => name, "items" => items.map { |item| normalize_item(name, item) } }
     end
 
     def normalize_item(category_name, item)
-      raise ValidationError, "Plat invalide dans « #{category_name} »." unless item.is_a?(Hash)
+      raise ValidationError, message(:invalid_item, category: category_name) unless item.is_a?(Hash)
 
       name = item["name"].to_s.strip
-      raise ValidationError, "Plat sans nom dans « #{category_name} »." if name.blank?
+      raise ValidationError, message(:item_without_name, category: category_name) if name.blank?
 
       price = parse_price(item)
-      raise ValidationError, "Prix invalide pour « #{name} »." if price.nil?
+      raise ValidationError, message(:invalid_price, name: name) if price.nil?
 
       station = normalize_station(item, name)
       {
@@ -233,22 +241,22 @@ class MenuImportVision
       return "cuisine" if station.blank?
       return station if MenuItem::STATIONS.include?(station)
 
-      raise ValidationError, "Poste invalide pour « #{item_name} »."
+      raise ValidationError, message(:invalid_station, name: item_name)
     end
 
     def normalize_options(item_name, options)
       return [] if options.nil?
-      raise ValidationError, "Options invalides pour « #{item_name} »." unless options.is_a?(Array)
+      raise ValidationError, message(:invalid_options, name: item_name) unless options.is_a?(Array)
 
       options.map do |group|
-        raise ValidationError, "Groupe d'options invalide pour « #{item_name} »." unless group.is_a?(Hash)
+        raise ValidationError, message(:invalid_option_group, name: item_name) unless group.is_a?(Hash)
 
         group_name = group["name"].to_s.strip
-        raise ValidationError, "Groupe d'options sans nom pour « #{item_name} »." if group_name.blank?
+        raise ValidationError, message(:option_group_without_name, name: item_name) if group_name.blank?
 
         choices = group["options"]
-        raise ValidationError, "Choix manquants pour « #{group_name} »." unless choices.is_a?(Array)
-        raise ValidationError, "Aucun choix pour « #{group_name} »." if choices.empty?
+        raise ValidationError, message(:option_choices_missing, name: group_name) unless choices.is_a?(Array)
+        raise ValidationError, message(:option_choices_empty, name: group_name) if choices.empty?
 
         bounds = normalize_selection_bounds(item_name, group_name, group, choices.size)
         {
@@ -275,8 +283,7 @@ class MenuImportVision
                 max_sel > choices_count ||
                 (required && min_sel < 1)
       if invalid
-        raise ValidationError, "Bornes de sélection invalides pour « #{group_name} » " \
-                               "(plat « #{item_name} »)."
+        raise ValidationError, message(:invalid_selection_bounds, group: group_name, item: item_name)
       end
 
       { min_sel: min_sel, max_sel: max_sel }
@@ -292,10 +299,10 @@ class MenuImportVision
     end
 
     def normalize_option(item_name, choice)
-      raise ValidationError, "Choix d'option invalide pour « #{item_name} »." unless choice.is_a?(Hash)
+      raise ValidationError, message(:invalid_option_choice, name: item_name) unless choice.is_a?(Hash)
 
       name = choice["name"].to_s.strip
-      raise ValidationError, "Choix d'option sans nom pour « #{item_name} »." if name.blank?
+      raise ValidationError, message(:option_choice_without_name, name: item_name) if name.blank?
 
       delta = if choice.key?("price_delta_cents") && !choice["price_delta_cents"].nil?
         raw = choice["price_delta_cents"]
@@ -303,7 +310,7 @@ class MenuImportVision
       else
         self.class.parse_euros_to_cents(choice["price_delta_euros"] || choice["price_delta"]).to_i
       end
-      raise ValidationError, "Supplément invalide pour « #{name} »." unless delta.is_a?(Integer) && delta >= 0
+      raise ValidationError, message(:invalid_price_delta, name: name) unless delta.is_a?(Integer) && delta >= 0
 
       { "name" => name, "price_delta_cents" => delta }
     end
