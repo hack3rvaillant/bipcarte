@@ -1,6 +1,6 @@
 <% content_for :title, t("bipcarte.admin.options.new.title", group: @option_group.name) %>
 
-<main class="mx-auto max-w-xl px-4 py-6">
+<div class="mx-auto max-w-xl px-4 py-6">
   <nav aria-label="<%= t("bipcarte.admin.options.form.breadcrumb_aria") %>" class="mb-3 flex flex-wrap items-center gap-1.5 text-sm text-ink-soft">
     <%= link_to t("bipcarte.admin.options.form.breadcrumb_menu"), admin_menu_path, class: "bip-focus rounded-sm text-primary underline" %>
     <span aria-hidden="true">›</span>
@@ -17,4 +17,4 @@
   </header>
 
   <%= render Admin::Options::FormComponent.new(menu_item: @menu_item, option_group: @option_group, option: @option) %>
-</main>
+</div>
