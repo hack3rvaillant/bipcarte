@@ -9,6 +9,8 @@ class PwaTest < ActionDispatch::IntegrationTest
     manifest = JSON.parse(response.body)
     assert_equal "Bipcarte", manifest["name"]
     assert manifest["start_url"].present?
+    assert_equal "#c2410c", manifest["theme_color"]
+    assert manifest["icons"].any? { |icon| icon["src"].include?("bipcarte-icone-pwa") }
   end
 
   test "le service worker est servi en JavaScript" do
