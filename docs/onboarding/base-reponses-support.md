@@ -89,7 +89,7 @@ client + `/kitchen`, navigateur/téléphone.
 ### D. Un ticket 80 mm ne s'imprime pas
 
 **Vérifier (30 s)**
-- Dans `/kitchen`, cliquer le lien **« Ticket cuisine »** (ou **« Ticket bar »**) du tour —
+- Dans `/kitchen`, cliquer le lien **« Ticket Cuisine »** (ou **« Ticket Bar »**) du tour —
   il s'ouvre dans un nouvel onglet. Autoriser les fenêtres surgissantes pour le site si
   l'onglet ne s'ouvre pas.
 - Dans l'onglet du ticket, cliquer **« Imprimer »** (ou Ctrl/Cmd + P).
@@ -100,7 +100,7 @@ client + `/kitchen`, navigateur/téléphone.
   l'autre lien de poste si besoin.
 
 **Réponse au gérant**
-> « Ouvrez le lien « Ticket cuisine » du tour, puis cliquez « Imprimer ». Vérifiez que
+> « Ouvrez le lien « Ticket Cuisine » du tour, puis cliquez « Imprimer ». Vérifiez que
 > l'imprimante 80 mm est bien sélectionnée, au format 80 mm, marges minimum et pas
 > d'en-tête/pied de page. Si l'aperçu est correct mais que rien ne sort, regardez
 > l'imprimante ; sinon dites-moi le message affiché. »
@@ -155,8 +155,10 @@ bloquant si le restaurant ne peut plus appeler les clients).
 - Après 10 tentatives de connexion en 3 minutes, l'accès est bloqué temporairement (429) :
   attendre **3 minutes** avant de réessayer, ne pas faire d'essais en série.
 - Vérifier l'email saisi (et la casse des lettres du mot de passe).
-- Mot de passe perdu / oublié : **pas d'écran de réinitialisation au MVP** → escalade Théo
-  (vérifier l'identité du demandeur : le gérant du restaurant).
+- Mot de passe perdu / oublié : **aucune route de changement ni de réinitialisation au
+  MVP** → escalade **Théo** (vérifier l'identité du demandeur : le gérant du restaurant) ;
+  Théo régénère un mot de passe provisoire, remis en main propre. Prévenir le gérant
+  d'éviter les essais en série.
 
 ### J. Une commande `/staff` n'apparaît pas dans `/kitchen`
 
@@ -191,9 +193,17 @@ bloquant si le restaurant ne peut plus appeler les clients).
 
 ### N. Un client a oublié son numéro de commande
 
-- Reprendre le téléphone du client ou l'aider : rescanner le QR de sa table affiche les
-  commandes en cours de la table ; sinon retrouver le numéro dans `/kitchen` par table
-  et heure. Le ticket papier et `/display` font foi.
+- Reprendre le téléphone du client ou l'aider : rescanner le QR de sa table affiche
+  « Vos commandes en cours » (numéro cliquable) ; sinon retrouver le numéro dans
+  `/kitchen` par table et heure. Le ticket papier et `/display` font foi.
+- **Tour suivant** : un nouveau scan de la même table crée un **nouveau ticket**, pas un
+  Tour 2. Pour ajouter un plat à la commande en cours : rescanner le QR → « Vos commandes
+  en cours » (numéro cliquable) → page de suivi → **« ＋ Ajouter un plat »** → choisir le
+  plat → **« Ajouter au tour »**. Le tour 2 s'affiche dans `/kitchen` sur le **même**
+  numéro de ticket.
+- Si un client a scanné la table sans passer par « Vos commandes en cours », deux tickets
+  distincts existent : c'est le comportement attendu au MVP, ne pas fusionner dans
+  l'interface ; servir selon les numéros affichés.
 
 ## 4. Escalade à Théo (CTO) — bug bloquant
 

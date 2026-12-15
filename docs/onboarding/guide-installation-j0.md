@@ -44,19 +44,23 @@ Prérequis avant de planifier une date ferme :
 - un ordinateur/tablette pour ouvrir `/admin` et `/kitchen` si le restaurant n'a pas encore
   d'appareil dédié ;
 - un téléphone de test (idéalement 2 : un iPhone + un Android) ;
-- les accès du restaurant transmis par Théo (email gérant + mot de passe provisoire,
-  à faire changer si possible) — **jamais notés dans un ticket ou un commentaire** ;
+- les accès du restaurant transmis par Théo (email gérant + **mot de passe provisoire remis
+  en main propre** ; aucune route de changement au MVP — rotation/oubli via Théo) —
+  **jamais notés dans un ticket ou un commentaire** ;
 - la planche QR imprimée sur A4 (ou imprimée sur place depuis `/admin/tables/print`).
 
 ## 3. Avant l'installation (J-1)
 
 1. **Confirmer le créneau** par le message type de confirmation (24 h avant), avec
    l'adresse, le nom de la personne présente et la durée (~1 h 30).
-2. **Vérifier les comptes** : demander à Théo la création du **compte gérant + restaurant**
-   si ce n'est pas déjà fait. Délai cible : **< 24 h après réception de la demande**
-   (checklist J0, point 1). Fournir : nom du restaurant, slug, email gérant, logo.
-3. **Préparer la carte** : demander la photo/PDF de la carte (JPEG, PNG ou PDF, 10 Mo
-   max ; les photos HEIC doivent être converties en JPEG). Lancer l'import dans
+2. **Vérifier les comptes** : ouvrir un **ticket par pilote assigné à Théo** pour la
+   création du **compte gérant + restaurant** si ce n'est pas déjà fait (pas d'UI admin,
+   création par Théo en console/runner). Délai cible : **< 24 h après réception de la
+   demande** (checklist J0, point 1). Champs obligatoires : **nom du restaurant, slug
+   unique, email gérant unique, mot de passe provisoire ≥ 8 caractères, logo**.
+3. **Préparer la carte** : demander la photo/PDF de la carte (**JPEG, PNG ou PDF, 10 Mo
+   max, PDF 5 pages max** ; les photos HEIC sont refusées par le serveur et doivent être
+   converties en JPEG). Lancer l'import dans
    `/admin/menu/imports/new` si le gérant nous a donné la carte en avance. **Rien n'est
    publié sans la validation du gérant.**
 4. Vérifier que l'URL de production répond (`/up` → 200) et que `/display` et
@@ -72,17 +76,22 @@ correspond à un point de [checklist-j0.md](./checklist-j0.md).
 
 ### Étape 1 — Compte gérant + restaurant créés (< 24 h, création assistée)
 
-- La création est **assistée** : Manon transmet la demande à Théo, qui crée le restaurant
-  (nom, slug, logo) et le compte gérant (email + mot de passe provisoire).
-- Vérifier que le gérant peut se connecter sur `https://bipcarte.fr/admin/login`.
-- Lui faire saisir/changer son mot de passe si le parcours le permet ; sinon lui remettre
-  le mot de passe provisoire en main propre et lui demander de le conserver en sécurité.
+- La création est **assistée** : il n'existe **pas d'interface d'administration** pour
+  créer les comptes au MVP. Manon ouvre un **ticket par pilote, assigné à Théo**, qui crée
+  le restaurant et le compte gérant (console/runner). Champs obligatoires à fournir :
+  **nom du restaurant, slug unique** (`[a-z0-9-]+`), **email gérant unique**, **mot de
+  passe provisoire ≥ 8 caractères**, **logo**.
+- Remettre les accès au gérant **en main propre** (jamais dans un ticket, un commentaire
+  ou un message). Aucune route de changement ni de réinitialisation de mot de passe
+  n'existe au MVP : le mot de passe provisoire est **provisoire**, et toute rotation ou
+  tout oubli passe par **Théo** (même canal ticket).
 - **Un seul compte gérant par restaurant** au MVP : choisi avec le gérant, il est utilisé
   pour `/admin`, `/kitchen` et `/staff`.
 
 ### Étape 2 — Carte importée ou saisie, puis validée par le gérant
 
 - Option recommandée : `/admin/menu` → **« Importer ma carte (photo ou PDF) »**.
+  Fichiers acceptés : **JPEG, PNG ou PDF, 10 Mo max, PDF 5 pages max** (HEIC refusé).
   1. Déposer le fichier (`/admin/menu/imports/new`) → analyse.
   2. Relire le brouillon : catégories, noms, descriptions, **prix TTC**, poste
      (`cuisine` ou `bar`) ; corriger, compléter, supprimer les lignes inutiles.
@@ -101,8 +110,9 @@ correspond à un point de [checklist-j0.md](./checklist-j0.md).
 
 - `/admin/tables` → créer une table par emplacement réel, avec un libellé visible et
   unique (ex. `Table 1`, `Terrasse 2`, `Comptoir`). Vérifier que chaque table est **active**.
-- Cliquer **« Imprimer les QR (A4) »** (`/admin/tables/print`) : planche A4 de 12
-  étiquettes max par page ; n'imprimer que les tables actives.
+- Cliquer **« Imprimer les QR (A4) »** (`/admin/tables/print`) : planche A4 en grille
+  de 3 colonnes, **paginée automatiquement** selon le nombre de tables (pas de plafond
+  de 12 par page) ; n'imprimer que les tables actives.
 - Imprimer en **A4, à 100 %** (pas d'ajustement « rassembler à la page »), idéalement
   sur papier épais ou sous pochette.
 - Poser les QR sur les tables, debout/sur chevalet, **bien visibles** ; éviter les reflets
@@ -123,7 +133,7 @@ correspond à un point de [checklist-j0.md](./checklist-j0.md).
   - **échelle : 100 %** (ou « ajuster à la largeur imprimable » si le ticket est coupé) ;
   - **en-têtes et pieds de page désactivés**.
 - Créer une commande de test réelle (étape 6) puis, dans `/kitchen`, ouvrir le lien
-  **« Ticket cuisine »** (et « Ticket bar » si le restaurant a un poste bar) → nouvel
+  **« Ticket Cuisine »** (et **« Ticket Bar »** si le restaurant a un poste bar) → nouvel
   onglet → bouton **« Imprimer »** → imprimer sur l'imprimante 80 mm.
 - Vérifier sur le ticket papier : nom du restaurant, **numéro de ticket**, table, tour,
   poste, lignes (quantités, options, notes, allergènes) et mention « À régler au comptoir ».
@@ -176,9 +186,11 @@ correspond à un point de [checklist-j0.md](./checklist-j0.md).
    - Côté salle (`/display`) : les numéros prêts apparaissent en grand.
    - Passer ensuite en **« Servie / retirée »** : la commande sort de la file active et
      de `/display`.
-4. Tester aussi **le tour suivant** : depuis la page de suivi, bouton « Ajouter » /
-   nouveau scan de la même table → la commande suivante s'affiche comme **Tour 2** du même
-   ticket dans `/kitchen`.
+4. Tester aussi **le tour suivant** : un **nouveau scan de la même table ne crée pas de
+   Tour 2 automatiquement** — il ouvre un nouveau ticket. Pour ajouter un tour 2 :
+   rescanner le QR de la table → « Vos commandes en cours » (numéro cliquable) → page de
+   suivi → **« ＋ Ajouter un plat »** → choisir le plat → **« Ajouter au tour »**. La
+   commande s'affiche comme **Tour 2** du même ticket dans `/kitchen` (même numéro).
 - Si un test échoue : ne pas improviser. Utiliser le mode secours `/staff` (ou la prise
   de commande papier) et ouvrir un incident (voir [base-reponses-support.md](./base-reponses-support.md)).
 

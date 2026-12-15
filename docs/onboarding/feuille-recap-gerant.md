@@ -20,7 +20,8 @@
 - **Carte** : `https://bipcarte.fr/admin/menu` — modifier les plats, les prix, les options,
   les allergènes, le poste (cuisine / bar), **marquer un plat épuisé** ou le remettre en vente.
 - **Importer une carte** : `https://bipcarte.fr/admin/menu/imports/new` — photo ou PDF
-  (10 Mo max ; convertir les photos HEIC en JPEG). Rien n'est publié sans votre validation.
+  (**JPEG, PNG ou PDF, 10 Mo max, PDF 5 pages max** ; les photos HEIC sont refusées,
+  convertir en JPEG). Rien n'est publié sans votre validation.
 - **Tables et QR** : `https://bipcarte.fr/admin/tables` — créer/activer les tables et
   **imprimer la planche QR A4** (imprimer à 100 %). Un QR déjà posé reste valable.
 - **Mode épuisé** : sur `/admin/menu`, bouton **« Marquer épuisé »** — le plat disparaît
@@ -36,7 +37,7 @@
 - Les commandes du jour arrivent automatiquement, la plus récente en tête.
 - Faire avancer chaque commande : **« En préparation »** puis **« Prête »** (le client est
   prévenu et le numéro s'affiche sur `/display`), puis **« Servie / retirée »**.
-- Sur chaque tour : lien **« Ticket cuisine »** (ou **« Ticket bar »**) → onglet
+- Sur chaque tour : lien **« Ticket Cuisine »** (ou **« Ticket Bar »**) → onglet
   **« Imprimer »** → imprimante 80 mm. L'impression est manuelle : un ticket par poste ne
   contient que ses lignes. Options recommandées : papier 80 mm, marges minimum,
   en-têtes/pieds de page désactivés.
@@ -66,10 +67,14 @@ ticket papier fait foi.
 
 - **Tout se règle au comptoir** : Bipcarte n'encaisse pas de paiement en ligne.
 - Le client scanne le QR de sa table → commande → voit son **numéro** en grand → suit
-  l'état (`Reçue`, `En préparation`, `Prête`). Il peut ajouter un **tour 2** sur la même
-  table (« Ajouter ») : il apparaît dans `/kitchen` au même numéro.
+  l'état (`Reçue`, `En préparation`, `Prête`). Pour ajouter un **tour 2** sur la même
+  table, il rescane le QR → « Vos commandes en cours » (numéro cliquable) → **« ＋ Ajouter
+  un plat »** → **« Ajouter au tour »** : il apparaît dans `/kitchen` au même numéro.
+  (Un nouveau scan seul crée un nouveau ticket.)
 - Un plat épuisé ne peut plus être commandé ; les commandes déjà passées sont intactes.
-- Ne jamais communiquer votre mot de passe.
+- Votre mot de passe est **provisoire** : ne le communiquez jamais. Il n'y a pas de
+  changement en ligne — pour le modifier ou en cas d'oubli, passez par Théo via le canal
+  de support.
 
 ## Besoin d'aide ?
 

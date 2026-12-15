@@ -26,7 +26,7 @@
 | `restaurant`, `ville`, `slug` | Nom, commune, slug `/r/<slug>`. |
 | `gerant`, `telephone`, `email` | Contact professionnel du gérant (pas de données clients). |
 | `canal_support` | Canal pilote convenu (téléphone/messagerie/email) et heures de service. |
-| `statut` | `signe`, `planifie`, `installe` (en service), `en_suivi`, `payant`, `redressement`, `arrete`. |
+| `statut` | `a_qualifier` (par défaut tant que Léon n'a pas confirmé la signature), `signe`, `planifie`, `installe` (en service), `en_suivi`, `payant`, `redressement`, `arrete`. |
 | `date_signature`, `date_contact_24h`, `date_planification`, `date_j0` | Dates clés ; **date_contact_24h** = contact effectué dans les 24 h de la signature. |
 | `carte_recue`, `photos_recues` | `oui/non` + date. |
 | `checklist_j0` | `complete` / `reserve` (préciser) / vide. |

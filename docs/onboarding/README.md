@@ -18,8 +18,9 @@ au 31/03/2027.
 - **Léon (Commercial, COM-132)** : dès qu'un pilote est **signé**, Manon le contacte
   sous 24 h (message type 1) et note le contact. Léon signale les pilotes signés dans
   COM-132 / le pipeline.
-- **Théo (CTO)** : crée le **compte gérant + restaurant** (< 24 h, création assistée,
-  checklist point 1) ; relit ce guide et la checklist avant le 28/12 ; reçoit les
+- **Théo (CTO)** : crée le **compte gérant + restaurant** (< 24 h, sur **ticket par pilote
+  assigné à Théo** — pas d'UI admin au MVP, champs : nom, slug unique, email unique, mot
+  de passe ≥ 8, logo ; checklist point 1) ; relit ce guide et la checklist avant le 28/12 ; reçoit les
   escalades de **bugs bloquants** (procédure dans la base de réponses).
 - **Camille (CEO)** : informée de tout incident bloquant ; reçoit les pilotes **prêts à
   convertir** (critère de conversion) et les plans de redressement.

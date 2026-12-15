@@ -46,9 +46,10 @@
 > {{elements_manquants}}.
 >
 > Le plus simple : une **photo bien nette de chaque page de votre carte** (ou le PDF),
-> avec les prix visibles. Formats acceptés : JPEG, PNG ou PDF (10 Mo max). Si vos photos
-> sont des photos d'iPhone (HEIC), envoyez-les simplement en JPEG depuis WhatsApp ou par
-> email, ça convient parfaitement.
+> avec les prix visibles. Formats acceptés : JPEG, PNG ou PDF (**10 Mo max, PDF 5 pages
+> max**). Les photos d'iPhone au format HEIC sont refusées : envoyez-les en JPEG depuis
+> WhatsApp ou par email, ça convient parfaitement. Si votre carte fait plus de 5 pages en
+> PDF, envoyez-la en plusieurs fichiers ou en photos.
 >
 > Dès réception, je prépare un brouillon et vous n'aurez qu'à relire les plats et les prix
 > avant publication — rien n'est mis en ligne sans votre accord.
