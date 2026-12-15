@@ -66,7 +66,7 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "main[data-order-status='served']"
     assert_select ".order-served-message", "Commande servie — merci !"
     assert_select ".order-status--served", "Servie"
-    assert_select ".order-add-button", count: 1, text: "Commander autre chose"
+    assert_select ".order-back-link", count: 1, text: "Commander autre chose"
     assert_select ".order-payment-note", count: 0
   end
 
@@ -125,7 +125,7 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select ".order-restaurant-name", text: "Kebab du Coin"
     assert_select ".order-table-label", text: "Table 7"
     assert_select ".order-status[data-order-status='received']", text: "Reçue"
-    assert_select ".order-payment-note", text: /à régler au comptoir/
+    assert_select ".order-payment-note", text: /À régler au comptoir/
     assert_select "turbo-cable-stream-source"
   end
 
@@ -168,7 +168,7 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
   test "le suivi affiche le bouton Ajouter vers la carte de la table en mode ajout" do
     get "/r/bipcarte/o/#{@order.id}"
 
-    assert_select "a.order-add-button[href=?]", "/r/bipcarte/t/table-12-abc123?order_id=#{@order.id}", text: "Ajouter"
+    assert_select "a.order-add-button[href=?]", "/r/bipcarte/t/table-12-abc123?order_id=#{@order.id}", text: /Ajouter un plat/
   end
 
   test "le suivi affiche les tours et leurs lignes, y compris Tour 2" do

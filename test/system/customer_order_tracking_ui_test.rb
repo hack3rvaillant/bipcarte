@@ -104,7 +104,7 @@ class CustomerOrderTrackingUiTest < ActionDispatch::SystemTestCase
     visit "/r/bipcarte/o/#{order.id}"
 
     assert_selector ".order-served-message", text: "Commande servie — merci !"
-    assert_selector "a.order-add-button", text: "Commander autre chose"
+    assert_selector "a.order-back-link", text: "Commander autre chose"
     assert_no_selector ".order-payment-note"
   end
 
