@@ -5,8 +5,26 @@ import pathlib
 import re
 import sys
 
-path = pathlib.Path(__file__).resolve().parent / "decisions.json"
-dec = json.loads(path.read_text())
+def reject_duplicate_keys(pairs):
+    """object_pairs_hook: json.loads garde silencieusement la dernière clé gagnante."""
+    seen = set()
+    duplicates = []
+    for key, _value in pairs:
+        if key in seen and key not in duplicates:
+            duplicates.append(key)
+        seen.add(key)
+    if duplicates:
+        raise ValueError(f"clés JSON dupliquées: {duplicates}")
+    return dict(pairs)
+
+
+path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent / "decisions.json"
+try:
+    dec = json.loads(path.read_text(), object_pairs_hook=reject_duplicate_keys)
+except json.JSONDecodeError as error:
+    sys.exit(f"decisions.json: JSON invalide: {error}")
+except ValueError as error:
+    sys.exit(f"decisions.json: {error}")
 
 required = ["decided_on", "product", "product_name", "domain", "slug", "stack", "css",
             "rails_app", "core_mvp", "later", "rejected", "to_decide", "board_decisions"]
