@@ -1,0 +1,54 @@
+nom,telephone,score_priorite,statut,etape,date_dernier_contact,canal,prochaine_action,date_prochaine_action,levier,objections,notes,source_url
+Darawok,05 56 07 64 49,A,a_appeler,prospection,,,,,,,,https://guide-bordeaux.fr/lieux/darawok/ ; https://www.ubereats.com/fr/store/darawok/8EF7tS3ZQ-W_niVkNm_O3Q ; https://www.petitfute.com/v1524-bordeaux-33000/c1165-restaurants/c126-restauration-rapide-a-domicile/c1041-livraison-a-domicile/c134-sushi/1767570-darawok.html ; OSM node (Cours de Québec)
+Chihiro,05 57 82 70 09,A,a_appeler,prospection,,,,,,,,https://restaurants-de-france.fr/fr/chihiro-bordeaux-1928397-avis.html ; https://www.ubereats.com/fr/store/chihiro-%e5%8d%83%e5%b0%8b/qgJZfX6sVH2hxJF4d-kg6g ; https://entreprises.lefigaro.fr/chihiro-33/entreprise-897415790 ; OSM node (90 Av. des 40 Journaux)
+Le Petit Vietnam,09 73 50 07 05,A,a_appeler,prospection,,,,,,,,https://restaurant-vietnamien.restaurants-de-france.fr/f/le-petit-vietnam-ginko-bordeaux-lac-6350827/ ; https://www.happycow.net/reviews/le-petit-vietnam-ginko-bordeaux-436395 ; https://fr.mappy.com/poi/6586598913f5a72c6fcf1da5 ; OSM node (90 Av. des 40 Journaux)
+Casa Ferretti (le Lac),05 35 54 11 34,B,a_appeler,prospection,,,,,,,,https://restaurants-de-france.fr/fr/casa-ferretti-le-lac-bordeaux-1290349-avis.html ; https://www.thefork.com/restaurant/casa-ferretti-le-lac-r489903 ; https://annuaire-entreprises.data.gouv.fr/entreprise/toscane-casa-ferretti-812620730 ; https://acceslibre.beta.gouv.fr/app/33-bordeaux/a/restauration-rapide/erp/casa-ferretti-le-lac/
+HFC,non vérifié,B,a_appeler,prospection,,,,,,,,https://guide-bordeaux.fr/lieux/hfc/ ; https://restaurant-de-hamburgers.autour-de-moi.com/hfc-1568364.html ; https://data.inpi.fr/entreprises/522862713 ; OSM node (66 Cours de Québec)
+Nachos Mexican Good Food,non vérifié,B,a_appeler,prospection,,,,,,,,https://lacarte.menu/restaurants/bordeaux/nachos-mexican-good-food-7 ; https://deliveroo.fr/en/menu/Bordeaux/bordeaux-bouscat-cauderan/nachos-bordeaux ; https://www.ubereats.com/fr-en/dish/cenon-naq/chicken-schnitzel ; OSM node (Cours de Québec)
+Bibibap,non vérifié,B,a_appeler,prospection,,,,,,,,https://koreaineurope.com/en?item=fr-bibibap-bordeaux&view=map ; http://bordeaux-ginko.com/commerces-coup-de-coeur ; OSM node (Ginko)
+Poulet braisé,non vérifié,B,a_appeler,prospection,,,,,,,,OSM node (Ginko) ; https://www.petitfute.com/v1502-begles-33130/c1165-restaurants/c126-restauration-rapide-a-domicile/c135-sur-place-a-emporter/c138-fast-food/2112153-pb-poulet-braise/tous-les-avis.html
+Secrets de Pains (2BE),05 56 50 19 57,B,a_appeler,prospection,,,,,,,,OSM node (Place Jean Cayrol) ; https://www.toogoodtogo.com/fr/find/bordeaux/2besecretsdepains
+Les saveurs de Valentine,non vérifié,B,a_appeler,prospection,,,,,,,,OSM node (Mail des Bordelais)
+Le Fournil des Aubiers,non vérifié,B,a_appeler,prospection,,,,,,,,https://mapcarta.com/fr/N3353951311 ; OSM node (Cours des Aubiers)
+Chez Fafa,non vérifié,B,a_appeler,prospection,,,,,,,,https://mapcarta.com/fr/N3353912536 ; OSM node (Cours des Aubiers)
+Lettuce Garden,05 56 80 85 29,B,a_appeler,prospection,,,,,,,,https://www.ubereats.com/fr/store/lettuce-garden-centre-commercant-ginko/5d9ycgPgT2GvkeL4uTl2rw ; https://www.lettucegarden.fr/ ; OSM node (Ginko)
+Bistrot Meteor,non vérifié,B,a_appeler,prospection,,,,,,,,https://bistro.restaurants-de-france.fr/f/bistrot-meteor-6376801/ ; https://annuaire-entreprises.data.gouv.fr/entreprise/lmb-bistro-meteor-790971097 ; OSM node (Ginko)
+Paaates,non vérifié,B,a_appeler,prospection,,,,,,,,https://bordeaux-ginko.com/actualite/nouveaux-commercent-ginko-2025--151 ; https://www.pappers.fr/entreprise/pb-ginko-914063078 ; OSM node (Ginko)
+Pizza du Chef,non vérifié,B,a_appeler,prospection,,,,,,,,"https://www.ubereats.com/fr/store/pizza-du-chef/VSQg9v6-RfCPkGQ0Mii8eA ; https://ipizzeria.fr/33/bordeaux/pizzeria-du-cheff-1r1o ; OSM node (44.87696, -0.54460)"
+Pizza Paï,non vérifié,B,a_appeler,prospection,,,,,,,,"OSM node (44.88066, -0.56538)"
+TaoTao,non vérifié,B,a_appeler,prospection,,,,,,,,"OSM node (44.88112, -0.56471)"
+Il Gusto (Bordeaux Lac),non vérifié,B,a_appeler,prospection,,,,,,,,https://www.thefork.se/restaurang/il-gusto-bordeaux-lac-r363185/meny ; https://lacarte.menu/restaurants/bordeaux/il-gusto-bordeaux-lac ; OSM node (Bordeaux Lac)
+Ami Buffet,non vérifié,B,a_appeler,prospection,,,,,,,,"https://bordeaux-lac.aushopping.com/restaurants/lami-buffet-bordeaux-lac ; OSM node (44.87764, -0.55910)"
+Les dames du lac,non vérifié,B,a_appeler,prospection,,,,,,,,"OSM node (44.87794, -0.57709)"
+DONUTS AND DONUTS,non vérifié,B,a_appeler,prospection,,,,,,,,"OSM node (44.88122, -0.56516)"
+ETIENNE Coffee & Shop,05 56 50 49 95,B,a_appeler,prospection,,,,,,,,https://www.etienne-coffeeshop.com/ ; OSM node (90 Av. des 40 Journaux)
+McDonald's — Ginko,05 56 80 57 17,C,pas_cible,hors_cible,,,,,,,,https://www.mcdonalds.fr/restaurants/mcdonalds-bordeaux-ginko/1633 ; OSM node
+McDonald's — Parc des Expos,05 56 37 95 50,C,pas_cible,hors_cible,,,,,,,,https://www.mcdonalds.fr/restaurants/mcdonalds-parc-des-expos/1345 ; OSM node
+Burger King — Ginko,05 56 39 12 34,C,pas_cible,hors_cible,,,,,,,,https://www.burgerking.fr/restaurants/bordeaux-lac-ginko ; OSM node
+Burger King — Lac Aliénor,05 56 39 78 57,C,pas_cible,hors_cible,,,,,,,,https://www.burgerking.fr/restaurants/bordeaux-lac-alienor ; OSM node
+KFC — Bordeaux Lac,05 56 50 47 35,C,pas_cible,hors_cible,,,,,,,,https://www.kfc.fr/nos-restaurants/kfc-bordeaux-lac ; OSM node
+O'Tacos — Bordeaux Ginko,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://restaurants.o-tacos.com/france/nouvelle-aquitaine/gironde/bordeaux/bordeaux-ginko ; OSM node
+Pitaya — Bordeaux Lac,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.pitaya.fr/ ; OSM node
+Eat Salad — Bordeaux Lac,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://commande.eatsalad.com/ ; OSM node
+Woko — Bordeaux Lac,05 56 37 36 42,C,pas_cible,hors_cible,,,,,,,,https://www.woko.fr/ ; OSM node
+Doppio Malto,09 79 06 89 13,C,pas_cible,hors_cible,,,,,,,,https://www.doppiomalto.com/ ; OSM node
+La Mie Câline — Bordeaux Cœur Ginko,05 56 36 04 07,C,pas_cible,hors_cible,,,,,,,,https://www.lamiecaline.com/boutiques/bordeaux-coeur-ginko/ ; OSM node
+Paul — Bordeaux Lac,05 56 43 06 97,C,pas_cible,hors_cible,,,,,,,,https://www.paul.fr/stores/bordeaux_lac ; OSM node
+La Brioche Dorée — Bordeaux Lac,06 33 81 20 07,C,pas_cible,hors_cible,,,,,,,,https://www.briochedoree.fr/ ; OSM node
+La Croissanterie,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.lacroissanterie.com/ ; OSM node
+Starbucks — Bordeaux Lac,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.starbucks.co.uk/store-locator/59988-294263/cc-bordeaux-lac ; OSM node
+Columbus Café & Co — Bordeaux Lac,05 57 00 73 58,C,pas_cible,hors_cible,,,,,,,,https://www.columbuscafe.com/boutique/bordeaux-centre-commercial-aushopping-bordeaux-lac/ ; OSM node
+Boulangerie Ange — Bordeaux Lac,05 56 37 97 40,C,pas_cible,hors_cible,,,,,,,,https://www.boulangerie-ange.fr/stores/boulangerie-ange-bordeaux-lac/ ; OSM node
+Buffalo Grill — Bordeaux Lac,05 56 69 06 90,C,pas_cible,hors_cible,,,,,,,,https://www.buffalo-grill.fr/nos-restaurants/bordeaux-lac ; OSM node
+Flunch — Bordeaux Le Lac,05 56 39 83 80,C,pas_cible,hors_cible,,,,,,,,https://www.flunch.fr/restaurant/bordeaux/flunch-bordeaux-le-lac/ ; OSM node
+Ristorante Del Arte — Bordeaux Lac,05 56 04 39 54,C,pas_cible,hors_cible,,,,,,,,https://www.delarte.fr/nos-restaurants/nouvelle-aquitaine/gironde/bordeaux/pizzeria-bordeaux-lac ; OSM node
+Courtepaille — Bordeaux Le Lac,05 56 43 12 52,C,pas_cible,hors_cible,,,,,,,,https://www.courtepaille.com/restaurant/courtepaille-bordeaux-le-lac/ ; OSM node
+Hippopotamus — Bordeaux Lac,05 56 11 04 66,C,pas_cible,hors_cible,,,,,,,,https://www.hippopotamus.fr/nos-restaurants/hippopotamus-bordeaux-lac ; OSM node
+Café Barrière (Casino),non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.casinosbarriere.com/bordeaux/cherie-cherry ; OSM node
+L'Aquitania,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://restaurants.accor.com/fr/restaurant-0669_R001-l-aquitania-bordeaux-le-lac.shtml ; OSM node
+Str'Eat Burger — Ginko,05 56 02 37 80,C,pas_cible,hors_cible,,,,,,,,https://streat-burger.fr/streat-burger-ginko/ ; OSM node
+B-Chef — Bordeaux Lac,05 56 37 77 09,C,pas_cible,hors_cible,,,,,,,,https://bchef.fr/restaurants_bchef/bchef-bordeaux-lac/burgers_bordeaux-maritime/ ; OSM node
+Les Burgers de Papa — Ginko,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.lesburgersdepapa.fr/ ; OSM node
+Soggood — Bordeaux Le Lac,05 56 29 06 02,C,pas_cible,hors_cible,,,,,,,,https://www.sogood.fr/ ; OSM node
+Tutti Pizza — Bordeaux Ginko,05 56 50 81 65,C,pas_cible,hors_cible,,,,,,,,http://pizzerias.tutti-pizza.com/481560-tutti-pizza-bordeaux-ginko ; OSM node
+Crêpe Touch — Bordeaux Lac,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://restaurants.crepetouch.com/ ; OSM node
