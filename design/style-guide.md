@@ -70,19 +70,22 @@ Convention : **aucune logique métier** dans un partial ; tout arrive par des `l
 
 ### 3.1 `_button`
 
-Locals : `label`, `variant` (`:primary` `:secondary` `:ghost` `:danger`), `size` (`:sm` `:md` `:lg`), `disabled`, `loading`, `href` (rend un lien), `block`, `type`, `class`, `id`, `data`, `aria_label`.
+Locals : `label`, `variant` (`:primary` `:secondary` `:ghost` `:danger` `:danger_ghost`), `size` (`:sm` `:md` `:lg`), `disabled`, `loading`, `href` (rend un lien), `block`, `type`, `class`, `id`, `data`, `aria_label`.
 
 ```erb
 <%= render "shared/ui/button", label: "Commander", variant: :primary, size: :lg, block: true %>
 <%= render "shared/ui/button", label: "Ajouter un plat", variant: :secondary %>
 <%= render "shared/ui/button", label: "Retour", variant: :ghost %>
 <%= render "shared/ui/button", label: "Supprimer", variant: :danger %>
+<%= render "shared/ui/button", label: "Supprimer", variant: :danger_ghost %>
 <%= render "shared/ui/button", label: "Envoi…", loading: true %>
 <%= render "shared/ui/button", label: "Désactivé", disabled: true %>
 <%= render "shared/ui/button", label: "Voir la carte", href: "/r/bipcarte/t/abc", variant: :secondary %>
 ```
 
-États : défaut, hover/active (couleur), focus clavier (`bip-focus` : contour braise 3 px, offset 2 px), disabled (`opacity-60`, `cursor-not-allowed`, attribut `disabled`), loading (`spinner` + `aria-busy="true"`). Toutes tailles ≥ 44 px (`min-h-11`, lg = 52 px). Un bouton inactif avec `href` rend un `<button disabled>` (pas de navigation).
+États : défaut, hover/active (couleur), focus clavier (`bip-focus` : contour braise 3 px, offset 2 px), disabled (`opacity-60`, `cursor-not-allowed`, attribut `disabled`), loading (`spinner` + `aria-busy="true"`). Toutes tailles ≥ 44 px (`min-h-11`, lg = 52 px). Un bouton inactif avec `href` rend un `<button disabled>` (pas de navigation). `:danger_ghost` est la variante destructrice secondaire (texte et bordure `danger`, fond transparent) pour les actions de ligne, à réserver aux suppressions secondaires confirmées par `data-turbo-confirm`.
+
+Pour un `button_to` (qui porte son propre `<form>` et ne peut pas passer par `render`), réutiliser les mêmes classes via `Ui::ButtonComponent.button_classes(variant:, size:, block:, classes:)` : `BASE` (`min-h-11`, `bip-focus`) y est inclus, donc la cible tactile 44 px reste garantie et contrôlée par `DesignSystemTapTargetsTest`.
 
 ### 3.2 `_badge` et `_status_pill`
 
