@@ -37,23 +37,8 @@ Bipcarte/NoViewPartials:
     - "app/components/**/*.rb"
     - "app/helpers/**/*.rb"
     - "app/controllers/**/*.rb"
-  # TODO(COM-68 / COM-69) : exclusions LEGACY uniquement. Cette liste ne doit
-  # que DÉCROÎTRE, au fil des tickets de conversion Nora/Mila vers les
-  # ViewComponents. Toute nouvelle exclusion exige la validation explicite de Théo (CTO).
-  Exclude:
-    # Admin — formulaires et erreurs partagés (à convertir en ViewComponents)
-    - "app/views/admin/categories/_form.html.erb"
-    - "app/views/admin/categories/edit.html.erb"
-    - "app/views/admin/categories/new.html.erb"
-    - "app/views/admin/menu_imports/show.html.erb"
-    - "app/views/admin/menu_items/_form.html.erb"
-    - "app/views/admin/menu_items/edit.html.erb"
-    - "app/views/admin/menu_items/new.html.erb"
-    - "app/views/admin/option_groups/edit.html.erb"
-    - "app/views/admin/option_groups/new.html.erb"
-    - "app/views/admin/options/edit.html.erb"
-    - "app/views/admin/options/new.html.erb"
-    - "app/views/admin/tables/edit.html.erb"
-    - "app/views/admin/tables/new.html.erb"
-    # Écrans display et cuisine convertis en ViewComponents (COM-76) : sortis de
-    # la liste, qui ne peut que décroître.
+  # Liste LEGACY strictement décroissante : les partials admin (COM-75), display/cuisine
+  # (COM-76) et du design system (COM-68) ont tous été convertis en ViewComponents —
+  # la liste est désormais VIDE. Toute nouvelle exclusion exige la validation explicite
+  # de Théo (CTO) ; un test échoue si une entrée pointe sur un fichier disparu.
+  Exclude: []

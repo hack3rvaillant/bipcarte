@@ -231,23 +231,25 @@ class NoViewPartialsLinterTest < ActiveSupport::TestCase
 
   test "les exclusions de .rubocop.yml sont branchées sur le linter (lus depuis le YAML réel)" do
     excluded = Array(rubocop_config.dig("Bipcarte/NoViewPartials", "Exclude"))
-    refute_empty excluded
 
     linter = Bipcarte::NoViewPartialsLinter.new(root: TEST_ROOT, excluded: excluded)
-    legacy = excluded.first
+    if excluded.empty?
+      assert_empty linter.lint_paths([ File.join(TEST_ROOT, "app/views/home/index.html.erb") ]),
+        "liste legacy vide : aucune exclusion ne doit être appliquée"
+    else
+      legacy = excluded.first
 
-    assert File.exist?(File.join(TEST_ROOT, legacy)), "exclusion legacy inexistante : #{legacy}"
-    assert_empty linter.lint_paths([ legacy ]), "#{legacy} doit être exclu du lint"
+      assert File.exist?(File.join(TEST_ROOT, legacy)), "exclusion legacy inexistante : #{legacy}"
+      assert_empty linter.lint_paths([ legacy ]), "#{legacy} doit être exclu du lint"
+    end
   end
 
   test "toute entrée Exclude legacy existe encore (liste strictement décroissante)" do
     excluded = Array(rubocop_config.dig("Bipcarte/NoViewPartials", "Exclude"))
 
-    excluded.each do |entry|
-      assert File.exist?(File.join(TEST_ROOT, entry)),
-        "entrée Exclude obsolète (fichier converti ou supprimé ?) : #{entry}. " \
-        "La liste Exclude de Bipcarte/NoViewPartials ne doit que DÉCROÎTRE : retirez-la."
-    end
+    assert excluded.empty? || excluded.all? { |entry| File.exist?(File.join(TEST_ROOT, entry)) },
+      "entrée Exclude obsolète (fichier converti ou supprimé ?) : #{excluded.reject { |e| File.exist?(File.join(TEST_ROOT, e)) }.join(', ')}. " \
+      "La liste Exclude de Bipcarte/NoViewPartials ne doit que DÉCROÎTRE : retirez-la."
   end
 
   test ".rubocop.yml verrouille la règle Bipcarte/NoViewPartials en erreur bloquante" do
@@ -285,8 +287,10 @@ class NoViewPartialsLinterTest < ActiveSupport::TestCase
 
     excluded = Array(rubocop_config.dig("Bipcarte/NoViewPartials", "Exclude"))
     legacy = excluded.first
-    stdout, _stderr, status = Open3.capture3(File.join(TEST_ROOT, "bin/lint-views"), legacy, chdir: @dir)
-    assert status.success?, "l'exclusion legacy #{legacy} doit rester appliquée hors du dépôt : #{stdout}"
+    if legacy
+      stdout, _stderr, status = Open3.capture3(File.join(TEST_ROOT, "bin/lint-views"), legacy, chdir: @dir)
+      assert status.success?, "l'exclusion legacy #{legacy} doit rester appliquée hors du dépôt : #{stdout}"
+    end
 
     offending = File.join(@dir, "app/views/home/index.html.erb")
     FileUtils.mkdir_p(File.dirname(offending))
