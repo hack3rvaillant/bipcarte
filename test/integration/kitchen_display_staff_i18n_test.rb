@@ -50,6 +50,10 @@ class KitchenDisplayStaffI18nTest < ActionDispatch::IntegrationTest
     assert_equal "À régler au comptoir", I18n.t("bipcarte.kitchen.ticket.payment")
     assert_equal "Commandes prêtes — Bipcarte", I18n.t("bipcarte.display.index.title")
     assert_equal "Commandes prêtes", I18n.t("bipcarte.display.index.heading")
+    assert_equal "Bipcarte", I18n.t("bipcarte.display.index.brand")
+    assert_equal "Venez au comptoir avec votre numéro", I18n.t("bipcarte.display.index.subtitle")
+    assert_equal "Commandez à table · Scannez le QR", I18n.t("bipcarte.display.index.tagline")
+    assert_equal "Aucune commande prête", I18n.t("bipcarte.display.ready_orders.empty")
     assert_equal "Prise de commande — Bipcarte", I18n.t("bipcarte.staff.orders.new.title")
     assert_equal "Prise de commande", I18n.t("bipcarte.staff.orders.new.heading")
     assert_equal "Panier vide.", I18n.t("bipcarte.staff.orders.new.cart_empty")
@@ -136,14 +140,22 @@ class KitchenDisplayStaffI18nTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "l'écran d'affichage lit son titre et son en-tête dans i18n" do
+  test "l'écran d'affichage lit son titre, son en-tête et ses textes dans i18n" do
     with_translations("bipcarte.display.index.title" => "DISPLAY-TITLE-MARK",
-      "bipcarte.display.index.heading" => "DISPLAY-HEADING-MARK") do
+      "bipcarte.display.index.heading" => "DISPLAY-HEADING-MARK",
+      "bipcarte.display.index.brand" => "DISPLAY-BRAND-MARK",
+      "bipcarte.display.index.subtitle" => "DISPLAY-SUBTITLE-MARK",
+      "bipcarte.display.index.tagline" => "DISPLAY-TAGLINE-MARK",
+      "bipcarte.display.ready_orders.empty" => "DISPLAY-EMPTY-MARK") do
       get "/display"
 
       assert_response :success
       assert_select "title", "DISPLAY-TITLE-MARK"
       assert_select "h1", "DISPLAY-HEADING-MARK"
+      assert_select ".display-brand", "DISPLAY-BRAND-MARK"
+      assert_select ".display-subtitle", "DISPLAY-SUBTITLE-MARK"
+      assert_select ".display-footer span", "DISPLAY-TAGLINE-MARK"
+      assert_select ".display-empty", "DISPLAY-EMPTY-MARK"
     end
   end
 

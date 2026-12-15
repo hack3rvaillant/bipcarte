@@ -9,21 +9,21 @@
   <% end %>
 
   <header class="display-header">
-    <p class="display-brand">Bipcarte</p>
+    <p class="display-brand"><%= t("bipcarte.display.index.brand") %></p>
     <h1><%= t("bipcarte.display.index.heading") %></h1>
     <% if @restaurant %>
       <p class="display-restaurant-name"><%= @restaurant.name %></p>
     <% end %>
   </header>
 
-  <p class="display-subtitle">Venez au comptoir avec votre numéro</p>
+  <p class="display-subtitle"><%= t("bipcarte.display.index.subtitle") %></p>
 
   <div id="display_ready_orders" class="display-ready-orders" aria-live="polite">
     <%= render Display::ReadyOrdersComponent.new(orders: @ready_orders) %>
   </div>
 
   <footer class="display-footer">
-    <span>Commandez à table · Scannez le QR</span>
-    <span>Bipcarte</span>
+    <span><%= t("bipcarte.display.index.tagline") %></span>
+    <span><%= t("bipcarte.display.index.brand") %></span>
   </footer>
 </main>
