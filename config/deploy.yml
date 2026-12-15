@@ -62,6 +62,11 @@ env:
     RAILS_SERVE_STATIC_FILES: true
     BACKUP_DIR: /rails/backups
     BACKUP_ENV: production
+    # Funnel démo (COM-113, décision board 15/12) : expéditeur de l'accusé de
+    # réception et boîte de réception des demandes. L'envoi SMTP lui-même passe
+    # par SMTP_ADDRESS/PORT/USERNAME/PASSWORD (env.secret ci-dessus).
+    DEMO_MAILER_FROM: demo@bipcarte.fr
+    DEMO_NOTIFICATION_EMAIL: demo@bipcarte.fr
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
