@@ -40,10 +40,10 @@ module Admin
 
         render_inline(FormComponent.new(menu_item: @menu_item, option_group: option_group))
 
-        assert_selector "div.form-errors[role='alert']"
-        assert_selector "div.form-errors p", text: "Le groupe d'options n'a pas pu être enregistré :"
-        assert_selector "div.form-errors ul li", text: /Name doit être rempli/
-        assert_selector "div.form-errors ul li", text: /Max sel doit être supérieur ou égal à min_sel/
+        assert_selector ".bip-form-errors[role='alert']"
+        assert_selector ".bip-form-errors p", text: "Le groupe d'options n'a pas pu être enregistré :"
+        assert_selector ".bip-form-errors ul li", text: /Name doit être rempli/
+        assert_selector ".bip-form-errors ul li", text: /Max sel doit être supérieur ou égal à min_sel/
       end
     end
   end

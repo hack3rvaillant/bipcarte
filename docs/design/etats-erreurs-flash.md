@@ -9,30 +9,28 @@ erreur de formulaire, bandeau d'état, flash et page d'erreur. Les classes sont
 préfixées `.bip-` et vivent dans `app/assets/stylesheets/components/states.css`
 (chargée automatiquement par Propshaft via `stylesheet_link_tag :app`).
 
-Les variables `--bip-*` (COM-47) sont utilisées **avec une valeur de repli
-identique à `design/brand.md`** : le rendu est correct sur `main` avant le merge
-du design system, et identique une fois les tokens disponibles.
+Les variables `--bip-*` proviennent du design system Tailwind v4 (COM-47,
+`app/assets/tailwind/application.css`).
 
 ## 2. Composants (ViewComponents, règle COM-68/COM-69)
 
 | Composant | Classes | Rôle |
 |---|---|---|
 | `Ui::FormErrorsComponent` | `.bip-form-errors` | Résumé `role="alert"`, `tabindex="-1"`, focus au chargement (Stimulus `form-errors`, ignoré si l'onglet n'est pas visible), liens vers l'id de chaque champ (`#<param_key>_<attribut>` par défaut, surchargeable par `field_anchors`, `nil` = pas de lien) |
-| `Ui::EmptyStateComponent` | `.bip-empty`, `--compact`, `--dark`, `.bip-errorstate` | Illustration + titre + phrase + action optionnelle (lien ≥ 44 px) |
-| `Ui::StateIllustrationComponent` | `.bip-empty__illustration` | 5 micro-SVG locaux (`empty_menu`, `empty_table`, `empty_options`, `empty_import`, `error`), `aria-hidden` |
+| `Ui::EmptyStateComponent` | composant du design system (COM-46) | Illustration emoji + titre + phrase + action optionnelle — remplace notre ancien composant `COM-67` (doublon supprimé après merge de #26) |
 | `Ui::BannerComponent` | `.bip-banner--error/warn/info/success` | Bandeau d'état, `role="alert"` réservé à l'erreur, `role="status"` pour l'avertissement, l'info et le succès |
 | `Ui::SkeletonComponent` | `.bip-skeleton`, `--line`, `--title`, `--photo` | Chargement (shimmer CSS, annulé par `prefers-reduced-motion`), `role="status"` |
-| `Ui::FlashComponent` | `.bip-flash--notice`, `.bip-flash--alert` | Flash Rails harmonisé dans les layouts `application` et `admin` ; `role="status"` / `role="alert"` |
+| `Ui::FlashComponent` | composant du design system (COM-46, `Ui::AlertComponent`) | Flash Rails harmonisé dans les layouts `application` et `admin` ; `role="status"` / `role="alert"` — notre ancien composant `COM-67` (doublon) supprimé |
 | `Ui::NetworkBannerComponent` | `.bip-network-banner` | Bandeau hors connexion, masqué par défaut, affiché tant que l'événement `offline` est actif et masqué au retour en ligne (Stimulus `network-banner`, bouton « Réessayer ») |
 
 Utilisation type :
 
 ```erb
-<%= render Ui::FormErrorsComponent.new(object: @option_group,
+<%= render Ui::FormErrorsComponent.new(object: option_group,
                                        title: "Le groupe d'options n'a pas pu être enregistré :") %>
 <%= render Ui::EmptyStateComponent.new(title: "Aucune table pour le moment",
                                        description: "Créez votre première table…",
-                                       illustration: :empty_table,
+                                       icon: "🪑",
                                        action_label: "Créer ma première table",
                                        action_href: new_admin_table_path) %>
 <%= render Ui::BannerComponent.new(tone: :error, title: "L'extraction a échoué.", message: "…") %>
@@ -44,7 +42,7 @@ Utilisation type :
   plus dupliqué dans la vue (le layout admin l'affiche).
 - **Carte** (`/admin/menu`) : état vide « Votre carte est vide » + CTA.
 - **Options** (`/admin/menu/menu_items/:id/option_groups`) : état vide par plat
-  et par groupe (`compact`), CTA unique.
+  et par groupe, CTA unique.
 - **Import** (`/admin/menu/imports/:id`) : squelette pendant l'analyse, bandeau
   d'erreur en échec, bandeaux info/succès pour abandon/publié.
 - **Formulaires admin** : catégories, plats, groupes d'options, options, tables
@@ -91,17 +89,15 @@ lien « Retour au tableau de bord » au lieu d'une page blanche.
 
 - Validation de Théo sur le rendu de la 404 admin (`render` au lieu de
   `head :not_found`) : aucun changement de code HTTP ni de logique de rescue.
-- **Doublons avec la chaîne design (PR #26 COM-46/COM-68 et #36 COM-48)** :
-  `Ui::EmptyStateComponent`, `Ui::FlashComponent` et
-  `app/assets/stylesheets/components/states.css` existent aussi dans ces
-  branches approuvées mais **pas encore mergées sur `main`**. PR #44 ne doit
-  pas être mergée avant #26 puis #36. Dès leur merge : rebaser
-  `design/COM-67-etats-erreurs-flash` sur `main`, supprimer nos
-  `empty_state_component.*`, `flash_component.*` et les tests associés, ne
-  garder qu'une seule feuille `components/states.css` (celle du design system),
-  puis y reporter uniquement nos ajouts propres (`.bip-form-errors`,
-  `.bip-network-banner`, `.bip-banner__*`, variantes de squelette) et brancher
-  `tables/index`, `menus/show`, `option_groups/index`, `admin/errors/not_found`
-  et les layouts sur les composants du design system. Les noms de classes
-  `.bip-empty`, `.bip-banner--*`, `.bip-skeleton`, `.bip-flash` et
-  `.bip-form-errors` sont volontairement identiques à `design/handoff.md` §4.3.
+- **Doublons avec la chaîne design** : la PR #26 (COM-46/COM-68) est mergée
+  sur `main` ; `design/COM-67-etats-erreurs-flash` a été rebasée dessus et nos
+  doublons `empty_state_component.{rb,html.erb}`, `flash_component.{rb,html.erb}`,
+  `state_illustration_component.*`, `Admin::FormErrorsComponent` et leurs tests
+  ont été supprimés. Les vues (`tables/index`, `menus/show`,
+  `option_groups/index`, `admin/errors/not_found`, layouts) utilisent les
+  composants `Ui::EmptyStateComponent` et `Ui::FlashComponent` du design
+  system. `app/assets/stylesheets/components/states.css` reprend le contenu de
+  la PR #36 (COM-48) et n'y ajoute que les classes propres à COM-67
+  (`.bip-form-errors`, `.bip-network-banner`, sous-éléments `.bip-banner__*`,
+  variantes de squelette, `.bip-toast`) : c'est l'unique feuille `states.css`,
+  à conserver telle quelle quand #36 sera mergée.
