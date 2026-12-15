@@ -52,6 +52,7 @@ class OrderBroadcastJobTest < ActiveJob::TestCase
     tracking = capture_broadcasts("order_#{order.id}") { OrderBroadcastJob.perform_now(order.id) }.sole
     assert_includes tracking, "En préparation"
     assert_includes tracking, "order_status_#{order.id}"
+    assert_includes tracking, 'data-order-status="preparing"'
 
     kitchen = capture_broadcasts("kitchen_orders_#{@restaurant.id}") { OrderBroadcastJob.perform_now(order.id) }.sole
     assert_includes kitchen, "kitchen_board"

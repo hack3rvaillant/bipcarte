@@ -1,16 +1,17 @@
-<% grouped = orders.group_by(&:status) %>
-<% %w[received preparing ready].each do |status| %>
-  <% column_orders = grouped.fetch(status, []) %>
+<% STATUSES.each do |status| %>
+  <% column_orders = self.column_orders(status) %>
   <section class="kitchen-column" id="kitchen_column_<%= status %>" data-status="<%= status %>">
     <h2 class="kitchen-column-title">
-      <%= kitchen_section_title(status) %>
+      <%= section_title(status) %>
       <span class="kitchen-count"><%= column_orders.size %></span>
     </h2>
 
     <% if column_orders.empty? %>
       <p class="kitchen-empty">Aucune commande.</p>
     <% else %>
-      <%= render partial: "kitchen/orders/card", collection: column_orders, as: :order %>
+      <% column_orders.each do |order| %>
+        <%= render Kitchen::OrderCardComponent.new(order: order) %>
+      <% end %>
     <% end %>
   </section>
 <% end %>

@@ -79,20 +79,27 @@ class PlaceOrderTest < ActiveSupport::TestCase
   end
 
   test "la numérotation journalière est propre à chaque restaurant et redémarre à minuit" do
-    first = place.order
-    assert_equal 1, first.ticket_number
+    jour_j = Time.current.beginning_of_day
+    jour_j_plus_1 = jour_j + 1.day
 
-    autre = Restaurant.create!(name: "Autre", slug: "place-order-autre")
-    autre_table = autre.tables.create!(label: "Table 1")
-    autre_categorie = autre.categories.create!(name: "Plats")
-    autre_plat = autre.menu_items.create!(category: autre_categorie, name: "Sandwich", price_cents: 500)
-    result = place(table: autre_table, items: [ { "menu_item_id" => autre_plat.id, "qty" => 1 } ])
-    assert_equal 1, result.order.ticket_number
+    travel_to jour_j + 9.hours do
+      first = place.order
+      assert_equal 1, first.ticket_number
+      assert_equal jour_j.to_date, first.ticket_date
 
-    travel_to Time.zone.local(2030, 1, 2, 9, 0, 0) do
+      autre = Restaurant.create!(name: "Autre", slug: "place-order-autre")
+      autre_table = autre.tables.create!(label: "Table 1")
+      autre_categorie = autre.categories.create!(name: "Plats")
+      autre_plat = autre.menu_items.create!(category: autre_categorie, name: "Sandwich", price_cents: 500)
+      result = place(table: autre_table, items: [ { "menu_item_id" => autre_plat.id, "qty" => 1 } ])
+      assert_equal 1, result.order.ticket_number
+      assert_equal jour_j.to_date, result.order.ticket_date
+    end
+
+    travel_to jour_j_plus_1 + 9.hours do
       second = place.order
       assert_equal 1, second.ticket_number
-      assert_equal Date.new(2030, 1, 2), second.ticket_date
+      assert_equal jour_j_plus_1.to_date, second.ticket_date
     end
   end
 
