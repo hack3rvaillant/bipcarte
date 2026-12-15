@@ -1,23 +1,48 @@
 <% content_for :title, t("bipcarte.admin.menu_imports.new.title") %>
 
 <div class="admin-page">
+  <h1 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.admin.menu_imports.new.heading") %></h1>
 
-<h1><%= t("bipcarte.admin.menu_imports.new.heading") %></h1>
+  <p class="mt-2 text-md text-ink-soft">
+    <%= t("bipcarte.admin.menu_imports.new.intro") %>
+    <%# Rien n'est publié sans votre validation explicite. %>
+  </p>
 
-<p>
-  <%= t("bipcarte.admin.menu_imports.new.intro") %>
-  <%# Rien n'est publié sans votre validation explicite. %>
-</p>
+  <%= form_with url: admin_menu_imports_path, method: :post, multipart: true, local: true,
+                class: "mt-6 flex flex-col gap-4" do %>
+    <div class="rounded-lg border-2 border-dashed border-border bg-surface p-5 text-center transition-colors data-[dragover=true]:border-primary data-[dragover=true]:bg-primary-soft"
+         data-controller="upload-dropzone"
+         data-action="dragover->upload-dropzone#dragover dragleave->upload-dropzone#dragleave drop->upload-dropzone#drop"
+         data-upload-dropzone-target="zone">
+      <p class="m-0 text-4xl leading-none" aria-hidden="true">📷</p>
 
-<%= form_with url: admin_menu_imports_path, method: :post, multipart: true, local: true do %>
-  <div>
-    <%= label_tag :file, t("bipcarte.admin.menu_imports.new.file_label") %>
-    <%= file_field_tag :file, accept: "image/jpeg,image/png,application/pdf", required: true %>
-    <p><%= t("bipcarte.admin.menu_imports.new.file_hint") %></p>
+      <%= label_tag :file, t("bipcarte.admin.menu_imports.new.file_label"), class: "mt-2 block text-lg font-bold text-ink" %>
+      <p class="m-0 mt-1 text-sm text-ink-soft">
+        <%= t("bipcarte.admin.menu_imports.new.dropzone_hint") %>
+      </p>
+
+      <%= file_field_tag :file,
+            accept: "image/jpeg,image/png,application/pdf",
+            required: true,
+            class: "bip-focus mt-4 block w-full min-h-11 cursor-pointer rounded-md border border-border bg-bg px-3 py-2 text-md text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-4 file:py-2 file:text-md file:font-semibold file:text-white hover:file:bg-primary-strong",
+            data: { upload_dropzone_target: "input", action: "change->upload-dropzone#update" } %>
+
+      <p class="m-0 mt-3 hidden text-sm font-semibold text-ink" role="status" aria-live="polite"
+         data-upload-dropzone-target="name"></p>
+      <p class="m-0 mt-2 hidden text-sm font-semibold text-danger" role="alert"
+         data-upload-dropzone-target="error"></p>
+
+      <ul class="mx-auto mt-4 max-w-sm list-disc space-y-1 pl-5 text-left text-sm text-ink-soft">
+        <li><%= t("bipcarte.admin.menu_imports.new.file_hint") %></li>
+        <li><%= t("bipcarte.admin.menu_imports.new.pdf_pages_hint") %></li>
+        <li><%= t("bipcarte.admin.menu_imports.new.not_published_hint") %></li>
+      </ul>
+    </div>
+
+    <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.menu_imports.new.submit"), type: "submit", size: :lg, block: true) %>
+  <% end %>
+
+  <div class="mt-6">
+    <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.common.back_to_menu"), href: admin_menu_path, variant: :ghost) %>
   </div>
-
-  <%= submit_tag t("bipcarte.admin.menu_imports.new.submit") %>
-<% end %>
-
-<p><%= link_to t("bipcarte.admin.common.back_to_menu"), admin_menu_path %></p>
 </div>

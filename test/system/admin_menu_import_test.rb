@@ -46,6 +46,10 @@ class AdminMenuImportTest < ApplicationSystemTestCase
     }
   end
 
+  def draft_import
+    @restaurant.menu_imports.create!(status: "draft", draft: draft_payload)
+  end
+
   test "le gérant importe une photo, corrige le prix, publie et voit le plat sur la carte client" do
     table = @restaurant.tables.create!(label: "Table 1")
     ui_sign_in_as_admin
@@ -65,6 +69,8 @@ class AdminMenuImportTest < ApplicationSystemTestCase
     fill_in "menu_import_categories_0_items_0_price_euros", with: "9,50"
     click_button "Enregistrer le brouillon"
     assert_text "Brouillon enregistré."
+    assert_current_path "/admin/menu/imports/#{MenuImport.last.id}"
+    assert MenuImport.last.draft?, "enregistrer le brouillon ne doit jamais publier"
     assert_equal 950, MenuImport.last.draft["categories"][0]["items"][0]["price_cents"]
 
     click_button "Publier la carte"
@@ -97,6 +103,34 @@ class AdminMenuImportTest < ApplicationSystemTestCase
       assert_current_path "/admin/menu"
     end
     assert_equal 1, @restaurant.menu_imports.count, "l'échec ne crée aucun doublon d'import"
+  end
+
+  test "la barre d'actions publie le brouillon (POST publish) et ajoute le plat à la carte" do
+    ui_sign_in_as_admin
+    import = draft_import
+    visit admin_menu_import_path(import)
+
+    click_button "Publier la carte"
+
+    assert_current_path "/admin/menu"
+    assert_text "Carte publiée"
+    assert import.reload.published?
+    assert @restaurant.menu_items.exists?(name: "Kebab du jour")
+  end
+
+  test "la barre d'actions abandonne le brouillon (POST abandon) sans modifier la carte" do
+    ui_sign_in_as_admin
+    import = draft_import
+    visit admin_menu_import_path(import)
+
+    assert_no_difference -> { @restaurant.menu_items.count } do
+      click_button "Abandonner"
+    end
+
+    assert_current_path "/admin/menu"
+    assert_text "Import abandonné"
+    assert import.reload.abandoned?
+    assert_not @restaurant.menu_items.exists?(name: "Kebab du jour")
   end
 
   test "abandonner un brouillon ne modifie pas la carte en cours" do

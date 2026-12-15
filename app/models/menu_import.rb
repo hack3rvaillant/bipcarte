@@ -66,6 +66,12 @@ class MenuImport < ApplicationRecord
     failed?
   end
 
+  # Règle partagée serveur/vue : un plat du brouillon est « à vérifier » quand
+  # son nom est vide ou que son prix est inconnu (un prix à 0 reste valide).
+  def self.item_needs_review?(item)
+    item["needs_review"] == true || item["name"].to_s.strip.blank? || item["price_cents"].nil?
+  end
+
   def mark_processing!
     assign_attributes(error_code: nil, error_message: nil)
     aasm.fire!(:start_processing)

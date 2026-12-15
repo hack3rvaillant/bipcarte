@@ -5,7 +5,9 @@
   <% end %>
 <% else %>
   <%= content_tag :button, type: type, class: classes_list, id: element_id, data: data,
-        disabled: disabled_button?, aria: { label: aria_label, busy: (loading_spinner? ? "true" : nil) }.compact,
+        disabled: disabled_button?, form: form,
+        aria: { label: aria_label, busy: (loading_spinner? ? "true" : nil),
+                controls: aria_controls }.compact,
         "aria-disabled": (disabled ? "true" : nil) do %>
     <%= render Ui::SpinnerComponent.new(size: :sm, label: "") if loading_spinner? %>
     <span><%= label %></span>

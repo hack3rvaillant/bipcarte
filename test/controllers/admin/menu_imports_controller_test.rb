@@ -70,6 +70,11 @@ class AdminMenuImportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action='#{admin_menu_imports_path}'][enctype='multipart/form-data']"
     assert_select "input[type=file][name=file]"
+    assert_select "[data-controller='upload-dropzone']"
+    assert_select "[data-upload-dropzone-target='name'][role='status'][aria-live='polite']"
+    assert_select "label[for='file']", text: "Photo ou PDF de la carte"
+    assert_select "button[type='submit'].bg-primary", text: "Analyser ma carte"
+    assert_select "li", text: /HEIC.*JPEG/
   end
 
   test "upload JPEG valide ⇒ import pending créé, fichier attaché, job enfilé" do
@@ -188,6 +193,9 @@ class AdminMenuImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='menu_import[categories][0][items][0][price_euros]'][value='8,50']"
     assert_select "form[action='#{publish_admin_menu_import_path(import)}']"
     assert_select "form[action='#{abandon_admin_menu_import_path(import)}']"
+    assert_select "#menu_import_state[aria-live]", count: 0
+    assert_select "#menu_import_announcement.sr-only[role='status'][aria-live='polite']"
+    assert_select "form form", count: 0
   end
 
   test "PATCH update corrige un prix, supprime une ligne, ajoute un plat et préserve les options" do

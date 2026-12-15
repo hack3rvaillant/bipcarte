@@ -92,7 +92,7 @@ class AdminI18nTest < ActionDispatch::IntegrationTest
       get new_admin_menu_import_path
 
       assert_response :success
-      assert_select "input[type='submit'][value='Analyser ma carte SONDE']"
+      assert_select "button[type='submit']", "Analyser ma carte SONDE"
     end
 
     menu_import = @restaurant.menu_imports.create!(

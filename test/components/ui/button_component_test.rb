@@ -102,5 +102,12 @@ module Ui
       assert_no_selector "img"
       assert_includes rendered_content, "&lt;img src=x onerror=alert(1)&gt;"
     end
+
+    test "form et aria_controls lient un bouton externe à son formulaire et sa zone" do
+      render_inline(ButtonComponent.new(label: "Ajouter", type: "submit", form: "draft-form",
+                                        aria_controls: "draft-rows"))
+
+      assert_selector "button[type='submit'][form='draft-form'][aria-controls='draft-rows']"
+    end
   end
 end

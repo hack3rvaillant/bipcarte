@@ -22,5 +22,9 @@ export default class extends Controller {
     const index = `new_${this.rowSequence}`
     const html = template.innerHTML.replaceAll("__INDEX__", index)
     rows.insertAdjacentHTML("beforeend", html)
+
+    // Place le focus sur le premier champ de la ligne ajoutée (clavier/clavier virtuel).
+    const addedRow = rows.lastElementChild
+    addedRow?.querySelector("input:not([type=hidden]), select")?.focus()
   }
 }
