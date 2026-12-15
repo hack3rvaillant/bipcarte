@@ -1,5 +1,4 @@
 require "test_helper"
-require "cgi"
 
 class LandingPageTest < ActionDispatch::IntegrationTest
   TITLE = "Bipcarte — Commande à table par QR code, sans borne ni app"
@@ -29,6 +28,10 @@ class LandingPageTest < ActionDispatch::IntegrationTest
   test "les textes clés du copy sont présents" do
     get "/"
 
+    # Texte visible tel que rendu par le navigateur (Nokogiri décode les entités) :
+    # l'échappement exact du balisage est vérifié par I18nLandingTextsTest.
+    visible_text = Nokogiri::HTML(response.body).at_css("body").text.squish
+
     [
       "Commande à table par QR code pour les fast-foods indépendants",
       "Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.",
@@ -44,7 +47,7 @@ class LandingPageTest < ActionDispatch::IntegrationTest
       "Je veux une démo",
       "© 2026 Bipcarte — Tous droits réservés."
     ].each do |text|
-      assert_includes CGI.unescapeHTML(response.body), text
+      assert_includes visible_text, text, "Texte attendu absent du rendu visible : #{text}"
     end
   end
 

@@ -134,5 +134,17 @@ module Kitchen
       render_inline(OrderCardComponent.new(order: order))
       assert_selector ".kitchen-age", text: "il y a 2 h"
     end
+
+    test "le temps écoulé couvre moins d'une minute et plus d'une heure" do
+      order = create_order_with_rounds
+
+      order.update_column(:created_at, 10.seconds.ago)
+      render_inline(OrderCardComponent.new(order: order.reload))
+      assert_selector ".kitchen-age", text: "à l'instant"
+
+      order.update_column(:created_at, 2.hours.ago)
+      render_inline(OrderCardComponent.new(order: order.reload))
+      assert_selector ".kitchen-age", text: "il y a 2 h"
+    end
   end
 end
