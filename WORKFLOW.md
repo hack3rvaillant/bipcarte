@@ -1,7 +1,7 @@
 # Workflow — une branche par feature (git worktree)
 
 > Décision du board, 14/12/2026. Outil de parallélisme : **git worktree standard** (aucun outil
-> externe n'est requis à ce stade ; Herdr n'est plus utilisé).
+> externe n'est requis).
 
 ## Rôles
 
