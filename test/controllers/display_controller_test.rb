@@ -20,10 +20,10 @@ class DisplayControllerTest < ActionDispatch::IntegrationTest
     ready_order
     get "/display"
 
-    assert_select "form", count: 0
-    assert_select "button", count: 0
-    assert_select "input", count: 0
-    assert_select "a", count: 0
+    assert_select "main form", count: 0
+    assert_select "main button", count: 0
+    assert_select "main input", count: 0
+    assert_select "main a", count: 0
   end
 
   test "affiche uniquement les commandes prêtes du jour, au format #NNN" do

@@ -4,10 +4,12 @@ import { Controller } from "@hotwired/stimulus"
 // - la bannière est rendue par le serveur (au chargement ou remplacée par Turbo Stream) ;
 // - l'audio et la vibration ne se déclenchent qu'après un premier geste utilisateur
 //   (bouton « Activer les alertes » ou pointerdown/keydown/touchstart), conformément
-//   à la politique autoplay ; si le navigateur refuse, dégradation silencieuse ;
+//   à la politique autoplay ; le geste amorce réellement la lecture (play() muet puis
+//   pause) pour débloquer l'élément <audio> sur iOS Safari ; si le navigateur refuse,
+//   dégradation silencieuse ;
 // - la bannière reste visible tant que l'utilisateur ne l'a pas masquée ;
-// - l'alerte n'est jouée qu'une fois par commande, même après un rechargement du
-//   repli polling (mémorisé en sessionStorage).
+// - l'état (alerté / masqué) est mémorisé par commande ET par tour en sessionStorage :
+//   un nouveau tour (F07) sur la même commande rejoue la bannière et la sonnerie.
 export default class extends Controller {
   static targets = [ "audio" ]
   static values = { orderId: String }
@@ -15,7 +17,7 @@ export default class extends Controller {
   connect() {
     this.unlocked = false
     this.pendingAlert = false
-    this.dismissed = this.storageGet("dismissed") === "true"
+    this.focusedBanner = null
     this.gestureEvents = [ "pointerdown", "keydown", "touchstart" ]
     this.handleGesture = () => this.unlock()
     this.gestureEvents.forEach((eventName) => {
@@ -46,6 +48,33 @@ export default class extends Controller {
     if (this.pendingAlert) {
       this.pendingAlert = false
       this.ringAlert()
+    } else {
+      this.primeAudio()
+    }
+  }
+
+  // Amorce la lecture dans le geste utilisateur : un play() muet accepté par le
+  // navigateur débloque l'élément <audio> pour les play() ultérieurs hors geste.
+  primeAudio() {
+    if (!this.hasAudioTarget) return
+
+    const audio = this.audioTarget
+    try {
+      audio.muted = true
+      audio.currentTime = 0
+      const playback = audio.play()
+      const stop = () => {
+        audio.pause()
+        audio.currentTime = 0
+        audio.muted = false
+      }
+      if (playback && typeof playback.then === "function") {
+        playback.then(stop).catch(() => { audio.muted = false })
+      } else {
+        stop()
+      }
+    } catch (_error) {
+      audio.muted = false
     }
   }
 
@@ -53,12 +82,19 @@ export default class extends Controller {
     const banner = this.element.querySelector("[data-ready-banner]")
     if (!banner) {
       this.pendingAlert = false
+      this.focusedBanner = null
       return
     }
 
-    if (this.dismissed) {
+    if (this.storageGet("dismissed") === "true") {
       banner.hidden = true
       return
+    }
+
+    if (this.focusedBanner !== banner) {
+      this.focusedBanner = banner
+      const dismissButton = banner.querySelector(".ready-banner-dismiss")
+      if (dismissButton) dismissButton.focus()
     }
 
     if (this.storageGet("alerted") === "true") return
@@ -84,6 +120,7 @@ export default class extends Controller {
     if (!this.hasAudioTarget) return
 
     try {
+      this.audioTarget.muted = false
       this.audioTarget.currentTime = 0
       const playback = this.audioTarget.play()
       if (playback && typeof playback.catch === "function") playback.catch(() => {})
@@ -106,12 +143,16 @@ export default class extends Controller {
     const banner = this.element.querySelector("[data-ready-banner]")
     if (banner) banner.hidden = true
     this.pendingAlert = false
-    this.dismissed = true
     this.storageSet("dismissed", "true")
   }
 
+  currentRound() {
+    const node = this.element.querySelector("[data-ready-alert-round]")
+    return (node && node.dataset.readyAlertRound) || "1"
+  }
+
   storageKey() {
-    return `ready-alert:${this.orderIdValue || "order"}`
+    return `ready-alert:${this.orderIdValue || "order"}:${this.currentRound()}`
   }
 
   storageGet(name) {

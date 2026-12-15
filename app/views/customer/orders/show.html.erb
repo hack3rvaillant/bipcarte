@@ -1,4 +1,7 @@
 <% content_for :title, "Suivi de commande — Bipcarte" %>
+<% content_for :head do %>
+  <noscript><meta http-equiv="refresh" content="5"></noscript>
+<% end %>
 <main class="order-tracking" data-slug="<%= @restaurant.slug %>" data-order-id="<%= @order.id %>"
       data-ticket-label="<%= @order.ticket_label %>" data-order-status="<%= @order.status %>"
       data-controller="order-tracking ready-alert"
@@ -48,7 +51,6 @@
         <div class="order-poll" data-controller="status-poll"
              data-status-poll-interval-value="4000"
              data-status-poll-url-value="<%= customer_order_path(@restaurant.slug, @order.id) %>"></div>
-        <noscript><meta http-equiv="refresh" content="5"></noscript>
 
         <p class="order-payment-note"><span aria-hidden="true">💶</span> À régler au comptoir</p>
 

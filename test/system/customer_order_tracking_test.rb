@@ -88,7 +88,7 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
 
     visit "/r/bipcarte/o/#{order.id}"
 
-    assert_selector "main[data-controller='ready-alert']"
+    assert_selector "main[data-controller~='ready-alert']"
     assert_selector "[data-ready-banner][role='alert'][aria-live='assertive']"
     assert_selector ".ready-banner-title", text: "Commande #{order.ticket_label} prête !"
     assert_selector ".ready-banner-number", text: order.ticket_label

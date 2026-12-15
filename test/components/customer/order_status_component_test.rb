@@ -115,6 +115,16 @@ module Customer
       assert_selector "li.order-step[aria-current]", count: 0
     end
 
+    test "expose le numéro de tour courant pour l'état d'alerte par tour" do
+      @order.order_rounds.create!
+      render_inline(OrderStatusComponent.new(order: @order))
+      assert_selector "[data-ready-alert-round='1']"
+
+      @order.order_rounds.create!
+      render_inline(OrderStatusComponent.new(order: @order.reload))
+      assert_selector "[data-ready-alert-round='2']"
+    end
+
     test "affiche la bannière plein écran quand la commande est prête" do
       @order.transition_to!("preparing", actor: "staff")
       @order.transition_to!("ready", actor: "staff")

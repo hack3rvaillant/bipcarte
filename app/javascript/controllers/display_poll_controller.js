@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Repli polling de /display (F19) : si le WebSocket Turbo Streams n'est pas connecté
 // (Solid Cable indisponible), l'écran se recharge toutes les ~4 s (≤ 5 s).
 export default class extends Controller {
-  static values = { interval: Number, url: String }
+  static values = { interval: Number }
 
   connect() {
     this.timer = setInterval(() => this.checkConnection(), this.intervalValue || 3000)

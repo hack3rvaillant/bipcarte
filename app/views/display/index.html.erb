@@ -1,7 +1,9 @@
 <% content_for :title, "Commandes prêtes — Bipcarte" %>
+<% content_for :head do %>
+  <noscript><meta http-equiv="refresh" content="5"></noscript>
+<% end %>
 <main class="display-screen" data-controller="display-poll"
-      data-display-poll-interval-value="4000"
-      data-display-poll-url-value="<%= display_path %>">
+      data-display-poll-interval-value="4000">
   <% if @restaurant %>
     <%= turbo_stream_from "display_#{@restaurant.id}" %>
   <% end %>
@@ -24,6 +26,4 @@
     <span>Commandez à table · Scannez le QR</span>
     <span>Bipcarte</span>
   </footer>
-
-  <noscript><meta http-equiv="refresh" content="5"></noscript>
 </main>
