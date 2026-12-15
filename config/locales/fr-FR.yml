@@ -143,8 +143,6 @@ fr-FR:
         shortcuts_aria: "Raccourcis du tableau de bord"
         menu_title: "Carte"
         menu_description: "Ajoutez, modifiez ou masquez vos plats et leurs options."
-        category_noun: "catégorie"
-        item_noun: "plat"
         tables_title: "Tables & QR"
         tables_description: "Créez vos tables et imprimez la planche de QR codes A4."
         import_title: "Importer ma carte"
@@ -196,7 +194,6 @@ fr-FR:
           delete_category: "Supprimer la catégorie"
           add_item: "Ajouter un plat"
           add_item_in_category: "＋ Ajouter un plat dans « %{name} »"
-          item_noun: "plat"
           photo_alt: "Photo : %{name}"
           station: "Poste : %{station}"
           sold_out: "Épuisé"
@@ -428,7 +425,6 @@ fr-FR:
           active_orders_heading: Vos commandes en cours
           categories_label: Catégories
           kcal: "%{kcal} kcal"
-          price_ttc: "Prix TTC :"
           labels_label: Labels
           allergens: "Allergènes :"
           no_allergens: aucun allergène renseigné
@@ -891,7 +887,6 @@ fr-FR:
         print: "Impression (80 mm & A4)"
       samples:
         dish_name: "Kebab galette"
-        restaurant_name: "Kebab du Coin"
         card_subtitle: "Carte du Kebab du Coin"
         table_7: "Table 7"
         table_3: "Table 3"
