@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<title>Bipcarte — bannière de partage 1200×630</title>
+<style>
+  :root {
+    --braise: #c2410c;
+    --braise-fonce: #9a3412;
+    --bip: #ffc53d;
+    --encre: #14181f;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: var(--font); color: #fff;
+    background: var(--braise);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .canvas {
+    width: 1200px; height: 630px; padding: 54px 60px; display: grid; grid-template-columns: 1fr 330px; gap: 44px; align-items: center;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 96% 0%, rgb(255 197 61 / .3) 0, rgb(255 197 61 / 0) 44%),
+      radial-gradient(circle at 0% 100%, rgb(20 24 31 / .3) 0, rgb(20 24 31 / 0) 48%),
+      var(--braise);
+  }
+  .left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .logo { height: 64px; width: auto; display: block; }
+  .eyebrow { margin: 6px 0 0; font-size: 20px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #ffe1cf; }
+  h1 { margin: 0; font-size: 76px; line-height: .98; font-weight: 850; letter-spacing: -.03em; color: #fff; }
+  h1 em { font-style: normal; color: var(--bip); }
+  .sub { margin: 0; font-size: 24px; line-height: 1.35; color: #fff7f2; max-width: 640px; }
+  .bottom { display: flex; align-items: center; gap: 22px; margin-top: 6px; }
+  .site { font-size: 28px; font-weight: 850; color: #fff; }
+  .offer {
+    font-size: 19px; font-weight: 800; color: #fff; background: rgb(255 255 255 / .16);
+    border: 2px solid rgb(255 255 255 / .35); border-radius: 999px; padding: 10px 20px;
+  }
+
+  .ticket {
+    width: 330px; background: #fff; color: var(--encre); border-radius: 28px; padding: 34px 30px 30px;
+    box-shadow: 0 24px 60px rgb(20 24 31 / .32); transform: rotate(-3deg);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  }
+  .ticket .kicker { font-size: 18px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--braise-fonce); }
+  .ticket .num { font-size: 148px; line-height: .9; font-weight: 850; letter-spacing: -.05em; color: var(--encre); }
+  .ticket .ready {
+    font-size: 26px; font-weight: 850; color: #fff; background: #0e7c4a; border-radius: 999px; padding: 8px 26px;
+  }
+  .ticket .pay { font-size: 18px; font-weight: 700; color: #4b5565; }
+  .ticket .divider { width: 100%; border-top: 2px dashed #dce0e7; margin: 6px 0 0; }
+  .ticket .brandline { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .ticket .brandline svg { width: 30px; height: 30px; display: block; }
+  .ticket .brandline span { font-size: 20px; font-weight: 800; color: var(--encre); }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <section class="left">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" role="img" aria-label="Bipcarte">
+      <rect x="0" y="0" width="64" height="64" rx="16" fill="#ffffff"/>
+      <rect x="17" y="11" width="10" height="42" rx="5" fill="#c2410c"/>
+      <circle cx="37" cy="39" r="15" fill="#c2410c"/>
+      <circle cx="37" cy="39" r="7" fill="#ffffff"/>
+      <circle cx="52" cy="12" r="5.5" fill="#ffc53d"/>
+      <text x="76" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-1" fill="#ffffff">Bipcarte</text>
+    </svg>
+    <p class="eyebrow">Commande à table par QR code</p>
+    <h1>Commandez,<br><em>on vous appelle.</em></h1>
+    <p class="sub">Vos clients scannent le QR de leur table, commandent depuis leur téléphone et règlent au comptoir. Sans borne. Sans app. Sans matériel.</p>
+    <div class="bottom">
+      <span class="site">bipcarte.fr</span>
+      <span class="offer">Offre pilote — nous consulter.</span>
+    </div>
+  </section>
+
+  <aside class="ticket" aria-hidden="true">
+    <span class="kicker">Table 7</span>
+    <span class="num">42</span>
+    <span class="ready">C'est prêt !</span>
+    <span class="pay">À régler au comptoir</span>
+    <div class="divider"></div>
+    <div class="brandline">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="64" height="64" rx="16" fill="#c2410c"/>
+        <rect x="17" y="11" width="10" height="42" rx="5" fill="#ffffff"/>
+        <circle cx="37" cy="39" r="15" fill="#ffffff"/>
+        <circle cx="37" cy="39" r="7" fill="#c2410c"/>
+        <circle cx="52" cy="12" r="5.5" fill="#ffc53d"/>
+      </svg>
+      <span>Bipcarte</span>
+    </div>
+  </aside>
+</main>
+</body>
+</html>
