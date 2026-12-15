@@ -1,4 +1,6 @@
 class Order < ApplicationRecord
+  include AASM
+
   STATUSES = %w[received preparing ready served].freeze
   STATUS_LABELS = {
     "received" => "Reçue",
@@ -7,12 +9,11 @@ class Order < ApplicationRecord
     "served" => "Servie"
   }.freeze
 
-  # F27 : cycle strict côté resto (pas de saut d'étape, pas de retour arrière).
-  VALID_TRANSITIONS = {
-    "received" => %w[preparing],
-    "preparing" => %w[ready],
-    "ready" => %w[served],
-    "served" => []
+  # F27 : un événement AASM par étape, chaîne stricte (pas de saut, pas de retour arrière).
+  TRANSITION_EVENTS = {
+    "preparing" => :start_preparing,
+    "ready" => :mark_ready,
+    "served" => :serve
   }.freeze
 
   class InvalidTransition < StandardError; end
@@ -21,6 +22,38 @@ class Order < ApplicationRecord
   belongs_to :table
   has_many :order_rounds, dependent: :destroy
   has_many :order_events, -> { order(:created_at, :id) }, dependent: :destroy
+
+  # State machine des statuts de commande (COM-85) : persistance sur la colonne
+  # string `status` existante. `requires_lock` verrouille la ligne (SELECT ... FOR
+  # UPDATE) dans la transaction AASM : deux clics concurrents sont sérialisés et le
+  # second voit le statut déjà avancé, donc échoue proprement.
+  aasm column: :status, whiny_transitions: true, requires_lock: true do
+    state :received, initial: true
+    state :preparing
+    state :ready
+    state :served
+
+    event :start_preparing do
+      transitions from: :received, to: :preparing
+    end
+
+    event :mark_ready do
+      transitions from: :preparing, to: :ready
+    end
+
+    event :serve do
+      transitions from: :ready, to: :served
+    end
+
+    after_all_transitions :record_order_event
+  end
+
+  # Seule porte d'entrée publique pour changer de statut : transition_to!
+  # garantit le verrou de ligne, l'acteur, l'OrderEvent et le broadcast. Les
+  # événements générés par AASM restent disponibles en interne (aasm.fire!).
+  private :start_preparing, :start_preparing!, :start_preparing_without_validation!,
+          :mark_ready, :mark_ready!, :mark_ready_without_validation!,
+          :serve, :serve!, :serve_without_validation!
 
   validates :status, inclusion: { in: STATUSES }
   validates :ticket_number, numericality: { only_integer: true, greater_than: 0 }
@@ -46,23 +79,21 @@ class Order < ApplicationRecord
     table.label.to_s.strip.presence || "À emporter"
   end
 
-  # Transition de statut (F27) : horodatée dans order_events avec l'acteur staff.
-  # Le verrou de ligne sérialise deux clics concurrents : le second voit le nouveau
-  # statut et refuse la transition (aucun double événement incohérent).
+  # Transition de statut (F27) : point d'entrée unique, horodatée dans
+  # order_events avec l'acteur staff. La transition est jouée par AASM (verrou
+  # de ligne + persistance + événement dans la même transaction), puis le
+  # broadcast est enfilé après le commit.
   def transition_to!(new_status, actor: nil)
     new_status = new_status.to_s
-    transaction do
-      lock!
-      from = status
-      unless VALID_TRANSITIONS.fetch(from, []).include?(new_status)
-        raise InvalidTransition, "Transition invalide : #{from} → #{new_status}."
-      end
-
-      update!(status: new_status)
-      order_events.create!(from_status: from, to_status: new_status, actor: actor)
+    event = TRANSITION_EVENTS.fetch(new_status) do
+      raise InvalidTransition, "Transition invalide : #{status} → #{new_status}."
     end
+
+    aasm.fire!(event, actor: actor)
     enqueue_order_broadcast
     self
+  rescue AASM::InvalidTransition
+    raise InvalidTransition, "Transition invalide : #{status} → #{new_status}."
   end
 
   # Transaction interne : séquence journalière par restaurant.
@@ -77,6 +108,16 @@ class Order < ApplicationRecord
   end
 
   private
+
+    # Callback AASM : journalise la transition dans order_events, dans la même
+    # transaction que le changement de statut (rollback si l'écriture échoue).
+    def record_order_event(actor: nil)
+      order_events.create!(
+        from_status: aasm.from_state.to_s,
+        to_status: aasm.to_state.to_s,
+        actor: actor
+      )
+    end
 
     # Le broadcast est un effet de bord : une file saturée ou un échec de diffusion
     # ne doit jamais faire échouer la création ni la transition de statut (committée).
