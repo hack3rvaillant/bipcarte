@@ -55,7 +55,5 @@ Bipcarte/NoViewPartials:
     - "app/views/admin/options/new.html.erb"
     - "app/views/admin/tables/edit.html.erb"
     - "app/views/admin/tables/new.html.erb"
-    # Écrans display et cuisine (board/card/ready_orders → ViewComponents)
-    - "app/views/display/index.html.erb"
-    - "app/views/kitchen/index.html.erb"
-    - "app/views/kitchen/orders/_board.html.erb"
+    # Écrans display et cuisine convertis en ViewComponents (COM-76) : sortis de
+    # la liste, qui ne peut que décroître.

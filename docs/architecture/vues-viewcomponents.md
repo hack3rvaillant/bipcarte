@@ -7,8 +7,17 @@
 >
 > **Règle non négociable (COM-69)** : toute nouvelle UI est un **ViewComponent**
 > (`app/components/ui/<nom>_component.rb`), **jamais un partial**.
-> Un linter bloquant (`bin/lint-views`, règle `Bipcarte/NoViewPartials`, severity `error`)
-> fait échouer le commit, `bin/ci` et la CI si un partial est rendu dans une vue.
+> La règle bloquante `Bipcarte/NoViewPartials` (severity `error`) fait échouer
+> `bin/lint-views`, `bin/rubocop`, le commit, `bin/ci` et la CI si un partial est rendu.
+>
+> **Deux volets, même règle, même message** :
+> - `bin/rubocop` → cop `Bipcarte/NoViewPartials` sur les fichiers **Ruby**
+>   (`app/helpers`, `app/controllers`, `app/components/**/*.rb`) ;
+> - `bin/lint-views` → linter dédié `lib/bipcarte/no_view_partials_linter.rb`
+>   sur les **vues ERB** + helpers/contrôleurs (`app/views`, `app/components`, `app/helpers`, `app/controllers`).
+>   **RuboCop ne parse pas les `.erb` : `bin/rubocop` ne vérifie PAS les vues. Seule
+>   `bin/lint-views` fait foi pour les `.erb`** (elle lit aussi les exclusions `Exclude`
+>   de `.rubocop.yml`).
 
 ## 1. Où va quoi
 
@@ -30,7 +39,7 @@ unitaires isolés.
   `app/controllers/**/*.rb` :
   - `render "chemin/partial"` / `render("chemin/partial", …)` / `render 'form'`
   - `render partial: "…"`, `render partial: "…", locals: { … }`
-  - `render partial: "…", collection: …`
+  - `render partial: "…", collection: …`, `render collection: …`
   - `render @collection` / `render @record` (rendu implicite de partial)
 - Autorisé :
   - `render Ui::ButtonComponent.new(label: "…", href: "…")`
@@ -39,12 +48,16 @@ unitaires isolés.
   - `yield`, `content_for`, `tag`, `content_tag`
   - le HTML statique des layouts (`app/views/layouts/*.erb`) — mais **pas** de partial
     rendu depuis un layout.
-  - contrôleurs : `render "home/index"` (template complet), `render :new`,
-    `render layout: "ticket"`, `render json:` sont acceptés ; `render partial:`,
-    `render collection:` et `render @collection` sont refusés.
-- **Pas d'exception mailers** : les vues de mailers (`app/views/<mailer>/*.erb`) suivent la
-  même règle (un ViewComponent peut produire le corps HTML du mail).
-- **Pas d'exception contrôleurs** : un contrôleur ne fait pas `render partial:`.
+- **Contrôleurs** : `render "home/index"` (template complet), `render :new`,
+  `render layout: "ticket"` et `render json: …` sont autorisés. Sont refusés
+  `render partial:`, `render collection:` et `render @collection`.
+- **Clés de hash reconnues comme partial** (ERB, helpers, composants) :
+  `partial`, `collection`, `locals`, `as`, `object` et `layout`
+  (`render layout: "x"` depuis une vue est traité comme un partial) ; les autres
+  clés (`json:`, `plain:`, `status:`…) ne sont pas signalées.
+- **Pas d'exception mailers** : les vues de mailers (`app/views/<mailer>/*.erb`, y
+  compris `.text.erb`) suivent la même règle (un ViewComponent peut produire le corps
+  du mail).
 
 Le cop RuboCop maison `Bipcarte/NoViewPartials` (AST `on_send`, `RESTRICT_ON_SEND = %i[render]`)
 bloque les fichiers Ruby (helpers, contrôleurs) avec la severity `error`.
@@ -69,20 +82,23 @@ Aucun plafond de couverture ne doit baisser (SimpleCov, voir `QUALITE.md`).
 Les partials existants avant COM-68/COM-69 sont listés dans `.rubocop.yml`
 (section `Bipcarte/NoViewPartials`, clé `Exclude`) avec un TODO. Ils sont convertis
 par les tickets de migration Nora/Mila (COM-68 et suivants). **Toute nouvelle
-exclusion est interdite sans validation écrite de Théo (CTO).**
+exclusion est interdite sans validation écrite de Théo (CTO).** Un test
+(`test/lib/bipcarte/no_view_partials_linter_test.rb`) échoue si une entrée `Exclude`
+pointe encore sur un fichier inexistant : la liste ne peut que **décroître**.
 
 ## Commandes
 
 ```bash
-bin/lint-views                # vérifie app/views, app/components, app/helpers, app/controllers
+bin/lint-views                # vérifie app/views (ERB), app/components, app/helpers, app/controllers
 bin/lint-views app/views/foo  # cible un fichier ou un dossier (exclusions legacy appliquées)
 bin/lint-views --help
+bin/rubocop                   # cop Bipcarte/NoViewPartials sur les fichiers Ruby (pas les .erb)
 ```
 
 - Le hook overcommit `LintViews` (pre-commit) et la CI (job `lint`) appellent `bin/lint-views`.
 - `bin/ci` inclut l'étape `Style: Vues (ViewComponents)`.
-- Tests du linter : `test/lib/bipcarte/no_view_partials_linter_test.rb` ; test du cop :
-  `test/lib/rubocop/cop/bipcarte/no_view_partials_cop_test.rb`.
+- Tests : `test/lib/bipcarte/no_view_partials_linter_test.rb` (linter + config YAML)
+  et `test/lib/rubocop/cop/bipcarte/no_view_partials_cop_test.rb` (cop RuboCop).
 
 ## 3. Convention de nommage et d'écriture
 
