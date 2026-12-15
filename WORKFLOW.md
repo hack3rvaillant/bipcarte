@@ -48,6 +48,14 @@
   Merge `--no-ff` (historique lisible) : `git merge --no-ff feat/COM-7-tests-qualite`.
   Pour une feature visible : validation board sur `https://staging.bipcarte.fr` avant merge.
 - Worktree supprimé après merge (`git worktree remove`), branche supprimée (`git branch -d`).
+- **Nettoyage automatique** : `bin/cleanup-worktrees` supprime tous les worktrees de la machine
+  dont le HEAD est déjà ancêtre de `main`/`origin/main` et dont l'arbre est propre, puis leur
+  branche (`git branch -D`) et élague les entrées orphelines (`git worktree prune`). Il est
+  déclenché automatiquement par le hook overcommit `PostMerge` à chaque merge/pull, et peut être
+  lancé à la main (`bin/cleanup-worktrees --dry-run` pour prévisualiser). Garde-fous : les
+  worktrees non mergés, verrouillés, sales, contenant le répertoire courant, les branches
+  fraîches créées depuis `main` et les HEAD détachés récents (< 24 h, `--detached-min-age-hours`)
+  sont conservés.
 
 ## Worktrees git (commandes de référence)
 
@@ -56,7 +64,10 @@ git fetch origin
 git worktree add ../bipcarte-COM-<n> -b feat/COM-<n>-<slug> origin/main
 # travailler dans ../bipcarte-COM-<n> (le cwd de l'agent = ce path)
 git push -u origin feat/COM-<n>-<slug>
-# après merge :
+# après merge (ou automatiquement via le hook PostMerge) :
+bin/cleanup-worktrees --dry-run
+bin/cleanup-worktrees
+# équivalent manuel pour un seul worktree :
 git worktree remove ../bipcarte-COM-<n>
 git branch -d feat/COM-<n>-<slug>
 ```

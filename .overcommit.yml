@@ -73,6 +73,16 @@ PreCommit:
   CaseConflicts:
     enabled: true
 
+# Nettoyage automatique des worktrees mergés après chaque merge/pull (COM-93).
+# Ne supprime que les worktrees propres dont le HEAD est ancêtre de main.
+PostMerge:
+  CleanupWorktrees:
+    enabled: true
+    custom: true
+    requires_files: false
+    quiet: false
+    command: ['bin/cleanup-worktrees']
+
 CommitMsg:
   EmptyMessage:
     enabled: true
