@@ -10,6 +10,7 @@ d'environnement** : aucune n'est commitée dans le dépôt.
 | [backup_restore.md](./backup_restore.md) | COM-40 | Sauvegarde PostgreSQL quotidienne chiffrée, rotation 7j/4sem, alerte fraîcheur 24 h, restauration testée |
 | [retention_rgpd.md](./retention_rgpd.md) | COM-41 | Purge RGPD 30 jours des commandes, rétention des logs (14 j) et des sauvegardes |
 | [alerting.md](./alerting.md) | COM-42 | Alerting technique : jobs Solid Queue en échec, pics 5xx, disque plein, échec de déploiement Kamal, anti-spam et escalade |
+| [demo_mailbox.md](./demo_mailbox.md) | COM-113 | Boîte `demo@bipcarte.fr`, DNS (MX, SPF, DKIM, DMARC) et SMTP du funnel démo |
 
 ## Canal d'alerte unique — `AlertNotifier`
 
