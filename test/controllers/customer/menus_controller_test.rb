@@ -29,9 +29,11 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/html", response.media_type
     assert_select "main[data-slug=?][data-token=?]", "bipcarte", "table-12-abc123"
-    assert_select "h1", "Carte"
+    assert_select "h1.menu-restaurant-name", "Kebab du Coin"
     assert_select "title", /Carte/
-    assert_select ".menu-restaurant-name", "Kebab du Coin"
+    assert_select ".menu-kicker", "Carte"
+    assert_select ".menu-brand-motto", "Commandez, on vous appelle."
+    assert_select ".menu-brand img[alt='Bipcarte']", count: 1
     assert_select ".table-badge", "Table 7"
 
     # Catégories triées (position, id) et plats disponibles triés (position, id)
@@ -58,10 +60,91 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#item-#{@kebab.id} details" do
       assert_select ".item-description", "Galette, dinde, crudités, sauce."
-      assert_select ".item-kcal", "620 kcal"
+      assert_select ".item-kcal-summary", "620 kcal"
       assert_select ".item-label", text: "Halal"
+      assert_select ".item-allergens-title", /Allergènes/
       assert_select ".item-allergens", /Gluten, Lait, Moutarde/
+      assert_select ".item-chevron[aria-hidden='true']", count: 1
     end
+  end
+
+  test "la photo et le prix d'un plat ne sont rendus qu'une seule fois" do
+    @kebab.update!(photo_url: "https://exemple.test/kebab.jpg")
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select "#item-#{@kebab.id} img.item-photo", count: 1
+    assert_select "#item-#{@kebab.id} .item-detail-photo", count: 0
+    assert_select "#item-#{@kebab.id} .item-price", count: 1
+    assert_select "#item-#{@kebab.id} .item-detail-price", count: 0
+  end
+
+  test "la navigation catégories est collante et laisse aria-current au contrôleur Stimulus" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select "nav.menu-categories.sticky[aria-label='Catégories']" do
+      assert_select "a.category-link[data-menu-categories-target='link']", count: 2
+      # Pas d'état actif codé en dur côté serveur : menu_categories_controller le pose
+      # au connect()/au scroll (l'URL peut porter un #category-… d'une autre catégorie).
+      assert_select "a.category-link[aria-current]", count: 0
+    end
+  end
+
+  test "le menu vide affiche un état vide clair au lieu d'une carte sans plats" do
+    MenuItem.update_all(available: false)
+
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select ".menu-empty", text: /La carte n'est pas encore disponible/
+    assert_select "nav.menu-categories", count: 0
+  end
+
+  test "le bottom sheet expose compteur de sélection, erreur reliée et libellés accessibles" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select "#item-#{@kebab.id} .option-group[data-group-id=?]", @taille.id do
+      assert_select ".option-group-count[aria-live='polite']", "0/1"
+      assert_select "input[aria-describedby=?]", "sheet-error-#{@kebab.id}", count: 2
+    end
+    assert_select "#sheet-error-#{@kebab.id}[role='alert']", count: 1
+  end
+
+  test "le tiroir panier annonce le compteur, l'état vide et la mention à régler au comptoir" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select ".cart-toggle[aria-haspopup='dialog']" do
+      assert_select "[data-cart-target='count'][aria-live='polite'][aria-atomic='true']", "0"
+    end
+    assert_select "#cart-drawer .cart-empty" do
+      assert_select "p", /Votre panier est vide/
+      assert_select "button[data-action='cart#closeDrawer']", text: "Parcourir la carte"
+    end
+    assert_select "#cart-drawer .cart-payment-note", "À régler au comptoir"
+  end
+
+  test "la carte expose les états de chargement et d'erreur réseau" do
+    get "/r/bipcarte/t/table-12-abc123"
+
+    assert_response :success
+    assert_select "[data-menu-status-target='loading'][hidden] .bip-skeleton-stack[role='status']", count: 1
+    assert_select "[data-menu-status-target='networkError'][hidden]" do
+      assert_select ".bip-banner--error", text: /n'a pas pu être chargée/
+      assert_select "button[data-action='menu-status#retry']", text: "Réessayer"
+    end
+  end
+
+  test "la page carte préserve la bannière F26 d'ajout à une commande et les commandes en cours" do
+    order = @restaurant.orders.create!(table: @table)
+
+    get "/r/bipcarte/t/table-12-abc123?order_id=#{order.id}"
+
+    assert_response :success
+    assert_select ".add-mode-banner", text: /#{order.ticket_label}/
+    assert_select ".active-orders", text: /Vos commandes en cours/
   end
 
   test "404 propre pour un slug inconnu" do
@@ -70,6 +153,19 @@ class CustomerMenusControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_select "h1", "Table introuvable"
     assert_select "title", /Table introuvable/
+  end
+
+  test "la page 404 table est brandée avec des actions utiles (pas de lien mort)" do
+    get "/r/inconnu/t/table-12-abc123"
+
+    assert_response :not_found
+    assert_select "main.not-found" do
+      assert_select "img[alt='Bipcarte']", count: 1
+      assert_select ".not-found-code", "QR code inactif"
+      assert_select "button[data-action='rescan#again']", text: "Scanner à nouveau"
+      assert_select "a[href='/']", text: "Retour à l'accueil"
+      assert_select "[data-rescan-target='hint'][hidden]", count: 1
+    end
   end
 
   test "404 propre pour un token inconnu" do

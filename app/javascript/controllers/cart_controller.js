@@ -102,6 +102,14 @@ export default class extends Controller {
     const itemId = event.currentTarget.dataset.itemId
     const sheet = this.element.querySelector(`#item-sheet-${itemId}`)
     if (!sheet) return
+    this.syncSheet(sheet)
+    this.sheetOpener = event.currentTarget
+    // Focus rendu au bouton d'ouverture à la fermeture, quel que soit le moyen
+    // (bouton Fermer, croix du sheet, Échap ou ajout au panier).
+    sheet.addEventListener("close", () => {
+      if (this.sheetOpener && this.sheetOpener.isConnected) this.sheetOpener.focus()
+      this.sheetOpener = null
+    }, { once: true })
     sheet.showModal()
   }
 
@@ -118,20 +126,30 @@ export default class extends Controller {
   }
 
   // Limite max_sel des cases à cocher : on décoche l'excédent et on affiche le message clair.
+  // Tient aussi à jour l'état visuel (option cochée) et le compteur de sélection du groupe.
   groupChanged(event) {
     const input = event.target
-    if (!input.matches("input[type='checkbox']")) return
+    if (!input.matches("input[type='checkbox'], input[type='radio']")) return
 
     const group = input.closest(".option-group")
-    const max = Number(group.dataset.max)
-    const checked = group.querySelectorAll("input[type='checkbox']:checked")
+    if (!group) return
+    const sheet = input.closest("dialog")
 
-    if (checked.length > max) {
-      input.checked = false
-      this.showSheetError(input.closest("dialog"), `« ${group.dataset.groupName} » : ${max} choix maximum`)
+    if (input.matches("input[type='checkbox']")) {
+      const max = Number(group.dataset.max)
+      const checked = group.querySelectorAll("input[type='checkbox']:checked")
+
+      if (checked.length > max) {
+        input.checked = false
+        this.showSheetError(sheet, `« ${group.dataset.groupName} » : ${max} choix maximum`, group)
+      } else {
+        this.clearSheetError(sheet)
+      }
     } else {
-      this.clearSheetError(input.closest("dialog"))
+      this.clearSheetError(sheet)
     }
+
+    this.syncGroup(group)
   }
 
   addToCart(event) {
@@ -141,7 +159,7 @@ export default class extends Controller {
     const sheet = form.closest("dialog")
     const error = this.validateSheet(sheet)
     if (error) {
-      this.showSheetError(sheet, error)
+      this.showSheetError(sheet, error.message, error.group)
       return
     }
 
@@ -177,6 +195,10 @@ export default class extends Controller {
     if (!this.drawerTarget.open) this.drawerTarget.showModal()
   }
 
+  closeDrawer() {
+    this.drawerTarget.close()
+  }
+
   // --- Validation (miroir de CartLine#option_groups_satisfied) ---
 
   validateSheet(sheet) {
@@ -187,12 +209,12 @@ export default class extends Controller {
       const minimum = required ? Math.max(min, 1) : min
       const count = group.querySelectorAll("input:checked").length
 
-      if (count > max) return `« ${group.dataset.groupName} » : ${max} choix maximum`
-      if (count < minimum) return `« ${group.dataset.groupName} » : ${minimum} choix minimum`
+      if (count > max) return { message: `« ${group.dataset.groupName} » : ${max} choix maximum`, group }
+      if (count < minimum) return { message: `« ${group.dataset.groupName} » : ${minimum} choix minimum`, group }
     }
 
     const note = sheet.querySelector("[data-cart-note]").value
-    if (note.length > 140) return `La note est trop longue (140 caractères maximum)`
+    if (note.length > 140) return { message: `La note est trop longue (140 caractères maximum)`, group: null }
     return null
   }
 
@@ -254,6 +276,9 @@ export default class extends Controller {
     const key = this.idempotencyKey
     this.submitting = true
     this.submitTarget.disabled = true
+    this.submitTarget.setAttribute("aria-busy", "true")
+    const initialLabel = this.submitTarget.textContent
+    this.submitTarget.textContent = "Envoi en cours…"
     this.clearDrawerError()
 
     try {
@@ -281,6 +306,8 @@ export default class extends Controller {
       this.showDrawerError("La commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.")
     } finally {
       this.submitting = false
+      this.submitTarget.removeAttribute("aria-busy")
+      this.submitTarget.textContent = initialLabel
       this.submitTarget.disabled = this.lines.length === 0
       // Purge différée pendant l'envoi : on la rejoue maintenant que le panier est libre.
       if (this.pendingAvailability) this.reconcileAvailability()
@@ -470,19 +497,68 @@ export default class extends Controller {
     for (const input of form.querySelectorAll("input[type='checkbox'], input[type='radio']")) input.checked = false
     const counter = form.querySelector("[data-cart-note-counter]")
     if (counter) counter.textContent = "0/140"
-    this.clearSheetError(form.closest("dialog"))
+    const sheet = form.closest("dialog")
+    this.clearSheetError(sheet)
+    this.syncSheet(sheet)
   }
 
   newLineId() {
     return this.newUuid()
   }
 
-  showSheetError(sheet, message) {
-    sheet.querySelector("[data-cart-error]").textContent = message
+  // --- États visuels et ARIA des options (aucun changement de la règle de validation) ---
+
+  syncSheet(sheet) {
+    for (const group of sheet.querySelectorAll(".option-group")) this.syncGroup(group)
+  }
+
+  syncGroup(group) {
+    for (const label of group.querySelectorAll(".option")) {
+      const input = label.querySelector("input")
+      label.classList.toggle("option--checked", Boolean(input && input.checked))
+    }
+    const counter = group.querySelector("[data-group-count]")
+    if (counter) {
+      const checked = group.querySelectorAll("input:checked").length
+      counter.textContent = `${checked}/${group.dataset.max}`
+    }
+  }
+
+  showSheetError(sheet, message, group = null) {
+    const error = sheet.querySelector("[data-cart-error]")
+    if (error) error.textContent = message
+    this.clearGroupErrors(sheet)
+    if (group) this.markGroupError(sheet, group, error)
+  }
+
+  // Cible le groupe fautif : aria-invalid + aria-describedby vers le message, focus sur
+  // la première option pour que le client puisse corriger immédiatement.
+  markGroupError(sheet, group, error) {
+    this.clearGroupErrors(sheet)
+    group.classList.add("option-group--error")
+    for (const input of group.querySelectorAll("input")) {
+      input.setAttribute("aria-invalid", "true")
+      if (error && error.id) input.setAttribute("aria-describedby", error.id)
+    }
+    const firstInput = group.querySelector("input")
+    if (firstInput) firstInput.focus()
+  }
+
+  clearGroupErrors(sheet) {
+    if (!sheet) return
+    for (const group of sheet.querySelectorAll(".option-group")) {
+      group.classList.remove("option-group--error")
+      for (const input of group.querySelectorAll("input")) {
+        input.removeAttribute("aria-invalid")
+        input.removeAttribute("aria-describedby")
+      }
+    }
   }
 
   clearSheetError(sheet) {
+    if (!sheet) return
     const error = sheet.querySelector("[data-cart-error]")
     if (error) error.textContent = ""
+    this.clearGroupErrors(sheet)
   }
 }

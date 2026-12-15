@@ -413,6 +413,13 @@ fr-FR:
         show:
           title: "Carte — Bipcarte"
           heading: Carte
+          brand_motto: "Commandez, on vous appelle."
+          loading_label: "Chargement de la carte…"
+          load_error_title: "La carte n'a pas pu être chargée."
+          load_error_message: Vérifiez votre connexion puis réessayez.
+          retry: Réessayer
+          empty_title: "La carte n'est pas encore disponible."
+          empty_description: Demandez au comptoir.
           add_mode_label: Ajout à une commande en cours
           add_mode_prefix: Ajout à la commande
           add_mode_suffix: (tour suivant)
@@ -434,13 +441,21 @@ fr-FR:
           cart_toggle_aria_label: "Panier, 0 article"
           cart_title: Votre panier
           cart_empty: Votre panier est vide.
+          cart_empty_description: Ajoutez un plat depuis la carte pour commencer.
+          cart_empty_action: Parcourir la carte
+          cart_payment_note: "À régler au comptoir"
           total_ttc: "Total TTC :"
           submit: Commander
           submit_add_round: Ajouter au tour
         not_found:
           title: "Table introuvable — Bipcarte"
+          code: QR code inactif
           heading: Table introuvable
           body: "Cette table n'existe pas ou n'est plus active. Scannez à nouveau le QR code posé sur votre table."
+          rescan: Scanner à nouveau
+          home: "Retour à l'accueil"
+          help: "Besoin d'aide ? Adressez-vous au comptoir."
+          rescan_hint: "Rouvrez l'appareil photo de votre téléphone puis scannez à nouveau le QR code."
       orders:
         not_found: "Table ou commande introuvable."
         show:
