@@ -1,0 +1,137 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Alertes de déploiement Kamal (COM-42, runbook : docs/ops/alerting.md).
+#
+# Modes :
+#   bin/ops/deploy_alert start            ping « démarrage » (healthchecks.io /start)
+#   bin/ops/deploy_alert success          ping « succès » (URL de base)
+#   bin/ops/deploy_alert fail [raison]    ping « échec » (/fail) + alerte webhook
+#   bin/ops/deploy_alert run -- <cmd...>  ping start, exécute <cmd>, puis success
+#                                         ou fail + alerte, et propage le code retour
+#
+# Variables d'environnement (jamais affichées ni commitées) :
+#   OPS_DEPLOY_PING_URL    URL de ping healthchecks.io du check « déploiement »
+#   OPS_ALERT_WEBHOOK_URL  webhook d'alerte (AlertNotifier) pour le mode fail
+#   OPS_DEPLOY_ENV         libellé d'environnement (défaut : KAMAL_DESTINATION ou production)
+#
+# Stdlib uniquement (pas de boot Rails : un déploiement peut être cassé). Aucune
+# URL ni token n'est jamais affiché (seulement la classe d'erreur).
+
+require "net/http"
+require "uri"
+require "json"
+
+PING_TIMEOUT = 5
+
+def env_value(name)
+  value = ENV[name].to_s.strip
+  value.empty? ? nil : value
+end
+
+def http_get(url)
+  uri = URI.parse(url)
+  return false unless uri.is_a?(URI::HTTP) && uri.host
+
+  http = Net::HTTP.new(uri.host, uri.port)
+  http.use_ssl = uri.scheme == "https"
+  http.open_timeout = PING_TIMEOUT
+  http.read_timeout = PING_TIMEOUT
+  http.write_timeout = PING_TIMEOUT
+  response = http.request(Net::HTTP::Get.new(uri.request_uri))
+  response.is_a?(Net::HTTPSuccess)
+rescue StandardError => error
+  warn "deploy_alert: ping échoué (#{error.class.name})"
+  false
+end
+
+def ping(suffix, label)
+  base = env_value("OPS_DEPLOY_PING_URL")
+  unless base
+    puts "deploy_alert: ping #{label} ignoré (aucun canal OPS_DEPLOY_PING_URL)"
+    return false
+  end
+
+  target = suffix.empty? ? base : "#{base.sub(%r{/+\z}, "")}/#{suffix}"
+  ok = http_get(target)
+  puts "deploy_alert: ping #{label} #{ok ? "envoyé" : "échoué"}"
+  ok
+end
+
+def env_label
+  env_value("OPS_DEPLOY_ENV") || env_value("KAMAL_DESTINATION") || "production"
+end
+
+def alert_time
+  Time.now.utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+end
+
+def send_failure_alert(detail)
+  webhook = env_value("OPS_ALERT_WEBHOOK_URL")
+  unless webhook
+    puts "deploy_alert: alerte d'échec ignorée (aucun canal OPS_ALERT_WEBHOOK_URL)"
+    return false
+  end
+
+  uri = URI.parse(webhook)
+  unless uri.is_a?(URI::HTTP) && uri.host
+    warn "deploy_alert: OPS_ALERT_WEBHOOK_URL invalide, alerte non envoyée"
+    return false
+  end
+
+  text = "[CRITICAL] Déploiement Kamal en échec\n#{detail}\n" \
+         "service=bipcarte env=#{env_label} source=deploy_alert time=#{alert_time}"
+  http = Net::HTTP.new(uri.host, uri.port)
+  http.use_ssl = uri.scheme == "https"
+  http.open_timeout = PING_TIMEOUT
+  http.read_timeout = PING_TIMEOUT
+  http.write_timeout = PING_TIMEOUT
+  request = Net::HTTP::Post.new(uri.request_uri, { "Content-Type" => "application/json" })
+  request.body = JSON.generate({ text: text })
+  response = http.request(request)
+  ok = response.is_a?(Net::HTTPSuccess)
+  puts "deploy_alert: alerte d'échec #{ok ? "envoyée" : "échouée (HTTP #{response.code})"}"
+  ok
+rescue StandardError => error
+  warn "deploy_alert: alerte d'échec non envoyée (#{error.class.name})"
+  false
+end
+
+def usage
+  warn "usage: deploy_alert start|success|fail [raison]|run -- <commande...>"
+  exit 2
+end
+
+mode = ARGV.shift
+usage if mode.nil?
+
+case mode
+when "start"
+  ping("start", "démarrage")
+  exit 0
+when "success"
+  ping("", "succès")
+  exit 0
+when "fail"
+  reason = ARGV.join(" ").strip
+  detail = reason.empty? ? "déploiement interrompu" : reason[0, 200]
+  ping("fail", "échec")
+  send_failure_alert("env=#{env_label} detail=#{detail}")
+  exit 0
+when "run"
+  ARGV.shift if ARGV.first == "--"
+  command = ARGV
+  usage if command.empty?
+  ping("start", "démarrage")
+  system(*command)
+  status = $?.exitstatus || 1
+  if status.zero?
+    ping("", "succès")
+  else
+    ping("fail", "échec")
+    send_failure_alert("déploiement en échec (code=#{status})")
+  end
+  exit status
+else
+  usage
+end

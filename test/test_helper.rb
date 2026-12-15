@@ -27,6 +27,7 @@ end
 require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/authentication_helper"
+require_relative "test_helpers/solid_queue_tables_helper"
 
 # Hachage bcrypt accéléré en test (les fixtures et les créations de User).
 ActiveModel::SecurePassword.min_cost = true

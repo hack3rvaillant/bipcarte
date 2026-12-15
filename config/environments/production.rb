@@ -40,6 +40,17 @@ Rails.application.configure do
   # Change to "debug" to log everything (including potentially personally-identifiable information!).
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
 
+  # Journal fichier optionnel (COM-42, docs/ops/alerting.md) : STDOUT reste la
+  # sortie principale (driver Docker json-file, COM-41) ; si
+  # OPS_RAILS_LOG_TO_FILE=true, dupliquer aussi vers OPS_RAILS_LOG_PATH (défaut
+  # log/production.log) pour que Http5xxSpikeAlertJob parse la fenêtre glissante.
+  if ENV["OPS_RAILS_LOG_TO_FILE"] == "true"
+    log_path = ENV["OPS_RAILS_LOG_PATH"].to_s.strip.presence || Rails.root.join("log/#{Rails.env}.log").to_s
+    file_logger = ActiveSupport::TaggedLogging.logger(File.open(log_path, "a"))
+    file_logger.level = ActiveSupport::Logger.const_get(config.log_level.to_s.upcase)
+    config.logger = ActiveSupport::BroadcastLogger.new(config.logger, file_logger)
+  end
+
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
 
