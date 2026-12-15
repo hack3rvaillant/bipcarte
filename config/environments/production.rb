@@ -71,9 +71,14 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 
-  # Canal email de secours des alertes ops (AlertNotifier, docs/ops/uptime.md) :
-  # SMTP configuré uniquement par variables d'environnement, aucun secret commité.
-  if ENV["SMTP_ADDRESS"].present?
+  # Envoi email applicatif (docs/ops/demo_mailbox.md, COM-121) : Hostinger Mail
+  # API prioritaire quand la clé ET la boîte sont fournies (env.secret /
+  # env.clear Kamal, aucun secret commité) ; sinon repli SMTP par variables
+  # d'environnement ; sinon comportement par défaut de l'environnement.
+  if ENV["HOSTINGER_EMAIL_API_KEY"].present? && ENV["HOSTINGER_EMAIL_MAILBOX_ID"].present?
+    # La clé et la boîte sont lues dans l'ENV par HostingerMailApiDelivery.
+    config.action_mailer.delivery_method = :hostinger_mail_api
+  elsif ENV["SMTP_ADDRESS"].present?
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.smtp_settings = {
       address: ENV["SMTP_ADDRESS"],
