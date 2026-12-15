@@ -28,11 +28,11 @@ module Kitchen
 
     def elapsed_label
       minutes = ((Time.current - order.created_at) / 60).floor
-      return "à l'instant" if minutes < 1
-      return "il y a #{minutes} min" if minutes < 60
+      return I18n.t("bipcarte.kitchen.order_card.elapsed.just_now") if minutes < 1
+      return I18n.t("bipcarte.kitchen.order_card.elapsed.minutes", minutes: minutes) if minutes < 60
 
       hours = minutes / 60
-      "il y a #{hours} h"
+      I18n.t("bipcarte.kitchen.order_card.elapsed.hours", hours: hours)
     end
   end
 end

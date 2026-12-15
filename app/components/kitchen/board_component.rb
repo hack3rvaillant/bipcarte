@@ -4,10 +4,10 @@ module Kitchen
   class BoardComponent < ViewComponent::Base
     STATUSES = %w[received preparing ready].freeze
 
-    EMPTY_MESSAGES = {
-      "received" => "Aucune nouvelle commande — la prochaine apparaîtra ici.",
-      "preparing" => "Rien en préparation pour l'instant.",
-      "ready" => "Aucune commande prête à appeler."
+    EMPTY_MESSAGE_KEYS = {
+      "received" => "bipcarte.kitchen.board.empty.received",
+      "preparing" => "bipcarte.kitchen.board.empty.preparing",
+      "ready" => "bipcarte.kitchen.board.empty.ready"
     }.freeze
 
     attr_reader :orders
@@ -25,7 +25,8 @@ module Kitchen
     end
 
     def empty_message(status)
-      EMPTY_MESSAGES.fetch(status.to_s, "Aucune commande.")
+      key = EMPTY_MESSAGE_KEYS.fetch(status.to_s, "bipcarte.kitchen.board.empty.default")
+      I18n.t(key)
     end
 
     private

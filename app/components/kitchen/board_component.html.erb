@@ -5,7 +5,7 @@
     <h2 class="kitchen-column-title" id="kitchen_column_title_<%= status %>">
       <%= section_title(status) %>
       <span class="kitchen-count" aria-live="polite" aria-atomic="true"
-            aria-label="<%= column_orders.size %> commande<%= "s" if column_orders.size > 1 %>"><%= column_orders.size %></span>
+            aria-label="<%= t("bipcarte.kitchen.board.column_aria", count: column_orders.size) %>"><%= column_orders.size %></span>
     </h2>
 
     <% if column_orders.empty? %>

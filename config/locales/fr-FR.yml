@@ -1062,3 +1062,89 @@ fr-FR:
         description_html: 'Utilitaires <code class="font-mono text-xs">print:</code> et classes <code class="font-mono text-xs">bip-ticket-80mm</code> / <code class="font-mono text-xs">bip-sheet-a4</code> (page 80 mm auto, page A4 portrait). <code class="font-mono text-xs">.print-hidden</code> masque un élément à l''impression, <code class="font-mono text-xs">.print-area</code> l''isole.'
         kitchen_ticket_heading: "Ticket cuisine 80 mm (F23)"
         qr_sheet_heading: "Planche QR A4 — extrait (F32)"
+    kitchen:
+      index:
+        title: "Cuisine — Bipcarte"
+        heading: Cuisine
+        brand: Bipcarte
+        reconnecting: "Reconnexion…"
+        auto_refresh: "L'écran se met à jour automatiquement toutes les 3 s."
+      board:
+        empty:
+          received: "Aucune nouvelle commande — la prochaine apparaîtra ici."
+          preparing: "Rien en préparation pour l'instant."
+          ready: "Aucune commande prête à appeler."
+          default: "Aucune commande."
+        column_aria:
+          one: "%{count} commande"
+          other: "%{count} commandes"
+      order_card:
+        transition:
+          preparing: En préparation
+          ready: Prête
+          served: "Servie / retirée"
+        elapsed:
+          just_now: "à l'instant"
+          minutes: "il y a %{minutes} min"
+          hours: "il y a %{hours} h"
+      order_round:
+        round_title: "Tour %{number}"
+        option_with_group: "%{group} : %{name}"
+        note: "Note : %{note}"
+        allergens: "Allergènes :"
+        ticket_link: "Ticket %{station}"
+      ticket:
+        title: "Ticket %{ticket} — %{station} — %{restaurant}"
+        back: "← Retour cuisine"
+        print: Imprimer
+        round: "Tour %{number}"
+        station: "Poste : %{station}"
+        empty: "Aucune ligne pour ce poste."
+        note: "Note : %{note}"
+        allergens: "Allergènes :"
+        payment: "À régler au comptoir"
+    display:
+      index:
+        title: "Commandes prêtes — Bipcarte"
+        heading: "Commandes prêtes"
+        brand: Bipcarte
+        subtitle: "Venez au comptoir avec votre numéro"
+        tagline: "Commandez à table · Scannez le QR"
+      ready_orders:
+        empty: "Aucune commande prête"
+    staff:
+      orders:
+        new:
+          title: "Prise de commande — Bipcarte"
+          heading: "Prise de commande"
+          nav_label: "Navigation personnel"
+          kitchen_link: "Écran cuisine"
+          recap_label: "Récapitulatif"
+          recap_heading: "Récapitulatif"
+          cart_empty: "Panier vide."
+          line_note: "Note : %{note}"
+          decrement: "Diminuer la quantité"
+          increment: "Augmenter la quantité"
+          remove: Retirer
+          total: "Total TTC :"
+          table_label: Table
+          table_prompt: "Choisir une table"
+          submit: "Envoyer la commande"
+          menu_label: Carte
+          menu_heading: Carte
+          required_suffix: " (obligatoire)"
+          note_label: "Note pour ce plat (facultatif)"
+          qty_label: Quantité
+          add_to_cart: "Ajouter au panier"
+        confirmation:
+          title: "Commande %{ticket} — Bipcarte"
+          sent: "Commande envoyée en cuisine"
+          ticket_aria: "Numéro de commande"
+          payment: "Paiement : à régler au comptoir"
+          announce: "Annoncez le numéro au client."
+          recap_aria: "Récapitulatif de la commande"
+          recap_heading: "Récapitulatif"
+          note: "— Note : %{note}"
+          actions_aria: Actions
+          new_order: "Nouvelle commande"
+          kitchen_link: "Écran cuisine"

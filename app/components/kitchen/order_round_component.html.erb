@@ -1,5 +1,5 @@
 <section class="kitchen-round" data-round-id="<%= round.id %>">
-  <h3 class="kitchen-round-title">Tour <%= round.round_number %></h3>
+  <h3 class="kitchen-round-title"><%= t("bipcarte.kitchen.order_round.round_title", number: round.round_number) %></h3>
 
   <ul class="kitchen-lines">
     <% round.order_items.sort_by(&:id).each do |item| %>
@@ -15,7 +15,7 @@
             <% item.options_snapshot_list.each do |option| %>
               <li class="kitchen-option">
                 <% if option["group_name"].present? %>
-                  <%= option["group_name"] %> : <%= option["name"] %>
+                  <%= t("bipcarte.kitchen.order_round.option_with_group", group: option["group_name"], name: option["name"]) %>
                 <% else %>
                   <%= option["name"] %>
                 <% end %>
@@ -28,12 +28,12 @@
         <% end %>
 
         <% if item.note.present? %>
-          <p class="kitchen-note kds-note">Note : <%= item.note %></p>
+          <p class="kitchen-note kds-note"><%= t("bipcarte.kitchen.order_round.note", note: item.note) %></p>
         <% end %>
 
         <% if item.allergen_labels.any? %>
           <p class="kitchen-allergens kds-allergens">
-            <span class="allergens-title">Allergènes :</span>
+            <span class="allergens-title"><%= t("bipcarte.kitchen.order_round.allergens") %></span>
             <% item.allergen_labels.each do |label| %>
               <span class="allergen-badge"><%= label %></span>
             <% end %>
@@ -45,7 +45,7 @@
 
   <p class="kitchen-ticket-links">
     <% round.stations.each do |station| %>
-      <%= helpers.link_to "Ticket #{helpers.station_label(station)}",
+      <%= helpers.link_to t("bipcarte.kitchen.order_round.ticket_link", station: helpers.station_label(station)),
             helpers.kitchen_ticket_path(round, station: station),
             target: "_blank", rel: "noopener", class: "ticket-link" %>
     <% end %>

@@ -1,20 +1,20 @@
-<% content_for :title, "Ticket #{@order.ticket_label} — #{station_label(@station)} — #{@order.restaurant.name}" %>
+<% content_for :title, t("bipcarte.kitchen.ticket.title", ticket: @order.ticket_label, station: station_label(@station), restaurant: @order.restaurant.name) %>
 <main class="ticket-sheet" data-station="<%= @station %>" data-order-round-id="<%= @round.id %>">
   <div class="print-toolbar no-print">
-    <%= link_to "← Retour cuisine", kitchen_path %>
-    <button type="button" class="print-button" onclick="window.print()">Imprimer</button>
+    <%= link_to t("bipcarte.kitchen.ticket.back"), kitchen_path %>
+    <button type="button" class="print-button" onclick="window.print()"><%= t("bipcarte.kitchen.ticket.print") %></button>
   </div>
 
   <header class="ticket-header">
     <p class="ticket-restaurant"><%= @order.restaurant.name %></p>
     <p class="ticket-number"><%= @order.ticket_label %></p>
     <p class="ticket-table"><%= @order.table_label %></p>
-    <p class="ticket-round">Tour <%= @round.round_number %></p>
-    <p class="ticket-station">Poste : <%= station_label(@station) %></p>
+    <p class="ticket-round"><%= t("bipcarte.kitchen.ticket.round", number: @round.round_number) %></p>
+    <p class="ticket-station"><%= t("bipcarte.kitchen.ticket.station", station: station_label(@station)) %></p>
   </header>
 
   <% if @items.empty? %>
-    <p class="ticket-empty">Aucune ligne pour ce poste.</p>
+    <p class="ticket-empty"><%= t("bipcarte.kitchen.ticket.empty") %></p>
   <% else %>
     <ul class="ticket-lines">
       <% @items.each do |item| %>
@@ -26,7 +26,7 @@
               <% item.options_snapshot_list.each do |option| %>
                 <li>
                   <% if option["group_name"].present? %>
-                    <%= option["group_name"] %> : <%= option["name"] %>
+                    <%= t("bipcarte.kitchen.order_round.option_with_group", group: option["group_name"], name: option["name"]) %>
                   <% else %>
                     <%= option["name"] %>
                   <% end %>
@@ -39,12 +39,12 @@
           <% end %>
 
           <% if item.note.present? %>
-            <p class="ticket-note">Note : <%= item.note %></p>
+            <p class="ticket-note"><%= t("bipcarte.kitchen.ticket.note", note: item.note) %></p>
           <% end %>
 
           <% if item.allergen_labels.any? %>
             <p class="ticket-allergens">
-              <span class="allergens-title">Allergènes :</span>
+              <span class="allergens-title"><%= t("bipcarte.kitchen.ticket.allergens") %></span>
               <% item.allergen_labels.each do |label| %>
                 <span class="allergen-badge"><%= label %></span>
               <% end %>
@@ -55,5 +55,5 @@
     </ul>
   <% end %>
 
-  <p class="ticket-payment">À régler au comptoir</p>
+  <p class="ticket-payment"><%= t("bipcarte.kitchen.ticket.payment") %></p>
 </main>

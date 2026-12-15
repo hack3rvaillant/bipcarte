@@ -1,10 +1,10 @@
-<% content_for :title, "Prise de commande — Bipcarte" %>
+<% content_for :title, t("bipcarte.staff.orders.new.title") %>
 <main class="staff-screen">
   <header class="staff-header">
-    <h1>Prise de commande</h1>
+    <h1><%= t("bipcarte.staff.orders.new.heading") %></h1>
     <p class="menu-restaurant-name"><%= @restaurant.name %></p>
-    <nav class="staff-nav" aria-label="Navigation personnel">
-      <%= link_to "Écran cuisine", kitchen_path, class: "staff-link" %>
+    <nav class="staff-nav" aria-label="<%= t("bipcarte.staff.orders.new.nav_label") %>">
+      <%= link_to t("bipcarte.staff.orders.new.kitchen_link"), kitchen_path, class: "staff-link" %>
     </nav>
   </header>
 
@@ -12,11 +12,11 @@
     <p class="staff-alert" role="alert"><%= @error.presence || flash[:alert] %></p>
   <% end %>
 
-  <section class="staff-cart" id="staff-cart" aria-label="Récapitulatif">
-    <h2>Récapitulatif</h2>
+  <section class="staff-cart" id="staff-cart" aria-label="<%= t("bipcarte.staff.orders.new.recap_label") %>">
+    <h2><%= t("bipcarte.staff.orders.new.recap_heading") %></h2>
 
     <% if @cart.empty? %>
-      <p class="staff-cart-empty">Panier vide.</p>
+      <p class="staff-cart-empty"><%= t("bipcarte.staff.orders.new.cart_empty") %></p>
     <% else %>
       <ul class="staff-cart-lines">
         <% @cart.lines.each do |line| %>
@@ -29,40 +29,40 @@
                 </p>
               <% end %>
               <% if line.cart_line.note.present? %>
-                <p class="staff-cart-line-note">Note : <%= line.cart_line.note %></p>
+                <p class="staff-cart-line-note"><%= t("bipcarte.staff.orders.new.line_note", note: line.cart_line.note) %></p>
               <% end %>
               <p class="staff-cart-line-total"><%= line.total_label %></p>
             </div>
 
             <div class="staff-cart-line-actions">
               <%= button_to "-", decrement_staff_cart_item_path(line.index), method: :patch,
-                    class: "staff-qty-button", aria: { label: "Diminuer la quantité" } %>
+                    class: "staff-qty-button", aria: { label: t("bipcarte.staff.orders.new.decrement") } %>
               <span class="staff-qty-value"><%= line.cart_line.quantity %></span>
               <%= button_to "+", increment_staff_cart_item_path(line.index), method: :patch,
-                    class: "staff-qty-button", aria: { label: "Augmenter la quantité" } %>
-              <%= button_to "Retirer", staff_cart_item_path(line.index), method: :delete,
+                    class: "staff-qty-button", aria: { label: t("bipcarte.staff.orders.new.increment") } %>
+              <%= button_to t("bipcarte.staff.orders.new.remove"), staff_cart_item_path(line.index), method: :delete,
                     class: "staff-remove-button" %>
             </div>
           </li>
         <% end %>
       </ul>
 
-      <p class="staff-cart-total">Total TTC : <span class="staff-cart-total-value"><%= @cart.total_label %></span></p>
+      <p class="staff-cart-total"><%= t("bipcarte.staff.orders.new.total") %> <span class="staff-cart-total-value"><%= @cart.total_label %></span></p>
     <% end %>
 
     <%= form_with url: staff_orders_path, method: :post, class: "staff-checkout-form", local: true do %>
       <%= hidden_field_tag :idempotency_key, @idempotency_key %>
       <div class="staff-field">
-        <%= label_tag "staff_table_id", "Table" %>
+        <%= label_tag "staff_table_id", t("bipcarte.staff.orders.new.table_label") %>
         <%= select_tag :table_id, options_from_collection_for_select(@tables, :id, :label),
-              include_blank: "Choisir une table", id: "staff_table_id", required: true %>
+              include_blank: t("bipcarte.staff.orders.new.table_prompt"), id: "staff_table_id", required: true %>
       </div>
-      <button type="submit" class="button-primary staff-submit" <%= "disabled" if @cart.empty? %>>Envoyer la commande</button>
+      <button type="submit" class="button-primary staff-submit" <%= "disabled" if @cart.empty? %>><%= t("bipcarte.staff.orders.new.submit") %></button>
     <% end %>
   </section>
 
-  <section class="staff-menu" aria-label="Carte">
-    <h2>Carte</h2>
+  <section class="staff-menu" aria-label="<%= t("bipcarte.staff.orders.new.menu_label") %>">
+    <h2><%= t("bipcarte.staff.orders.new.menu_heading") %></h2>
 
     <% @categories.each do |category| %>
       <section class="staff-category" id="staff-category-<%= category.id %>">
@@ -87,7 +87,7 @@
                   <fieldset class="option-group">
                     <legend class="option-group-name">
                       <%= group.name %>
-                      <% if group.required %><span class="option-group-required"> (obligatoire)</span><% end %>
+                      <% if group.required %><span class="option-group-required"><%= t("bipcarte.staff.orders.new.required_suffix") %></span><% end %>
                     </legend>
                     <p class="option-group-meta"><%= group.constraint_label %></p>
 
@@ -106,16 +106,16 @@
                 <% end %>
 
                 <div class="staff-field">
-                  <%= label_tag "staff-note-#{item.id}", "Note pour ce plat (facultatif)" %>
+                  <%= label_tag "staff-note-#{item.id}", t("bipcarte.staff.orders.new.note_label") %>
                   <%= text_area_tag "line[note]", "", id: "staff-note-#{item.id}", maxlength: 140, rows: 2 %>
                 </div>
 
                 <div class="staff-field">
-                  <%= label_tag "staff-qty-#{item.id}", "Quantité" %>
+                  <%= label_tag "staff-qty-#{item.id}", t("bipcarte.staff.orders.new.qty_label") %>
                   <%= number_field_tag "line[qty]", 1, id: "staff-qty-#{item.id}", min: 1, max: 99 %>
                 </div>
 
-                <button type="submit" class="button-primary">Ajouter au panier</button>
+                <button type="submit" class="button-primary"><%= t("bipcarte.staff.orders.new.add_to_cart") %></button>
               <% end %>
             </div>
           </article>
