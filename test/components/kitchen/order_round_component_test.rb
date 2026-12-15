@@ -42,6 +42,17 @@ module Kitchen
       assert_selector "a.ticket-link[href='#{Rails.application.routes.url_helpers.kitchen_ticket_path(@round, station: 'cuisine')}']"
     end
 
+    test "mode lecture seule : aucun lien de ticket imprimable" do
+      @round.order_items.create!(menu_item: @coca, name_snapshot: "Coca", unit_price_cents: 250, qty: 1,
+        station: "bar")
+
+      render_inline(OrderRoundComponent.new(round: @round, read_only: true))
+
+      assert_selector "section.kitchen-round[data-round-id='#{@round.id}']"
+      assert_selector "li.kitchen-line[data-station='bar'] .kitchen-line-name", text: "Coca"
+      assert_no_selector "a.ticket-link"
+    end
+
     test "sans option, note ni allergène, ne rend ni liste d'options, ni note, ni allergènes" do
       @round.order_items.create!(menu_item: @coca, name_snapshot: "Coca", unit_price_cents: 250, qty: 1,
         station: "bar")

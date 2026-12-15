@@ -101,6 +101,16 @@ module Kitchen
       assert_no_selector "footer.kitchen-card-actions form"
     end
 
+    test "mode lecture seule : aucun bouton ni formulaire de transition" do
+      order = create_order_with_rounds
+
+      render_inline(OrderCardComponent.new(order: order, read_only: true))
+
+      assert_selector "article.kitchen-card#kitchen_order_#{order.id}"
+      assert_no_selector "footer.kitchen-card-actions button"
+      assert_no_selector "footer.kitchen-card-actions form"
+    end
+
     test "porte une bande et un libellé de statut lisibles, l'heure et le temps écoulé" do
       order = create_order_with_rounds
       order.transition_to!("preparing", actor: "staff")

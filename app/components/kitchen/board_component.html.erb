@@ -12,7 +12,7 @@
       <p class="kitchen-empty"><%= empty_message(status) %></p>
     <% else %>
       <% column_orders.each do |order| %>
-        <%= render Kitchen::OrderCardComponent.new(order: order) %>
+        <%= render Kitchen::OrderCardComponent.new(order: order, read_only: read_only?) %>
       <% end %>
     <% end %>
   </section>

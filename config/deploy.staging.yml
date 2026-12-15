@@ -16,6 +16,10 @@ env:
     DB_USERNAME: bipcarte
     RUN_SEED: "true"
     STAGING_PROTECTED: "true"
+    # Démo autonome publique (COM-108) : ouvre SANS Basic Auth la carte table 1
+    # du resto démo `bipcarte` (+ /demo et /kitchen/demo en lecture seule).
+    # Staging uniquement : jamais positionné en production.
+    STAGING_DEMO_PUBLIC: "true"
     # Commandes de démo (tous statuts, tour 2, rupture) : staging uniquement,
     # jamais positionné en production (voir DemoOrdersSeeder.enabled?).
     SEED_DEMO_ORDERS: "true"

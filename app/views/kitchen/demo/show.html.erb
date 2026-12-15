@@ -1,0 +1,34 @@
+<% content_for :title, t("bipcarte.kitchen.demo.title") %>
+<main class="kitchen" data-controller="kitchen"
+      data-kitchen-poll-interval-value="3000"
+      data-kitchen-restaurant-id="<%= @restaurant.id %>">
+  <div class="kitchen-shell" data-controller="kds-screen"
+       data-kds-screen-restaurant-id-value="<%= @restaurant.id %>">
+    <header class="kitchen-header">
+      <div class="kitchen-brand">
+        <img src="<%= asset_path("bipcarte-logo-sombre.svg") %>" alt="<%= t("bipcarte.kitchen.index.brand") %>"
+             class="kitchen-logo" width="140" height="36">
+        <div>
+          <h1><%= t("bipcarte.kitchen.demo.heading") %></h1>
+          <p class="kitchen-restaurant"><%= @restaurant.name %></p>
+        </div>
+      </div>
+      <p class="kitchen-clock">
+        <time data-kds-screen-target="clock" datetime="<%= Time.current.iso8601 %>"><%= Time.current.strftime("%H:%M") %></time>
+      </p>
+      <audio data-kitchen-target="audio" preload="auto" src="<%= asset_path("bell.wav") %>"></audio>
+    </header>
+
+    <noscript><meta http-equiv="refresh" content="3"></noscript>
+
+    <p class="kitchen-connection" data-kds-screen-target="banner" role="status" aria-live="polite" hidden>
+      <strong><%= t("bipcarte.kitchen.index.reconnecting") %></strong> <%= t("bipcarte.kitchen.index.auto_refresh") %>
+    </p>
+
+    <p class="kitchen-notice" role="note"><%= t("bipcarte.kitchen.demo.read_only") %></p>
+
+    <div id="kitchen_board" class="kitchen-board" data-kitchen-target="board" data-kds-screen-target="board">
+      <%= render Kitchen::BoardComponent.new(orders: @orders, read_only: true) %>
+    </div>
+  </div>
+</main>

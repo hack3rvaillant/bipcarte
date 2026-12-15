@@ -17,17 +17,19 @@
     <%= round %>
   <% end %>
 
-  <footer class="kitchen-card-actions">
-    <% case order.status %>
-    <% when "received" %>
-      <%= button_to t("bipcarte.kitchen.order_card.transition.preparing"), kitchen_order_transition_path(order),
-            method: :patch, params: { status: "preparing" }, class: "kitchen-action kitchen-action-preparing" %>
-    <% when "preparing" %>
-      <%= button_to t("bipcarte.kitchen.order_card.transition.ready"), kitchen_order_transition_path(order),
-            method: :patch, params: { status: "ready" }, class: "kitchen-action kitchen-action-ready" %>
-    <% when "ready" %>
-      <%= button_to t("bipcarte.kitchen.order_card.transition.served"), kitchen_order_transition_path(order),
-            method: :patch, params: { status: "served" }, class: "kitchen-action kitchen-action-served" %>
-    <% end %>
-  </footer>
+  <% unless read_only? %>
+    <footer class="kitchen-card-actions">
+      <% case order.status %>
+      <% when "received" %>
+        <%= button_to t("bipcarte.kitchen.order_card.transition.preparing"), kitchen_order_transition_path(order),
+              method: :patch, params: { status: "preparing" }, class: "kitchen-action kitchen-action-preparing" %>
+      <% when "preparing" %>
+        <%= button_to t("bipcarte.kitchen.order_card.transition.ready"), kitchen_order_transition_path(order),
+              method: :patch, params: { status: "ready" }, class: "kitchen-action kitchen-action-ready" %>
+      <% when "ready" %>
+        <%= button_to t("bipcarte.kitchen.order_card.transition.served"), kitchen_order_transition_path(order),
+              method: :patch, params: { status: "served" }, class: "kitchen-action kitchen-action-served" %>
+      <% end %>
+    </footer>
+  <% end %>
 </article>

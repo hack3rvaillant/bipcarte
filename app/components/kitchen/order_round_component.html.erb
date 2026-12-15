@@ -43,11 +43,13 @@
     <% end %>
   </ul>
 
-  <p class="kitchen-ticket-links">
-    <% round.stations.each do |station| %>
-      <%= helpers.link_to t("bipcarte.kitchen.order_round.ticket_link", station: helpers.station_label(station)),
-            helpers.kitchen_ticket_path(round, station: station),
-            target: "_blank", rel: "noopener", class: "ticket-link" %>
-    <% end %>
-  </p>
+  <% unless read_only? %>
+    <p class="kitchen-ticket-links">
+      <% round.stations.each do |station| %>
+        <%= helpers.link_to t("bipcarte.kitchen.order_round.ticket_link", station: helpers.station_label(station)),
+              helpers.kitchen_ticket_path(round, station: station),
+              target: "_blank", rel: "noopener", class: "ticket-link" %>
+      <% end %>
+    </p>
+  <% end %>
 </section>

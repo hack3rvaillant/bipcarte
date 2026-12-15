@@ -18,4 +18,10 @@ module ApplicationHelper
 
     "+#{MoneyFormatting.cents_to_euros(cents)}"
   end
+
+  # Pages servies sur staging protégé : jamais indexées (en-tête X-Robots-Tag
+  # posé par ApplicationController#protect_staging, meta miroir dans le layout).
+  def staging_noindex?
+    ENV["STAGING_PROTECTED"] == "true"
+  end
 end

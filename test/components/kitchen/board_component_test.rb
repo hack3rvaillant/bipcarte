@@ -59,6 +59,20 @@ module Kitchen
       assert_selector "#kitchen_column_preparing .kitchen-count[aria-live='polite']", text: "0"
     end
 
+    test "mode lecture seule : propage aux cartes et tours sans action ni lien ticket" do
+      order = create_order
+      order.order_rounds.first.order_items.create!(menu_item: @kebab, name_snapshot: "Kebab classique",
+        unit_price_cents: 850, qty: 1, station: "bar")
+
+      render_inline(BoardComponent.new(orders: [ order ], read_only: true))
+
+      assert_selector "#kitchen_column_received #kitchen_order_#{order.id}"
+      assert_selector ".kitchen-line-name", text: "Kebab classique"
+      assert_no_selector "form[action*='transition']"
+      assert_no_selector "button.kitchen-action"
+      assert_no_selector "a.ticket-link"
+    end
+
     test "plusieurs commandes dans une même colonne sont toutes rendues" do
       first = create_order
       second = create_order

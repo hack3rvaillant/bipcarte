@@ -10,10 +10,15 @@ module Kitchen
       "ready" => "bipcarte.kitchen.board.empty.ready"
     }.freeze
 
-    attr_reader :orders
+    attr_reader :orders, :read_only
 
-    def initialize(orders:)
+    def initialize(orders:, read_only: false)
       @orders = orders
+      @read_only = read_only
+    end
+
+    def read_only?
+      read_only
     end
 
     def column_orders(status)

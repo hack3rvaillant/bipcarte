@@ -2,9 +2,11 @@ Rails.application.routes.draw do
   # Health check for load balancers and uptime monitors
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # PWA manifest / service worker served as ERB, without any Node build
-  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest, defaults: { format: :json }
-  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
+  # PWA manifest / service worker served as ERB, without any Node build.
+  # Contrôleur applicatif (et non Rails::PwaController) pour passer par la
+  # protection staging (COM-108).
+  get "manifest" => "pwa#manifest", as: :pwa_manifest, defaults: { format: :json }
+  get "service-worker" => "pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
 
   # Landing Bipcarte
   root "home#index"
@@ -18,6 +20,9 @@ Rails.application.routes.draw do
 
   # Formulaire de demande de démo (POST uniquement)
   resources :demo_requests, only: :create
+
+  # Démo autonome publique (COM-108) : point d'entrée unique → carte table 1
+  get "demo", to: "demo#show", as: :demo
 
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
@@ -43,6 +48,9 @@ Rails.application.routes.draw do
 
   # Écran cuisine (KDS)
   get "kitchen", to: "kitchen#index", as: :kitchen
+
+  # Démo publique : vue cuisine LECTURE SEULE du restaurant `bipcarte` (COM-108)
+  get "kitchen/demo", to: "kitchen/demo#show", as: :kitchen_demo
 
   # KDS : transitions de statut (F27) et tickets imprimables par poste (F23)
   namespace :kitchen do

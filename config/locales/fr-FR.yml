@@ -1069,6 +1069,10 @@ fr-FR:
         brand: Bipcarte
         reconnecting: "Reconnexion…"
         auto_refresh: "L'écran se met à jour automatiquement toutes les 3 s."
+      demo:
+        title: "Cuisine — démo Bipcarte"
+        heading: "Cuisine — démo"
+        read_only: "Démo en lecture seule : les commandes arrivent en direct, les statuts ne peuvent pas être modifiés."
       board:
         empty:
           received: "Aucune nouvelle commande — la prochaine apparaîtra ici."
