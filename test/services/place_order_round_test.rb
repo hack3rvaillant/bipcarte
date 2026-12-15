@@ -162,6 +162,25 @@ class PlaceOrderRoundTest < ActiveSupport::TestCase
     end
   end
 
+  test "les tours ajoutés par un client à une commande créée par le staff restent rate-limités" do
+    order = PlaceOrder.new(
+      table: @table,
+      items: [ { "menu_item_id" => @kebab.id, "qty" => 1, "option_ids" => [ @normal.id ] } ],
+      actor: "staff"
+    ).call.order
+    order.update_column(:created_at, 10.seconds.ago)
+    order.order_rounds.update_all(created_at: 10.seconds.ago)
+
+    travel 6.seconds do
+      first = add_round(order: order, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ])
+      assert first.success?, first.error
+
+      second = add_round(order: order, items: [ { "menu_item_id" => @eau.id, "qty" => 1 } ])
+      assert second.rate_limited?
+      assert_equal 2, order.order_rounds.count
+    end
+  end
+
   test "une commande servie refuse l'ajout de tour" do
     order = place_order
     order.transition_to!("preparing", actor: "staff")

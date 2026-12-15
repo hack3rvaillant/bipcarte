@@ -49,7 +49,9 @@ class CustomerOrderTrackingTest < ApplicationSystemTestCase
     visit "/r/bipcarte/o/#{order.id}"
 
     assert_selector ".order-status", text: "Servie"
-    assert_selector ".order-served-message", text: /merci/i
+    assert_selector ".order-served-message", text: /merci/i, count: 1
+    assert_no_selector "a.order-add-button"
+    assert_no_selector "[data-controller='status-poll']"
   end
 
   test "l'écran de confirmation plein écran affiche le numéro en très grand et le mot d'ordre" do

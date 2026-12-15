@@ -11,13 +11,14 @@
   </header>
 
   <div id="order_status_<%= @order.id %>" class="order-status-wrapper" aria-live="polite">
-    <%= render "customer/orders/status", order: @order %>
+    <%= render Customer::OrderStatusComponent.new(order: @order) %>
   </div>
 
   <p class="order-payment-note">Paiement : à régler au comptoir</p>
 
   <% if @order.status == "served" %>
-    <p class="order-served-message">Commande servie — merci !</p>
+    <%# Le message « Commande servie — merci ! » est rendu par OrderStatusComponent
+        (dans #order_status_<id>), pour apparaître aussi via le Turbo Stream. %>
     <%= link_to "Retour à la carte", customer_menu_path(@restaurant.slug, @order.table.token),
           class: "order-back-link" %>
   <% else %>

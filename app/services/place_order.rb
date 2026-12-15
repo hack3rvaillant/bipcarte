@@ -109,8 +109,12 @@ class PlaceOrder
       .where.not(id: staff_orders)
       .exists? ||
       OrderRound.joins(:order).where(orders: { table_id: @table.id })
-        .where.not(orders: { id: staff_orders })
-        .where("order_rounds.created_at > ?", cutoff).exists?
+        .where("order_rounds.created_at > ?", cutoff)
+        # Le 1er tour d'une commande créée par le staff n'entre pas dans le quota client
+        # (une commande staff ne bloque pas le client), mais les tours ajoutés ensuite
+        # (round_number > 1) comptent tous, quelle que soit l'origine de la commande.
+        .where("order_rounds.round_number > 1 OR orders.id NOT IN (?)", staff_orders)
+        .exists?
   end
 
   def staff_rate_limited?

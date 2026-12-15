@@ -32,10 +32,10 @@ class OrderRoundCreationTest < ActionDispatch::IntegrationTest
     [ { menu_item_id: @kebab.id, qty: 2, option_ids: [ @xxl.id ], note: "Sans oignons" } ]
   end
 
-  def post_round(order:, slug: "bipcarte", items: valid_items, key: nil)
+  def post_round(order:, slug: "bipcarte", token: "token-table-7", items: valid_items, key: nil)
     headers = {}
     headers["Idempotency-Key"] = key if key
-    post "/r/#{slug}/o/#{order.id}/rounds", params: { items: items }, headers: headers, as: :json
+    post "/r/#{slug}/t/#{token}/o/#{order.id}/rounds", params: { items: items }, headers: headers, as: :json
   end
 
   test "POST valide crée le tour 2 sur la même commande et renvoie 201" do
@@ -140,9 +140,37 @@ class OrderRoundCreationTest < ActionDispatch::IntegrationTest
 
   test "commande d'un autre restaurant ⇒ 404" do
     autre_order = create_order(table: @autre_table, restaurant: @autre_restaurant)
-    post_round(order: autre_order, slug: "bipcarte", items: [ { menu_item_id: @eau.id, qty: 1 } ])
+    assert_no_difference -> { OrderRound.count } do
+      post_round(order: autre_order, token: "token-table-7",
+        items: [ { menu_item_id: @eau.id, qty: 1 } ])
+    end
     assert_response :not_found
     assert_equal 1, autre_order.order_rounds.count
+  end
+
+  test "token de table inconnu ⇒ 404 sans création de tour" do
+    order = create_order
+    assert_no_difference -> { OrderRound.count } do
+      post_round(order: order, token: "token-inconnu")
+    end
+    assert_response :not_found
+  end
+
+  test "token d'une autre table du même restaurant ⇒ 404 sans création de tour" do
+    order = create_order
+    assert_no_difference -> { OrderRound.count } do
+      post_round(order: order, token: @other_table.token)
+    end
+    assert_response :not_found
+  end
+
+  test "l'ancienne route sans token de table n'existe plus (404)" do
+    order = create_order
+    assert_no_difference -> { OrderRound.count } do
+      post "/r/bipcarte/o/#{order.id}/rounds", params: { items: valid_items }, as: :json
+    end
+    assert_response :not_found
+    assert_equal 1, order.order_rounds.count
   end
 
   test "la carte en mode ajout expose la commande cible et un bouton « Ajouter au tour »" do

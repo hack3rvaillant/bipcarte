@@ -2,7 +2,9 @@ module Customer
   # F07 — ajout d'un tour (Tour 2, Tour 3…) à une commande existante de la table.
   # Même service que T-08 (PlaceOrder) : recalcul serveur, validation, idempotence
   # (Idempotency-Key stockée sur le tour) et rate-limit 1 commande / 5 s / table.
-  # Scopé par restaurant.slug + order_id : une commande d'un autre restaurant ⇒ 404.
+  # Scopé par restaurant.slug + token de table + order_id : écrire sur une commande
+  # exige la preuve de possession de la table (token du QR, comme la création F06).
+  # Token inconnu, table d'une autre commande ou commande d'un autre restaurant ⇒ 404.
   class OrderRoundsController < ApplicationController
     allow_unauthenticated_access
 
@@ -10,7 +12,8 @@ module Customer
 
     def create
       @restaurant = Restaurant.find_by!(slug: params[:slug])
-      order = @restaurant.orders.find(params[:order_id])
+      table = @restaurant.tables.active.find_by!(token: params[:token])
+      order = @restaurant.orders.find_by!(id: params[:order_id], table_id: table.id)
 
       result = PlaceOrder.new(
         table: order.table,

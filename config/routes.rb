@@ -37,8 +37,9 @@ Rails.application.routes.draw do
   # Suivi de commande client : /r/:slug/o/:order_id
   get "r/:slug/o/:order_id", to: "customer/orders#show", as: :customer_order
 
-  # Ajout d'un tour à une commande existante (F07, COM-24)
-  post "r/:slug/o/:order_id/rounds", to: "customer/order_rounds#create", as: :customer_order_rounds
+  # Ajout d'un tour à une commande existante (F07, COM-24) — scopé par le token
+  # de table (secret du QR) pour que seule la table propriétaire puisse écrire.
+  post "r/:slug/t/:token/o/:order_id/rounds", to: "customer/order_rounds#create", as: :customer_order_rounds
 
   # Écran cuisine (KDS)
   get "kitchen", to: "kitchen#index", as: :kitchen

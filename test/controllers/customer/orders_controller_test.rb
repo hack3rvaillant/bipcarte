@@ -126,7 +126,7 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".order-status[data-order-status='served']", text: "Servie"
-    assert_select ".order-served-message", text: /merci/i
+    assert_select ".order-served-message", text: /merci/i, count: 1
     assert_select "[data-controller='status-poll']", count: 0
     assert_select "a.order-add-button", count: 0
   end
