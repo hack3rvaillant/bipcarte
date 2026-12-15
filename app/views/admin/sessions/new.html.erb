@@ -1,18 +1,33 @@
 <% content_for :title, t("bipcarte.admin.sessions.new.title") %>
-<div class="admin-login">
-  <h1><%= t("bipcarte.admin.sessions.new.heading") %></h1>
+<% content_for :flash_alert_id, "login-error" %>
+<% content_for :main_class, "admin-login flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-8" %>
+<% error_describedby = flash[:alert].present? ? "login-error" : nil %>
 
-  <%= form_with url: admin_login_path, method: :post do |form| %>
-    <div>
-      <%= form.label :email_address, t("bipcarte.admin.sessions.new.email_label") %>
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
-    </div>
+<%= render Ui::LoginCardComponent.new(
+      title: t("bipcarte.admin.sessions.new.heading"),
+      subtitle: t("bipcarte.admin.sessions.new.subtitle")
+    ) do %>
+  <%= form_with url: admin_login_path, method: :post, class: "flex flex-col gap-4",
+        data: { controller: "submit-state", action: "submit->submit-state#lock" } do %>
+    <%= render Ui::InputComponent.new(
+          name: "email_address", label: t("bipcarte.admin.sessions.new.email_label"), type: "email",
+          required: true, autofocus: true, autocomplete: "username",
+          describedby: error_describedby
+        ) %>
 
-    <div>
-      <%= form.label :password, t("bipcarte.admin.sessions.new.password_label") %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password" %>
-    </div>
+    <%= render Ui::PasswordInputComponent.new(
+          name: "password", label: t("bipcarte.admin.sessions.new.password_label"),
+          required: true, autocomplete: "current-password",
+          describedby: error_describedby
+        ) %>
 
-    <%= form.submit t("bipcarte.admin.sessions.new.submit") %>
+    <%= render Ui::ButtonComponent.new(
+          label: t("bipcarte.admin.sessions.new.submit"), type: "submit", size: :lg, block: true,
+          data: { submit_state_target: "button" }
+        ) %>
   <% end %>
-</div>
+
+  <p class="mt-4 mb-0 text-center text-xs text-ink-soft">
+    <%= t("bipcarte.admin.sessions.new.contact_hint") %>
+  </p>
+<% end %>

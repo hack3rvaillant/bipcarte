@@ -153,7 +153,7 @@ class AdminI18nTest < ActionDispatch::IntegrationTest
 
         assert_response :success
         assert_select "h1", "Connexion SONDE"
-        assert_select "input[type='submit'][value='Se connecter SONDE']"
+        assert_select "button[type='submit']", text: "Se connecter SONDE"
       end
     end
   end

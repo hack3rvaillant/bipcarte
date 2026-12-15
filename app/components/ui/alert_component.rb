@@ -9,13 +9,14 @@ module Ui
     }.freeze
     ICONS = { info: "ℹ️", success: "✅", warning: "⚠️", danger: "⛔" }.freeze
 
-    attr_reader :variant, :title, :message, :classes
+    attr_reader :variant, :title, :message, :classes, :element_id
 
-    def initialize(variant: :info, title: nil, message: nil, classes: nil)
+    def initialize(variant: :info, title: nil, message: nil, classes: nil, id: nil)
       @variant = variant.to_sym
       @title = title
       @message = message
       @classes = classes
+      @element_id = id
     end
 
     def role

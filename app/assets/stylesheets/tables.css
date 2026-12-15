@@ -1,7 +1,6 @@
 /* Admin — tables et planche de QR codes A4 (COM-12 / F31-F32). */
 
-.admin-tables,
-.admin-login {
+.admin-tables {
   max-width: 60rem;
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;

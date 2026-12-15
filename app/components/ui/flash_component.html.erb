@@ -1,10 +1,10 @@
 <% if any? %>
   <div class="flex flex-col gap-2">
     <% if notice.present? %>
-      <%= render Ui::AlertComponent.new(variant: :success, message: notice) %>
+      <%= render Ui::AlertComponent.new(variant: :success, message: notice, id: notice_id) %>
     <% end %>
     <% if alert.present? %>
-      <%= render Ui::AlertComponent.new(variant: :danger, message: alert) %>
+      <%= render Ui::AlertComponent.new(variant: :danger, message: alert, id: alert_id) %>
     <% end %>
   </div>
 <% end %>

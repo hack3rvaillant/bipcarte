@@ -25,5 +25,11 @@ module Ui
 
       assert_selector "[role='status'].bg-success-soft.mb-4", text: "Commande envoyée"
     end
+
+    test "id optionnel exposé pour aria-describedby" do
+      render_inline(AlertComponent.new(variant: :danger, message: "Erreur", id: "login-error"))
+
+      assert_selector "div#login-error[role='alert']", text: "Erreur"
+    end
   end
 end

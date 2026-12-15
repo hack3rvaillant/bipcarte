@@ -1,6 +1,17 @@
 <% content_for :title, t("bipcarte.admin.sessions.rate_limited.title") %>
-<div class="admin-login">
-  <h1><%= t("bipcarte.admin.sessions.rate_limited.heading") %></h1>
-  <p><%= t("bipcarte.admin.sessions.rate_limited.message") %></p>
-  <p><%= link_to t("bipcarte.admin.sessions.rate_limited.back_to_login"), admin_login_path %></p>
-</div>
+<% content_for :main_class, "admin-login flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-8" %>
+
+<%= render Ui::LoginCardComponent.new(
+      title: t("bipcarte.admin.sessions.rate_limited.heading"),
+      subtitle: t("bipcarte.admin.sessions.rate_limited.subtitle")
+    ) do %>
+  <p role="alert" class="mt-0 mb-4 flex items-start gap-3 rounded-md border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+    <span aria-hidden="true" class="mt-0.5 text-base leading-none">⛔</span>
+    <span><%= t("bipcarte.admin.sessions.rate_limited.message") %></span>
+  </p>
+
+  <%= render Ui::ButtonComponent.new(
+        label: t("bipcarte.admin.sessions.rate_limited.retry"), href: admin_login_path,
+        size: :lg, block: true, classes: "text-white! no-underline!"
+      ) %>
+<% end %>

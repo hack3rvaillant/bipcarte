@@ -532,14 +532,17 @@ fr-FR:
         new:
           title: "Connexion — Bipcarte"
           heading: "Connexion"
+          subtitle: "Espace gérant — connectez-vous pour gérer votre carte et vos tables."
           email_label: "Email"
           password_label: "Mot de passe"
           submit: "Se connecter"
+          contact_hint: "Un souci pour vous connecter ? Contactez Bipcarte."
         rate_limited:
           title: "Trop de tentatives — Bipcarte"
           heading: "Trop de tentatives"
-          message: "Trop de tentatives de connexion. Réessayez dans quelques minutes."
-          back_to_login: "Retour à la connexion"
+          subtitle: "Pour protéger votre espace gérant, les essais de connexion sont temporairement bloqués."
+          message: "Trop de tentatives de connexion. Réessayez dans 3 minutes."
+          retry: "Réessayer la connexion"
       categories:
         new:
           title: "Nouvelle catégorie — Admin Bipcarte"

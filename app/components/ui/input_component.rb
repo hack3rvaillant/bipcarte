@@ -4,11 +4,12 @@ module Ui
   class InputComponent < ViewComponent::Base
     attr_reader :name, :label, :field_id, :type, :value, :placeholder, :hint, :error,
                 :required, :disabled, :autocomplete, :inputmode, :maxlength, :min, :max,
-                :classes, :data
+                :classes, :data, :autofocus, :describedby
 
     def initialize(name: "", label: nil, id: nil, type: "text", value: nil, placeholder: nil,
                    hint: nil, error: nil, required: false, disabled: false, autocomplete: nil,
-                   inputmode: nil, maxlength: nil, min: nil, max: nil, classes: nil, data: {})
+                   inputmode: nil, maxlength: nil, min: nil, max: nil, classes: nil, data: {},
+                   autofocus: false, describedby: nil)
       @name = name
       @label = label
       @field_id = id || name.to_s.tr("_", "-")
@@ -26,6 +27,8 @@ module Ui
       @max = max
       @classes = classes
       @data = data
+      @autofocus = autofocus
+      @describedby = describedby
     end
 
     def hint_id
@@ -37,7 +40,7 @@ module Ui
     end
 
     def described_by
-      [ hint_id, error_id ].compact.join(" ").presence
+      [ hint_id, error_id, describedby ].compact.join(" ").presence
     end
 
     def input_class

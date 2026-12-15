@@ -12,6 +12,27 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "GET /admin/login rend la carte de connexion et le bouton d'affichage du mot de passe" do
+    get admin_login_path
+
+    assert_response :success
+    assert_select "main.admin-login section.login-card"
+    assert_select "section.login-card img[alt='Bipcarte']"
+    assert_select "input#email-address[type='email'][autofocus][autocomplete='username'].min-h-11"
+    assert_select "input#password[type='password'][autocomplete='current-password'].min-h-11"
+    assert_select "button[type='button'][aria-pressed='false'][aria-controls='password']"
+    assert_select "form[data-controller='submit-state'] button[type='submit']", text: "Se connecter"
+  end
+
+  test "mauvais identifiants : l'alerte porte un id relié aux champs par aria-describedby" do
+    post admin_login_path, params: { email_address: users(:admin).email_address, password: "mauvais-password" }
+
+    assert_response :unprocessable_entity
+    assert_select "div#login-error[role='alert']", text: /Email ou mot de passe incorrect/
+    assert_select "input#email-address[aria-describedby~='login-error']"
+    assert_select "input#password[aria-describedby~='login-error']"
+  end
+
   test "POST /admin/login avec les bons identifiants crée une session et ouvre /admin" do
     assert_difference "Session.count", 1 do
       sign_in_as

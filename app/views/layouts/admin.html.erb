@@ -53,14 +53,14 @@
     <% end %>
 
     <%= render Ui::NetworkBannerComponent.new %>
-
     <% if notice.present? || alert.present? %>
       <div class="admin-flash">
-        <%= render Ui::FlashComponent.new(notice: notice, alert: alert) %>
+        <%= render Ui::FlashComponent.new(notice: notice, alert: alert,
+              notice_id: content_for(:flash_notice_id), alert_id: content_for(:flash_alert_id)) %>
       </div>
     <% end %>
 
-    <main id="contenu" class="admin-main">
+    <main id="contenu" class="<%= content_for?(:main_class) ? yield(:main_class) : "admin-main" %>">
       <%= yield %>
     </main>
   </body>
