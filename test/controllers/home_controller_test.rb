@@ -14,7 +14,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   test "GET / : accessibilité, langue, structure et identité Bipcarte" do
     get "/"
 
-    assert_select "html[lang='fr']"
+    assert_select "html[lang='fr-FR']"
     assert_select "h1", count: 1
     assert_select "a.skip-link[href='#contenu']"
     assert_select "main#contenu"
