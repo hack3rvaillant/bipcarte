@@ -1,5 +1,5 @@
 <% content_for :title, "QR codes des tables — #{@restaurant.name} — Bipcarte" %>
-<main class="print-sheet">
+<div class="print-sheet">
   <div class="print-toolbar no-print">
     <%= link_to "← Retour aux tables", admin_tables_path %>
     <button type="button" class="print-button" onclick="window.print()">Imprimer</button>
@@ -26,4 +26,4 @@
       <% end %>
     </div>
   <% end %>
-</main>
+</div>

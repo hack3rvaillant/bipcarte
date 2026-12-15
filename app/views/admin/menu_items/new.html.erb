@@ -1,5 +1,7 @@
 <% content_for :title, "Nouveau plat — Admin Bipcarte" %>
 
+<div class="admin-page">
+
 <h1>Nouveau plat</h1>
 
 <% if @menu_item.category.present? %>
@@ -9,3 +11,4 @@
 <%= render Admin::MenuItems::FormComponent.new(menu_item: @menu_item) %>
 
 <p><%= link_to "Retour à la carte", admin_menu_path %></p>
+</div>

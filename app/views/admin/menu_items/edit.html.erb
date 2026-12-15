@@ -1,5 +1,7 @@
 <% content_for :title, "Modifier un plat — Admin Bipcarte" %>
 
+<div class="admin-page">
+
 <h1>Modifier « <%= @menu_item.name %> »</h1>
 
 <p>Catégorie : <%= @menu_item.category.name %></p>
@@ -15,3 +17,4 @@
 <% end %>
 
 <p><%= link_to "Retour à la carte", admin_menu_path %></p>
+</div>

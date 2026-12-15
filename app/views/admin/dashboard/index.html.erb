@@ -1,5 +1,82 @@
 <% content_for :title, "Admin — Bipcarte" %>
-<main>
-  <h1>Admin</h1>
-  <p>Tableau de bord du gérant. Choisissez « Carte » ou « Tables » dans le menu.</p>
-</main>
+
+<div class="admin-dashboard">
+  <header class="admin-page-header">
+    <h1>Admin</h1>
+    <p class="admin-page-subtitle">
+      <%= current_restaurant.name %> — choisissez ce que vous voulez gérer.
+    </p>
+  </header>
+
+  <% if @dashboard.tables_inactive? %>
+    <%= render Ui::BannerComponent.new(
+      tone: :info,
+      title: "Aucune table active pour le moment",
+      message: "Créez une table pour générer son QR code : vos clients pourront commander depuis leur téléphone.",
+      classes: "admin-dashboard__banner"
+    ) %>
+  <% end %>
+
+  <% if @dashboard.menu_empty? %>
+    <%= render Ui::BannerComponent.new(
+      tone: :info,
+      title: "Votre carte est vide",
+      message: "Importez votre carte papier en photo ou en PDF, ou créez votre première catégorie.",
+      classes: "admin-dashboard__banner"
+    ) %>
+  <% end %>
+
+  <nav class="admin-shortcuts" aria-label="Raccourcis du tableau de bord">
+    <%= link_to admin_menu_path, class: "admin-shortcut bip-focus" do %>
+      <span class="admin-shortcut__icon" aria-hidden="true">🍽️</span>
+      <span class="admin-shortcut__body">
+        <span class="admin-shortcut__title">Carte</span>
+        <span class="admin-shortcut__desc">Ajoutez, modifiez ou masquez vos plats et leurs options.</span>
+        <span class="admin-shortcut__meta"><%= pluralize(@dashboard.categories_count, "catégorie") %> · <%= pluralize(@dashboard.menu_items_count, "plat") %></span>
+      </span>
+      <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
+    <% end %>
+
+    <%= link_to admin_tables_path, class: "admin-shortcut bip-focus" do %>
+      <span class="admin-shortcut__icon" aria-hidden="true">🪑</span>
+      <span class="admin-shortcut__body">
+        <span class="admin-shortcut__title">Tables &amp; QR</span>
+        <span class="admin-shortcut__desc">Créez vos tables et imprimez la planche de QR codes A4.</span>
+        <span class="admin-shortcut__meta"><%= @dashboard.active_tables_label %></span>
+      </span>
+      <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
+    <% end %>
+
+    <%= link_to new_admin_menu_import_path, class: "admin-shortcut bip-focus" do %>
+      <span class="admin-shortcut__icon" aria-hidden="true">📷</span>
+      <span class="admin-shortcut__body">
+        <span class="admin-shortcut__title">Importer ma carte</span>
+        <span class="admin-shortcut__desc">Photo ou PDF de votre carte papier : on prépare un brouillon à relire.</span>
+        <span class="admin-shortcut__meta">Photo ou PDF</span>
+      </span>
+      <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
+    <% end %>
+
+    <% if @dashboard.preview.available? %>
+      <%= link_to @dashboard.preview.path, class: "admin-shortcut bip-focus", target: "_blank", rel: "noopener" do %>
+        <span class="admin-shortcut__icon" aria-hidden="true">👀</span>
+        <span class="admin-shortcut__body">
+          <span class="admin-shortcut__title">Voir la carte client</span>
+          <span class="admin-shortcut__desc">Ouvrez la carte telle que vos clients la voient sur leur téléphone.</span>
+          <span class="admin-shortcut__meta"><%= @dashboard.preview.table.label %> · nouvel onglet</span>
+        </span>
+        <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
+      <% end %>
+    <% else %>
+      <%= link_to ClientMenuPreview::TABLES_PATH, class: "admin-shortcut admin-shortcut--unavailable bip-focus" do %>
+        <span class="admin-shortcut__icon" aria-hidden="true">👀</span>
+        <span class="admin-shortcut__body">
+          <span class="admin-shortcut__title">Voir la carte client</span>
+          <span class="admin-shortcut__desc">Aucune table active : créez une table pour ouvrir l'aperçu client.</span>
+          <span class="admin-shortcut__meta">Gérer les tables</span>
+        </span>
+        <span class="admin-shortcut__arrow" aria-hidden="true">→</span>
+      <% end %>
+    <% end %>
+  </nav>
+</div>

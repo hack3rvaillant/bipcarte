@@ -1,5 +1,5 @@
 <% content_for :title, "Connexion — Bipcarte" %>
-<main>
+<div class="admin-login">
   <h1>Connexion</h1>
 
   <%= form_with url: admin_login_path, method: :post do |form| %>
@@ -15,4 +15,4 @@
 
     <%= form.submit "Se connecter" %>
   <% end %>
-</main>
+</div>
