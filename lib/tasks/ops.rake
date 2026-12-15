@@ -5,4 +5,15 @@ namespace :ops do
     puts "[ops:purge_expired_orders] orders=#{counts[:orders]} order_events=#{counts[:order_events]} " \
          "order_items=#{counts[:order_items]} order_rounds=#{counts[:order_rounds]}"
   end
+
+  desc "Envoie une alerte de test sur le canal ops configuré (sans afficher de secret)"
+  task test_alert: :environment do
+    sent = AlertNotifier.notify(
+      title: "Test alerte Bipcarte",
+      body: "Validation manuelle du canal ops (ops:test_alert)",
+      severity: :warning,
+      source: "ops:test_alert"
+    )
+    puts "[ops:test_alert] envoyee=#{sent ? 'oui' : 'non'}"
+  end
 end

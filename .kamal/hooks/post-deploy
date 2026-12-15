@@ -1,0 +1,7 @@
+#!/bin/sh
+# Hook Kamal post-deploy (COM-42, docs/ops/alerting.md) : ping healthchecks.io
+# « succès » après un déploiement réussi. Ne fait jamais échouer le déploiement
+# (code de sortie toujours 0) et n'affiche aucun secret.
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+ruby "$ROOT/bin/ops/deploy_alert" success || true
+exit 0
