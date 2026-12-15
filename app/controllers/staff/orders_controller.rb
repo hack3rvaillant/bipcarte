@@ -33,7 +33,11 @@ module Staff
         @cart = cart
         @idempotency_key = session_idempotency_key
         load_menu
-        render :new, status: result.rate_limited? ? :too_many_requests : :unprocessable_entity
+        if result.rate_limited?
+          RateLimit::Responder.html_429(self, retry_after: result.retry_after, template: :new)
+        else
+          render :new, status: :unprocessable_entity
+        end
       end
     end
 

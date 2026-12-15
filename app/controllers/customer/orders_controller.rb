@@ -18,9 +18,10 @@ module Customer
 
       if result.success?
         render json: order_payload(result.order), status: :created
+      elsif result.rate_limited?
+        RateLimit::Responder.json_429(self, error: result.error, retry_after: result.retry_after)
       else
-        render json: { error: result.error },
-               status: result.rate_limited? ? :too_many_requests : :unprocessable_entity
+        render json: { error: result.error }, status: :unprocessable_entity
       end
     end
 

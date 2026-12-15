@@ -4,10 +4,7 @@ module Admin
 
     allow_unauthenticated_access only: %i[new create]
 
-    # Backpressure : 10 tentatives de connexion par IP et par tranche de 3 minutes,
-    # la 11e répond 429 (protection anti-bourrage / anti-pulvérisation).
-    rate_limit to: 10, within: 3.minutes, only: :create,
-      with: -> { render :rate_limited, status: :too_many_requests }
+    before_action :enforce_rate_limit, only: :create
 
     def new
     end
@@ -33,6 +30,21 @@ module Admin
     end
 
     private
+      # Backpressure : 10 POST / 3 min / IP (politique :admin_login_ip du
+      # registre RateLimit::Policies, seuil inchangé). Chaque POST compte,
+      # succès inclus. Store indisponible ⇒ 503 fail-closed journalisé.
+      def enforce_rate_limit
+        policy = RateLimit::Policies.fetch(:admin_login_ip)
+        result = RateLimit::CacheLimiter.new(policy, key: request.remote_ip).check
+        return if result.allowed?
+
+        if result.fail_closed?
+          RateLimit::Responder.service_unavailable(self, retry_after: result.retry_after)
+        else
+          RateLimit::Responder.html_429(self, retry_after: result.retry_after, template: :rate_limited)
+        end
+      end
+
       def authenticate(email_address, password)
         email_address = email_address.to_s.strip
         password = password.to_s

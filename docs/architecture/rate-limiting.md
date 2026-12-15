@@ -1,0 +1,149 @@
+# Rate limiting — architecture et exploitation
+
+> Livré par COM-122 (T1, socle harmonisé). Spec de référence : `docs/architecture/spec-rate-limiting.md`
+> (§2 principes, §3 politiques, §4 fichiers, §5 matrice de tests). Audit initial : `docs/architecture/audit-rate-limiting.md`.
+> Ce document décrit CE QUI EST EN PLACE après T1 ; les surfaces T2–T5 viendront compléter le
+> registre et ce tableau au fil de leurs tickets.
+
+## 1. Registre unique — `RateLimit::Policies`
+
+Source unique des seuils, fenêtres, clés, stockage, politique de panne et format de réponse :
+`app/services/rate_limit/policies.rb`.
+
+```ruby
+struct Policy(name:, to:, within:, storage:, key:, fail_mode:, response:)
+```
+
+- `to` : nombre de requêtes admises par fenêtre (`count > to` ⇒ refus) ;
+- `within` : fenêtre fixe en secondes, ancrée au premier comptage (`within_duration` = `within.seconds`) ;
+- `storage` : `:database` (étage critique) ou `:cache` (étage bord, `Rails.cache` / Solid Cache) ;
+- `key` : nature de la clé (`:table_id`, `:restaurant_id`, `:remote_ip`, …) ;
+- `fail_mode` : `:fail_closed` ou `:fail_open` (imposé `:fail_closed` pour `:database`) ;
+- `response` : `:json_429`, `:html_429`, `:redirect_alert`, `:service_unavailable`.
+
+Politiques en place après T1 :
+
+| Politique | Seuil / fenêtre | Clé | Stockage / panne | Réponse |
+|---|---|---|---|---|
+| `:customer_order` | 1 commande / 5 s / table | `table_id` | base + verrou table, fail-closed | 429 JSON + `Retry-After` |
+| `:staff_order` | 30 commandes / 60 s / restaurant (plafond global, décision board 15/12) | `restaurant_id` | base + verrou restaurant, fail-closed | 429 HTML + `Retry-After` |
+| `:admin_login_ip` | 10 POST / 3 min / IP (succès inclus) | `request.remote_ip` | cache, fail-closed ⇒ 503 | 429 HTML + `Retry-After` |
+| `:demo_request_ip` | 5 POST / 10 min / IP | `request.remote_ip` | cache, fail-open journalisé | 303 + flash + `Retry-After` |
+
+Accès : `RateLimit::Policies.fetch(:demo_request_ip)` (lève `KeyError` si inconnu), `.all`, `.names`.
+Les constantes historiques de `PlaceOrder` (`RATE_LIMIT_WINDOW`, `STAFF_RATE_LIMIT_WINDOW`,
+`STAFF_RATE_LIMIT_MAX`) sont de simples alias dérivés du registre.
+
+**Garde-fou bloquant** : le cop maison `Bipcarte/RateLimitPolicy` (`.rubocop.yml`, severity
+`error`, exécuté par `bin/rubocop` en hook overcommit et en CI) interdit :
+- toute macro Rails `rate_limit` hors de `app/services/rate_limit/` et des tests ;
+- toute constante de seuil (`RATE_LIMIT_MAX`, `*_RATE_LIMIT_WINDOW`, …) en dur hors du
+  registre (un alias qui référence explicitement `RateLimit::Policies` est accepté).
+
+Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::CacheLimiter`
+(étage cache) ou `PlaceOrder` (étage base). Tests de police :
+`test/lib/rubocop/cop/bipcarte/rate_limit_policy_cop_test.rb`.
+
+## 2. Deux étages, une règle par surface
+
+| Étage | Stockage | Politique de panne | Surfaces (après T1) |
+|---|---|---|---|
+| **Critique** | PostgreSQL, état existant en base + verrou `SELECT … FOR UPDATE` | **fail-closed** | commande client (verrou table), commande staff (verrou restaurant) |
+| **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP (`:fail_closed`), démo (`:fail_open`) |
+
+- **Étage base (`:database`)** : l'implémentation SQL + verrou existante est conservée
+  (multi-process safe, pas de cache partagé) ; seuls les seuils/fenêtres et la
+  journalisation passent par le registre et les services `RateLimit::*`. Un refus renvoie
+  `retry_after` calculé sur la fin de fenêtre (dernier compteur client, plus ancien
+  compteur staff de la fenêtre).
+- **Étage cache (`:cache`)** : `RateLimit::CacheLimiter` incrémente un compteur à fenêtre
+  fixe (`rate_limit:<policy>:<sha256(clé) tronqué>`) et stocke le `reset_at` au 1er
+  comptage. Le compteur est incrémenté avant comparaison : chaque POST compte, y compris
+  les requêtes ensuite invalides (comportement Rails `rate_limit` conservé).
+
+## 3. Panne de store (F1 de l'audit)
+
+`RateLimit::StoreWrapper` enveloppe le store et normalise toute indisponibilité en `nil`
+(ou `false` pour `write`) :
+- `SolidCache::Store::Failsafe` renvoie déjà `nil` sur erreur transitoire (timeout,
+  connexion perdue, lock) ;
+- toute exception d'un autre store est rattrapée ; sa classe est conservée pour le log
+  `rate_limit.store_unavailable` (`error_class`).
+
+Décision selon la politique du registre (`RateLimit::CacheLimiter#check`) :
+- `:fail_closed` (login IP) ⇒ décision `:fail_closed`, réponse **503 Service Unavailable**
+  générique (`Ui::RateLimitUnavailableComponent`, clé i18n
+  `bipcarte.rate_limit.service_unavailable.*`), en-tête `Retry-After`, **aucune
+  authentification silencieuse, aucune écriture, aucune redirection vers le login**.
+  Un compteur de login en panne ne laisse jamais passer la requête.
+- `:fail_open` (démo) ⇒ décision `:fail_open`, la requête est traitée normalement (démo :
+  303 + flash) **et** la panne est journalisée `rate_limit.store_unavailable` (motif à
+  surveiller / alerter côté ops : `docs/ops/alerting.md`, `AlertNotifier`).
+
+## 4. Contrat HTTP commun des refus — `RateLimit::Responder` + `RateLimit::RetryAfter`
+
+- **`Retry-After`** : en-tête entier de secondes restantes avant la fin de la fenêtre,
+  toujours `≥ 1` et borné par `within` (`RateLimit::RetryAfter.compute`), présent sur
+  **tous** les 429 et 503.
+- **429 JSON** (`POST /r/:slug/t/:token/orders`, `POST /r/:slug/t/:token/orders/:order_id/rounds`) :
+  `{ "error": "<message>", "retry_after": <entier> }`, statut 429, en-tête `Retry-After`
+  aligné sur `retry_after`.
+- **429 HTML** (commande staff, login admin) : rendu existant conservé
+  (`render :rate_limited` pour le login, `render :new` avec `@error` pour le staff),
+  statut 429, + en-tête `Retry-After`.
+- **Démo** : comportement existant conservé — 303 vers `/#demo` + flash alert — + en-tête
+  `Retry-After`.
+- **503 fail-closed** : corps HTML générique i18n, statut 503, en-tête `Retry-After` ;
+  jamais de redirection vers le login.
+
+Les messages applicatifs nouveaux passent par `config/locales/fr-FR.yml`
+(`bipcarte.rate_limit.*`). Les messages existants de `PlaceOrder` ne sont pas migrés
+dans ce lot (point 7 de l'audit, hors scope).
+
+## 5. Observabilité
+
+`RateLimit::Log` émet une ligne JSON structurée par événement, **sans PII ni corps de
+requête** — jamais d'IP, d'email, de jeton ni de clé brute :
+
+| Événement | Niveau | Champs |
+|---|---|---|
+| `rate_limit.allowed` | info | `policy`, `key_hash`, `count`, `decision: "allowed"` |
+| `rate_limit.rejected` | warn | `policy`, `key_hash`, `count`, `to`, `within`, `retry_after`, `decision: "rate_limited"` |
+| `rate_limit.store_unavailable` | warn | `policy`, `key_hash`, `fail_mode`, `decision` (`fail_closed`/`fail_open`), `error_class`, `reason` (`increment_returned_nil`/`exception`) |
+
+`key_hash` = 16 premiers caractères hexadécimaux du SHA-256 de la clé applicative
+(`RateLimit::Log.key_hash`) ; le même hachage est utilisé dans la clé de cache, de sorte
+que l'IP ou le jeton en clair n'est jamais stocké dans Solid Cache ni dans les logs.
+
+Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étage base
+(`PlaceOrder` journalise `allowed`/`rejected` pour les commandes client et staff), ce que
+`ActiveSupport::Notifications` (`rate_limit.action_controller`) ne fait pas à lui seul.
+
+## 6. Couverture de tests (T1)
+
+- `test/services/rate_limit/` : registre, `RetryAfter`, `StoreWrapper`, `CacheLimiter`
+  (seuil nominal, fenêtre fixe, isolation de clé, `Retry-After`, panne `nil`/exception,
+  `fail_closed` et `fail_open`, hachage des clés, aucune PII dans les logs).
+- `test/requests/rate_limit_contract_test.rb` : matrice §5 points 1, 2, 4 sur les 4
+  surfaces existantes (JSON/HTML/303, `Retry-After`, 503 login fail-closed sans session,
+  démo fail-open + log).
+- `test/services/place_order_rate_limit_retry_after_test.rb` : `retry_after` et
+  journalisation de l'étage base (client + staff).
+- Non-régression : `order_rate_limit_test.rb`, `place_order_staff_test.rb`,
+  `staff_orders_test.rb`, `demo_requests_test.rb`,
+  `admin/sessions_controller_test.rb`, `place_order_concurrency_test.rb`,
+  `place_order_test.rb`, `place_order_round_test.rb`.
+- Cop : `test/lib/rubocop/cop/bipcarte/rate_limit_policy_cop_test.rb`.
+- Composant 503 : `test/components/ui/rate_limit_unavailable_component_test.rb`.
+
+## 7. Suite du chantier
+
+- **T2** : compteur login par compte (5 échecs / 15 min, hash email), succès non compté
+  et remettant à zéro, 429 identique anti-énumération.
+- **T3** : import de carte plafonné (5/h/restaurant + 2 jobs en attente).
+- **T4** : surfaces de lecture (`menu_availability`, page carte) et enveloppe authentifiée
+  (KDS, staff, back-office) en `:fail_open`.
+- **T5** : anti-flood panier invalide (20 POST/60 s/table, cache `:fail_open`).
+- **T6** : `README.md` / `QUALITE.md` alignés (seuil staff, démo, imports, login).
+
+Chaque ticket ajoute ses entrées dans `RateLimit::Policies` et complète ce document.

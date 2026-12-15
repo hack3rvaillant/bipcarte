@@ -28,6 +28,7 @@ require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/authentication_helper"
 require_relative "test_helpers/solid_queue_tables_helper"
+require_relative "test_helpers/rate_limit_test_helper"
 
 # Hachage bcrypt accéléré en test (les fixtures et les créations de User).
 ActiveModel::SecurePassword.min_cost = true
@@ -44,6 +45,7 @@ module ActiveSupport
     fixtures :all
 
     include AuthenticationHelper
+    include RateLimitTestHelper
 
     setup do
       # Le rate-limit du login s'appuie sur Rails.cache (memory_store en test) :

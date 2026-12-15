@@ -7,6 +7,7 @@ require:
   - ./lib/rubocop/cop/bipcarte/no_sql_string_interpolation
   - ./lib/rubocop/cop/bipcarte/no_view_partials
   - ./lib/rubocop/cop/bipcarte/state_machine_aasm
+  - ./lib/rubocop/cop/bipcarte/rate_limit_policy
 
 Bipcarte/NoUnsafeHtml:
   Enabled: true
@@ -54,3 +55,15 @@ Bipcarte/StateMachineAasm:
   Severity: error
   Include:
     - "app/models/**/*.rb"
+
+# Rate limiting : source unique des seuils = RateLimit::Policies
+# (app/services/rate_limit/policies.rb). Interdit `rate_limit` Rails et toute
+# constante de seuil en dur hors du registre. Voir docs/architecture/rate-limiting.md.
+Bipcarte/RateLimitPolicy:
+  Enabled: true
+  Severity: error
+  Include:
+    - "app/**/*.rb"
+    - "lib/**/*.rb"
+    - "db/**/*.rb"
+    - "config/**/*.rb"

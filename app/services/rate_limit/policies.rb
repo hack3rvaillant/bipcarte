@@ -1,0 +1,86 @@
+# frozen_string_literal: true
+
+module RateLimit
+  # Registre UNIQUE des politiques de rate limiting de Bipcarte (spec
+  # docs/architecture/spec-rate-limiting.md §2.2 et §3, doc
+  # docs/architecture/rate-limiting.md).
+  #
+  # Toute surface limitée déclare ici son seuil (`to`), sa fenêtre (`within`,
+  # en secondes), sa clé (`key`), son stockage (`storage`: :database | :cache),
+  # sa politique de panne (`fail_mode`: :fail_closed | :fail_open) et son format
+  # de réponse (`response`). Aucun seuil ne doit être écrit ailleurs : le cop
+  # Bipcarte/RateLimitPolicy (severity error) le refuse.
+  #
+  # - Étage critique (:database) : PostgreSQL, verrou SELECT … FOR UPDATE,
+  #   toujours fail-closed.
+  # - Étage bord (:cache) : Rails.cache (Solid Cache en prod), panne explicite
+  #   par politique via RateLimit::CacheLimiter / RateLimit::StoreWrapper.
+  module Policies
+    Policy = Struct.new(:name, :to, :within, :storage, :key, :fail_mode, :response, keyword_init: true) do
+      def within_duration
+        within.seconds
+      end
+
+      def cache?
+        storage == :cache
+      end
+
+      def database?
+        storage == :database
+      end
+
+      def fail_closed?
+        fail_mode == :fail_closed
+      end
+
+      def fail_open?
+        fail_mode == :fail_open
+      end
+    end
+
+    STORAGES = %i[database cache].freeze
+    FAIL_MODES = %i[fail_closed fail_open].freeze
+    RESPONSES = %i[json_429 html_429 redirect_alert service_unavailable].freeze
+
+    REGISTRY = {
+      # Commande client QR : 1 commande / 5 s / table, base + verrou table.
+      customer_order: Policy.new(
+        name: :customer_order, to: 1, within: 5, storage: :database,
+        key: :table_id, fail_mode: :fail_closed, response: :json_429
+      ),
+      # Commande staff : 30 commandes / 60 s / restaurant (plafond global,
+      # décision board du 15/12/2026), base + verrou restaurant.
+      staff_order: Policy.new(
+        name: :staff_order, to: 30, within: 60, storage: :database,
+        key: :restaurant_id, fail_mode: :fail_closed, response: :html_429
+      ),
+      # Login gérant — IP : 10 POST / 3 min / IP (succès inclus), cache, fail-closed.
+      admin_login_ip: Policy.new(
+        name: :admin_login_ip, to: 10, within: 180, storage: :cache,
+        key: :remote_ip, fail_mode: :fail_closed, response: :html_429
+      ),
+      # Formulaire de démo : 5 POST / 10 min / IP, cache, fail-open.
+      demo_request_ip: Policy.new(
+        name: :demo_request_ip, to: 5, within: 600, storage: :cache,
+        key: :remote_ip, fail_mode: :fail_open, response: :redirect_alert
+      )
+    }.freeze
+
+    class << self
+      def fetch(name)
+        REGISTRY.fetch(name.to_sym) do
+          raise KeyError, "Politique de rate limiting inconnue : #{name.inspect}"
+        end
+      end
+      alias_method :[], :fetch
+
+      def all
+        REGISTRY.values
+      end
+
+      def names
+        REGISTRY.keys
+      end
+    end
+  end
+end
