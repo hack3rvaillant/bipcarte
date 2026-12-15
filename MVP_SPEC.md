@@ -2,11 +2,11 @@
 
 **Bipcarte** — commande à table par QR code pour fast-foods indépendants (sans borne).
 
-- **Version** : 1.1 — 14 décembre 2026
-- **Statut** : nom retenu par le board (Bipcarte, rang 1 de la shortlist T-01) ; périmètre validé (19 features CŒUR). Prêt à découper en tâches Paperclip.
+- **Version** : 1.2 — 14 décembre 2026
+- **Statut** : nom retenu par le board (Bipcarte, rang 1 de la shortlist T-01) ; périmètre validé par le board (20 features CŒUR, F26 incluse — décision du 14/12/2026). Prêt à découper en tâches Paperclip.
 - **Identité** : nom produit **Bipcarte** · domaine cible `bipcarte.fr` (+ `bipcarte.com`) · slug `/r/bipcarte` · application Rails `bipcarte` · mot d'ordre écran de confirmation « Commandez, on vous appelle. »
 - **Reste humain (T-01)** : vérification INPI classes 9/42/43 et achat des domaines `bipcarte.fr` / `bipcarte.com`.
-- **Décisions sources** : `decisions.json` (même dossier) — F26 en attente de décision, hors spec.
+- **Décisions sources** : `decisions.json` (même dossier) — `to_decide` vide ; F26 acceptée le 14/12/2026 (motif : clients illectroniques, le staff prend la commande pour eux).
 - **Concurrents de référence** : ChoiceQR, sunday, OKO, MenuDoro, Menuthere, UpMenu, Zenchef (relevé pages publiques, déc. 2026).
 
 ---
@@ -19,7 +19,7 @@ Objectif à 90 jours : **3 restaurants pilotes** utilisant le service en service
 
 ---
 
-## 2. Périmètre MVP — 19 features CŒUR
+## 2. Périmètre MVP — 20 features CŒUR
 
 | ID | Feature | Critère d'acceptation (testable) |
 |---|---|---|
@@ -36,6 +36,7 @@ Objectif à 90 jours : **3 restaurants pilotes** utilisant le service en service
 | F18 | Suivi de statut client | La page de suivi affiche en en-tête le **numéro de commande en grand** (persistant pendant tout le suivi, y compris après rechargement) et le statut `Reçue / En préparation / Prête`, se rafraîchit seule (≤ 5 s), et survit au rechargement. Le numéro reste consultable en re-scannant le QR de la table tant que la commande est active. |
 | F19 | Alerte « commande prête » | Quand le staff passe la commande en `Prête`, la page de suivi affiche une bannière plein écran + son + vibration (si le téléphone autorise) ; un écran d'appel (`/display`, TV ou tablette) affiche les numéros prêts en grand. |
 | F22 | Écran cuisine dans un navigateur | `/kitchen` fonctionne sur tablette, TV ou PC ; commandes du jour listées, la plus récente en tête, sonnerie sur nouvelle commande (après premier geste utilisateur) ; chaque carte montre table (ou n° de ticket), tour, lignes, options, notes, allergènes en évidence. |
+| F26 | Prise de commande par le staff | Depuis l'écran staff `/staff` (session du personnel, mobile-first, boutons ≥ 44 px), le personnel choisit une table, sélectionne des plats avec options, notes et quantités ; les prix sont recalculés côté serveur ; l'envoi crée la commande via le **même pipeline** que la commande QR : statut `reçue`, numéro de ticket journalier, visible dans `/kitchen`, imprimable en 80 mm par poste, tours multiples (F07) et statuts (F27) possibles ; aucun PII client ; achat/paiement au comptoir (F10). |
 | F23 | Tickets imprimés par poste | Chaque plat est assigné à un poste (cuisine, bar…) ; impression 80 mm depuis le navigateur avec : nom du resto, n° de ticket, table ou « à emporter », tour, poste, lignes, options, notes, allergènes ; un ticket par poste ne contenant que ses lignes. |
 | F27 | Statuts côté resto | Cycle `reçue → en préparation → prête` (puis `servie`/`retirée` côté staff) ; chaque transition est horodatée et synchronisée KDS ↔ suivi client. |
 | F28 | Rupture instantanée | Un interrupteur « épuisé » dans l'admin retire le plat de la carte client (≤ 5 s) et bloque sa commande ; les commandes déjà passées ne sont pas modifiées. |
@@ -51,7 +52,7 @@ Objectif à 90 jours : **3 restaurants pilotes** utilisant le service en service
 
 - **Plus tard (22)** : F08 plusieurs téléphones/table, F09 paiement en ligne Stripe, F11 split, F12 pourboire, F13 appeler le serveur, F14 traduction, F17 TVA par plat, F20 table non ouverte, F24 sonnerie app gérant, F25 validation staff avant cuisine, F33 multi-établissements, F34 caisse/POS, F35 site + click & collect, F36 réservation, F37 fidélité/CRM, F38 avis Google, F39 statistiques, F40 WhatsApp, F41 app client, F42 marketplaces, F43 IA côté client, F44 Stripe Connect.
 - **Rejeté (2)** : F21 buffet à volonté par tours, F29 plan de salle.
-- **À trancher (1)** : F26 prise de commande par le staff sur son téléphone — hors spec tant que non décidé.
+- **Sans objet — tranché** : F26 prise de commande par le staff — **acceptée le 14/12/2026** dans le périmètre CŒUR (voir §2 ; clients illectroniques, le staff prend la commande pour eux).
 
 ---
 
@@ -60,7 +61,7 @@ Objectif à 90 jours : **3 restaurants pilotes** utilisant le service en service
 | Rôle | Accès | Ce qu'il fait |
 |---|---|---|
 | Client | `/r/{slug}/t/{token}`, `/r/{slug}/o/{orderId}` | Scanne, commande, ajoute un tour, suit, voit « prête ». Aucune donnée personnelle demandée. |
-| Staff / cuisine | `/kitchen`, `/display` | Voit les commandes, fait avancer les statuts, imprime les tickets par poste. |
+| Staff / cuisine | `/kitchen`, `/display`, `/staff` | Voit les commandes, fait avancer les statuts, imprime les tickets par poste ; prend la commande au comptoir pour un client illectronique (F26). |
 | Gérant | `/admin` | Édite la carte, gère les ruptures, imprime les QR, consulte les commandes du jour. |
 
 MVP mono-établissement : un restaurant = un compte admin (email + mot de passe). Pas de rôles fins, pas de multi-utilisateur.
@@ -75,6 +76,8 @@ MVP mono-établissement : un restaurant = un compte admin (email + mot de passe)
 3. Panier → « Commander » → **écran de confirmation : « Commandez, on vous appelle. » + numéro de commande en très grand** (ex. `#042`), puis écran de suivi où le numéro reste affiché en en-tête, statut `Reçue`, mention « à régler au comptoir ». Le client peut revenir voir son numéro à tout moment en rouvrant la page ou en re-scannant le QR de sa table.
 4. La page passe en `En préparation` puis `Prête` ; à `Prête` : bannière + son + vibration.
 5. Optionnel : « Ajouter » → nouvelle sélection → Tour 2 sur le même ticket.
+
+**Variante client illectronique (F26)** : le client n'a pas de smartphone ou ne veut pas scanner. Le personnel prend la commande sur `/staff` (choix de la table, plats, options, notes, quantités) ; la commande suit **exactement** le même parcours (statut `reçue`, numéro de ticket journalier, `/kitchen`, tickets 80 mm par poste, tours, statuts). Le client n'a pas de page de suivi obligatoire : le numéro lui est annoncé/affiché et le ticket papier fait foi ; il paie au comptoir (F10). Aucune donnée personnelle n'est saisie.
 
 ### 5.2 Cuisine / comptoir
 1. Nouvelle commande → sonnerie dans `/kitchen` + ticket(s) imprimé(s) par poste.
@@ -96,6 +99,7 @@ MVP mono-établissement : un restaurant = un compte admin (email + mot de passe)
 | `/r/[slug]/o/[orderId]` | Suivi de commande client | Polling 3 s ou SSE ; état dans `sessionStorage` + URL. |
 | `/kitchen` | KDS (écran cuisine) | Mode plein écran, colonnes `Nouvelles / En préparation / Prêtes`. |
 | `/display` | Écran d'appel des numéros prêts | Texte très grand. |
+| `/staff` | Prise de commande par le personnel (F26) | Protégé par la session du personnel (même protection que `/kitchen`) ; choix de la table, sélection des plats (options, notes, quantités), envoi → `POST /staff/orders` crée la commande via le pipeline QR. Mobile-first, boutons ≥ 44 px. |
 | `/admin/login` | Connexion gérant | |
 | `/admin/menu` | Éditeur de carte | + import (F31) dans un sous-écran |
 | `/admin/tables` | Tables + QR imprimables | |
@@ -161,7 +165,7 @@ order_events(id, order_id, from_status, to_status, created_at, actor)
 - **Mobile-first** : cible 360 px, boutons ≥ 44 px, contraste lisible en plein soleil.
 - **Perf** : carte < 2 s en 4G ; page de suivi < 500 ms.
 - **Fiabilité** : une commande ne peut pas être perdue ; en cas de double tap, idempotence (clé d'envoi côté client, `INSERT` unique).
-- **Sécurité** : tokens de table aléatoires (≥ 128 bits) ; rate-limit 1 commande / 5 s / table ; `/admin` et `/kitchen` protégés ; validation serveur des prix (jamais faire confiance au panier client : recalcul du total côté serveur).
+- **Sécurité** : tokens de table aléatoires (≥ 128 bits) ; rate-limit 1 commande / 5 s / table ; `/admin`, `/kitchen` et `/staff` protégés ; validation serveur des prix (jamais faire confiance au panier client : recalcul du total côté serveur). Pour la prise de commande staff (F26) : idempotence anti-double-tap obligatoire, mais le rate-limit ne bloque pas un enchaînement légitime de commandes par le personnel (compteur adapté par session/table, pas la limite client 1/5 s appliquée telle quelle).
 - **RGPD** : aucune donnée personnelle au MVP ; logs de commandes conservés 30 jours ; pas de tracker tiers.
 - **Identité de commande = numéro généré, rien d'autre** (principe « numéro McDo ») : le système attribue à chaque commande un numéro séquentiel journalier (`#001`, `#002`…) remis à zéro chaque nuit, sans nom, téléphone, e-mail ni compte. Le **client doit toujours pouvoir voir son numéro** : (a) plein écran au moment de la confirmation, (b) en en-tête de la page de suivi tant que la commande est active, (c) en re-scannant le QR de sa table (qui liste les commandes en cours de la table), (d) en grand sur `/display` quand elle est prête. C'est ce numéro qui figure aussi sur le ticket. Le numéro est lié au ticket de table mais ne contient aucune donnée personnelle.
 - **Langue** : FR uniquement (F14 hors MVP).
@@ -180,6 +184,7 @@ Un MVP est livré quand, sur un vrai restaurant (ou jeu de données réaliste) :
 6. Un plat passé en « épuisé » disparaît de la carte client et n'est plus commandable.
 7. Le gérant importe une photo de carte papier, corrige le brouillon, publie, imprime les QR de 10 tables — sans aide.
 8. Aucun parcours ne demande de compte, de téléphone, d'email ni de paiement : le seul identifiant affiché au client est son **numéro de commande généré** (ex. `#042`), comme chez McDo.
+9. **Recette F26** : le staff prend une commande complète pour un client sans smartphone depuis `/staff` (table choisie, plats avec options/notes/quantités) → elle apparaît dans `/kitchen` et s'imprime en 80 mm par poste comme les autres commandes, avec son numéro de ticket journalier.
 
 ---
 
@@ -189,7 +194,7 @@ Un MVP est livré quand, sur un vrai restaurant (ou jeu de données réaliste) :
 |---|---|---|
 | M0 | Repo, schéma DB, seed d'un resto fictif (carte kebab/burger ~25 plats) | Environnement local + déploiement de préprod |
 | M1 | Carte client (F02, F03, F04, F15, F16) + admin carte (F30) + tables/QR (F01, F32) | Un client peut parcourir la carte d'une table |
-| M2 | Commande (F06, F07), KDS (F22), tickets (F23), statuts (F27), suivi client (F18) | Parcours complet testable |
+| M2 | Commande (F06, F07), **prise de commande par le staff (F26)**, KDS (F22), tickets (F23), statuts (F27), suivi client (F18) | Parcours complet testable (QR + staff) |
 | M3 | Alerte prête + écran d'appel (F19), ruptures (F28), paiement caisse mention (F10) | DoD 1–6 vérifiés |
 | M4 | Import de carte (F31), durcissement sécurité/perf, pilote chez 1 restaurateur | DoD 7–8 vérifiés, mise en production pilote |
 
@@ -197,7 +202,7 @@ Un MVP est livré quand, sur un vrai restaurant (ou jeu de données réaliste) :
 
 ## 12. Questions ouvertes (à trancher avant M4)
 
-1. **F26** — prise de commande par le staff sur téléphone : à décider (utile pour les clients qui ne veulent pas scanner).
+1. **F26** — prise de commande par le staff sur téléphone/tablette : **TRANCHÉ le 2026-12-14 — OUI, dans le périmètre CŒUR** (clients illectroniques : le staff prend la commande pour eux ; voir §2 et §6 `/staff`, décision tracée dans `decisions.json`).
 2. **Nom du produit et domaine** — TRANCHÉ le 2026-12-14 : **Bipcarte** (slug `/r/bipcarte`, domaines `bipcarte.fr` / `bipcarte.com`). Restent humains : vérification INPI (classes 9, 42, 43) et achat du domaine.
 3. **Hébergement** : VPS Linux 1 vCPU / 2 Go (~5 €/mois, Kamal 2 + Docker) — ou instance équivalente.
 4. **Photos de carte** : le restaurateur fournit-il ses photos, ou on prévoit une séance photo / banque d'images ?

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cross-check decisions.json against MVP_SPEC.md scope table and the checklist widget."""
-import json, pathlib, re, subprocess
+import json, pathlib, re, subprocess, sys, tempfile
 
-base = pathlib.Path("/Users/hack3r_vaillant/commande-qr-table-mvp")
+base = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent
 dec = json.loads((base / "decisions.json").read_text())
 spec = (base / "MVP_SPEC.md").read_text()
 html = (base / "features_mvp_checklist.html").read_text()
@@ -27,7 +27,7 @@ print("widget out == decisions:", sorted(inv["out"]) == sorted(dec["rejected"]))
 print("widget undecided == to_decide:", sorted(inv[""]) == sorted(dec["to_decide"]))
 
 script = re.findall(r"<script>(.*?)</script>", html, re.S)[0]
-tmp = base.parent / ".hermes/cache/scratch/widget_script_check.js"
+tmp = pathlib.Path(tempfile.gettempdir()) / "widget_script_check.js"
 tmp.write_text(script)
 r = subprocess.run(["node", "--check", str(tmp)], capture_output=True, text=True)
 print("node --check:", r.returncode, r.stderr.strip())
