@@ -85,6 +85,44 @@ class CustomerCartJsTest < ActionDispatch::SystemTestCase
     assert_text "Votre panier est vide."
   end
 
+  test "deux taps rapides sur Ajouter au panier n'ajoutent qu'une seule ligne" do
+    visit "/r/bipcarte/t/table-12-abc123"
+
+    within "#item-#{@kebab.id}" do
+      find("summary").click
+      click_button "Ajouter"
+    end
+    sheet = find("#item-sheet-#{@kebab.id}")
+    within(sheet) { choose "Normal" }
+
+    # Deux clics synchrones sur le bouton de soumission, avant que le sheet ne se referme.
+    submit = find("#item-sheet-#{@kebab.id} .item-sheet-form button[type='submit']")
+    page.execute_script("arguments[0].click(); arguments[0].click();", submit)
+
+    assert_no_selector "#item-sheet-#{@kebab.id}[open]"
+    assert_selector ".cart-toggle [data-cart-target='count']", text: "1"
+    find(".cart-toggle").click
+    within "#cart-drawer" do
+      assert_selector "[data-cart-action='increment']", count: 1
+    end
+  end
+
+  test "le focus revient au bouton d'ouverture à la fermeture du sheet" do
+    visit "/r/bipcarte/t/table-12-abc123"
+
+    within "#item-#{@kebab.id}" do
+      find("summary").click
+      click_button "Ajouter"
+    end
+    within "#item-sheet-#{@kebab.id}" do
+      find(".sheet-actions button[data-action='cart#closeSheet']").click
+    end
+
+    assert_no_selector "#item-sheet-#{@kebab.id}[open]"
+    focused = page.evaluate_script("document.activeElement.dataset.itemId")
+    assert_equal @kebab.id.to_s, focused
+  end
+
   test "les cases à cocher sont limitées à max_sel" do
     visit "/r/bipcarte/t/table-12-abc123"
 

@@ -33,10 +33,12 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", I18n.t("bipcarte.customer.menus.show.title")
-    assert_select "h1", I18n.t("bipcarte.customer.menus.show.heading")
+    assert_select ".menu-kicker", I18n.t("bipcarte.customer.menus.show.heading")
+    assert_select "h1", "Kebab du Coin"
+    assert_select ".menu-brand-motto", I18n.t("bipcarte.customer.menus.show.brand_motto")
     assert_select "nav[aria-label=?]", I18n.t("bipcarte.customer.menus.show.categories_label")
     assert_select ".item-kcal-summary", I18n.t("bipcarte.customer.menus.show.kcal", kcal: 620)
-    assert_select ".item-detail-price", /#{Regexp.escape(I18n.t("bipcarte.customer.menus.show.price_ttc"))}/
+    assert_select ".item-price", "8,50 €"
     assert_select ".item-allergens", /#{Regexp.escape(I18n.t("bipcarte.customer.menus.show.allergens"))}/
     assert_select "ul.item-labels[aria-label=?]", I18n.t("bipcarte.customer.menus.show.labels_label")
     assert_select "button.add-button", text: I18n.t("bipcarte.customer.menus.show.add")
@@ -45,7 +47,9 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_select "button", text: I18n.t("bipcarte.customer.menus.show.add_to_cart")
     assert_select ".cart-toggle[aria-label=?]", I18n.t("bipcarte.customer.menus.show.cart_toggle_aria_label")
     assert_select ".cart-toggle", text: /#{Regexp.escape(I18n.t("bipcarte.customer.menus.show.cart_toggle"))}/
-    assert_select ".cart-empty", I18n.t("bipcarte.customer.menus.show.cart_empty")
+    assert_select ".cart-empty p", I18n.t("bipcarte.customer.menus.show.cart_empty")
+    assert_select ".cart-empty button", I18n.t("bipcarte.customer.menus.show.cart_empty_action")
+    assert_select ".cart-payment-note", I18n.t("bipcarte.customer.menus.show.cart_payment_note")
     assert_select "button.cart-submit", text: I18n.t("bipcarte.customer.menus.show.submit")
   end
 
@@ -81,8 +85,11 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert_select "title", I18n.t("bipcarte.customer.menus.not_found.title")
+    assert_select ".not-found-code", I18n.t("bipcarte.customer.menus.not_found.code")
     assert_select "h1", I18n.t("bipcarte.customer.menus.not_found.heading")
     assert_select "main p", I18n.t("bipcarte.customer.menus.not_found.body")
+    assert_select "button[data-action='rescan#again']", I18n.t("bipcarte.customer.menus.not_found.rescan")
+    assert_select "a[href='/']", I18n.t("bipcarte.customer.menus.not_found.home")
 
     autre = Restaurant.create!(name: "Autre", slug: "autre-resto")
     get "/r/#{autre.slug}/o/#{@order.id}"

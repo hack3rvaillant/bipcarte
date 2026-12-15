@@ -1,18 +1,53 @@
 <% content_for :title, t("bipcarte.customer.menus.show.title") %>
-<main class="customer-menu mx-auto w-full max-w-client px-4 pt-3 pb-28 text-ink" data-controller="cart menu-availability"
+<main class="customer-menu mx-auto w-full max-w-client px-4 pt-3 pb-28 text-ink"
+      data-controller="cart menu-availability menu-categories menu-status"
       data-cart-slug="<%= @restaurant.slug %>" data-cart-token="<%= @table.token %>"
       <% if @add_order %>data-cart-order-id="<%= @add_order.id %>"<% end %>
       data-slug="<%= @restaurant.slug %>" data-token="<%= @table.token %>"
       data-menu-availability-url-value="<%= customer_menu_availability_path(@restaurant.slug, @table.token) %>"
       data-menu-availability-interval-value="3000">
-  <header class="sticky top-0 z-10 -mx-4 flex items-start justify-between gap-3 border-b border-border bg-bg px-4 py-3">
-    <div class="min-w-0">
-      <h1 class="m-0 text-sm font-semibold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.customer.menus.show.heading") %></h1>
-      <p class="menu-restaurant-name m-0 truncate text-xl font-bold text-ink"><%= @restaurant.name %></p>
+  <%# Chargement (navigation Turbo > 150 ms) : squelette du design system (COM-67). %>
+  <div class="menu-status-loading" data-menu-status-target="loading" hidden>
+    <%= render Ui::SkeletonComponent.new(lines: 2, photo: true, label: t("bipcarte.customer.menus.show.loading_label")) %>
+  </div>
+  <%# Erreur de chargement d'une navigation Turbo : bandeau d'erreur + « Réessayer ». %>
+  <div class="menu-status-error mt-3" data-menu-status-target="networkError" hidden>
+    <%= render Ui::BannerComponent.new(tone: :error,
+          title: t("bipcarte.customer.menus.show.load_error_title"),
+          message: t("bipcarte.customer.menus.show.load_error_message")) do %>
+      <button type="button" class="bip-banner__action" data-action="menu-status#retry">
+        <%= t("bipcarte.customer.menus.show.retry") %>
+      </button>
+    <% end %>
+  </div>
+
+  <% has_items = @categories.any? { |category| (@menu_items_by_category[category.id] || []).any? } %>
+
+  <header class="sticky top-0 z-10 -mx-4 mt-1 border-b border-border bg-bg px-4 pt-3 <%= has_items ? "pb-0" : "pb-3" %>">
+    <div class="flex items-start justify-between gap-3">
+      <span class="menu-brand inline-flex min-w-0 items-center gap-2">
+        <%= image_tag "brand/bipcarte-mark.svg", alt: t("bipcarte.brand.name"), class: "menu-logo size-8 shrink-0", width: 32, height: 32 %>
+        <span class="menu-brand-motto text-sm text-ink-soft"><%= t("bipcarte.customer.menus.show.brand_motto") %></span>
+      </span>
+      <span class="table-badge inline-flex min-h-11 shrink-0 items-center rounded-full bg-ink px-4 text-lg font-bold text-white">
+        <%= @table.label_for_customer %>
+      </span>
     </div>
-    <span class="table-badge inline-flex min-h-11 shrink-0 items-center rounded-full bg-ink px-3 text-md font-bold text-white">
-      <%= @table.label_for_customer %>
-    </span>
+    <p class="menu-kicker m-0 mt-3 text-sm font-semibold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.customer.menus.show.heading") %></p>
+    <h1 class="menu-restaurant-name m-0 truncate text-xl font-bold leading-tight text-ink"><%= @restaurant.name %></h1>
+
+    <% if has_items %>
+      <nav class="menu-categories sticky top-0 z-10 -mx-4 mt-3 flex gap-2 overflow-x-auto border-t border-border bg-bg px-4 py-2"
+           aria-label="<%= t("bipcarte.customer.menus.show.categories_label") %>">
+        <%# aria-current est posé par menu_categories_controller au connect() et au scroll,
+            pour ne pas marquer la première catégorie si l'URL porte un autre #category-… %>
+        <% @categories.each do |category| %>
+          <%= link_to category.name, "#category-#{category.id}",
+                class: "category-link bip-focus inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-border bg-bg px-4 text-md font-semibold text-ink no-underline",
+                data: { menu_categories_target: "link" } %>
+        <% end %>
+      </nav>
+    <% end %>
   </header>
 
   <%# F28 : annonce des plats retirés à chaud (épuisés) par le polling de disponibilité. %>
@@ -40,144 +75,147 @@
     </section>
   <% end %>
 
-  <% if @categories.any? %>
-    <nav class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1" aria-label="<%= t("bipcarte.customer.menus.show.categories_label") %>">
-      <% @categories.each do |category| %>
-        <%= link_to category.name, "#category-#{category.id}",
-              class: "bip-focus category-link inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-border bg-bg px-4 text-md font-semibold text-ink no-underline" %>
-      <% end %>
-    </nav>
-  <% end %>
+  <% if has_items %>
+    <% @categories.each do |category| %>
+      <section id="category-<%= category.id %>" class="menu-category mt-4">
+        <h2 class="m-0 mb-2 text-xl font-bold leading-tight text-ink"><%= category.name %></h2>
 
-  <% @categories.each do |category| %>
-    <section id="category-<%= category.id %>" class="menu-category mt-4">
-      <h2 class="m-0 mb-2 text-xl font-bold leading-tight text-ink"><%= category.name %></h2>
-
-      <% (@menu_items_by_category[category.id] || []).each do |item| %>
-        <article id="item-<%= item.id %>" class="menu-item mb-2.5 rounded-lg border border-border bg-bg shadow-card" data-menu-item-id="<%= item.id %>">
-          <details>
-            <summary class="item-summary flex min-h-11 cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
-              <% if item.photo_url.present? %>
-                <%= tag.img src: item.photo_url, alt: item.name, class: "item-photo size-16 shrink-0 rounded-md object-cover", loading: "lazy" %>
-              <% end %>
-              <span class="item-summary-text flex min-w-0 flex-1 flex-col gap-1">
-                <span class="item-name text-md font-bold text-ink"><%= item.name %></span>
-                <span class="item-meta flex items-baseline gap-2.5">
-                  <%= render Ui::PriceComponent.new(amount: item.price_cents / 100.0, size: :md, classes: "item-price") %>
-                  <% if item.kcal.present? %>
-                    <span class="item-kcal-summary text-sm text-ink-soft"><%= t("bipcarte.customer.menus.show.kcal", kcal: item.kcal) %></span>
-                  <% end %>
-                </span>
-              </span>
-            </summary>
-
-            <div class="item-detail border-t border-border px-3 pb-3.5">
-              <% if item.photo_url.present? %>
-                <%= tag.img src: item.photo_url, alt: item.name, class: "item-detail-photo mt-3 block max-h-[220px] w-full rounded-md object-cover", loading: "lazy" %>
-              <% end %>
-
-              <% if item.description.present? %>
-                <p class="item-description m-0 mt-3 text-md text-ink"><%= item.description %></p>
-              <% end %>
-
-              <p class="item-detail-price m-0 mt-1 font-bold">
-                <%= t("bipcarte.customer.menus.show.price_ttc") %> <%= render Ui::PriceComponent.new(amount: item.price_cents / 100.0, size: :md) %>
-              </p>
-
-              <% if item.kcal.present? %>
-                <p class="item-kcal m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.customer.menus.show.kcal", kcal: item.kcal) %></p>
-              <% end %>
-
-              <% if item.label_names.any? %>
-                <ul class="item-labels m-2 flex list-none flex-wrap gap-1.5 p-0" aria-label="<%= t("bipcarte.customer.menus.show.labels_label") %>">
-                  <% item.label_names.each do |label| %>
-                    <li><%= render Ui::BadgeComponent.new(label: label, tone: :success, size: :sm, classes: "item-label") %></li>
-                  <% end %>
-                </ul>
-              <% end %>
-
-              <p class="item-allergens m-0 mt-2 text-sm font-semibold text-ink">
-                <%= t("bipcarte.customer.menus.show.allergens") %>
-                <% if item.allergen_labels.any? %>
-                  <%= item.allergen_labels.join(", ") %>
-                <% else %>
-                  <%= t("bipcarte.customer.menus.show.no_allergens") %>
+        <% (@menu_items_by_category[category.id] || []).each do |item| %>
+          <article id="item-<%= item.id %>" class="menu-item mb-2.5 rounded-lg border border-border bg-bg shadow-card" data-menu-item-id="<%= item.id %>">
+            <details>
+              <summary class="item-summary flex min-h-11 cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+                <% if item.photo_url.present? %>
+                  <%= tag.img src: item.photo_url, alt: item.name, class: "item-photo size-16 shrink-0 rounded-md object-cover", loading: "lazy" %>
                 <% end %>
-              </p>
-
-              <%= render Ui::ButtonComponent.new(label: t("bipcarte.customer.menus.show.add"), variant: :primary, size: :md, block: true,
-                    classes: "add-button mt-3", data: { action: "cart#openSheet", item_id: item.id }) %>
-            </div>
-          </details>
-
-          <%# Panneau (bottom sheet) d'options F04 + note F05 : alimente le panier local (JS Stimulus). %>
-          <%= render Ui::BottomSheetComponent.new(id: "item-sheet-#{item.id}", title: item.name,
-                title_tag: :h3, subtitle: item.price_label, classes: "item-sheet",
-                data: { cart_sheet: true, item_id: item.id, item_name: item.name, price_cents: item.price_cents },
-                aria: { label: item.name }) do %>
-            <form class="item-sheet-form" data-action="submit->cart#addToCart change->cart#groupChanged">
-              <% item.option_groups.each do |group| %>
-                <fieldset class="option-group mb-3.5 rounded-lg border border-border p-3"
-                          data-group-id="<%= group.id %>" data-group-name="<%= group.name %>"
-                          data-min="<%= group.min_sel %>" data-max="<%= group.max_sel %>"
-                          data-required="<%= group.required %>">
-                  <legend class="option-group-name px-1 font-bold"><%= group.name %></legend>
-                  <p class="option-group-meta m-0 mb-1.5 flex items-center gap-2 text-sm text-ink-soft">
-                    <% if group.required %>
-                      <%= render Ui::BadgeComponent.new(label: t("bipcarte.customer.menus.show.required"), tone: :danger, size: :sm, classes: "option-group-required") %>
+                <span class="item-summary-text flex min-w-0 flex-1 flex-col gap-1">
+                  <span class="item-name text-md font-bold text-ink"><%= item.name %></span>
+                  <span class="item-meta flex flex-wrap items-center gap-2">
+                    <%= render Ui::PriceComponent.new(amount: item.price_cents / 100.0, size: :md, classes: "item-price") %>
+                    <% if item.kcal.present? %>
+                      <span class="item-kcal-summary inline-flex items-center rounded-full bg-surface-strong px-2 py-0.5 text-sm font-semibold text-ink-soft"><%= t("bipcarte.customer.menus.show.kcal", kcal: item.kcal) %></span>
                     <% end %>
-                    <span class="option-group-constraint"><%= group.constraint_label %></span>
+                  </span>
+                </span>
+                <span class="item-chevron inline-flex size-8 shrink-0 items-center justify-center text-ink-soft" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+                </span>
+              </summary>
+
+              <div class="item-detail border-t border-border px-3 pb-3.5">
+                <% if item.description.present? %>
+                  <p class="item-description m-0 mt-3 text-md text-ink"><%= item.description %></p>
+                <% end %>
+
+                <% if item.label_names.any? %>
+                  <ul class="item-labels m-2 flex list-none flex-wrap gap-1.5 p-0" aria-label="<%= t("bipcarte.customer.menus.show.labels_label") %>">
+                    <% item.label_names.each do |label| %>
+                      <li><%= render Ui::BadgeComponent.new(label: label, tone: :success, size: :sm, classes: "item-label") %></li>
+                    <% end %>
+                  </ul>
+                <% end %>
+
+                <%# Information de sécurité : encadré dédié, lisible d'un coup d'œil (COM-52 P1). %>
+                <div class="item-allergens mt-3 rounded-lg border border-warning-soft bg-warning-soft px-3 py-2">
+                  <p class="item-allergens-title m-0 text-sm font-bold text-warning"><%= t("bipcarte.customer.menus.show.allergens") %></p>
+                  <p class="item-allergens-value m-0 mt-0.5 text-md font-semibold text-ink">
+                    <% if item.allergen_labels.any? %>
+                      <%= item.allergen_labels.join(", ") %>
+                    <% else %>
+                      <%= t("bipcarte.customer.menus.show.no_allergens") %>
+                    <% end %>
                   </p>
+                </div>
 
-                  <% group.options.each do |option| %>
-                    <label class="option flex min-h-11 cursor-pointer items-center gap-2.5 py-1" for="option-<%= option.id %>">
-                      <% if group.single_choice? %>
-                        <%= radio_button_tag "item[options][#{group.id}]", option.id, false,
-                              id: "option-#{option.id}", class: "option-input bip-focus size-5 shrink-0 accent-primary",
-                              data: { group_id: group.id, price_delta_cents: option.price_delta_cents } %>
-                      <% else %>
-                        <%= check_box_tag "item[options][#{group.id}][]", option.id, false,
-                              id: "option-#{option.id}", class: "option-input bip-focus size-5 shrink-0 accent-primary",
-                              data: { group_id: group.id, max: group.max_sel, price_delta_cents: option.price_delta_cents } %>
+                <%= render Ui::ButtonComponent.new(label: t("bipcarte.customer.menus.show.add"), variant: :primary, size: :md, block: true,
+                      classes: "add-button mt-3", data: { action: "cart#openSheet", item_id: item.id }) %>
+              </div>
+            </details>
+
+            <%# Panneau (bottom sheet) d'options F04 + note F05 : alimente le panier local (JS Stimulus). %>
+            <%= render Ui::BottomSheetComponent.new(id: "item-sheet-#{item.id}", title: item.name,
+                  title_tag: :h3, subtitle: item.price_label, classes: "item-sheet",
+                  data: { cart_sheet: true, item_id: item.id, item_name: item.name, price_cents: item.price_cents },
+                  aria: { label: item.name }) do %>
+              <form class="item-sheet-form" data-action="submit->cart#addToCart change->cart#groupChanged">
+                <% item.option_groups.each do |group| %>
+                  <fieldset class="option-group mb-3.5 rounded-lg border border-border p-3"
+                            data-group-id="<%= group.id %>" data-group-name="<%= group.name %>"
+                            data-min="<%= group.min_sel %>" data-max="<%= group.max_sel %>"
+                            data-required="<%= group.required %>">
+                    <legend class="option-group-name px-1 font-bold"><%= group.name %></legend>
+                    <p class="option-group-meta m-0 mb-1.5 flex items-center gap-2 text-sm text-ink-soft">
+                      <% if group.required %>
+                        <%= render Ui::BadgeComponent.new(label: t("bipcarte.customer.menus.show.required"), tone: :danger, size: :sm, classes: "option-group-required") %>
                       <% end %>
-                      <span class="option-name flex-1 text-md text-ink"><%= option.name %></span>
-                      <span class="option-delta whitespace-nowrap font-semibold text-ink-soft"><%= option.price_delta_label %></span>
-                    </label>
-                  <% end %>
-                </fieldset>
-              <% end %>
+                      <span class="option-group-constraint"><%= group.constraint_label %></span>
+                      <span class="option-group-count bip-nums ml-auto inline-flex items-center rounded-full bg-surface-strong px-2 py-0.5 font-semibold text-ink-soft"
+                            data-group-count aria-live="polite">0/<%= group.max_sel %></span>
+                    </p>
 
-              <div class="note-field my-3">
-                <%= render Ui::TextareaComponent.new(name: "note", id: "note-#{item.id}",
-                      label: t("bipcarte.customer.menus.show.note_label"), rows: 2, maxlength: 140, classes: "note-input",
-                      data: { cart_note: true, action: "input->cart#updateNoteCounter" }) %>
-                <p class="note-counter m-0 mt-1 text-right text-sm text-ink-soft" data-cart-note-counter>0/140</p>
-              </div>
+                    <% group.options.each do |option| %>
+                      <label class="option flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-transparent px-1 py-1" for="option-<%= option.id %>">
+                        <% if group.single_choice? %>
+                          <%= radio_button_tag "item[options][#{group.id}]", option.id, false,
+                                id: "option-#{option.id}", class: "option-input bip-focus size-5 shrink-0 accent-primary",
+                                aria: { describedby: "sheet-error-#{item.id}" },
+                                data: { group_id: group.id, price_delta_cents: option.price_delta_cents } %>
+                        <% else %>
+                          <%= check_box_tag "item[options][#{group.id}][]", option.id, false,
+                                id: "option-#{option.id}", class: "option-input bip-focus size-5 shrink-0 accent-primary",
+                                aria: { describedby: "sheet-error-#{item.id}" },
+                                data: { group_id: group.id, max: group.max_sel, price_delta_cents: option.price_delta_cents } %>
+                        <% end %>
+                        <span class="option-name flex-1 text-md text-ink"><%= option.name %></span>
+                        <span class="option-delta whitespace-nowrap font-semibold text-ink-soft"><%= option.price_delta_label %></span>
+                      </label>
+                    <% end %>
+                  </fieldset>
+                <% end %>
 
-              <p class="sheet-error m-0 mb-2 min-h-5 text-sm font-semibold text-danger" data-cart-error role="alert"></p>
+                <div class="note-field my-3">
+                  <%= render Ui::TextareaComponent.new(name: "note", id: "note-#{item.id}",
+                        label: t("bipcarte.customer.menus.show.note_label"), rows: 2, maxlength: 140, classes: "note-input",
+                        data: { cart_note: true, action: "input->cart#updateNoteCounter" }) %>
+                  <p class="note-counter m-0 mt-1 text-right text-sm text-ink-soft" data-cart-note-counter>0/140</p>
+                </div>
 
-              <div class="sheet-actions flex gap-2.5">
-                <%= render Ui::ButtonComponent.new(label: t("bipcarte.customer.menus.show.close"), variant: :secondary, type: "button",
-                      classes: "flex-1", data: { action: "cart#closeSheet" }) %>
-                <%= render Ui::ButtonComponent.new(label: t("bipcarte.customer.menus.show.add_to_cart"), variant: :primary, type: "submit", classes: "flex-1") %>
-              </div>
-            </form>
-          <% end %>
-        </article>
-      <% end %>
-    </section>
+                <p class="sheet-error m-0 mb-2 min-h-5 text-sm font-semibold text-danger" id="sheet-error-<%= item.id %>" data-cart-error role="alert"></p>
+
+                <div class="sheet-actions flex gap-2.5">
+                  <%= render Ui::ButtonComponent.new(label: t("bipcarte.customer.menus.show.close"), variant: :secondary, type: "button",
+                        classes: "flex-1", data: { action: "cart#closeSheet" }) %>
+                  <%= render Ui::ButtonComponent.new(label: t("bipcarte.customer.menus.show.add_to_cart"), variant: :primary, type: "submit", classes: "flex-1") %>
+                </div>
+              </form>
+            <% end %>
+          </article>
+        <% end %>
+      </section>
+    <% end %>
+  <% else %>
+    <div class="menu-empty mt-4">
+      <%= render Ui::EmptyStateComponent.new(title: t("bipcarte.customer.menus.show.empty_title"),
+            description: t("bipcarte.customer.menus.show.empty_description"), icon: "🍽️") %>
+    </div>
   <% end %>
 
   <button type="button" class="cart-toggle bip-focus fixed right-3 bottom-3 z-20 inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-5 text-md font-bold text-white shadow-bar"
-          data-action="cart#openDrawer" data-cart-target="toggle" aria-controls="cart-drawer" aria-label="<%= t("bipcarte.customer.menus.show.cart_toggle_aria_label") %>">
-    <%= t("bipcarte.customer.menus.show.cart_toggle") %> (<span data-cart-target="count">0</span>)
+          data-action="cart#openDrawer" data-cart-target="toggle" aria-controls="cart-drawer" aria-haspopup="dialog" aria-label="<%= t("bipcarte.customer.menus.show.cart_toggle_aria_label") %>">
+    <%= t("bipcarte.customer.menus.show.cart_toggle") %> (<span data-cart-target="count" aria-live="polite" aria-atomic="true">0</span>)
   </button>
 
   <%= render Ui::BottomSheetComponent.new(id: "cart-drawer", title: t("bipcarte.customer.menus.show.cart_title"), classes: "cart-drawer",
         data: { cart_target: "drawer" }, aria: { label: t("bipcarte.customer.menus.show.cart_title") }) do %>
-    <p class="cart-empty m-0 text-ink-soft" data-cart-target="empty"><%= t("bipcarte.customer.menus.show.cart_empty") %></p>
+    <div class="cart-empty" data-cart-target="empty">
+      <%= render Ui::EmptyStateComponent.new(title: t("bipcarte.customer.menus.show.cart_empty"),
+            description: t("bipcarte.customer.menus.show.cart_empty_description"), icon: "🛒", classes: "mb-2") %>
+      <%= render Ui::ButtonComponent.new(label: t("bipcarte.customer.menus.show.cart_empty_action"),
+            variant: :secondary, size: :md, type: "button", block: true, classes: "cart-empty-action",
+            data: { action: "cart#closeDrawer" }) %>
+    </div>
     <ul class="cart-lines m-0 list-none p-0" data-cart-target="lines"></ul>
-    <p class="cart-total m-0 mt-3 border-t-2 border-border pt-3 text-lg font-bold text-ink">
+    <p class="cart-payment-note m-0 mt-3 text-sm font-semibold text-ink-soft"><%= t("bipcarte.customer.menus.show.cart_payment_note") %></p>
+    <p class="cart-total m-0 mt-1 border-t-2 border-border pt-3 text-lg font-bold text-ink">
       <%= t("bipcarte.customer.menus.show.total_ttc") %> <span class="cart-total-value bip-nums text-primary-strong" data-cart-target="total">0,00 €</span>
     </p>
     <p class="cart-error" data-cart-error role="alert"></p>

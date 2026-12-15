@@ -278,6 +278,51 @@
     background: #fff;
     color: #000;
   }
+
+  /* Carte client (COM-52) : état coché d'une option, groupe fautif, chevron de fiche. */
+  .option--checked {
+    border-color: var(--bip-color-primary);
+    background: var(--bip-color-primary-soft);
+  }
+
+  .option-group--error {
+    border-color: var(--bip-color-danger);
+    background: var(--bip-color-danger-soft);
+  }
+
+  .item-chevron svg {
+    transition: transform var(--bip-duration-fast) var(--bip-ease-out);
+  }
+
+  details[open] > summary .item-chevron svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* Lien de catégorie actif : règle hors couche pour primer sur le `a` global non
+ * couche de landing.css (chargé par le layout) et garantir le contraste blanc
+ * sur braise du lien courant. */
+.category-link[aria-current="true"] {
+  border-color: var(--bip-color-primary);
+  background: var(--bip-color-primary);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bottom-sheet[open] {
+    animation: bip-sheet-up var(--bip-duration-normal) var(--bip-ease-out);
+  }
+
+  @keyframes bip-sheet-up {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
 }
 
 @media print {

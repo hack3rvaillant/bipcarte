@@ -21,7 +21,10 @@ class CustomerMenuTest < ApplicationSystemTestCase
   test "le client scanne le QR de sa table et arrive sur la carte" do
     visit "/r/bipcarte/t/table-12-abc123"
 
-    assert_selector "h1", text: "Carte"
+    assert_selector "h1", text: "Kebab du Coin"
+    assert_selector ".menu-kicker", text: "Carte"
+    assert_selector ".menu-brand img[alt='Bipcarte']"
+    assert_selector ".menu-brand-motto", text: "Commandez, on vous appelle."
     assert_selector "main[data-slug='bipcarte'][data-token='table-12-abc123']"
     assert_title "Carte — Bipcarte"
     assert_text "Kebab du Coin"
