@@ -25,10 +25,13 @@ class I18nLocaleTest < ActionDispatch::IntegrationTest
   end
 
   test "la locale de la requête ne fuit pas hors de la requête" do
+    # Réponse JSON sans vue (aucune clé de traduction à fournir pour la locale factice) :
+    # on ne teste ici que la durée de vie de la locale dans la requête.
+    table = restaurants(:bipcarte).tables.create!(label: "Table 1", token: "table-locale-abc123", active: true)
     locales_avant = I18n.available_locales
     I18n.available_locales = [ :"fr-FR", :en ]
     begin
-      get "/?locale=en"
+      get customer_menu_availability_path(slug: restaurants(:bipcarte).slug, token: table.token), params: { locale: "en" }
 
       assert_response :success
       assert_equal "en", response.headers["Content-Language"]

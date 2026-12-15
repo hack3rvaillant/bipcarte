@@ -125,6 +125,15 @@ fr-FR:
     mailers:
       demo_request:
         subject: Nouvelle demande de démo — %{restaurant_name}
+        notify:
+          heading: "Nouvelle demande de démo Bipcarte #%{id}"
+          restaurant: "Restaurant : %{value}"
+          city: "Ville : %{value}"
+          contact: "Contact : %{value}"
+          message_label: "Message :"
+          empty_message: "—"
+          date: "Date de la demande : %{value}"
+          date_format: "%d/%m/%Y à %H:%M"
     orders:
       takeaway: "À emporter"
       statuses:
@@ -545,3 +554,287 @@ fr-FR:
         section_9_body_html: "Le site et le service n'utilisent <strong>aucun cookie publicitaire ni traceur tiers</strong>. Seuls des cookies de session strictement nécessaires au fonctionnement de l'espace gérant et du personnel sont utilisés, ainsi qu'un stockage local (<code>localStorage</code> / <code>sessionStorage</code>) pour le panier et le suivi de commande côté client. Voir la %{cookies_link}."
         section_10_title: "10. Modification de la politique"
         section_10_body_html: "Cette politique peut être mise à jour pour refléter des évolutions légales ou techniques. La version en vigueur est publiée sur cette page, avec sa date de mise à jour."
+    brand:
+      name: "Bipcarte"
+    layouts:
+      application:
+        title: "Bipcarte"
+      admin:
+        title: "Admin — Bipcarte"
+        skip_to_content: "Aller au contenu"
+        nav:
+          aria: "Navigation gérant"
+          dashboard: "Tableau de bord"
+          menu: "Carte"
+          tables: "Tables"
+          logout: "Déconnexion"
+      ticket:
+        title: "Ticket — Bipcarte"
+      styleguide:
+        title: "Style guide — Bipcarte"
+      landing:
+        title: "Bipcarte — Commande à table par QR code, sans borne ni app"
+        description: "Vos clients scannent le QR de leur table, commandent depuis leur téléphone et vous les appelez quand c'est prêt. Sans borne, sans app, sans matériel. Démo gratuite."
+        og_title: "Bipcarte — Commandez, on vous appelle."
+        og_description: "La commande à table par QR code pour les fast-foods indépendants. Sans borne, sans app, sans matériel."
+        og_locale: "fr_FR"
+        skip_to_content: "Aller au contenu"
+        skip_to_demo: "Aller au formulaire de démo"
+        brand_home: "Bipcarte — accueil"
+        nav:
+          aria: "Navigation principale"
+          how_it_works: "Comment ça marche"
+          features: "Fonctionnalités"
+          audience: "Pour qui"
+          faq: "FAQ"
+        cta_demo: "Je veux une démo"
+        footer:
+          brand: "Bipcarte"
+          tagline: "Commandez, on vous appelle."
+          description: "La commande à table par QR code pour les fast-foods indépendants."
+          nav_aria: "Liens utiles"
+          legal_mentions: "Mentions légales"
+          cgv: "CGV"
+          cgv_aria: "Conditions générales de vente"
+          cgu: "CGU"
+          cgu_aria: "Conditions générales d'utilisation"
+          privacy: "Politique de confidentialité"
+          cookies: "Cookies"
+          contact: "Contact"
+          copyright: "© 2026 Bipcarte — Tous droits réservés."
+    pwa:
+      manifest:
+        description: "Bipcarte — commandez à table par QR code. Commandez, on vous appelle."
+    styleguide:
+      title: "Style guide — Bipcarte"
+      header:
+        heading: "Style guide"
+        subtitle: "Design system léger — Tailwind CSS v4, zéro build Node"
+        tagline: "« Commandez, on vous appelle. » · mobile-first 360 px · cibles tactiles ≥ 44 px · contrastes AA"
+      nav:
+        aria: "Sommaire du style guide"
+        heading: "Sommaire"
+      sections:
+        identity: "Identité & marque"
+        colors: "Couleurs & tokens"
+        typography: "Typographie"
+        buttons: "Boutons"
+        badges: "Badges & statuts"
+        price_number: "Prix & numéro de commande"
+        cards: "Cartes, alertes & états"
+        forms: "Formulaires"
+        navigation: "Topbar & onglets"
+        tables: "Tableaux"
+        dialogs: "Bottom sheet & modale"
+        print: "Impression (80 mm & A4)"
+      samples:
+        dish_name: "Kebab galette"
+        restaurant_name: "Kebab du Coin"
+        card_subtitle: "Carte du Kebab du Coin"
+        table_7: "Table 7"
+        table_3: "Table 3"
+        table_2: "Table 2"
+        table_1: "Table 1"
+        order_42: "#042"
+        order_042_number: "042"
+        order_41: "#041"
+        order_40: "#040"
+        price_10_90: "10,90 €"
+        price_24_50: "24,50 €"
+        price_12_90: "12,90 €"
+        round_1: "Tour 1"
+        sauce: "Sauce algérienne"
+        note_no_onions: "Sans oignons"
+        item_fries: "Frites"
+      identity:
+        description: "Le logo existe en variante claire (fonds clairs) et sombre (KDS, display). Le symbole seul sert de favicon et d'icône PWA."
+        logo_light_alt: "Bipcarte — variante claire"
+        logo_dark_alt: "Bipcarte — variante sombre"
+        mark_alt: "Symbole Bipcarte"
+        mark_caption: "Symbole 48 px — en-tête carte client, planche QR."
+        favicon_alt: "Favicon Bipcarte"
+        pwa_icon_alt: "Icône PWA Bipcarte"
+        icons_caption: "Favicon 32 px et icône PWA maskable 512 px."
+      colors:
+        description_html: 'Tokens déclarés dans <code class="font-mono text-xs">app/assets/tailwind/application.css</code> (<code class="font-mono text-xs">@theme</code>), générant les utilitaires <code class="font-mono text-xs">bg-primary</code>, <code class="font-mono text-xs">text-ink</code>, etc.'
+        palette:
+          primary: "Primaire"
+          primary_strong: "Primaire foncé"
+          primary_soft: "Primaire doux"
+          accent: "Accent « bip »"
+          success: "Succès"
+          warning: "Alerte"
+          danger: "Erreur"
+          info: "Info"
+        surfaces:
+          ink: "Texte"
+          ink_soft: "Secondaire"
+          surface: "Surface"
+          night: "Mode sombre"
+        radii:
+          sm: "Rayon sm — 6 px"
+          md: "Rayon md — 10 px"
+          lg: "Rayon lg — 14 px"
+      typography:
+        description_html: 'Pile système uniquement (0 Ko de police, pas de FOUT). Nombres en tabular-nums (<code class="font-mono text-xs">bip-nums</code>).'
+        title_3xl: "Titre 3xl — 36 px"
+        title_2xl: "Titre d'écran 2xl — 28 px"
+        title_xl: "Titre de section xl — 22 px"
+        dish_name_lg: "Nom de plat lg — 18 px"
+        body_md: "Texte courant md — 16 px (champs compris : pas de zoom iOS)."
+        meta_sm: "Métadonnée sm — 14 px (kcal, aides)."
+        legal_xs: "Mention xs — 12 px (compteurs, mentions légales)."
+      buttons:
+        description_html: '<code class="font-mono text-xs">app/components/ui/ButtonComponent</code> — variantes primary / secondary / ghost / danger, tailles sm / md / lg, état disabled / loading, lien via <code class="font-mono text-xs">href</code>. Hauteur minimale 44 px dans toutes les tailles.'
+        variants_heading: "Variantes (md)"
+        variants:
+          order: "Commander"
+          add_dish: "Ajouter un plat"
+          back: "Retour"
+          delete: "Supprimer"
+        sizes_heading: "Tailles"
+        sizes:
+          sm: "Petit"
+          md: "Moyen"
+          lg: "Grand"
+        states_heading: "États"
+        states:
+          disabled: "Désactivé"
+          loading: "Envoi…"
+          view_menu: "Voir la carte"
+          hover_only: "Sans bordure ni focus souris : survolez-moi"
+        focus_note_html: 'Focus clavier : contour braise 3 px, offset 2 px (classe <code class="font-mono">bip-focus</code>).'
+        full_width_heading: "Pleine largeur (mobile)"
+        full_width_label: "Commander — 24,90 €"
+      badges:
+        description: "La couleur ne porte jamais l'information seule : chaque statut affiche son libellé en texte."
+        order_statuses_heading_html: 'Statuts de commande (<code class="font-mono">Ui::StatusPillComponent</code>)'
+        generic_heading_html: 'Badges génériques (<code class="font-mono">Ui::BadgeComponent</code>)'
+        generic:
+          neutral: "Neutre"
+          popular: "Populaire"
+          vegan: "Vegan"
+          halal: "Halal"
+          gluten_free: "Sans gluten"
+          sold_out: "Épuisé"
+          small: "Petit"
+        scores_heading: "Score de complétion de carte (A / B / C)"
+        scores:
+          a: "Score A"
+          b: "Score B"
+          c: "Score C"
+      price_number:
+        description: "Prix toujours en TTC avec centimes ; numéro de commande « numéro McDo » très grand, lisible de loin."
+        price_heading_html: 'Prix (<code class="font-mono">_price</code>)'
+        price_caption: "« À régler au comptoir » — mention obligatoire sur panier et confirmation."
+        number_heading_html: 'Numéro de commande (<code class="font-mono">_order_number</code>)'
+        display_heading_html: 'Numéro sur /display (mode sombre, <code class="font-mono">size: :xl</code>)'
+        display_label: "Prête"
+        ready_banner_heading: "Bannière « prête » (F19)"
+        ready_banner_text: "Commande #042 prête !"
+      cards:
+        card_body: "Le corps de la carte est passé en bloc ERB."
+        empty_title: "Aucune commande en cours"
+        empty_description: "Commandez depuis la carte : on vous appelle dès que c'est prêt."
+        empty_action: "Voir la carte"
+        alerts:
+          info_title: "Information"
+          info_message: "Votre commande est reçue."
+          success_title: "Commande envoyée"
+          success_message: "Commandez, on vous appelle."
+          warning_title: "À régler au comptoir"
+          warning_message: "Le paiement se fait au comptoir, aucune carte n'est demandée ici."
+          danger_title: "Il manque une option"
+          danger_message: "Choisissez au moins une taille pour continuer."
+        flash_notice: "Carte mise à jour."
+        flash_alert: "Impossible d'enregistrer : vérifiez le nom du plat."
+        spinner_label: "Chargement"
+      forms:
+        description: "Champs 16 px, hauteur ≥ 44 px, label visible, aide et erreur associées par ARIA."
+        dish_name:
+          label: "Nom du plat"
+          hint: "Tel qu'il apparaît sur la carte."
+        price:
+          label: "Prix TTC (€)"
+          value: "10,90"
+          error: "Indiquez un prix avec deux décimales."
+        slug:
+          label: "Adresse (lecture seule)"
+          value: "/r/kebab-du-coin"
+          hint: "Champ désactivé."
+        station:
+          label: "Poste"
+          blank: "Choisir un poste"
+          options:
+            grill: "Grillade"
+            fry: "Friture"
+            drinks: "Boissons"
+        description_field:
+          label: "Description"
+          value: "Galette, viande marinée, crudités, sauce au choix."
+          hint: "120 caractères maximum."
+        note:
+          label: "Note pour la cuisine"
+          placeholder: "Sans oignons, sauce à part…"
+          error: "La note dépasse 140 caractères."
+        allergens:
+          label: "Allergènes vérifiés (F15)"
+          hint: "Obligatoire avant mise en ligne."
+        terms:
+          label: "J'accepte les conditions"
+          error: "Cochez cette case pour continuer."
+        sold_out:
+          label: "Épuisé aujourd'hui (F28)"
+          hint: "Le plat reste visible mais ne peut plus être commandé."
+        featured:
+          label: "Mis en avant"
+        quantity_heading_html: 'Quantité (<code class="font-mono">_quantity_stepper</code>)'
+        quantity_label: "Quantité"
+        quantity_disabled_label: "Quantité (désactivé)"
+        loading_heading: "Chargement d'un formulaire"
+        save_label: "Enregistrer"
+      navigation:
+        card_title: "Carte"
+        card_subtitle: "Kebab du Coin · Table 7"
+        under_topbar: "Contenu de l'écran sous la topbar."
+        kitchen_title: "Cuisine"
+        kitchen_subtitle: "12 commandes en cours"
+        tabs_heading_html: 'Contrôle segmenté (<code class="font-mono">_tabs</code>)'
+        period_aria: "Période des commandes"
+        period_today: "Aujourd'hui"
+        period_yesterday: "Hier"
+        stations_aria: "Postes"
+        station_all: "Tous"
+      tables:
+        description_html: '<code class="font-mono text-xs">app/components/ui/TableComponent</code> — listes admin simples, défilement horizontal sur mobile, état vide intégré.'
+        orders_caption: "Commandes du jour"
+        headers:
+          number: "Numéro"
+          table: "Table"
+          status: "Statut"
+          total: "Total"
+          dish: "Plat"
+          price: "Prix"
+        statuses:
+          ready: "Prête"
+          preparing: "En préparation"
+          served: "Servie"
+        empty:
+          title: "Aucun plat dans cette catégorie"
+          text: "Ajoutez un plat depuis l'éditeur de carte."
+      dialogs:
+        description_html: '<code class="font-mono text-xs">&lt;dialog&gt;</code> natif : Échap et focus gérés par le navigateur. Aperçu statique ci-dessous (<code class="font-mono text-xs">inline: true</code>).'
+        size_legend: "Taille"
+        size_normal: "Normale"
+        size_large: "Grande"
+        large_delta: "+2,00 €"
+        add_button: "Ajouter — 10,90 €"
+        modal_title: "Retirer ce plat ?"
+        modal_description: "Le plat sera retiré de la carte publique immédiatement."
+        cancel: "Annuler"
+        remove: "Retirer"
+        close_note_html: 'La modale se ferme via le bouton ✕ ou Échap (comportement natif de <code class="font-mono">&lt;dialog&gt;</code>).'
+      print:
+        description_html: 'Utilitaires <code class="font-mono text-xs">print:</code> et classes <code class="font-mono text-xs">bip-ticket-80mm</code> / <code class="font-mono text-xs">bip-sheet-a4</code> (page 80 mm auto, page A4 portrait). <code class="font-mono text-xs">.print-hidden</code> masque un élément à l''impression, <code class="font-mono text-xs">.print-area</code> l''isole.'
+        kitchen_ticket_heading: "Ticket cuisine 80 mm (F23)"
+        qr_sheet_heading: "Planche QR A4 — extrait (F32)"

@@ -1,39 +1,39 @@
-<% content_for :title, "Style guide — Bipcarte" %>
+<% content_for :title, t("bipcarte.styleguide.title") %>
 <%
   sections = [
-    ["identite", "Identité & marque"],
-    ["couleurs", "Couleurs & tokens"],
-    ["typographie", "Typographie"],
-    ["boutons", "Boutons"],
-    ["badges", "Badges & statuts"],
-    ["prix-numero", "Prix & numéro de commande"],
-    ["cartes", "Cartes, alertes & états"],
-    ["formulaires", "Formulaires"],
-    ["navigation", "Topbar & onglets"],
-    ["tableaux", "Tableaux"],
-    ["dialogues", "Bottom sheet & modale"],
-    ["impression", "Impression (80 mm & A4)"]
+    ["identite", t("bipcarte.styleguide.sections.identity")],
+    ["couleurs", t("bipcarte.styleguide.sections.colors")],
+    ["typographie", t("bipcarte.styleguide.sections.typography")],
+    ["boutons", t("bipcarte.styleguide.sections.buttons")],
+    ["badges", t("bipcarte.styleguide.sections.badges")],
+    ["prix-numero", t("bipcarte.styleguide.sections.price_number")],
+    ["cartes", t("bipcarte.styleguide.sections.cards")],
+    ["formulaires", t("bipcarte.styleguide.sections.forms")],
+    ["navigation", t("bipcarte.styleguide.sections.navigation")],
+    ["tableaux", t("bipcarte.styleguide.sections.tables")],
+    ["dialogues", t("bipcarte.styleguide.sections.dialogs")],
+    ["impression", t("bipcarte.styleguide.sections.print")]
   ]
 %>
 <div class="min-h-screen">
   <header class="border-b border-border bg-bg">
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5">
       <div class="flex items-center gap-3">
-        <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "Bipcarte", width: 186, height: 48, class: "h-12 w-auto" %>
+        <%= image_tag "brand/bipcarte-logo-clair.svg", alt: t("bipcarte.brand.name"), width: 186, height: 48, class: "h-12 w-auto" %>
         <div>
-          <p class="m-0 text-xl font-bold leading-tight text-ink">Style guide</p>
-          <p class="m-0 text-sm text-ink-soft">Design system léger — Tailwind CSS v4, zéro build Node</p>
+          <p class="m-0 text-xl font-bold leading-tight text-ink"><%= t("bipcarte.styleguide.header.heading") %></p>
+          <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.styleguide.header.subtitle") %></p>
         </div>
       </div>
       <p class="m-0 max-w-xs text-xs text-ink-soft">
-        « Commandez, on vous appelle. » · mobile-first 360 px · cibles tactiles ≥ 44 px · contrastes AA
+        <%= t("bipcarte.styleguide.header.tagline") %>
       </p>
     </div>
   </header>
 
   <div class="mx-auto grid max-w-5xl gap-8 px-4 py-8 lg:grid-cols-[220px_1fr]">
-    <nav aria-label="Sommaire du style guide" class="h-fit rounded-lg border border-border bg-bg p-4 lg:sticky lg:top-4">
-      <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Sommaire</p>
+    <nav aria-label="<%= t("bipcarte.styleguide.nav.aria") %>" class="h-fit rounded-lg border border-border bg-bg p-4 lg:sticky lg:top-4">
+      <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.nav.heading") %></p>
       <ol class="m-0 list-none space-y-1 p-0 text-sm">
         <% sections.each do |anchor, label| %>
           <li>
@@ -45,38 +45,38 @@
 
     <main class="flex min-w-0 flex-col gap-12">
       <section id="identite" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Identité & marque</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Le logo existe en variante claire (fonds clairs) et sombre (KDS, display). Le symbole seul sert de favicon et d'icône PWA.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.identity") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.identity.description") %></p>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
           <div class="flex items-center justify-center rounded-lg border border-border bg-bg p-6">
-            <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "Bipcarte — variante claire", width: 248, height: 64, class: "h-16 w-auto" %>
+            <%= image_tag "brand/bipcarte-logo-clair.svg", alt: t("bipcarte.styleguide.identity.logo_light_alt"), width: 248, height: 64, class: "h-16 w-auto" %>
           </div>
           <div class="flex items-center justify-center rounded-lg border border-night-border bg-night p-6">
-            <%= image_tag "brand/bipcarte-logo-sombre.svg", alt: "Bipcarte — variante sombre", width: 248, height: 64, class: "h-16 w-auto" %>
+            <%= image_tag "brand/bipcarte-logo-sombre.svg", alt: t("bipcarte.styleguide.identity.logo_dark_alt"), width: 248, height: 64, class: "h-16 w-auto" %>
           </div>
           <div class="flex items-center gap-4 rounded-lg border border-border bg-bg p-4">
-            <%= image_tag "brand/bipcarte-mark.svg", alt: "Symbole Bipcarte", width: 64, height: 64, class: "size-12" %>
-            <p class="m-0 text-sm text-ink-soft">Symbole 48 px — en-tête carte client, planche QR.</p>
+            <%= image_tag "brand/bipcarte-mark.svg", alt: t("bipcarte.styleguide.identity.mark_alt"), width: 64, height: 64, class: "size-12" %>
+            <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.styleguide.identity.mark_caption") %></p>
           </div>
           <div class="flex items-center gap-4 rounded-lg border border-border bg-bg p-4">
-            <%= image_tag "brand/bipcarte-favicon.svg", alt: "Favicon Bipcarte", width: 32, height: 32, class: "size-8" %>
-            <%= image_tag "brand/bipcarte-icone-pwa.svg", alt: "Icône PWA Bipcarte", width: 64, height: 64, class: "size-16 rounded-lg" %>
-            <p class="m-0 text-sm text-ink-soft">Favicon 32 px et icône PWA maskable 512 px.</p>
+            <%= image_tag "brand/bipcarte-favicon.svg", alt: t("bipcarte.styleguide.identity.favicon_alt"), width: 32, height: 32, class: "size-8" %>
+            <%= image_tag "brand/bipcarte-icone-pwa.svg", alt: t("bipcarte.styleguide.identity.pwa_icon_alt"), width: 64, height: 64, class: "size-16 rounded-lg" %>
+            <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.styleguide.identity.icons_caption") %></p>
           </div>
         </div>
       </section>
 
       <section id="couleurs" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Couleurs & tokens</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Tokens déclarés dans <code class="font-mono text-xs">app/assets/tailwind/application.css</code> (<code class="font-mono text-xs">@theme</code>), générant les utilitaires <code class="font-mono text-xs">bg-primary</code>, <code class="font-mono text-xs">text-ink</code>, etc.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.colors") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.colors.description_html") %></p>
         <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <% [["Primaire", "#c2410c", "bg-primary text-white"], ["Primaire foncé", "#9a3412", "bg-primary-strong text-white"], ["Primaire doux", "#fff6ef", "bg-primary-soft text-primary-strong"], ["Accent « bip »", "#ffc53d", "bg-accent text-ink"]].each do |name, hex, classes| %>
+          <% [[t("bipcarte.styleguide.colors.palette.primary"), "#c2410c", "bg-primary text-white"], [t("bipcarte.styleguide.colors.palette.primary_strong"), "#9a3412", "bg-primary-strong text-white"], [t("bipcarte.styleguide.colors.palette.primary_soft"), "#fff6ef", "bg-primary-soft text-primary-strong"], [t("bipcarte.styleguide.colors.palette.accent"), "#ffc53d", "bg-accent text-ink"]].each do |name, hex, classes| %>
             <div class="overflow-hidden rounded-lg border border-border">
               <div class="flex h-20 items-end p-2 text-xs font-bold <%= classes %>"><%= name %></div>
               <div class="bg-bg p-2 text-xs text-ink-soft"><code class="font-mono"><%= hex %></code></div>
             </div>
           <% end %>
-          <% [["Succès", "#0e7c4a", "bg-success-soft text-success"], ["Alerte", "#9a5b00", "bg-warning-soft text-warning"], ["Erreur", "#b42318", "bg-danger-soft text-danger"], ["Info", "#1d4ed8", "bg-info-soft text-info"]].each do |name, hex, classes| %>
+          <% [[t("bipcarte.styleguide.colors.palette.success"), "#0e7c4a", "bg-success-soft text-success"], [t("bipcarte.styleguide.colors.palette.warning"), "#9a5b00", "bg-warning-soft text-warning"], [t("bipcarte.styleguide.colors.palette.danger"), "#b42318", "bg-danger-soft text-danger"], [t("bipcarte.styleguide.colors.palette.info"), "#1d4ed8", "bg-info-soft text-info"]].each do |name, hex, classes| %>
             <div class="overflow-hidden rounded-lg border border-border">
               <div class="flex h-14 items-end p-2 text-xs font-bold <%= classes %>"><%= name %></div>
               <div class="bg-bg p-2 text-xs text-ink-soft"><code class="font-mono"><%= hex %></code></div>
@@ -84,77 +84,77 @@
           <% end %>
         </div>
         <div class="mt-4 flex flex-wrap gap-3 text-sm">
-          <span class="rounded-md border border-border bg-bg px-3 py-2 text-ink">Texte <code class="font-mono text-xs">text-ink</code></span>
-          <span class="rounded-md border border-border bg-bg px-3 py-2 text-ink-soft">Secondaire <code class="font-mono text-xs">text-ink-soft</code></span>
-          <span class="rounded-md border border-border bg-surface px-3 py-2 text-ink-soft">Surface <code class="font-mono text-xs">bg-surface</code></span>
-          <span class="rounded-md border border-night-border bg-night px-3 py-2 text-night-ink">Mode sombre <code class="font-mono text-xs">bg-night</code></span>
+          <span class="rounded-md border border-border bg-bg px-3 py-2 text-ink"><%= t("bipcarte.styleguide.colors.surfaces.ink") %> <code class="font-mono text-xs">text-ink</code></span>
+          <span class="rounded-md border border-border bg-bg px-3 py-2 text-ink-soft"><%= t("bipcarte.styleguide.colors.surfaces.ink_soft") %> <code class="font-mono text-xs">text-ink-soft</code></span>
+          <span class="rounded-md border border-border bg-surface px-3 py-2 text-ink-soft"><%= t("bipcarte.styleguide.colors.surfaces.surface") %> <code class="font-mono text-xs">bg-surface</code></span>
+          <span class="rounded-md border border-night-border bg-night px-3 py-2 text-night-ink"><%= t("bipcarte.styleguide.colors.surfaces.night") %> <code class="font-mono text-xs">bg-night</code></span>
         </div>
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
-          <% [["rounded-sm", "Rayon sm — 6 px"], ["rounded-md", "Rayon md — 10 px"], ["rounded-lg", "Rayon lg — 14 px"]].each do |rounded, label| %>
+          <% [["rounded-sm", t("bipcarte.styleguide.colors.radii.sm")], ["rounded-md", t("bipcarte.styleguide.colors.radii.md")], ["rounded-lg", t("bipcarte.styleguide.colors.radii.lg")]].each do |rounded, label| %>
             <div class="<%= rounded %> border border-border bg-bg p-4 text-sm text-ink-soft shadow-card"><%= label %></div>
           <% end %>
         </div>
       </section>
 
       <section id="typographie" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Typographie</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Pile système uniquement (0 Ko de police, pas de FOUT). Nombres en tabular-nums (<code class="font-mono text-xs">bip-nums</code>).</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.typography") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.typography.description_html") %></p>
         <div class="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-bg p-5">
-          <p class="m-0 text-display font-black leading-none text-primary-strong">#042</p>
-          <p class="m-0 text-3xl font-bold leading-tight">Titre 3xl — 36 px</p>
-          <p class="m-0 text-2xl font-bold leading-tight">Titre d'écran 2xl — 28 px</p>
-          <p class="m-0 text-xl font-semibold leading-tight">Titre de section xl — 22 px</p>
-          <p class="m-0 text-lg font-semibold">Nom de plat lg — 18 px</p>
-          <p class="m-0 text-md">Texte courant md — 16 px (champs compris : pas de zoom iOS).</p>
-          <p class="m-0 text-sm text-ink-soft">Métadonnée sm — 14 px (kcal, aides).</p>
-          <p class="m-0 text-xs text-ink-soft">Mention xs — 12 px (compteurs, mentions légales).</p>
+          <p class="m-0 text-display font-black leading-none text-primary-strong"><%= t("bipcarte.styleguide.samples.order_42") %></p>
+          <p class="m-0 text-3xl font-bold leading-tight"><%= t("bipcarte.styleguide.typography.title_3xl") %></p>
+          <p class="m-0 text-2xl font-bold leading-tight"><%= t("bipcarte.styleguide.typography.title_2xl") %></p>
+          <p class="m-0 text-xl font-semibold leading-tight"><%= t("bipcarte.styleguide.typography.title_xl") %></p>
+          <p class="m-0 text-lg font-semibold"><%= t("bipcarte.styleguide.typography.dish_name_lg") %></p>
+          <p class="m-0 text-md"><%= t("bipcarte.styleguide.typography.body_md") %></p>
+          <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.styleguide.typography.meta_sm") %></p>
+          <p class="m-0 text-xs text-ink-soft"><%= t("bipcarte.styleguide.typography.legal_xs") %></p>
         </div>
       </section>
 
       <section id="boutons" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Boutons</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft"><code class="font-mono text-xs">app/components/ui/ButtonComponent</code> — variantes primary / secondary / ghost / danger, tailles sm / md / lg, état disabled / loading, lien via <code class="font-mono text-xs">href</code>. Hauteur minimale 44 px dans toutes les tailles.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.buttons") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.buttons.description_html") %></p>
         <div class="mt-4 flex flex-col gap-6 rounded-lg border border-border bg-bg p-5">
           <div>
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Variantes (md)</p>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.buttons.variants_heading") %></p>
             <div class="flex flex-wrap items-center gap-3">
-              <%= render Ui::ButtonComponent.new(label: "Commander", variant: :primary) %>
-              <%= render Ui::ButtonComponent.new(label: "Ajouter un plat", variant: :secondary) %>
-              <%= render Ui::ButtonComponent.new(label: "Retour", variant: :ghost) %>
-              <%= render Ui::ButtonComponent.new(label: "Supprimer", variant: :danger) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.variants.order"), variant: :primary) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.variants.add_dish"), variant: :secondary) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.variants.back"), variant: :ghost) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.variants.delete"), variant: :danger) %>
             </div>
           </div>
           <div>
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Tailles</p>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.buttons.sizes_heading") %></p>
             <div class="flex flex-wrap items-center gap-3">
-              <%= render Ui::ButtonComponent.new(label: "Petit", size: :sm) %>
-              <%= render Ui::ButtonComponent.new(label: "Moyen", size: :md) %>
-              <%= render Ui::ButtonComponent.new(label: "Grand", size: :lg) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.sizes.sm"), size: :sm) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.sizes.md"), size: :md) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.sizes.lg"), size: :lg) %>
             </div>
           </div>
           <div>
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">États</p>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.buttons.states_heading") %></p>
             <div class="flex flex-wrap items-center gap-3">
-              <%= render Ui::ButtonComponent.new(label: "Désactivé", disabled: true) %>
-              <%= render Ui::ButtonComponent.new(label: "Envoi…", loading: true) %>
-              <%= render Ui::ButtonComponent.new(label: "Voir la carte", href: "#boutons", variant: :secondary) %>
-              <%= render Ui::ButtonComponent.new(label: "Sans bordure ni focus souris : survolez-moi", variant: :ghost) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.states.disabled"), disabled: true) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.states.loading"), loading: true) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.states.view_menu"), href: "#boutons", variant: :secondary) %>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.states.hover_only"), variant: :ghost) %>
             </div>
-            <p class="m-0 mt-2 text-xs text-ink-soft">Focus clavier : contour braise 3 px, offset 2 px (classe <code class="font-mono">bip-focus</code>).</p>
+            <p class="m-0 mt-2 text-xs text-ink-soft"><%= t("bipcarte.styleguide.buttons.focus_note_html") %></p>
           </div>
           <div class="max-w-sm">
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Pleine largeur (mobile)</p>
-            <%= render Ui::ButtonComponent.new(label: "Commander — 24,90 €", block: true, size: :lg) %>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.buttons.full_width_heading") %></p>
+            <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.buttons.full_width_label"), block: true, size: :lg) %>
           </div>
         </div>
       </section>
 
       <section id="badges" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Badges & statuts</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft">La couleur ne porte jamais l'information seule : chaque statut affiche son libellé en texte.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.badges") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.badges.description") %></p>
         <div class="mt-4 flex flex-col gap-5 rounded-lg border border-border bg-bg p-5">
           <div>
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Statuts de commande (<code class="font-mono">Ui::StatusPillComponent</code>)</p>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.badges.order_statuses_heading_html") %></p>
             <div class="flex flex-wrap items-center gap-3">
               <% %i[received preparing ready served].each do |status| %>
                 <%= render Ui::StatusPillComponent.new(status: status) %>
@@ -163,189 +163,189 @@
             </div>
           </div>
           <div>
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Badges génériques (<code class="font-mono">Ui::BadgeComponent</code>)</p>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.badges.generic_heading_html") %></p>
             <div class="flex flex-wrap items-center gap-2">
-              <%= render Ui::BadgeComponent.new(label: "Neutre") %>
-              <%= render Ui::BadgeComponent.new(label: "Populaire", tone: :primary, dot: true) %>
-              <%= render Ui::BadgeComponent.new(label: "Vegan", tone: :success) %>
-              <%= render Ui::BadgeComponent.new(label: "Halal", tone: :info) %>
-              <%= render Ui::BadgeComponent.new(label: "Sans gluten", tone: :warning) %>
-              <%= render Ui::BadgeComponent.new(label: "Épuisé", tone: :danger) %>
-              <%= render Ui::BadgeComponent.new(label: "Petit", size: :sm) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.generic.neutral")) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.generic.popular"), tone: :primary, dot: true) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.generic.vegan"), tone: :success) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.generic.halal"), tone: :info) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.generic.gluten_free"), tone: :warning) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.generic.sold_out"), tone: :danger) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.generic.small"), size: :sm) %>
             </div>
           </div>
           <div>
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Score de complétion de carte (A / B / C)</p>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.badges.scores_heading") %></p>
             <div class="flex flex-wrap items-center gap-2">
-              <%= render Ui::BadgeComponent.new(label: "Score A", tone: :success) %>
-              <%= render Ui::BadgeComponent.new(label: "Score B", tone: :warning) %>
-              <%= render Ui::BadgeComponent.new(label: "Score C", tone: :danger) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.scores.a"), tone: :success) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.scores.b"), tone: :warning) %>
+              <%= render Ui::BadgeComponent.new(label: t("bipcarte.styleguide.badges.scores.c"), tone: :danger) %>
             </div>
           </div>
         </div>
       </section>
 
       <section id="prix-numero" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Prix & numéro de commande</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Prix toujours en TTC avec centimes ; numéro de commande « numéro McDo » très grand, lisible de loin.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.price_number") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.price_number.description") %></p>
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
           <div class="flex flex-col gap-3 rounded-lg border border-border bg-bg p-5">
-            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft">Prix (<code class="font-mono">_price</code>)</p>
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.price_number.price_heading_html") %></p>
             <div class="flex flex-wrap items-baseline gap-4">
               <%= render Ui::PriceComponent.new(amount: 10.9, size: :sm) %>
               <%= render Ui::PriceComponent.new(amount: 10.9, size: :md) %>
               <%= render Ui::PriceComponent.new(amount: 10.9, size: :lg, ttc: true) %>
               <%= render Ui::PriceComponent.new(amount: 24.5, size: :xl, ttc: true) %>
             </div>
-            <p class="m-0 text-sm text-ink-soft">« À régler au comptoir » — mention obligatoire sur panier et confirmation.</p>
+            <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.styleguide.price_number.price_caption") %></p>
           </div>
           <div class="flex flex-col items-center gap-3 rounded-lg border border-border bg-bg p-5">
-            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft">Numéro de commande (<code class="font-mono">_order_number</code>)</p>
-            <%= render Ui::OrderNumberComponent.new(number: "042") %>
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.price_number.number_heading_html") %></p>
+            <%= render Ui::OrderNumberComponent.new(number: t("bipcarte.styleguide.samples.order_042_number")) %>
           </div>
           <div class="flex flex-col items-center gap-3 rounded-lg border border-night-border bg-night p-5">
-            <p class="m-0 text-xs font-bold uppercase tracking-tight text-night-ink-soft">Numéro sur /display (mode sombre, <code class="font-mono">size: :xl</code>)</p>
-            <%= render Ui::OrderNumberComponent.new(number: "042", size: :xl, dark: true, label: "Prête") %>
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-night-ink-soft"><%= t("bipcarte.styleguide.price_number.display_heading_html") %></p>
+            <%= render Ui::OrderNumberComponent.new(number: t("bipcarte.styleguide.samples.order_042_number"), size: :xl, dark: true, label: t("bipcarte.styleguide.price_number.display_label")) %>
           </div>
           <div class="flex flex-col gap-3 rounded-lg border border-border bg-bg p-5">
-            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft">Bannière « prête » (F19)</p>
+            <p class="m-0 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.price_number.ready_banner_heading") %></p>
             <div role="alert" class="flex items-center gap-3 rounded-md bg-success-soft px-4 py-3 font-bold text-success">
               <span aria-hidden="true" class="text-2xl">🔔</span>
-              <span>Commande #042 prête !</span>
+              <span><%= t("bipcarte.styleguide.price_number.ready_banner_text") %></span>
             </div>
           </div>
         </div>
       </section>
 
       <section id="cartes" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Cartes, alertes & états</h2>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.cards") %></h2>
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
           <div class="flex flex-col gap-4">
-            <%= render Ui::CardComponent.new(title: "Table 7", subtitle: "Carte du Kebab du Coin") do %>
-              <p class="m-0 text-sm text-ink-soft">Le corps de la carte est passé en bloc ERB.</p>
+            <%= render Ui::CardComponent.new(title: t("bipcarte.styleguide.samples.table_7"), subtitle: t("bipcarte.styleguide.samples.card_subtitle")) do %>
+              <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.styleguide.cards.card_body") %></p>
             <% end %>
-            <%= render Ui::EmptyStateComponent.new(title: "Aucune commande en cours", description: "Commandez depuis la carte : on vous appelle dès que c'est prêt.", icon: "🍽️", action_label: "Voir la carte", action_href: "#cartes") %>
+            <%= render Ui::EmptyStateComponent.new(title: t("bipcarte.styleguide.cards.empty_title"), description: t("bipcarte.styleguide.cards.empty_description"), icon: "🍽️", action_label: t("bipcarte.styleguide.cards.empty_action"), action_href: "#cartes") %>
           </div>
           <div class="flex flex-col gap-3">
-            <%= render Ui::AlertComponent.new(variant: :info, title: "Information", message: "Votre commande est reçue.") %>
-            <%= render Ui::AlertComponent.new(variant: :success, title: "Commande envoyée", message: "Commandez, on vous appelle.") %>
-            <%= render Ui::AlertComponent.new(variant: :warning, title: "À régler au comptoir", message: "Le paiement se fait au comptoir, aucune carte n'est demandée ici.") %>
-            <%= render Ui::AlertComponent.new(variant: :danger, title: "Il manque une option", message: "Choisissez au moins une taille pour continuer.") %>
-            <%= render Ui::FlashComponent.new(notice: "Carte mise à jour.", alert: "Impossible d'enregistrer : vérifiez le nom du plat.") %>
+            <%= render Ui::AlertComponent.new(variant: :info, title: t("bipcarte.styleguide.cards.alerts.info_title"), message: t("bipcarte.styleguide.cards.alerts.info_message")) %>
+            <%= render Ui::AlertComponent.new(variant: :success, title: t("bipcarte.styleguide.cards.alerts.success_title"), message: t("bipcarte.styleguide.cards.alerts.success_message")) %>
+            <%= render Ui::AlertComponent.new(variant: :warning, title: t("bipcarte.styleguide.cards.alerts.warning_title"), message: t("bipcarte.styleguide.cards.alerts.warning_message")) %>
+            <%= render Ui::AlertComponent.new(variant: :danger, title: t("bipcarte.styleguide.cards.alerts.danger_title"), message: t("bipcarte.styleguide.cards.alerts.danger_message")) %>
+            <%= render Ui::FlashComponent.new(notice: t("bipcarte.styleguide.cards.flash_notice"), alert: t("bipcarte.styleguide.cards.flash_alert")) %>
             <div class="flex items-center gap-4 rounded-lg border border-border bg-bg p-4">
-              <%= render Ui::SpinnerComponent.new(size: :sm, label: "Chargement") %>
-              <%= render Ui::SpinnerComponent.new(size: :md, label: "Chargement") %>
-              <%= render Ui::SpinnerComponent.new(size: :lg, label: "Chargement") %>
+              <%= render Ui::SpinnerComponent.new(size: :sm, label: t("bipcarte.styleguide.cards.spinner_label")) %>
+              <%= render Ui::SpinnerComponent.new(size: :md, label: t("bipcarte.styleguide.cards.spinner_label")) %>
+              <%= render Ui::SpinnerComponent.new(size: :lg, label: t("bipcarte.styleguide.cards.spinner_label")) %>
             </div>
           </div>
         </div>
       </section>
 
       <section id="formulaires" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Formulaires</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Champs 16 px, hauteur ≥ 44 px, label visible, aide et erreur associées par ARIA.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.forms") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.forms.description") %></p>
         <div class="mt-4 grid gap-5 rounded-lg border border-border bg-bg p-5 lg:grid-cols-2">
-          <%= render Ui::InputComponent.new(name: "dish_name", label: "Nom du plat", value: "Kebab galette", hint: "Tel qu'il apparaît sur la carte.") %>
-          <%= render Ui::InputComponent.new(name: "price", label: "Prix TTC (€)", value: "10,90", inputmode: "decimal", error: "Indiquez un prix avec deux décimales.") %>
-          <%= render Ui::InputComponent.new(name: "slug", label: "Adresse (lecture seule)", value: "/r/kebab-du-coin", disabled: true, hint: "Champ désactivé.") %>
-          <%= render Ui::SelectComponent.new(name: "station", label: "Poste", options: [["Grillade", "grill"], ["Friture", "fry"], ["Boissons", "drinks"]], selected: "grill", include_blank: "Choisir un poste") %>
-          <%= render Ui::TextareaComponent.new(name: "description", label: "Description", value: "Galette, viande marinée, crudités, sauce au choix.", hint: "120 caractères maximum.", rows: 3) %>
-          <%= render Ui::TextareaComponent.new(name: "note", label: "Note pour la cuisine", error: "La note dépasse 140 caractères.", rows: 2) %>
+          <%= render Ui::InputComponent.new(name: "dish_name", label: t("bipcarte.styleguide.forms.dish_name.label"), value: t("bipcarte.styleguide.samples.dish_name"), hint: t("bipcarte.styleguide.forms.dish_name.hint")) %>
+          <%= render Ui::InputComponent.new(name: "price", label: t("bipcarte.styleguide.forms.price.label"), value: t("bipcarte.styleguide.forms.price.value"), inputmode: "decimal", error: t("bipcarte.styleguide.forms.price.error")) %>
+          <%= render Ui::InputComponent.new(name: "slug", label: t("bipcarte.styleguide.forms.slug.label"), value: t("bipcarte.styleguide.forms.slug.value"), disabled: true, hint: t("bipcarte.styleguide.forms.slug.hint")) %>
+          <%= render Ui::SelectComponent.new(name: "station", label: t("bipcarte.styleguide.forms.station.label"), options: [[t("bipcarte.styleguide.forms.station.options.grill"), "grill"], [t("bipcarte.styleguide.forms.station.options.fry"), "fry"], [t("bipcarte.styleguide.forms.station.options.drinks"), "drinks"]], selected: "grill", include_blank: t("bipcarte.styleguide.forms.station.blank")) %>
+          <%= render Ui::TextareaComponent.new(name: "description", label: t("bipcarte.styleguide.forms.description_field.label"), value: t("bipcarte.styleguide.forms.description_field.value"), hint: t("bipcarte.styleguide.forms.description_field.hint"), rows: 3) %>
+          <%= render Ui::TextareaComponent.new(name: "note", label: t("bipcarte.styleguide.forms.note.label"), error: t("bipcarte.styleguide.forms.note.error"), rows: 2) %>
           <div class="flex flex-col gap-4">
-            <%= render Ui::CheckboxComponent.new(name: "allergens_checked", label: "Allergènes vérifiés (F15)", checked: true, hint: "Obligatoire avant mise en ligne.") %>
-            <%= render Ui::CheckboxComponent.new(name: "accept_terms", label: "J'accepte les conditions", error: "Cochez cette case pour continuer.") %>
-            <%= render Ui::SwitchComponent.new(name: "sold_out", label: "Épuisé aujourd'hui (F28)", hint: "Le plat reste visible mais ne peut plus être commandé.") %>
-            <%= render Ui::SwitchComponent.new(name: "featured", label: "Mis en avant", checked: true) %>
+            <%= render Ui::CheckboxComponent.new(name: "allergens_checked", label: t("bipcarte.styleguide.forms.allergens.label"), checked: true, hint: t("bipcarte.styleguide.forms.allergens.hint")) %>
+            <%= render Ui::CheckboxComponent.new(name: "accept_terms", label: t("bipcarte.styleguide.forms.terms.label"), error: t("bipcarte.styleguide.forms.terms.error")) %>
+            <%= render Ui::SwitchComponent.new(name: "sold_out", label: t("bipcarte.styleguide.forms.sold_out.label"), hint: t("bipcarte.styleguide.forms.sold_out.hint")) %>
+            <%= render Ui::SwitchComponent.new(name: "featured", label: t("bipcarte.styleguide.forms.featured.label"), checked: true) %>
           </div>
           <div class="flex flex-col gap-4">
             <div>
-              <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Quantité (<code class="font-mono">_quantity_stepper</code>)</p>
+              <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.forms.quantity_heading_html") %></p>
               <div class="flex flex-wrap items-center gap-4">
-                <%= render Ui::QuantityStepperComponent.new(name: "quantity", value: 1, min: 1, max: 9, label: "Quantité") %>
-                <%= render Ui::QuantityStepperComponent.new(name: "quantity_disabled", value: 1, disabled: true, label: "Quantité (désactivé)") %>
+                <%= render Ui::QuantityStepperComponent.new(name: "quantity", value: 1, min: 1, max: 9, label: t("bipcarte.styleguide.forms.quantity_label")) %>
+                <%= render Ui::QuantityStepperComponent.new(name: "quantity_disabled", value: 1, disabled: true, label: t("bipcarte.styleguide.forms.quantity_disabled_label")) %>
               </div>
             </div>
             <div>
-              <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Chargement d'un formulaire</p>
-              <%= render Ui::ButtonComponent.new(label: "Enregistrer", loading: true) %>
+              <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.forms.loading_heading") %></p>
+              <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.forms.save_label"), loading: true) %>
             </div>
           </div>
         </div>
       </section>
 
       <section id="navigation" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Topbar & onglets</h2>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.navigation") %></h2>
         <div class="mt-4 flex flex-col gap-5">
           <div class="overflow-hidden rounded-lg border border-border">
-            <%= render Ui::TopbarComponent.new(title: "Carte", subtitle: "Kebab du Coin · Table 7", back_href: "#navigation", sticky: false) %>
-            <div class="bg-bg p-4 text-sm text-ink-soft">Contenu de l'écran sous la topbar.</div>
+            <%= render Ui::TopbarComponent.new(title: t("bipcarte.styleguide.navigation.card_title"), subtitle: t("bipcarte.styleguide.navigation.card_subtitle"), back_href: "#navigation", sticky: false) %>
+            <div class="bg-bg p-4 text-sm text-ink-soft"><%= t("bipcarte.styleguide.navigation.under_topbar") %></div>
           </div>
           <div class="overflow-hidden rounded-lg border border-night-border">
-            <%= render Ui::TopbarComponent.new(title: "Cuisine", subtitle: "12 commandes en cours", dark: true, sticky: false) %>
+            <%= render Ui::TopbarComponent.new(title: t("bipcarte.styleguide.navigation.kitchen_title"), subtitle: t("bipcarte.styleguide.navigation.kitchen_subtitle"), dark: true, sticky: false) %>
           </div>
           <div>
-            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft">Contrôle segmenté (<code class="font-mono">_tabs</code>)</p>
+            <p class="m-0 mb-2 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.navigation.tabs_heading_html") %></p>
             <div class="flex flex-wrap items-center gap-3">
-              <%= render Ui::TabsComponent.new(label: "Période des commandes", items: [ { label: "Aujourd'hui", href: "#navigation", active: true }, { label: "Hier", href: "#navigation" } ]) %>
-              <%= render Ui::TabsComponent.new(label: "Postes", size: :sm, items: [ { label: "Tous", href: "#navigation", active: true }, { label: "Grillade", href: "#navigation" }, { label: "Friture", href: "#navigation" } ]) %>
+              <%= render Ui::TabsComponent.new(label: t("bipcarte.styleguide.navigation.period_aria"), items: [ { label: t("bipcarte.styleguide.navigation.period_today"), href: "#navigation", active: true }, { label: t("bipcarte.styleguide.navigation.period_yesterday"), href: "#navigation" } ]) %>
+              <%= render Ui::TabsComponent.new(label: t("bipcarte.styleguide.navigation.stations_aria"), size: :sm, items: [ { label: t("bipcarte.styleguide.navigation.station_all"), href: "#navigation", active: true }, { label: t("bipcarte.styleguide.forms.station.options.grill"), href: "#navigation" }, { label: t("bipcarte.styleguide.forms.station.options.fry"), href: "#navigation" } ]) %>
             </div>
           </div>
         </div>
       </section>
 
       <section id="tableaux" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Tableaux</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft"><code class="font-mono text-xs">app/components/ui/TableComponent</code> — listes admin simples, défilement horizontal sur mobile, état vide intégré.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.tables") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.tables.description_html") %></p>
         <div class="mt-4 flex flex-col gap-4">
-          <%= render Ui::TableComponent.new(caption: "Commandes du jour", headers: ["Numéro", "Table", "Statut", "Total"], rows: [["#042", "Table 7", "Prête", "24,50 €"], ["#041", "Table 3", "En préparation", "12,90 €"], ["#040", "Table 1", "Servie", "10,90 €"]]) %>
-          <%= render Ui::TableComponent.new(headers: ["Plat", "Prix"], rows: [], empty_title: "Aucun plat dans cette catégorie", empty_text: "Ajoutez un plat depuis l'éditeur de carte.") %>
+          <%= render Ui::TableComponent.new(caption: t("bipcarte.styleguide.tables.orders_caption"), headers: [t("bipcarte.styleguide.tables.headers.number"), t("bipcarte.styleguide.tables.headers.table"), t("bipcarte.styleguide.tables.headers.status"), t("bipcarte.styleguide.tables.headers.total")], rows: [[t("bipcarte.styleguide.samples.order_42"), t("bipcarte.styleguide.samples.table_7"), t("bipcarte.styleguide.tables.statuses.ready"), t("bipcarte.styleguide.samples.price_24_50")], [t("bipcarte.styleguide.samples.order_41"), t("bipcarte.styleguide.samples.table_3"), t("bipcarte.styleguide.tables.statuses.preparing"), t("bipcarte.styleguide.samples.price_12_90")], [t("bipcarte.styleguide.samples.order_40"), t("bipcarte.styleguide.samples.table_1"), t("bipcarte.styleguide.tables.statuses.served"), t("bipcarte.styleguide.samples.price_10_90")]]) %>
+          <%= render Ui::TableComponent.new(headers: [t("bipcarte.styleguide.tables.headers.dish"), t("bipcarte.styleguide.tables.headers.price")], rows: [], empty_title: t("bipcarte.styleguide.tables.empty.title"), empty_text: t("bipcarte.styleguide.tables.empty.text")) %>
         </div>
       </section>
 
       <section id="dialogues" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Bottom sheet & modale</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft"><code class="font-mono text-xs">&lt;dialog&gt;</code> natif : Échap et focus gérés par le navigateur. Aperçu statique ci-dessous (<code class="font-mono text-xs">inline: true</code>).</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.dialogs") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.dialogs.description_html") %></p>
         <div class="mt-4 grid gap-6 lg:grid-cols-2">
           <div class="rounded-lg border border-border bg-surface-strong p-4">
-            <%= render Ui::BottomSheetComponent.new(id: "sg-sheet", title: "Kebab galette", subtitle: "10,90 €", open: true, inline: true) do %>
+            <%= render Ui::BottomSheetComponent.new(id: "sg-sheet", title: t("bipcarte.styleguide.samples.dish_name"), subtitle: t("bipcarte.styleguide.samples.price_10_90"), open: true, inline: true) do %>
               <fieldset class="m-0 mb-4 rounded-md border border-border p-3">
-                <legend class="px-1 text-sm font-bold text-ink">Taille <span class="text-danger">*</span></legend>
-                <label class="flex min-h-11 items-center gap-3 text-md"><input type="radio" name="sg-size" class="bip-focus size-5 accent-primary" checked> Normale</label>
-                <label class="flex min-h-11 items-center gap-3 text-md"><input type="radio" name="sg-size" class="bip-focus size-5 accent-primary"> Grande <span class="text-sm font-semibold text-ink-soft">+2,00 €</span></label>
+                <legend class="px-1 text-sm font-bold text-ink"><%= t("bipcarte.styleguide.dialogs.size_legend") %> <span class="text-danger">*</span></legend>
+                <label class="flex min-h-11 items-center gap-3 text-md"><input type="radio" name="sg-size" class="bip-focus size-5 accent-primary" checked> <%= t("bipcarte.styleguide.dialogs.size_normal") %></label>
+                <label class="flex min-h-11 items-center gap-3 text-md"><input type="radio" name="sg-size" class="bip-focus size-5 accent-primary"> <%= t("bipcarte.styleguide.dialogs.size_large") %> <span class="text-sm font-semibold text-ink-soft"><%= t("bipcarte.styleguide.dialogs.large_delta") %></span></label>
               </fieldset>
               <div class="mb-4">
-                <%= render Ui::TextareaComponent.new(name: "sg-note", label: "Note pour la cuisine", placeholder: "Sans oignons, sauce à part…", rows: 2, maxlength: 140) %>
+                <%= render Ui::TextareaComponent.new(name: "sg-note", label: t("bipcarte.styleguide.forms.note.label"), placeholder: t("bipcarte.styleguide.forms.note.placeholder"), rows: 2, maxlength: 140) %>
               </div>
               <div class="flex items-center justify-between gap-3">
-                <%= render Ui::QuantityStepperComponent.new(name: "sg-qty", value: 1, min: 1, max: 9, label: "Quantité") %>
-                <%= render Ui::ButtonComponent.new(label: "Ajouter — 10,90 €", size: :lg) %>
+                <%= render Ui::QuantityStepperComponent.new(name: "sg-qty", value: 1, min: 1, max: 9, label: t("bipcarte.styleguide.forms.quantity_label")) %>
+                <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.dialogs.add_button"), size: :lg) %>
               </div>
             <% end %>
           </div>
           <div class="rounded-lg border border-border bg-surface-strong p-4">
-            <%= render Ui::ModalComponent.new(id: "sg-modal", title: "Retirer ce plat ?", description: "Le plat sera retiré de la carte publique immédiatement.", open: true, inline: true) do %>
+            <%= render Ui::ModalComponent.new(id: "sg-modal", title: t("bipcarte.styleguide.dialogs.modal_title"), description: t("bipcarte.styleguide.dialogs.modal_description"), open: true, inline: true) do %>
               <div class="flex justify-end gap-3">
-                <%= render Ui::ButtonComponent.new(label: "Annuler", variant: :secondary) %>
-                <%= render Ui::ButtonComponent.new(label: "Retirer", variant: :danger) %>
+                <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.dialogs.cancel"), variant: :secondary) %>
+                <%= render Ui::ButtonComponent.new(label: t("bipcarte.styleguide.dialogs.remove"), variant: :danger) %>
               </div>
             <% end %>
-            <p class="m-0 mt-4 text-xs text-ink-soft">La modale se ferme via le bouton ✕ ou Échap (comportement natif de <code class="font-mono">&lt;dialog&gt;</code>).</p>
+            <p class="m-0 mt-4 text-xs text-ink-soft"><%= t("bipcarte.styleguide.dialogs.close_note_html") %></p>
           </div>
         </div>
       </section>
 
       <section id="impression" class="scroll-mt-4">
-        <h2 class="m-0 text-2xl font-bold text-ink">Impression (80 mm & A4)</h2>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Utilitaires <code class="font-mono text-xs">print:</code> et classes <code class="font-mono text-xs">bip-ticket-80mm</code> / <code class="font-mono text-xs">bip-sheet-a4</code> (page 80 mm auto, page A4 portrait). <code class="font-mono text-xs">.print-hidden</code> masque un élément à l'impression, <code class="font-mono text-xs">.print-area</code> l'isole.</p>
+        <h2 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.styleguide.sections.print") %></h2>
+        <p class="m-0 mt-1 text-sm text-ink-soft"><%= t("bipcarte.styleguide.print.description_html") %></p>
         <div class="mt-4 grid gap-6 lg:grid-cols-2">
           <div class="overflow-x-auto rounded-lg border border-border bg-surface-strong p-4">
-            <p class="m-0 mb-3 text-xs font-bold uppercase tracking-tight text-ink-soft">Ticket cuisine 80 mm (F23)</p>
-            <%= render Ui::PrintTicketComponent.new(order_number: "042", table_label: "Table 7", round_label: "Tour 1", station: "Grillade", lines: [ { qty: 1, name: "Kebab galette", options: ["Grande", "Sauce algérienne"], note: "Sans oignons" }, { qty: 2, name: "Frites", options: [], note: "" } ]) %>
+            <p class="m-0 mb-3 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.print.kitchen_ticket_heading") %></p>
+            <%= render Ui::PrintTicketComponent.new(order_number: t("bipcarte.styleguide.samples.order_042_number"), table_label: t("bipcarte.styleguide.samples.table_7"), round_label: t("bipcarte.styleguide.samples.round_1"), station: t("bipcarte.styleguide.forms.station.options.grill"), lines: [ { qty: 1, name: t("bipcarte.styleguide.samples.dish_name"), options: [t("bipcarte.styleguide.dialogs.size_large"), t("bipcarte.styleguide.samples.sauce")], note: t("bipcarte.styleguide.samples.note_no_onions") }, { qty: 2, name: t("bipcarte.styleguide.samples.item_fries"), options: [], note: "" } ]) %>
           </div>
           <div class="overflow-x-auto rounded-lg border border-border bg-surface-strong p-4">
-            <p class="m-0 mb-3 text-xs font-bold uppercase tracking-tight text-ink-soft">Planche QR A4 — extrait (F32)</p>
+            <p class="m-0 mb-3 text-xs font-bold uppercase tracking-tight text-ink-soft"><%= t("bipcarte.styleguide.print.qr_sheet_heading") %></p>
             <div class="origin-top-left scale-75">
-              <%= render Ui::PrintQrSheetA4Component.new(labels: [ { table: "Table 1", url: "/r/bipcarte/t/abc123" }, { table: "Table 2", url: "/r/bipcarte/t/def456" }, { table: "Table 3", url: "/r/bipcarte/t/ghi789" } ]) %>
+              <%= render Ui::PrintQrSheetA4Component.new(labels: [ { table: t("bipcarte.styleguide.samples.table_1"), url: "/r/bipcarte/t/abc123" }, { table: t("bipcarte.styleguide.samples.table_2"), url: "/r/bipcarte/t/def456" }, { table: t("bipcarte.styleguide.samples.table_3"), url: "/r/bipcarte/t/ghi789" } ]) %>
             </div>
           </div>
         </div>

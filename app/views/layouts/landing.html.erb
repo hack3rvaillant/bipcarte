@@ -4,24 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#c2410c">
-    <title><%= content_for?(:title) ? yield(:title) : "Bipcarte — Commande à table par QR code, sans borne ni app" %></title>
-    <meta name="description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Vos clients scannent le QR de leur table, commandent depuis leur téléphone et vous les appelez quand c'est prêt. Sans borne, sans app, sans matériel. Démo gratuite." %>">
+    <title><%= content_for?(:title) ? yield(:title) : t("bipcarte.layouts.landing.title") %></title>
+    <meta name="description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : t("bipcarte.layouts.landing.description") %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <% if landing_indexable? %>
       <link rel="canonical" href="<%= landing_canonical_url %>">
       <meta property="og:type" content="website">
-      <meta property="og:site_name" content="Bipcarte">
-      <meta property="og:locale" content="fr_FR">
-      <meta property="og:title" content="Bipcarte — Commandez, on vous appelle.">
-      <meta property="og:description" content="La commande à table par QR code pour les fast-foods indépendants. Sans borne, sans app, sans matériel.">
+      <meta property="og:site_name" content="<%= t("bipcarte.brand.name") %>">
+      <meta property="og:locale" content="<%= t("bipcarte.layouts.landing.og_locale") %>">
+      <meta property="og:title" content="<%= t("bipcarte.layouts.landing.og_title") %>">
+      <meta property="og:description" content="<%= t("bipcarte.layouts.landing.og_description") %>">
       <meta property="og:url" content="<%= landing_canonical_url %>">
       <% if landing_og_image_available? %>
         <meta property="og:image" content="https://bipcarte.fr/og-image.png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
-        <meta property="og:image:alt" content="Bipcarte — Commandez, on vous appelle.">
+        <meta property="og:image:alt" content="<%= t("bipcarte.layouts.landing.og_title") %>">
         <meta name="twitter:card" content="summary_large_image">
       <% end %>
     <% else %>
@@ -29,7 +29,7 @@
     <% end %>
 
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Bipcarte">
+    <meta name="application-name" content="<%= t("bipcarte.brand.name") %>">
     <meta name="mobile-web-app-capable" content="yes">
 
     <link rel="icon" href="<%= image_path("brand/bipcarte-favicon.png") %>" type="image/png" sizes="32x32">
@@ -42,25 +42,25 @@
   </head>
 
   <body class="landing-body">
-    <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <a class="skip-link" href="#demo">Aller au formulaire de démo</a>
+    <a class="skip-link" href="#contenu"><%= t("bipcarte.layouts.landing.skip_to_content") %></a>
+    <a class="skip-link" href="#demo"><%= t("bipcarte.layouts.landing.skip_to_demo") %></a>
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/" aria-label="Bipcarte — accueil">
+        <a class="brand" href="/" aria-label="<%= t("bipcarte.layouts.landing.brand_home") %>">
           <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "", width: 186, height: 48, class: "brand-logo" %>
         </a>
 
-        <nav class="site-nav" aria-label="Navigation principale">
+        <nav class="site-nav" aria-label="<%= t("bipcarte.layouts.landing.nav.aria") %>">
           <ul>
-            <li><a href="<%= root_path(anchor: "comment-ca-marche") %>">Comment ça marche</a></li>
-            <li><a href="<%= root_path(anchor: "fonctionnalites") %>">Fonctionnalités</a></li>
-            <li><a href="<%= root_path(anchor: "pour-qui") %>">Pour qui</a></li>
-            <li><a href="<%= root_path(anchor: "faq") %>">FAQ</a></li>
+            <li><a href="<%= root_path(anchor: "comment-ca-marche") %>"><%= t("bipcarte.layouts.landing.nav.how_it_works") %></a></li>
+            <li><a href="<%= root_path(anchor: "fonctionnalites") %>"><%= t("bipcarte.layouts.landing.nav.features") %></a></li>
+            <li><a href="<%= root_path(anchor: "pour-qui") %>"><%= t("bipcarte.layouts.landing.nav.audience") %></a></li>
+            <li><a href="<%= root_path(anchor: "faq") %>"><%= t("bipcarte.layouts.landing.nav.faq") %></a></li>
           </ul>
         </nav>
 
-        <a class="btn btn-primary header-cta" href="<%= root_path(anchor: "demo") %>">Je veux une démo</a>
+        <a class="btn btn-primary header-cta" href="<%= root_path(anchor: "demo") %>"><%= t("bipcarte.layouts.landing.cta_demo") %></a>
       </div>
     </header>
 
@@ -71,24 +71,24 @@
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand-block">
-          <p class="footer-brand">Bipcarte</p>
-          <p>Commandez, on vous appelle.</p>
-          <p>La commande à table par QR code pour les fast-foods indépendants.</p>
+          <p class="footer-brand"><%= t("bipcarte.layouts.landing.footer.brand") %></p>
+          <p><%= t("bipcarte.layouts.landing.footer.tagline") %></p>
+          <p><%= t("bipcarte.layouts.landing.footer.description") %></p>
         </div>
 
-        <nav class="footer-nav" aria-label="Liens utiles">
+        <nav class="footer-nav" aria-label="<%= t("bipcarte.layouts.landing.footer.nav_aria") %>">
           <ul>
-            <li><%= link_to "Mentions légales", mentions_legales_path %></li>
-            <li><%= link_to "CGV", cgv_path, aria: { label: "Conditions générales de vente" } %></li>
-            <li><%= link_to "CGU", cgu_path, aria: { label: "Conditions générales d'utilisation" } %></li>
-            <li><%= link_to "Politique de confidentialité", politique_confidentialite_path %></li>
-            <li><%= link_to "Cookies", cookies_path %></li>
-            <li><%= mail_to landing_contact_email, "Contact" %></li>
+            <li><%= link_to t("bipcarte.layouts.landing.footer.legal_mentions"), mentions_legales_path %></li>
+            <li><%= link_to t("bipcarte.layouts.landing.footer.cgv"), cgv_path, aria: { label: t("bipcarte.layouts.landing.footer.cgv_aria") } %></li>
+            <li><%= link_to t("bipcarte.layouts.landing.footer.cgu"), cgu_path, aria: { label: t("bipcarte.layouts.landing.footer.cgu_aria") } %></li>
+            <li><%= link_to t("bipcarte.layouts.landing.footer.privacy"), politique_confidentialite_path %></li>
+            <li><%= link_to t("bipcarte.layouts.landing.footer.cookies"), cookies_path %></li>
+            <li><%= mail_to landing_contact_email, t("bipcarte.layouts.landing.footer.contact") %></li>
           </ul>
         </nav>
       </div>
 
-      <p class="container copyright">© 2026 Bipcarte — Tous droits réservés.</p>
+      <p class="container copyright"><%= t("bipcarte.layouts.landing.footer.copyright") %></p>
     </footer>
   </body>
 </html>

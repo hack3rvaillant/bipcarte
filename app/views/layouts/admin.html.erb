@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for(:title) || "Admin — Bipcarte" %></title>
+    <title><%= content_for(:title) || t("bipcarte.layouts.admin.title") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#c2410c">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Bipcarte">
+    <meta name="application-name" content="<%= t("bipcarte.brand.name") %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -23,23 +23,27 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <% nav_items = [["Tableau de bord", admin_root_path, :dashboard], ["Carte", admin_menu_path, :menu], ["Tables", admin_tables_path, :tables]] %>
+  <% nav_items = [
+    [t("bipcarte.layouts.admin.nav.dashboard"), admin_root_path, :dashboard],
+    [t("bipcarte.layouts.admin.nav.menu"), admin_menu_path, :menu],
+    [t("bipcarte.layouts.admin.nav.tables"), admin_tables_path, :tables]
+  ] %>
 
   <body class="admin-body">
-    <a class="admin-skip-link" href="#contenu">Aller au contenu</a>
+    <a class="admin-skip-link" href="#contenu"><%= t("bipcarte.layouts.admin.skip_to_content") %></a>
 
     <% if authenticated? %>
       <header class="admin-header">
         <div class="admin-header__inner">
           <%= link_to admin_root_path, class: "admin-brand" do %>
-            <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "Bipcarte", width: 124, height: 32, class: "admin-brand__logo" %>
+            <%= image_tag "brand/bipcarte-logo-clair.svg", alt: t("bipcarte.brand.name"), width: 124, height: 32, class: "admin-brand__logo" %>
           <% end %>
 
-          <nav class="admin-nav" aria-label="Navigation gérant">
+          <nav class="admin-nav" aria-label="<%= t("bipcarte.layouts.admin.nav.aria") %>">
             <% nav_items.each do |label, href, section| %>
               <%= link_to label, href, class: "admin-nav__link", aria: { current: (admin_nav_active?(section) ? "page" : nil) }.compact %>
             <% end %>
-            <%= button_to "Déconnexion", admin_logout_path, method: :delete, form_class: "admin-nav__logout" %>
+            <%= button_to t("bipcarte.layouts.admin.nav.logout"), admin_logout_path, method: :delete, form_class: "admin-nav__logout" %>
           </nav>
         </div>
       </header>
