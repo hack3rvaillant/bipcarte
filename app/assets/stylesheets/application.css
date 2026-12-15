@@ -9,7 +9,12 @@
  * Consider organizing styles into separate files for maintainability.
  */
 
-/* --- Carte client mobile-first (Bipcarte) : cible 360 px, cibles tactiles >= 44 px --- */
+/*
+ * Socle historique conservé tant que le preflight Tailwind est omis et que tous
+ * les écrans ne sont pas migrés vers les composants Ui::* du design system (COM-73).
+ * La carte client est migrée : ses règles legacy ont été supprimées, elle ne
+ * s'appuie plus que sur les utilitaires Tailwind et les composants du design system.
+ */
 :root {
   color-scheme: light;
   --bipcarte-ink: #111827;
@@ -28,520 +33,135 @@ body {
   line-height: 1.45;
 }
 
-.customer-menu {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 12px 12px 48px;
+/*
+ * Couche `base` : placée dans le même ordre de couches que tailwind.css
+ * (`theme, base, components, utilities`), elle cède devant les utilitaires
+ * Tailwind (`min-h-12`, `min-h-13`, `cursor-not-allowed`…) des écrans migrés,
+ * tout en gardant la cible tactile ≥ 44 px sur les boutons non migrés.
+ * Une règle non-layerée primerait sur `@layer utilities` (piège revue Inès).
+ */
+@layer base {
+  button {
+    cursor: pointer;
+    font: inherit;
+    /* Cible tactile ≥ 44 px conservée pour les écrans non encore migrés (admin). */
+    min-height: 44px;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--bipcarte-accent);
+    outline-offset: 2px;
+  }
+
+  /*
+   * Règles legacy encore utilisées par les écrans non migrés `/staff` (F26) et
+   * admin. Placées dans `base` : les utilitaires Tailwind de la carte client
+   * migrée priment toujours, mais les écrans legacy conservent leur rendu.
+   * À retirer au lot qui migre `/staff` et l'admin (COM-73).
+   */
+  .menu-restaurant-name {
+    margin: 4px 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .item-name {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .item-description {
+    margin: 12px 0 8px;
+  }
+
+  .button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--bipcarte-accent);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border: 1px solid var(--bipcarte-border);
+    border-radius: 10px;
+    background: var(--bipcarte-bg);
+    color: var(--bipcarte-ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .option-group {
+    margin: 0 0 14px;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--bipcarte-border);
+    border-radius: 10px;
+  }
+
+  .option-group-name {
+    padding: 0 4px;
+    font-weight: 700;
+  }
+
+  .option-group-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 6px;
+    color: var(--bipcarte-muted);
+    font-size: 0.875rem;
+  }
+
+  .option-group-required {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+  }
+
+  .option-name {
+    flex: 1 1 auto;
+  }
+
+  .option-delta {
+    color: var(--bipcarte-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
 }
 
-.menu-header {
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--bipcarte-border);
-}
-
-.menu-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.menu-restaurant-name {
-  margin: 4px 0 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
-.table-badge {
-  display: inline-block;
-  margin: 8px 0 0;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--bipcarte-ink);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.active-orders {
-  margin-top: 12px;
-  padding: 12px;
-  border: 2px solid var(--bipcarte-accent);
-  border-radius: 12px;
-  background: var(--bipcarte-surface);
-}
-
-.active-orders h2 {
-  margin: 0 0 8px;
-  font-size: 1rem;
-}
-
-.active-orders ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.order-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 16px;
-  border-radius: 10px;
-  background: var(--bipcarte-accent);
-  color: #ffffff;
-  font-size: 1.125rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.menu-categories {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 12px 0;
-  -webkit-overflow-scrolling: touch;
-}
-
-.category-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--bipcarte-border);
-  border-radius: 999px;
-  color: var(--bipcarte-ink);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.menu-category {
-  margin-top: 16px;
-}
-
-.menu-category h2 {
-  margin: 0 0 8px;
-  font-size: 1.25rem;
-}
-
-.menu-item {
-  border: 1px solid var(--bipcarte-border);
-  border-radius: 12px;
-  margin-bottom: 10px;
-  background: var(--bipcarte-bg);
-}
-
-.item-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 10px 12px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.item-summary::-webkit-details-marker {
-  display: none;
-}
-
-.item-photo {
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
-.item-summary-text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.item-name {
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-
-.item-meta {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-}
-
-.item-price {
-  color: var(--bipcarte-accent);
-  font-weight: 700;
-}
-
-.item-kcal-summary {
-  color: var(--bipcarte-muted);
-  font-size: 0.875rem;
-}
-
-.item-detail {
-  padding: 0 12px 14px;
-  border-top: 1px solid var(--bipcarte-border);
-}
-
-.item-detail-photo {
-  display: block;
-  width: 100%;
-  max-height: 220px;
-  margin-top: 12px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.item-description {
-  margin: 12px 0 8px;
-}
-
-.item-detail-price {
-  margin: 4px 0;
-  font-weight: 700;
-}
-
-.item-kcal {
-  margin: 4px 0;
-  color: var(--bipcarte-muted);
-}
-
-.item-labels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item-label {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #dcfce7;
-  color: #14532d;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.item-allergens {
-  margin: 8px 0 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.not-found {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 32px 16px;
-}
-
-.not-found h1 {
-  font-size: 1.5rem;
-}
-
-/* --- Options (F04), note (F05) et panier local (COM-14) : cibles >= 44 px, focus visible --- */
-
-button,
-.option,
-.note-input,
-.cart-line-button {
-  min-height: 44px;
-}
-
-button {
-  cursor: pointer;
-  font: inherit;
-}
-
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--bipcarte-accent);
-  outline-offset: 2px;
-}
-
-.add-button,
-.button-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--bipcarte-accent);
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.button-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 18px;
-  border: 1px solid var(--bipcarte-border);
-  border-radius: 10px;
-  background: var(--bipcarte-bg);
-  color: var(--bipcarte-ink);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.add-button {
-  width: 100%;
-  margin-top: 12px;
-}
-
-/* Bottom sheet d'options + note (dialog native : Échap et focus gérés par le navigateur) */
-.item-sheet,
-.cart-drawer {
-  width: 100%;
-  max-width: 480px;
-  max-height: 85vh;
-  margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: 16px 16px 0 0;
-  box-shadow: 0 -8px 30px rgba(17, 24, 39, 0.25);
-  color: var(--bipcarte-ink);
-  background: var(--bipcarte-bg);
-  overflow-y: auto;
-}
-
-.item-sheet::backdrop,
-.cart-drawer::backdrop {
-  background: rgba(17, 24, 39, 0.5);
-}
-
-.item-sheet-form {
-  padding: 16px;
-}
-
-.item-sheet-title {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.item-sheet-price {
-  margin: 4px 0 12px;
-  color: var(--bipcarte-accent);
-  font-weight: 700;
-}
-
-.option-group {
+/* Admin (non encore migré) : stylage conservé du composant .option-group. */
+.admin-option-groups .option-group {
   margin: 0 0 14px;
   padding: 10px 12px 12px;
   border: 1px solid var(--bipcarte-border);
   border-radius: 10px;
 }
 
-.option-group-name {
-  padding: 0 4px;
-  font-weight: 700;
-}
-
-.option-group-meta {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 0 0 6px;
-  color: var(--bipcarte-muted);
-  font-size: 0.875rem;
-}
-
-.option-group-required {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #fee2e2;
-  color: #991b1b;
-  font-weight: 700;
-}
-
-.option {
+.admin-option-groups .option {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
   padding: 4px 0;
-  cursor: pointer;
 }
 
-.option-input {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  accent-color: var(--bipcarte-accent);
-}
-
-.option-name {
+.admin-option-groups .option-name {
   flex: 1 1 auto;
-}
-
-.option-delta {
-  color: var(--bipcarte-muted);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.note-field {
-  margin: 4px 0 12px;
-}
-
-.note-field label {
-  display: block;
-  margin-bottom: 4px;
-  font-weight: 600;
-}
-
-.note-input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--bipcarte-border);
-  border-radius: 8px;
-  font: inherit;
-}
-
-.note-counter {
-  margin: 4px 0 0;
-  color: var(--bipcarte-muted);
-  font-size: 0.875rem;
-  text-align: right;
-}
-
-.sheet-error {
-  min-height: 1.25rem;
-  margin: 0 0 8px;
-  color: #991b1b;
-  font-weight: 600;
-}
-
-.sheet-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.sheet-actions button {
-  flex: 1 1 0;
-}
-
-/* Bouton panier flottant + tiroir */
-.cart-toggle {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--bipcarte-ink);
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.3);
-}
-
-.cart-drawer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 8px;
-}
-
-.cart-drawer-header h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.cart-empty {
-  margin: 12px 16px;
-  color: var(--bipcarte-muted);
-}
-
-.cart-lines {
-  margin: 0;
-  padding: 0 16px;
-  list-style: none;
-}
-
-.cart-line {
-  padding: 10px 0;
-  border-top: 1px solid var(--bipcarte-border);
-}
-
-.cart-line-name {
-  margin: 0;
-  font-weight: 700;
-}
-
-.cart-line-options,
-.cart-line-note {
-  margin: 2px 0 0;
-  color: var(--bipcarte-muted);
-  font-size: 0.9375rem;
-}
-
-.cart-line-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.cart-line-qty {
-  min-width: 1.5rem;
-  text-align: center;
-  font-weight: 700;
-}
-
-.cart-line-button {
-  padding: 0 12px;
-  border: 1px solid var(--bipcarte-border);
-  border-radius: 8px;
-  background: var(--bipcarte-surface);
-  color: var(--bipcarte-ink);
-  font-weight: 600;
-}
-
-.cart-line-total {
-  margin: 6px 0 0;
-  font-weight: 700;
-}
-
-.cart-total {
-  margin: 0;
-  padding: 12px 16px 16px;
-  border-top: 2px solid var(--bipcarte-border);
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.cart-total-value {
-  color: var(--bipcarte-accent);
-}
-
-@media (min-width: 500px) {
-  .item-sheet,
-  .cart-drawer {
-    margin-bottom: 32px;
-    border-radius: 16px;
-  }
 }
 
 /* --- Écran cuisine / KDS (F22, F27) : voir components/kds.css --- */

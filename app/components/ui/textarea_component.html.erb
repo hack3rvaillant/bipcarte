@@ -5,7 +5,7 @@
     </label>
   <% end %>
   <%= content_tag :textarea, value, name: name, id: field_id, rows: rows, placeholder: placeholder,
-        maxlength: maxlength, required: required, disabled: disabled, class: area_class,
+        maxlength: maxlength, required: required, disabled: disabled, class: area_class, data: data,
         aria: { invalid: (error.present? ? "true" : nil), describedby: described_by }.compact %>
   <% if hint.present? %>
     <p id="<%= hint_id %>" class="m-0 text-xs text-ink-soft"><%= hint %></p>

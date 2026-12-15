@@ -177,10 +177,6 @@ export default class extends Controller {
     if (!this.drawerTarget.open) this.drawerTarget.showModal()
   }
 
-  closeDrawer() {
-    this.drawerTarget.close()
-  }
-
   // --- Validation (miroir de CartLine#option_groups_satisfied) ---
 
   validateSheet(sheet) {
@@ -336,34 +332,34 @@ export default class extends Controller {
 
   lineElement(line) {
     const item = document.createElement("li")
-    item.className = "cart-line"
+    item.className = "cart-line border-t border-border py-3"
     item.dataset.lineId = line.lineId
 
     const name = document.createElement("p")
-    name.className = "cart-line-name"
+    name.className = "cart-line-name m-0 font-bold text-ink"
     name.textContent = line.name
     item.appendChild(name)
 
     if (line.options.length > 0) {
       const options = document.createElement("p")
-      options.className = "cart-line-options"
+      options.className = "cart-line-options m-0 mt-0.5 text-sm text-ink-soft"
       options.textContent = line.options.map((option) => option.name).join(", ")
       item.appendChild(options)
     }
 
     if (line.note) {
       const note = document.createElement("p")
-      note.className = "cart-line-note"
+      note.className = "cart-line-note m-0 mt-0.5 text-sm text-ink-soft"
       note.textContent = `Note : ${line.note}`
       item.appendChild(note)
     }
 
     const controls = document.createElement("div")
-    controls.className = "cart-line-controls"
+    controls.className = "cart-line-controls mt-1.5 flex flex-wrap items-center gap-2"
 
     const decrement = this.controlButton("−", "Diminuer la quantité", "decrement", line.lineId)
     const qty = document.createElement("span")
-    qty.className = "cart-line-qty"
+    qty.className = "cart-line-qty bip-nums min-w-6 text-center font-bold"
     qty.textContent = String(line.qty)
     const increment = this.controlButton("+", "Augmenter la quantité", "increment", line.lineId)
     const remove = this.controlButton("Supprimer", `Supprimer ${line.name}`, "remove", line.lineId)
@@ -372,7 +368,7 @@ export default class extends Controller {
     item.appendChild(controls)
 
     const total = document.createElement("p")
-    total.className = "cart-line-total"
+    total.className = "cart-line-total bip-nums m-0 mt-1 font-bold text-ink"
     total.textContent = this.formatEuros(this.lineTotalCents(line))
     item.appendChild(total)
 
@@ -382,7 +378,7 @@ export default class extends Controller {
   controlButton(label, ariaLabel, action, lineId) {
     const button = document.createElement("button")
     button.type = "button"
-    button.className = "cart-line-button"
+    button.className = "cart-line-button bip-focus inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-surface px-3 font-semibold text-ink"
     button.textContent = label
     button.setAttribute("aria-label", ariaLabel)
     button.dataset.cartAction = action

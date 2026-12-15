@@ -100,7 +100,7 @@ Locals : `label`, `variant` (`:primary` `:secondary` `:ghost` `:danger`), `size`
 <%= render "shared/ui/status_pill", status: :served %>     <!-- Servie (neutre) -->
 ```
 
-Tons disponibles : `:neutral`, `:primary`, `:success`, `:warning`, `:danger`, `:info`. Le libellé texte est toujours présent (la couleur ne porte jamais seule l'information).
+Tons disponibles : `:neutral`, `:primary`, `:success`, `:warning`, `:danger`, `:info`. Le libellé texte est toujours présent (la couleur ne porte jamais seule l'information). `Ui::BadgeComponent` accepte `classes:` pour ajouter un hook de style/test (`item-label`, `option-group-required`…).
 
 ### 3.3 `_card`, `_alert`, `_flash`, `_empty_state`, `_spinner`
 
@@ -141,11 +141,11 @@ Tons disponibles : `:neutral`, `:primary`, `:success`, `:warning`, `:danger`, `:
 <%= render "shared/ui/quantity_stepper", name: "quantity", value: 1, min: 1, max: 9, label: "Quantité" %>
 ```
 
-États : défaut, focus visible, disabled, erreur (`error:` → `aria-invalid="true"` + message lié par `aria-describedby`), aide (`hint:`). Champs 16 px (`text-md`), hauteur ≥ 44 px. Placeholder en `text-ink-soft` (#4b5565, 7,54:1 sur blanc, AA) — `text-muted` (#8a94a6, 3,06:1) est réservé aux éléments désactivés/icônes. Le stepper rend des boutons `−`/`+` de 44 px (`aria-label` « Diminuer »/« Augmenter ») ; brancher Stimulus via `data:` et les locals `decrement_action` / `increment_action` (ex. `"cart#decrement"`).
+États : défaut, focus visible, disabled, erreur (`error:` → `aria-invalid="true"` + message lié par `aria-describedby`), aide (`hint:`). Champs 16 px (`text-md`), hauteur ≥ 44 px (`Ui::TextareaComponent` transmet `data:` au `<textarea>` pour brancher Stimulus). Placeholder en `text-ink-soft` (#4b5565, 7,54:1 sur blanc, AA) — `text-muted` (#8a94a6, 3,06:1) est réservé aux éléments désactivés/icônes. Le stepper rend des boutons `−`/`+` de 44 px (`aria-label` « Diminuer »/« Augmenter ») ; brancher Stimulus via `data:` et les locals `decrement_action` / `increment_action` (ex. `"cart#decrement"`).
 
 ### 3.5 `_bottom_sheet` et `_modal`
 
-`<dialog>` natif : Échap, focus et `::backdrop` gérés par le navigateur. Le partial ouvre le dialogue par l'attribut `open` ; en usage réel, un contrôleur Stimulus (ou `dialog.showModal()`) pilote l'ouverture.
+`<dialog>` natif : Échap, focus et `::backdrop` gérés par le navigateur. Le partial ouvre le dialogue par l'attribut `open` ; en usage réel, un contrôleur Stimulus (ou `dialog.showModal()`) pilote l'ouverture. `Ui::BottomSheetComponent` accepte `data:` / `aria:` (transmis à `<dialog>`) et `title_tag:` (balise du titre, `:h2` par défaut ; `:h3` dans une section qui porte déjà un `h2`).
 
 ```erb
 <%= render "shared/ui/bottom_sheet", id: "item-options-42", title: "Kebab galette", subtitle: "10,90 €" do %>

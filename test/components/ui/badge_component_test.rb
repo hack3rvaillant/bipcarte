@@ -28,5 +28,11 @@ module Ui
 
       assert_selector "span.inline-block.size-2[aria-hidden='true'].bg-primary"
     end
+
+    test "classes ajoute un hook de style à la pastille" do
+      render_inline(BadgeComponent.new(label: "Halal", tone: :success, size: :sm, classes: "item-label"))
+
+      assert_selector "span.item-label.rounded-full.bg-success-soft", text: "Halal"
+    end
   end
 end
