@@ -65,6 +65,16 @@ fr-FR:
         file: Fichier
         status: Statut
   bipcarte:
+    # Compteurs accordés en français : 0 et 1 au singulier, 2+ au pluriel
+    # (règle de pluralisation rails-i18n fr, là où `ActionView#pluralize` suit
+    # les inflections anglaises de la locale et rendait « 3 plat »).
+    counts:
+      menu_items:
+        one: "%{count} plat"
+        other: "%{count} plats"
+      categories:
+        one: "%{count} catégorie"
+        other: "%{count} catégories"
     menu_import:
       already_published: "Cet import a déjà été publié ou n'est plus un brouillon."
       nothing_to_publish: "Le brouillon ne contient aucun plat à publier."
@@ -178,17 +188,30 @@ fr-FR:
           title: "Carte — Admin Bipcarte"
           heading: "Carte"
           new_category: "Nouvelle catégorie"
-          new_category_action: "Créer une catégorie"
+          new_category_action: "Créer ma première catégorie"
           import: "Importer ma carte (photo ou PDF)"
+          import_short: "Importer une carte"
           empty_title: "Votre carte est vide"
-          empty_description: "Commencez par créer une catégorie, puis ajoutez vos plats. Vous pouvez aussi importer votre carte papier en photo ou en PDF."
+          empty_description: "Créez votre première catégorie pour ajouter vos plats, ou importez votre carte papier en photo ou en PDF."
           delete_category: "Supprimer la catégorie"
           add_item: "Ajouter un plat"
+          add_item_in_category: "＋ Ajouter un plat dans « %{name} »"
+          item_noun: "plat"
           photo_alt: "Photo : %{name}"
           station: "Poste : %{station}"
           sold_out: "Épuisé"
           allergens: "Allergènes : %{allergens}"
+          allergens_missing: "Allergènes à vérifier"
           options: "Options"
+          category_actions_aria: "Actions sur la catégorie %{name}"
+          item_actions_aria: "Actions sur %{name}"
+          item_labels_aria: "Labels de %{name}"
+          move_up_category_aria: "Monter la catégorie : %{name}"
+          move_down_category_aria: "Descendre la catégorie : %{name}"
+          move_up_item_aria: "Monter le plat : %{name}"
+          move_down_item_aria: "Descendre le plat : %{name}"
+          delete_category_confirm: "Supprimer la catégorie « %{name} » et tous ses plats ? Cette action est définitive."
+          delete_item_confirm: "Supprimer « %{name} » ? Cette action est définitive."
           mark_sold_out: "Marquer épuisé"
           mark_sold_out_aria: "Marquer épuisé : %{name}"
           put_back_on_sale: "Remettre en vente"

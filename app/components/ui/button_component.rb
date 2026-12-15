@@ -11,7 +11,8 @@ module Ui
       primary: "bg-primary text-white hover:bg-primary-strong active:bg-primary-strong",
       secondary: "bg-bg text-ink border border-border hover:bg-surface active:bg-surface-strong",
       ghost: "bg-transparent text-primary hover:bg-primary-soft active:bg-primary-soft",
-      danger: "bg-danger text-white hover:brightness-90 active:brightness-90"
+      danger: "bg-danger text-white hover:brightness-90 active:brightness-90",
+      danger_ghost: "bg-transparent text-danger border border-danger/40 hover:bg-danger-soft active:bg-danger-soft"
     }.freeze
 
     attr_reader :label, :variant, :size, :disabled, :loading, :href, :block, :type,
@@ -34,9 +35,19 @@ module Ui
       @classes = classes
     end
 
+    # Classes du bouton réutilisables hors composant (ex. `button_to` qui porte
+    # son propre `<form>` et ne peut pas passer par `render`).
+    # `nil` est toléré comme valeur par défaut (:primary / :md), comme le faisait
+    # l'ancien partial `shared/ui/_button` (`locals.fetch(:size, :md)`).
+    def self.button_classes(variant: :primary, size: :md, block: false, classes: nil)
+      variant_key = (variant || :primary).to_sym
+      size_key = (size || :md).to_sym
+      [ BASE, SIZES.fetch(size_key, SIZES[:md]), VARIANTS.fetch(variant_key, VARIANTS[:primary]),
+        (block ? "w-full" : ""), classes ].reject(&:blank?).join(" ")
+    end
+
     def classes_list
-      [ BASE, SIZES.fetch(size, SIZES[:md]), VARIANTS.fetch(variant, VARIANTS[:primary]),
-       (block ? "w-full" : ""), classes ].reject(&:blank?).join(" ")
+      self.class.button_classes(variant: variant, size: size, block: block, classes: classes)
     end
 
     def loading_spinner?

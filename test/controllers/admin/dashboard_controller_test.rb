@@ -65,6 +65,20 @@ class AdminDashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.admin-shortcut[href='/admin/tables']", text: /2 tables actives/
   end
 
+  test "les compteurs de catégories et de plats s'accordent au pluriel en français" do
+    restaurant = restaurants(:bipcarte)
+    burgers = restaurant.categories.create!(name: "Burgers", position: 0)
+    restaurant.categories.create!(name: "Desserts", position: 1)
+    restaurant.menu_items.create!(category: burgers, name: "Burger", price_cents: 900)
+    restaurant.menu_items.create!(category: burgers, name: "Frites", price_cents: 300)
+    sign_in_as
+
+    get "/admin"
+
+    assert_select "main#contenu a[href='/admin/menu']", text: /2 catégories · 2 plats/
+    assert_no_match(/\b[2-9]\d* (?:catégorie|plat)\b(?!s)/, response.body)
+  end
+
   test "les compteurs et l'aperçu ne comptent que le restaurant connecté" do
     restaurant = restaurants(:bipcarte)
     category = restaurant.categories.create!(name: "Burgers")

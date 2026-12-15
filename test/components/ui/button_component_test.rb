@@ -17,6 +17,9 @@ module Ui
 
       render_inline(ButtonComponent.new(label: "Supprimer", variant: :danger))
       assert_selector "button.bg-danger.text-white"
+
+      render_inline(ButtonComponent.new(label: "Supprimer", variant: :danger_ghost))
+      assert_selector "button.bg-transparent.text-danger.border"
     end
 
     test "tailles sm, md et lg" do
@@ -60,6 +63,24 @@ module Ui
                                         classes: "mt-4"))
 
       assert_selector "button#submit-order.w-full.mt-4[data-turbo-submits-with='Envoi…'][aria-label='Valider la commande']"
+    end
+
+    test "button_classes expose exactement les classes rendues par le composant" do
+      render_inline(ButtonComponent.new(label: "Supprimer", variant: :danger, size: :sm, block: true))
+      rendu = Nokogiri::HTML.fragment(rendered_content).at_css("button")["class"].split
+
+      attendu = ButtonComponent.button_classes(variant: :danger, size: :sm, block: true).split
+
+      assert_equal attendu, rendu
+      assert_includes attendu, "min-h-11"
+      assert_includes attendu, "w-full"
+    end
+
+    test "button_classes retombe sur les valeurs par défaut pour variante ou taille inconnue" do
+      defaut = ButtonComponent.button_classes(variant: :primary, size: :md)
+
+      assert_equal defaut, ButtonComponent.button_classes(variant: :inconnue, size: :xl)
+      assert_equal defaut, ButtonComponent.button_classes(variant: nil, size: nil)
     end
 
     test "échappe le libellé" do
