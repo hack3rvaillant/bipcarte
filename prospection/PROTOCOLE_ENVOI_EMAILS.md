@@ -101,10 +101,26 @@ Paperclip.
 - `PAPERCLIP_TASK_ID` (tâche par défaut pour `notifier`)
 - `HOSTINGER_VERIF_TENTATIVES` / `HOSTINGER_VERIF_DELAI_SECONDES` (vérification dossier Envoyés)
 
+## Verrou global d'envoi (refus par défaut)
+
+Ajouté après l'incident du 15/12/2026 (9 emails partis sans approbation). Même avec une carte
+approuvée et une clé API valide, `envoyer` **refuse par défaut** si l'une de ces conditions n'est
+pas réunie :
+
+- `prospection/outbound-gel.json` n'existe pas ou ne contient pas `gele: true` (gel outbound levé
+  explicitement par le board, avec sa référence de décision) ;
+- `prospection/autorisation-envoi.json` existe et contient `envoyer: true`, `decide_par`,
+  `reference` (commentaire ou interaction Paperclip du board) et `date` non vides.
+
+Absence de `autorisation-envoi.json` = aucun envoi possible. Le board seul dépose ce fichier (ou
+lève le gel) ; Léon ne le crée jamais lui-même, même pour un test.
+
 ## Garde-fous
 
 - Un email = une approbation humaine explicite sur ce brouillon ; jamais d'envoi automatique,
   jamais d'approbation implicite.
+- Verrou global ci-dessus : aucun envoi sans autorisation écrite du board (`autorisation-envoi.json`)
+  et sans gel levé (`outbound-gel.json`).
 - Aucune donnée inventée : l'établissement doit exister dans `restaurants-cibles.csv` avec une
   `source_url` ; l'adresse email doit avoir sa propre `--source-email` ; les adresses personnelles
   gratuites (gmail, orange, etc.) sont refusées.
@@ -136,9 +152,10 @@ Si l'API Hostinger ou Paperclip est indisponible :
 
 Les tests lancent un faux serveur HTTP local (API Hostinger Mail + API Paperclip) : aucun appel
 réseau, aucun email réel. Couverture : création de brouillon, anti-doublon, refus sans approbation,
-refus si approbation non humaine, refus si contenu modifié (sha256), refus humain, expiration à
-7 jours, boîte absente, établissement hors référentiel, adresse personnelle, mention de
-désinscription obligatoire, envoi après approbation + mise à jour du suivi, clé jamais journalisée.
+refus si approbation non humaine, refus si contenu modifié (sha256), refus si autorisation globale
+absente / inactive ou gel outbound actif, refus humain, expiration à 7 jours, boîte absente,
+établissement hors référentiel, adresse personnelle, mention de désinscription obligatoire, envoi
+après approbation + mise à jour du suivi, clé jamais journalisée.
 
 ## Accès Hostinger — état au 15/12/2026
 

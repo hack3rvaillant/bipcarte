@@ -618,10 +618,52 @@ def commande_verifier(args) -> int:
     return 0
 
 
+def verifier_verrou_envoi() -> None:
+    """Verrou global, refus par défaut : aucun envoi sans autorisation écrite du board.
+
+    - `prospection/outbound-gel.json` avec `gele: true` → tout envoi est refusé.
+    - `prospection/autorisation-envoi.json` absent, incomplet ou `envoyer: false` → refus.
+    Une approbation de brouillon ne suffit pas : le board doit avoir levé le gel et
+    déposé l'autorisation (décideur, référence de la décision, date).
+    """
+    gel = PROSPECTION / "outbound-gel.json"
+    if gel.exists():
+        try:
+            donnees = json.loads(gel.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ErreurGestion(f"Gel outbound illisible ({exc}) : envoi refusé par défaut.")
+        if donnees.get("gele"):
+            raise ErreurGestion(
+                "Gel outbound actif (prospection/outbound-gel.json) : aucun envoi tant que le board "
+                f"ne l'a pas levé explicitement. Motif : {donnees.get('motif', 'non précisé')}"
+            )
+    autorisation = PROSPECTION / "autorisation-envoi.json"
+    if not autorisation.exists():
+        raise ErreurGestion(
+            "Aucune autorisation d'envoi active (prospection/autorisation-envoi.json absent) : "
+            "envoi refusé par défaut. Le board doit déposer cette autorisation avec la référence "
+            "de sa décision."
+        )
+    try:
+        donnees = json.loads(autorisation.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ErreurGestion(f"Autorisation d'envoi illisible ({exc}) : envoi refusé.")
+    if donnees.get("envoyer") is not True:
+        raise ErreurGestion("Autorisation d'envoi non active (`envoyer` différent de true) : aucun envoi.")
+    for champ in ("decide_par", "reference", "date"):
+        if not str(donnees.get(champ) or "").strip():
+            raise ErreurGestion(
+                f"Autorisation d'envoi incomplète (champ `{champ}` manquant) : aucun envoi."
+            )
+
+
 def commande_envoyer(args) -> int:
     brouillon, chemin = charger_brouillon(args.id, args.commune)
     if brouillon.get("statut") == "envoye":
         raise ErreurGestion("Ce brouillon est déjà marqué envoyé : renvoi refusé (idempotence).")
+
+    # (0) Verrou global : refus par défaut tant que le board n'a pas autorisé les envois
+    verifier_verrou_envoi()
 
     # (a) Contenu inchangé depuis la création / l'approbation
     hash_actuel = sha256_contenu(brouillon["to"], brouillon["subject"], brouillon["text"])
