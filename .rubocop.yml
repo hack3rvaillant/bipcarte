@@ -5,6 +5,7 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 require:
   - ./lib/rubocop/cop/bipcarte/no_unsafe_html
   - ./lib/rubocop/cop/bipcarte/no_sql_string_interpolation
+  - ./lib/rubocop/cop/bipcarte/no_view_partials
 
 Bipcarte/NoUnsafeHtml:
   Enabled: true
@@ -17,3 +18,27 @@ Bipcarte/NoSqlStringInterpolation:
   Include:
     - "app/**/*.rb"
     - "db/**/*.rb"
+
+# ViewComponents obligatoires : aucun rendu de partial dans les vues.
+# Deux volets complémentaires, même règle et même message :
+#  - `bin/rubocop` : le cop Bipcarte/NoViewPartials analyse les fichiers RUBY
+#    (`app/helpers`, `app/controllers`, `app/components/**/*.rb`) ;
+#  - `bin/lint-views` : RuboCop ne parse pas les `.erb`, l'analyse des vues ERB
+#    (+ helpers, contrôleurs) est faite par ce linter dédié, qui lit ci-dessous
+#    la liste `Exclude` des exclusions legacy.
+# Seule `bin/lint-views` vérifie les `.erb` ; `bin/rubocop` ne les vérifie pas.
+# Voir docs/architecture/vues-viewcomponents.md (COM-68).
+Bipcarte/NoViewPartials:
+  Enabled: true
+  Severity: error
+  Include:
+    - "app/views/**/*.erb"
+    - "app/components/**/*.erb"
+    - "app/components/**/*.rb"
+    - "app/helpers/**/*.rb"
+    - "app/controllers/**/*.rb"
+  # Liste LEGACY strictement décroissante : les partials admin (COM-75), display/cuisine
+  # (COM-76) et du design system (COM-68) ont tous été convertis en ViewComponents —
+  # la liste est désormais VIDE. Toute nouvelle exclusion exige la validation explicite
+  # de Théo (CTO) ; un test échoue si une entrée pointe sur un fichier disparu.
+  Exclude: []

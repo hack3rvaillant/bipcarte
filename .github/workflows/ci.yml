@@ -75,6 +75,9 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+      - name: Lint views (ViewComponents obligatoires, Bipcarte/NoViewPartials)
+        run: bin/lint-views
+
   test:
     runs-on: ubuntu-24.04
 
