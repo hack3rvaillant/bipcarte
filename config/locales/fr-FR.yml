@@ -899,6 +899,24 @@ fr-FR:
         invalid_line: "Ligne de panier invalide."
       table:
         token_immutable: "ne peut pas être modifié après création"
+    place_order:
+      errors:
+        rate_limited: "Veuillez patienter quelques secondes avant de passer une nouvelle commande."
+        staff_rate_limited: "Trop de commandes en peu de temps. Veuillez patienter un instant avant de réessayer."
+        idempotency_key_invalid: "Clé d'idempotence invalide."
+        table_inactive: "Cette table n'est pas active."
+        menu_item_not_found: "Plat introuvable."
+        menu_item_unavailable: "« %{name} » n'est plus disponible."
+        order_not_found: "Commande introuvable."
+        order_closed: "Cette commande est terminée."
+        cart_invalid: "Panier invalide."
+        payload:
+          cart_empty: "Le panier est vide."
+          line_invalid: "Ligne de panier invalide."
+          quantity_invalid: "Quantité invalide (entier entre 1 et %{max} attendu)."
+          options_invalid: "Options invalides."
+          note_invalid: "Note invalide."
+          note_too_long: "La note est trop longue (%{max} caractères maximum)."
     customer:
       menus:
         show:
