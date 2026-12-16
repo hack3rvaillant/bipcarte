@@ -4,7 +4,7 @@ Date : 15/12/2026 — Auteur : Théo (CTO)
 Ticket : COM-119 (suite de l'audit `docs/architecture/audit-rate-limiting.md`)
 Statut : validée par le board le 15/12/2026 (arbitrages §6 tranchés) — tickets T1–T6 ouverts pour Nora
 Base : audit COM-119 §5 (constats) et §7 (recommandations 1–6 et 8).
-Doc d'architecture associée (état livré) : `docs/architecture/rate-limiting.md` (COM-122).
+Doc d'architecture de référence (état livré, tenue à jour par T1–T6) : `docs/architecture/rate-limiting.md` (COM-122, complétée par COM-124 et COM-127).
 
 ## 1. Objectif
 
