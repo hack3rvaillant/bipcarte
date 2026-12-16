@@ -228,6 +228,15 @@ class BaseTest(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         return self.etat.interactions[-1]
 
+    def autoriser_envoi(self):
+        """Dépose l'autorisation globale du board (verrou d'envoi levé)."""
+        (self.prospection / "autorisation-envoi.json").write_text(json.dumps({
+            "envoyer": True,
+            "decide_par": "board",
+            "reference": "test",
+            "date": "2026-12-16",
+        }), encoding="utf-8")
+
     def approuver(self, interaction, par_humain=True):
         interaction["status"] = "accepted"
         interaction["resolvedByUserId"] = "local-board" if par_humain else None
@@ -261,6 +270,7 @@ class TestsFluxBrouillons(BaseTest):
     def test_refus_envoi_sans_approbation(self):
         brouillon, _ = self.creer()
         self.notifier(brouillon["id"])
+        self.autoriser_envoi()
         res = self.lancer("envoyer", brouillon["id"])
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("pas encore approuvée", res.stderr)
@@ -274,6 +284,7 @@ class TestsFluxBrouillons(BaseTest):
         brouillon, _ = self.creer()
         interaction = self.notifier(brouillon["id"])
         self.approuver(interaction, par_humain=False)
+        self.autoriser_envoi()
         res = self.lancer("envoyer", brouillon["id"])
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("pas été donnée par un humain", res.stderr)
@@ -283,6 +294,7 @@ class TestsFluxBrouillons(BaseTest):
         brouillon, chemin = self.creer()
         interaction = self.notifier(brouillon["id"])
         self.approuver(interaction)
+        self.autoriser_envoi()
         donnees = json.loads(chemin.read_text(encoding="utf-8"))
         donnees["text"] = donnees["text"] + "\nPS : ajout après coup.\n"
         chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -294,10 +306,45 @@ class TestsFluxBrouillons(BaseTest):
         self.assertEqual(apres["statut"], "brouillon")
         self.assertIsNone(apres["paperclip_interaction_id"])
 
+    def test_refus_envoi_sans_autorisation_globale(self):
+        brouillon, _ = self.creer()
+        interaction = self.notifier(brouillon["id"])
+        self.approuver(interaction)
+        res = self.lancer("envoyer", brouillon["id"])
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("autorisation d'envoi", res.stderr.lower())
+        self.assertEqual(self.etat.requetes_send, 0)
+
+    def test_refus_envoi_si_gel_outbound(self):
+        brouillon, _ = self.creer()
+        interaction = self.notifier(brouillon["id"])
+        self.approuver(interaction)
+        self.autoriser_envoi()
+        (self.prospection / "outbound-gel.json").write_text(json.dumps({
+            "gele": True, "motif": "envois non approuvés du 15/12",
+        }), encoding="utf-8")
+        res = self.lancer("envoyer", brouillon["id"])
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("gel outbound", res.stderr.lower())
+        self.assertEqual(self.etat.requetes_send, 0)
+
+    def test_refus_envoi_si_autorisation_inactive(self):
+        brouillon, _ = self.creer()
+        interaction = self.notifier(brouillon["id"])
+        self.approuver(interaction)
+        self.autoriser_envoi()
+        (self.prospection / "autorisation-envoi.json").write_text(
+            json.dumps({"envoyer": False}), encoding="utf-8"
+        )
+        res = self.lancer("envoyer", brouillon["id"])
+        self.assertNotEqual(res.returncode, 0)
+        self.assertEqual(self.etat.requetes_send, 0)
+
     def test_envoi_apres_approbation_et_maj_suivi(self):
         brouillon, chemin = self.creer()
         interaction = self.notifier(brouillon["id"])
         self.approuver(interaction)
+        self.autoriser_envoi()
         res = self.lancer("envoyer", brouillon["id"])
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         self.assertEqual(self.etat.requetes_send, 1)
@@ -326,6 +373,7 @@ class TestsFluxBrouillons(BaseTest):
         interaction["status"] = "rejected"
         interaction["resolvedByUserId"] = "local-board"
         interaction["result"] = {"version": 1, "outcome": "rejected", "reason": "Ton trop commercial"}
+        self.autoriser_envoi()
         res = self.lancer("envoyer", brouillon["id"])
         self.assertNotEqual(res.returncode, 0)
         self.assertEqual(self.etat.requetes_send, 0)
@@ -336,6 +384,7 @@ class TestsFluxBrouillons(BaseTest):
     def test_expiration_7_jours_aucun_envoi(self):
         brouillon, chemin = self.creer()
         self.notifier(brouillon["id"])
+        self.autoriser_envoi()
         donnees = json.loads(chemin.read_text(encoding="utf-8"))
         donnees["date_expiration"] = "2020-01-01T00:00:00+00:00"
         chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -390,6 +439,7 @@ class TestsFluxBrouillons(BaseTest):
         brouillon, _ = self.creer()
         interaction = self.notifier(brouillon["id"])
         self.approuver(interaction)
+        self.autoriser_envoi()
         res = self.lancer("envoyer", brouillon["id"])
         self.assertEqual(res.returncode, 0, res.stderr)
         for chemin in (self.commune / "brouillons").glob("*.json"):
