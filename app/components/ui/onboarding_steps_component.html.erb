@@ -14,8 +14,10 @@
     <li class="flex flex-col items-start gap-2">
       <h3 class="m-0 text-lg font-bold text-ink"><%= t("bipcarte.admin.onboarding.steps.tester_title") %></h3>
       <p class="m-0 text-sm text-ink"><%= t("bipcarte.admin.onboarding.steps.tester_description") %></p>
-      <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.onboarding.steps.tester_cta"), disabled: true) %>
-      <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.admin.onboarding.steps.tester_unavailable") %></p>
+      <%= render Ui::ButtonComponent.new(
+            label: t("bipcarte.admin.onboarding.steps.tester_cta"),
+            href: helpers.admin_tester_path
+          ) %>
     </li>
   </ol>
 </section>

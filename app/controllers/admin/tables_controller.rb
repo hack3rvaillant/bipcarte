@@ -47,11 +47,7 @@ module Admin
       @qr_codes = @tables.to_h { |table| [ table.id, TableQrCode.new(qr_url_for(table)).svg ] }
     end
 
-    # URL absolue encodée dans le QR : #{request.base_url}/r/#{slug}/t/#{token}
-    def qr_url_for(table)
-      "#{request.base_url}#{table.scan_path}"
-    end
-    helper_method :qr_url_for
+    # URL absolue du QR : qr_url_for (Admin::BaseController), partagée avec la page Tester.
 
     private
 

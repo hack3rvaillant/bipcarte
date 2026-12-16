@@ -73,10 +73,12 @@ class I18nLayoutsMailerPwaStyleguideTest < ActionDispatch::IntegrationTest
     assert_select "nav.admin-nav a", text: I18n.t("bipcarte.layouts.admin.nav.dashboard")
     assert_select "nav.admin-nav a", text: I18n.t("bipcarte.layouts.admin.nav.menu")
     assert_select "nav.admin-nav a", text: I18n.t("bipcarte.layouts.admin.nav.tables")
+    assert_select "nav.admin-nav a[href='/admin/tester']", text: I18n.t("bipcarte.layouts.admin.nav.tester")
     assert_select "nav.admin-nav form button", text: I18n.t("bipcarte.layouts.admin.nav.logout")
     assert_equal "Admin — Bipcarte", I18n.t("bipcarte.layouts.admin.title")
     assert_equal "Tableau de bord", I18n.t("bipcarte.layouts.admin.nav.dashboard")
     assert_equal "Carte", I18n.t("bipcarte.layouts.admin.nav.menu")
+    assert_equal "Tester", I18n.t("bipcarte.layouts.admin.nav.tester")
     assert_equal "Navigation gérant", I18n.t("bipcarte.layouts.admin.nav.aria")
     assert_equal "Aller au contenu", I18n.t("bipcarte.layouts.admin.skip_to_content")
   end

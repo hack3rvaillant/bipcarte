@@ -47,7 +47,7 @@ class RegistrationAndOnboardingI18nTest < ActionDispatch::IntegrationTest
             assert_select "h1", "Bienvenue SONDE Kebab du Coin"
             assert_select "a[href='/admin/menu']", text: /Carte SONDE/
             assert_select "form[action='/admin/demo_data'] button[type='submit']", text: "Démo SONDE"
-            assert_select "button[disabled]", text: "Tester SONDE"
+            assert_select "a[href='/admin/tester']", text: "Tester SONDE"
           end
         end
       end

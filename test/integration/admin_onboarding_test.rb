@@ -20,7 +20,8 @@ class AdminOnboardingTest < ActionDispatch::IntegrationTest
     assert_select "a[href='/admin/menu']", text: /Ouvrir ma carte/
     assert_select "form[action='/admin/demo_data'] button[type='submit']",
                   text: "Injecter un jeu de données de démo"
-    assert_select "button[disabled]", text: "Tester"
+    assert_select "a[href='/admin/tester']", text: "Tester"
+    assert_select "button[disabled]", text: "Tester", count: 0
     assert_select "a[href='/admin/onboarding'][aria-current='page']", text: "Onboarding"
   end
 

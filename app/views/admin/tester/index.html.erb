@@ -1,0 +1,54 @@
+<% content_for :title, t("bipcarte.admin.tester.title") %>
+
+<div class="admin-page admin-tester mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
+  <header class="admin-page-header flex flex-col gap-1">
+    <h1 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.admin.tester.heading") %></h1>
+    <p class="admin-page-subtitle m-0 text-md text-ink-soft"><%= t("bipcarte.admin.tester.subtitle", restaurant: current_restaurant.name) %></p>
+  </header>
+
+  <%= render Admin::TesterStepsComponent.new %>
+
+  <%= render Admin::TesterKitchenAccessComponent.new(kitchen_path: kitchen_path, kitchen_url: kitchen_url) %>
+
+  <section class="flex flex-col gap-3" aria-labelledby="tester-tables-title">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="tester-tables-title" class="m-0 text-xl font-bold text-ink"><%= t("bipcarte.admin.tester.tables.heading") %></h2>
+      <% if @tables.any? %>
+        <%= link_to t("bipcarte.admin.tester.tables.print_sheet"), print_admin_tables_path,
+              class: Ui::ButtonComponent.button_classes(variant: :secondary, size: :sm) %>
+      <% end %>
+    </div>
+
+    <% if @tables.empty? %>
+      <%= render Ui::EmptyStateComponent.new(
+            title: t("bipcarte.admin.tester.tables.empty_title"),
+            description: t("bipcarte.admin.tester.tables.empty_description"),
+            icon: "🧪"
+          ) %>
+      <div class="flex justify-center">
+        <%= render Ui::DemoDataButtonComponent.new(path: admin_demo_data_path) %>
+      </div>
+    <% else %>
+      <% if @menu_empty %>
+        <%= render Ui::BannerComponent.new(
+              tone: :info,
+              title: t("bipcarte.admin.tester.menu_empty_title"),
+              message: t("bipcarte.admin.tester.menu_empty_message")
+            ) do %>
+          <div class="mt-2">
+            <%= render Ui::DemoDataButtonComponent.new(path: admin_demo_data_path) %>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <% @tables.each do |table| %>
+          <%= render Admin::TesterTableCardComponent.new(
+                table: table,
+                qr_svg: @qr_codes.fetch(table.id),
+                menu_path: table.scan_path
+              ) %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

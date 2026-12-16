@@ -248,6 +248,25 @@ class RateLimitReadPathsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "espaces authentifiés : la page Tester est couverte par l'enveloppe utilisateur, sans compteur dédié" do
+    sign_in_as
+
+    travel_to Time.zone.local(2026, 12, 16, 12, 0, 0) do
+      ENVELOPE.to.times do
+        get "/admin"
+        assert_response :success
+      end
+
+      logs = capture_rate_limit_logs { get "/admin/tester" }
+
+      assert_response :too_many_requests
+      rejected = logs.find { |entry| entry["event"] == "rate_limit.rejected" }
+      assert rejected, "log rate_limit.rejected attendu"
+      assert_equal "authenticated_envelope", rejected["policy"]
+      assert_equal 301, rejected["count"]
+    end
+  end
+
   test "espaces authentifiés : l'enveloppe d'un utilisateur ne fuit pas vers un autre utilisateur" do
     other_user = User.create!(email_address: "autre@bipcarte.fr", password: "password123",
       restaurant: @restaurant)

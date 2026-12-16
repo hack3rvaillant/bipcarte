@@ -1,0 +1,14 @@
+<section class="flex flex-col gap-3" aria-labelledby="tester-steps-title">
+  <h2 id="tester-steps-title" class="m-0 text-xl font-bold text-ink"><%= t("bipcarte.admin.tester.steps.heading") %></h2>
+  <ol class="tester-steps m-0 grid list-none gap-3 p-0 md:grid-cols-3">
+    <% steps.each do |step| %>
+      <li class="flex gap-3 rounded-lg border border-border bg-surface p-4">
+        <span aria-hidden="true" class="tester-steps__number inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white"><%= step[:number] %></span>
+        <div>
+          <p class="m-0 font-bold text-ink"><%= step[:title] %></p>
+          <p class="m-0 mt-1 text-sm text-ink-soft"><%= step[:description] %></p>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+</section>

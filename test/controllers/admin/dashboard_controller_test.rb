@@ -112,7 +112,8 @@ class AdminDashboardControllerTest < ActionDispatch::IntegrationTest
       "/admin/menu/imports/new" => [ "Carte", "/admin/menu" ],
       "/admin/tables" => [ "Tables", "/admin/tables" ],
       "/admin/tables/print" => [ "Tables", "/admin/tables" ],
-      "/admin/tables/new" => [ "Tables", "/admin/tables" ]
+      "/admin/tables/new" => [ "Tables", "/admin/tables" ],
+      "/admin/tester" => [ "Tester", "/admin/tester" ]
     }.each do |path, (label, href)|
       get path
 
@@ -159,7 +160,8 @@ class AdminDashboardControllerTest < ActionDispatch::IntegrationTest
       "/admin/tables",
       "/admin/tables/new",
       "/admin/tables/#{table.id}/edit",
-      "/admin/tables/print"
+      "/admin/tables/print",
+      "/admin/tester"
     ].each do |path|
       sign_in_as
 
