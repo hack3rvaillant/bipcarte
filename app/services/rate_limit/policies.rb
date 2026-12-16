@@ -102,6 +102,16 @@ module RateLimit
         name: :admin_login_account, to: 5, within: 900, storage: :cache,
         key: :email_hash, fail_mode: :fail_closed, response: :html_429
       ),
+      # Suppression de compte (COM-148, durcissement de COM-130) : 5 DELETE /
+      # 15 min / utilisateur connecté (`user_id`, clé hachée), cache,
+      # fail-closed ⇒ 503. Chaque tentative de confirmation du mot de passe
+      # compte (réussie ou non) : au-delà, 429 HTML + Retry-After, aucune
+      # suppression. Empêche le bruteforce du mot de passe sur un cookie de
+      # session admin valide.
+      admin_account_delete: Policy.new(
+        name: :admin_account_delete, to: 5, within: 900, storage: :cache,
+        key: :user_id, fail_mode: :fail_closed, response: :html_429
+      ),
       # Formulaire de démo : 5 POST / 10 min / IP, cache, fail-open.
       demo_request_ip: Policy.new(
         name: :demo_request_ip, to: 5, within: 600, storage: :cache,

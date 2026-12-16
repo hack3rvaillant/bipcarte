@@ -5,6 +5,10 @@ require "fugit"
 # et de toutes leurs données. Planifiée dans config/recurring.yml (production).
 class PurgeExpiredTrialRestaurantsJobTest < ActiveJob::TestCase
   class FailingRestaurantPurgeJob < PurgeExpiredTrialRestaurantsJob
+    # Message d'erreur volontairement porteur de PII : il ne doit jamais
+    # apparaître dans les logs (seule la classe de l'exception est journalisée).
+    PII_ERROR_MESSAGE = "échec pour Premier Secret (premier-purge@example.com, patron@example.com)".freeze
+
     class << self
       attr_accessor :failing_restaurant_id
     end
@@ -12,7 +16,7 @@ class PurgeExpiredTrialRestaurantsJobTest < ActiveJob::TestCase
     private
 
       def purge_restaurant(restaurant)
-        raise RuntimeError, "suppression impossible" if restaurant.id == self.class.failing_restaurant_id
+        raise RuntimeError, PII_ERROR_MESSAGE if restaurant.id == self.class.failing_restaurant_id
         super
       end
   end
@@ -53,12 +57,16 @@ class PurgeExpiredTrialRestaurantsJobTest < ActiveJob::TestCase
       io: File.open(Rails.root.join("test/fixtures/files/plat.pdf")),
       filename: "carte.pdf", content_type: "application/pdf"
     )
+    photo_key = item.photo.blob.key
+    import_key = menu_import.file.blob.key
 
     {
       restaurant: restaurant, user: user, session: session, category: category,
       item: item, photo_blob_id: item.photo.blob.id, group: group, option: option,
       table: table, order: order, event: event, round: round, order_item: order_item,
-      menu_import: menu_import, import_blob_id: menu_import.file.blob.id
+      menu_import: menu_import, import_blob_id: menu_import.file.blob.id,
+      photo_file_path: ActiveStorage::Blob.service.path_for(photo_key),
+      import_file_path: ActiveStorage::Blob.service.path_for(import_key)
     }
   end
 
@@ -81,6 +89,11 @@ class PurgeExpiredTrialRestaurantsJobTest < ActiveJob::TestCase
     assert_equal 0, ActiveStorage::Attachment.where(
       record_type: %w[ MenuItem MenuImport ], record_id: [ data[:item].id, data[:menu_import].id ]
     ).count
+    # Purge physique RGPD : les fichiers ne doivent plus exister sur le disque
+    # (service ActiveStorage `:test`, racine tmp/storage), pas seulement les
+    # lignes attachments/blobs en base.
+    assert_not File.exist?(data[:photo_file_path]), "fichier photo toujours présent sur le disque"
+    assert_not File.exist?(data[:import_file_path]), "fichier import toujours présent sur le disque"
   end
 
   def assert_all_data_present(data)
@@ -99,11 +112,15 @@ class PurgeExpiredTrialRestaurantsJobTest < ActiveJob::TestCase
     assert MenuImport.exists?(data[:menu_import].id)
     assert ActiveStorage::Blob.exists?(data[:photo_blob_id])
     assert ActiveStorage::Blob.exists?(data[:import_blob_id])
+    assert File.exist?(data[:photo_file_path]), "fichier photo retiré à tort du disque"
+    assert File.exist?(data[:import_file_path]), "fichier import retiré à tort du disque"
   end
 
   test "purge un restaurant expiré et toutes ses dépendances (données + pièces jointes)" do
     data = build_restaurant_with_all_data(name: "Expiré", slug: "expire-purge",
       trial_ends_at: 2.days.ago)
+    assert File.exist?(data[:photo_file_path]), "prérequis : le fichier photo est sur le disque avant purge"
+    assert File.exist?(data[:import_file_path]), "prérequis : le fichier import est sur le disque avant purge"
 
     counts = PurgeExpiredTrialRestaurantsJob.perform_now
 
@@ -198,8 +215,14 @@ class PurgeExpiredTrialRestaurantsJobTest < ActiveJob::TestCase
     assert_includes logs, "[PurgeExpiredTrialRestaurantsJob]"
     assert_includes logs, "failed=1"
     assert_includes logs, "restaurant_id=#{first[:restaurant].id}"
+    # Seule la classe de l'exception est journalisée : pas le message (qui
+    # peut contenir n'importe quelle donnée), ni nom, ni email.
+    assert_includes logs, "error=RuntimeError"
+    assert_not_includes logs, "error=RuntimeError:"
+    assert_not_includes logs, FailingRestaurantPurgeJob::PII_ERROR_MESSAGE
     assert_not_includes logs, "Premier Secret"
     assert_not_includes logs, "premier-purge@example.com"
+    assert_not_includes logs, "patron@example.com"
   end
 
   test "la purge est planifiée chaque nuit à 03:45 en production (config/recurring.yml)" do

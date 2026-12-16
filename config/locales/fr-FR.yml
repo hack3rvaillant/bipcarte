@@ -111,6 +111,7 @@ fr-FR:
       customer_menu: "Trop de demandes. Merci de recharger la page dans quelques instants."
       authenticated_envelope: "Trop de requêtes. Merci de patienter quelques instants avant de réessayer."
       demo_data: "Vous avez déjà lancé 10 injections du jeu de démo dans la dernière heure. Réessayez plus tard."
+      admin_account_delete: "Trop de tentatives de confirmation du mot de passe. Réessayez dans quelques minutes : votre compte n'a pas été supprimé."
       html_429:
         title: "Trop de requêtes"
       menu_import:
@@ -846,6 +847,7 @@ fr-FR:
         accounts:
           destroyed: "Votre compte et toutes les données de votre restaurant ont été supprimés."
           invalid_password: "Mot de passe incorrect : le compte n'a pas été supprimé."
+          destroy_failed: "Suppression impossible : le compte n'a pas été supprimé. Réessayez ou contactez-nous."
         sessions:
           invalid_credentials: Email ou mot de passe incorrect
         demo_data:

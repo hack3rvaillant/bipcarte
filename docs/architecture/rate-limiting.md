@@ -26,7 +26,7 @@ struct Policy(name:, to:, within:, storage:, key:, fail_mode:, response:)
 - `in_flight_limit` : optionnel, réservé à l'étage base — plafond d'objets simultanés
   « en vol » (ex. imports `pending`/`processing`), validé entier > 0.
 
-Politiques en place dans le registre (`main`, après T1, T2, T3, T4 et T5 — 10 politiques actives) :
+Politiques en place dans le registre (`main`, après T1, T2, T3, T4 et T5 — 13 politiques actives) :
 
 | Politique | Seuil / fenêtre | Clé | Stockage / panne | Réponse |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@ Politiques en place dans le registre (`main`, après T1, T2, T3, T4 et T5 — 10
 | `:menu_import` | 5 imports / 60 min / restaurant **et** au plus 2 imports `pending`/`processing` simultanés (`in_flight_limit`) | `restaurant_id` | base + verrou restaurant, fail-closed | 429 HTML + `Retry-After` |
 | `:admin_login_ip` | 10 POST / 3 min / IP (succès inclus) | `request.remote_ip` | cache, fail-closed ⇒ 503 | 429 HTML + `Retry-After` |
 | `:admin_login_account` | 5 échecs / 15 min / email normalisé (`strip.downcase`) ; un succès remet à zéro | hash(email) | cache, fail-closed ⇒ 503 | 429 HTML générique identique à l'IP (anti-énumération) + `Retry-After` |
+| `:admin_account_delete` | 5 DELETE / 15 min / utilisateur connecté (toutes tentatives de confirmation du mot de passe, réussies ou non ; COM-148) | `user_id` (haché) | cache, fail-closed ⇒ 503 | 429 HTML `Ui::RateLimitUnavailableComponent` (`bipcarte.rate_limit.admin_account_delete`) + `Retry-After` |
 | `:demo_request_ip` | 5 POST / 10 min / IP | `request.remote_ip` | cache, fail-open journalisé | 303 + flash + `Retry-After` |
 | `:registration_ip` | 5 POST / 10 min / IP (`GET /inscription` non compté) | `request.remote_ip` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
 | `:menu_availability` | 30 GET / 60 s / jeton de table | `table_token` (haché) | cache, fail-open journalisé | 429 JSON + `Retry-After` |
@@ -113,6 +114,13 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
   incrémente le compteur compte ; un succès le remet à zéro. Le 429 HTML est générique,
   identique pour un email existant ou inconnu (anti-énumération). Store indisponible :
   `:fail_closed` ⇒ 503 générique sans session ouverte.
+- **Suppression de compte (`DELETE /admin/account`, COM-148)** : la confirmation du mot de passe
+  actuel est protégée par `:admin_account_delete` (5 tentatives / 15 min / utilisateur connecté,
+  clé `user_id` hachée, cache, `:fail_closed`), vérifiée **avant** l'authentification du mot de
+  passe : chaque DELETE compte, et au-delà du seuil la réponse est un 429 HTML
+  (`Ui::RateLimitUnavailableComponent`, `bipcarte.rate_limit.admin_account_delete`) +
+  `Retry-After`, sans suppression ni vérification. Store indisponible ⇒ 503 générique
+  `:fail_closed` (aucune suppression). Le contrôle se cumule avec l'enveloppe authentifiée.
 - **Lecture et espaces authentifiés (T4 / COM-125)** : toutes les surfaces `:fail_open`
   journalisées, contrôlées par `RateLimit::CacheLimiter` avant les lookups métier.
   - `GET /r/:slug/t/:token/menu_availability` (`Customer::MenusController#menu_availability`,
@@ -217,6 +225,10 @@ Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étag
   expiration, fail-closed 503) et
   `test/services/menu_import_rate_limit_concurrency_test.rb` (point 5 : rafale 4 threads
   × 3 tours + vérification par verrou `pg_locks`).
+- Suppression de compte (COM-148) : `test/controllers/admin/accounts_controller_test.rb`
+  (5 tentatives puis 429 + `Retry-After` même avec le bon mot de passe, isolation par
+  utilisateur, store indisponible ⇒ 503 `:fail_closed` sans suppression, `RecordNotDestroyed`
+  ⇒ 422 + flash générique).
 - Login admin durci (T2) : `test/requests/admin_login_rate_limit_test.rb` (matrice §5
   points 1–4 et 6 : 10 POST / 3 min / IP succès inclus, 5 échecs / 15 min / email
   normalisé avec clé hachée, succès remettant à zéro, 429 générique anti-énumération,
