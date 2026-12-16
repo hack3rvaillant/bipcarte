@@ -1,0 +1,80 @@
+{
+  "statut": "archive incident — plan jamais approuvé, à ne pas réutiliser",
+  "date": "2026-12-15",
+  "semaine": "2026-W51",
+  "expediteur": "demo@bipcarte.fr",
+  "objet_commun": "Commander à table par QR code, sans app",
+  "regle": "Aucun envoi direct n'est autorisé : tout email passe par gestion_brouillons_mail_hostinger.py (brouillon Hostinger → carte Paperclip human_only → envoi après accord humain) et le verrou COM-145.",
+  "note_pii": "Adresses email grand public masquées dans cette archive (refusées par le protocole et retirées du dépôt).",
+  "approbation": {
+    "statut": "non_approuve",
+    "constate_le": "2026-12-15",
+    "decision": "board — commentaire COM-137 e2ec2e9e-5dbb-45cd-bf67-2d1d9b86e309 : envois partis trop vite, sans approbation, produit non prêt",
+    "reference": "e2ec2e9e-5dbb-45cd-bf67-2d1d9b86e309"
+  },
+  "envois": [
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Aloha Pizza",
+      "email": "contact@alohapizza.fr",
+      "objet": "Commander à table par QR code, sans app — Aloha Pizza",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre pizzeria artisanale tient depuis 2004 avec 2 223 avis à 4,5 : à ce volume, la prise de commande au téléphone sur le rush est peut-être un point de friction. La carte se met en place à partir d'une photo de votre carte papier, sans changer votre caisse.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi quel créneau vous arrange — je peux vous rappeler jeudi après 14h30.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Comptoir des Cocottes",
+      "email": "contact@bouleris.fr",
+      "objet": "Commander à table par QR code, sans app — Comptoir des Cocottes",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre rôtisserie-poulet fermier a 737 avis à 4,7 et un grand parking sur la route de Lacanau : quand plusieurs clients arrivent en même temps, un QR sur les tables évite de tout prendre au comptoir. La carte se met en place à partir d'une photo de votre carte papier, sans changer votre caisse.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi quel créneau vous arrange — je peux vous rappeler jeudi après 14h30.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Ed Motors",
+      "email": "contact@ed-motors.com",
+      "objet": "Commander à table par QR code, sans app — Ed Motors",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nLe concept Ed Motors — burgers et tapas dans un garage moto, 4,8/5 sur 377 avis — a une vraie clientèle du soir. Un QR posé sur les tables du bar-tapas permet de commander sans se lever, sans rien installer, et votre caisse ne change pas.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi quel créneau vous arrange — je peux vous rappeler jeudi après 14h30.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "La Casa di Stefano",
+      "email": "[masquee — adresse grand public retirée]",
+      "objet": "Commander à table par QR code, sans app — La Casa di Stefano",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre pizzeria avenue Descartes sert sur place et à emporter : avec un QR sur chaque table, ceux qui sont installés commandent sans attendre le passage, et vous gardez le même fonctionnement pour l'à emporter. La carte se met en place à partir d'une photo de votre carte papier.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi quel créneau vous arrange — je peux vous rappeler jeudi après 14h30.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "eysines",
+      "nom": "Mondial Kebab",
+      "email": "[masquee — adresse grand public retirée]",
+      "objet": "Commander à table par QR code, sans app — Mondial Kebab",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre kebab a une sacrée réputation — « Maître Kebabier depuis 15 ans », plus de 3 000 avis sur Uber Eats et Deliveroo. Bipcarte ne remplace pas la livraison : c'est pour les clients déjà dans votre salle, qui scannent et commandent à leur table, sans que vous preniez la commande à la volée. La carte se met en place à partir d'une photo de votre carte papier.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi quel créneau vous arrange — je peux vous rappeler jeudi après 14h30.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Boulangerie B3",
+      "email": "contact@boulangerieb3.fr",
+      "objet": "Commander à table par QR code, sans app — Boulangerie B3",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants et snacks indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre boulangerie-pâtisserie du cours Balguerie Stuttenberg propose aussi du snacking : quand la file s'allonge au comptoir le midi, un QR sur les tables ou au comptoir déporte une partie des commandes. La carte se met en place à partir d'une photo de votre carte papier.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi si je peux vous rappeler sur un créneau creux la semaine prochaine.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Boulangerie Honoré",
+      "email": "contact@artisan-honore.fr",
+      "objet": "Commander à table par QR code, sans app — Boulangerie Honoré",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants et snacks indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre boulangerie ouverte de 4h à 21h sur le quai Lawton a un flux continu de clients : un QR sur les tables ou au comptoir permet de commander sur place ou à emporter sans tout encaisser à la volée. La carte se met en place à partir d'une photo de votre carte papier.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi si je peux vous rappeler sur un créneau creux la semaine prochaine.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Alma",
+      "email": "[masquee — adresse grand public retirée]",
+      "objet": "Commander à table par QR code, sans app — Alma",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre cuisine portugaise et votre épicerie du quai de Bacalan reçoivent des clients à table comme au comptoir : avec un QR sur les tables, ceux qui s'installent commandent sans attendre, et l'épicerie reste indépendante. La carte se met en place à partir d'une photo de votre carte papier.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi si je peux vous rappeler sur un créneau creux la semaine prochaine.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    },
+    {
+      "commune": "bordeaux-ginko",
+      "nom": "ETIENNE Coffee & Shop",
+      "email": "contact@etienne-coffeeshop.com",
+      "objet": "Commander à table par QR code, sans app — ETIENNE Coffee & Shop",
+      "texte": "Bonjour,\n\nJe suis Léon, de Bipcarte (Bordeaux). On équipe les restaurants et coffee shops indépendants de la métropole pour prendre les commandes à table avec un simple QR code : le client scanne avec son téléphone, la carte s'ouvre dans le navigateur (aucune app à installer, aucun compte), il commande et suit son numéro jusqu'à « Prête ». En cuisine, la commande arrive sur un écran avec une sonnerie ; le paiement reste au comptoir comme aujourd'hui, et il n'y a aucune borne à acheter.\n\nVotre coffee shop avenue des 40 Journaux accueille des clients qui s'installent à table : un QR sur chaque table leur évite de revenir au comptoir pour une deuxième commande. La carte se met en place à partir d'une photo de votre carte papier.\n\nEst-ce que ça vous dirait de voir la démo de 3 minutes ? Elle est en ligne ici : https://staging.bipcarte.fr (menu de démo « Kebab du Coin »). Dites-moi si je peux vous rappeler sur un créneau creux la semaine prochaine.\n\nLéon — Bipcarte (demo@bipcarte.fr)\nRépondez STOP pour ne plus être contacté."
+    }
+  ]
+}

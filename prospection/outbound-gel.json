@@ -1,0 +1,7 @@
+{
+  "gele": true,
+  "depuis": "2026-12-15",
+  "decision_par": "board (commentaire COM-137 e2ec2e9e-5dbb-45cd-bf67-2d1d9b86e309)",
+  "motif": "Envois du 2026-12-15 partis sans approbation du board et alors que le produit n'est pas prêt. Aucun nouvel envoi, aucune relance, aucun appel de prospection tant que le board n'a pas levé le gel explicitement.",
+  "levee": "Remplacer gele par false avec la référence de la décision du board (commentaire Paperclip ou interaction approuvée) avant toute reprise de la cadence."
+}
