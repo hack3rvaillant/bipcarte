@@ -24,6 +24,13 @@ module RateLimit
       controller.render(template, status: :too_many_requests, **render_options)
     end
 
+    # 429 HTML rendu par un ViewComponent (document complet, sans layout) :
+    # utilisé par la page carte et l'enveloppe des espaces authentifiés.
+    def component_429(controller, retry_after:, component:)
+      set_retry_after(controller, retry_after)
+      controller.render(component, status: :too_many_requests, layout: false)
+    end
+
     def service_unavailable(controller, retry_after: nil)
       set_retry_after(controller, retry_after) if retry_after
       controller.render(Ui::RateLimitUnavailableComponent.new,

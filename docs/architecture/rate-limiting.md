@@ -5,9 +5,8 @@
 > `docs/architecture/spec-rate-limiting.md`
 > (§2 principes, §3 politiques, §4 fichiers, §5 matrice de tests). Audit initial :
 > `docs/architecture/audit-rate-limiting.md`.
-> Ce document décrit CE QUI EST EN PLACE dans le registre `RateLimit::Policies` sur `main` ;
-> la politique cible T4 non encore livrée est listée à part (§1.1) et ne doit pas être
-> documentée comme active avant son merge.
+> Ce document décrit CE QUI EST EN PLACE dans le registre `RateLimit::Policies` ;
+> toutes les surfaces T1 à T5 (dont T4 / COM-125) sont livrées et actives.
 
 ## 1. Registre unique — `RateLimit::Policies`
 
@@ -27,7 +26,7 @@ struct Policy(name:, to:, within:, storage:, key:, fail_mode:, response:)
 - `in_flight_limit` : optionnel, réservé à l'étage base — plafond d'objets simultanés
   « en vol » (ex. imports `pending`/`processing`), validé entier > 0.
 
-Politiques en place dans le registre (`main`, après T1, T2, T3 et T5 — 7 politiques actives) :
+Politiques en place dans le registre (`main`, après T1, T2, T3, T4 et T5 — 10 politiques actives) :
 
 | Politique | Seuil / fenêtre | Clé | Stockage / panne | Réponse |
 |---|---|---|---|---|
@@ -38,19 +37,9 @@ Politiques en place dans le registre (`main`, après T1, T2, T3 et T5 — 7 poli
 | `:admin_login_ip` | 10 POST / 3 min / IP (succès inclus) | `request.remote_ip` | cache, fail-closed ⇒ 503 | 429 HTML + `Retry-After` |
 | `:admin_login_account` | 5 échecs / 15 min / email normalisé (`strip.downcase`) ; un succès remet à zéro | hash(email) | cache, fail-closed ⇒ 503 | 429 HTML générique identique à l'IP (anti-énumération) + `Retry-After` |
 | `:demo_request_ip` | 5 POST / 10 min / IP | `request.remote_ip` | cache, fail-open journalisé | 303 + flash + `Retry-After` |
-
-### 1.1 Politiques cibles non encore livrées (spec §3)
-
-Ces surfaces sont validées par le board (15/12/2026) mais **ne figurent pas encore dans
-`RateLimit::Policies` sur `main`** : elles seront ajoutées au registre et au tableau §1 par
-leur ticket respectif. Elles sont listées ici pour mémoire, sans valeur contractuelle
-tant qu'elles ne sont pas dans le code.
-
-| Ticket | Surface | Seuil / fenêtre | Clé | Stockage / panne | Réponse |
-|---|---|---|---|---|---|
-| T4 (COM-125) | `menu_availability` | 30 GET / 60 s / jeton de table | `table_token` (hash) | cache, fail-open journalisé | 429 JSON + `Retry-After` |
-| T4 (COM-125) | Page carte | 60 GET / 60 s / IP | `request.remote_ip` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
-| T4 (COM-125) | Espaces authentifiés (KDS, staff, back-office) | 300 requêtes / 60 s / utilisateur connecté | `user_id` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
+| `:menu_availability` | 30 GET / 60 s / jeton de table | `table_token` (haché) | cache, fail-open journalisé | 429 JSON + `Retry-After` |
+| `:customer_menu` | 60 GET / 60 s / IP | `request.remote_ip` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
+| `:authenticated_envelope` | 300 requêtes / 60 s / utilisateur connecté (toutes méthodes confondues) | `user_id` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
 
 Accès : `RateLimit::Policies.fetch(:demo_request_ip)` (lève `KeyError` si inconnu), `.all`, `.names`.
 Les constantes historiques de `PlaceOrder` (`RATE_LIMIT_WINDOW`, `STAFF_RATE_LIMIT_WINDOW`,
@@ -77,7 +66,7 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
 | Étage | Stockage | Politique de panne | Surfaces (état actuel) |
 |---|---|---|---|
 | **Critique** | PostgreSQL, état existant en base + verrou `SELECT … FOR UPDATE` | **fail-closed** | commande client (verrou table), commande staff (verrou restaurant), import de carte (verrou restaurant) |
-| **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP et compte (`:fail_closed`), anti-flood panier (`:fail_open`), démo (`:fail_open`) |
+| **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP et compte (`:fail_closed`), anti-flood panier, `menu_availability`, page carte, enveloppe authentifiée, démo (`:fail_open`) |
 
 - **Étage base (`:database`)** : l'implémentation SQL + verrou existante est conservée
   (multi-process safe, pas de cache partagé) ; seuls les seuils/fenêtres et la
@@ -123,6 +112,24 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
   incrémente le compteur compte ; un succès le remet à zéro. Le 429 HTML est générique,
   identique pour un email existant ou inconnu (anti-énumération). Store indisponible :
   `:fail_closed` ⇒ 503 générique sans session ouverte.
+- **Lecture et espaces authentifiés (T4 / COM-125)** : toutes les surfaces `:fail_open`
+  journalisées, contrôlées par `RateLimit::CacheLimiter` avant les lookups métier.
+  - `GET /r/:slug/t/:token/menu_availability` (`Customer::MenusController#menu_availability`,
+    politique `:menu_availability`) : 30 GET / 60 s / jeton de table (clé = jeton haché),
+    429 JSON `{ error, retry_after }` (`bipcarte.rate_limit.menu_availability`) + `Retry-After`,
+    `Cache-Control: no-store`. Le polling normal (≤ 12 GET/min) reste très en dessous du
+    seuil et n'est jamais bloqué.
+  - Page carte `GET /r/:slug/t/:token` (`Customer::MenusController#show`, politique
+    `:customer_menu`) : 60 GET / 60 s / IP, 429 HTML rendu par
+    `Ui::RateLimitUnavailableComponent` (`bipcarte.rate_limit.customer_menu`) + `Retry-After`.
+  - Espaces authentifiés (`Admin::BaseController`, `Staff::BaseController`,
+    `Kitchen::BaseController` via le concern `AuthenticatedRateLimit`, politique
+    `:authenticated_envelope`) : enveloppe de 300 requêtes / 60 s / utilisateur connecté
+    (`user_id`), toutes méthodes et toutes surfaces KDS/staff/admin confondues (y compris
+    les transitions KDS). Le `before_action` est déclaré après `require_authentication` :
+    une requête non authentifiée est redirigée vers le login sans consommer le compteur.
+    Refus : 429 HTML `Ui::RateLimitUnavailableComponent` (`bipcarte.rate_limit.authenticated_envelope`)
+    + `Retry-After`.
 
 ## 3. Panne de store (F1 de l'audit)
 
@@ -220,6 +227,13 @@ Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étag
   store `:fail_open` + log, rejeu idempotent 201, 422-avant-429 dans la fenêtre 5 s,
   `Retry-After` sur 429 client et staff).
 
+- Lecture et espaces authentifiés (T4) : `test/requests/rate_limit_read_paths_test.rb`
+  (matrice §5 points 1–4 sur les 3 surfaces : seuils 30/60/300, `Retry-After`, 429 JSON
+  ou HTML avant lookups, isolation par jeton/IP/utilisateur, expiration 60 s, panne de
+  store `:fail_open` + log, polling 12 GET/min sur 2 min jamais refusé, requêtes non
+  authentifiées hors compteur sur KDS/staff/admin, KDS transitions et création admin
+  soumises à l'enveloppe).
+
 ## 7. Suite du chantier
 
 - **T1** : socle harmonisé (registre, contrat 429/503, cop, doc) — livré (COM-122).
@@ -227,7 +241,7 @@ Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étag
   et remettant à zéro, 429 identique anti-énumération — livré (COM-123).
 - **T3** : import de carte plafonné (5/h/restaurant + 2 jobs en attente) — livré (COM-124).
 - **T4** : surfaces de lecture (`menu_availability`, page carte) et enveloppe authentifiée
-  (KDS, staff, back-office) en `:fail_open` — **à livrer** (COM-125).
+  (KDS, staff, back-office) en `:fail_open` — livré (COM-125).
 - **T5** : anti-flood panier invalide (20 POST/60 s/table, cache `:fail_open`) — livré (COM-126).
 - **T6** : documentation alignée (`docs/architecture/rate-limiting.md`, `README.md`,
   `QUALITE.md`, `MVP_SPEC.md`, commentaire `PlaceOrder`, renvois de la spec) — livré (COM-127).

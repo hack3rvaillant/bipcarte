@@ -4,6 +4,8 @@ module Admin
   # `Current.restaurant` — toute ressource est cherchée parmi celles du
   # restaurant du compte connecté, sinon 404.
   class BaseController < ApplicationController
+    include AuthenticatedRateLimit
+
     layout "admin"
 
     before_action :set_current_restaurant

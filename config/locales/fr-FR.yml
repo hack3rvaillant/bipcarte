@@ -72,6 +72,11 @@ fr-FR:
         title: "Service momentanément indisponible"
         message: "Le service est momentanément indisponible. Merci de réessayer dans quelques instants."
       customer_order_anti_flood: "Trop de tentatives d'envoi de commande. Veuillez patienter quelques secondes avant de réessayer."
+      menu_availability: "Trop de demandes de disponibilité. Veuillez patienter quelques secondes avant de réessayer."
+      customer_menu: "Trop de demandes. Merci de recharger la page dans quelques instants."
+      authenticated_envelope: "Trop de requêtes. Merci de patienter quelques instants avant de réessayer."
+      html_429:
+        title: "Trop de requêtes"
       menu_import:
         in_flight: "Deux analyses de carte sont déjà en cours pour votre restaurant. Attendez qu'elles se terminent avant d'en lancer une nouvelle."
         hourly: "Vous avez déjà lancé 5 analyses de carte dans la dernière heure. Réessayez plus tard."
