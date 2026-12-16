@@ -1,0 +1,47 @@
+nom,telephone,score_priorite,statut,etape,date_dernier_contact,canal,prochaine_action,date_prochaine_action,levier,objections,notes,source_url
+Crousty Burger,06 13 63 43 48,A,a_appeler,prospection,,,,,,,,https://restaurant.restaurants-de-france.fr/f/crousty-burger-6324950/ ; https://www.ubereats.com/fr-en/store/crousty-and-burger-bordeaux/lvittmTURL-3YjrezZvKOQ ; https://www.top-rated.online/cities/Bordeaux/place/p/15079217/Crousty+burger ; OSM node (187 Rue Achard)
+Le Gourmand,05 56 04 37 50,A,a_appeler,prospection,,,,,,,,https://kebab.restaurants-de-france.fr/f/le-gourmand-5989457/ ; https://guide-bordeaux.fr/lieux/le-gourmand/ ; https://www.ubereats.com/fr/store/le-gourmand/L2IcRAR9WlWDzRWu4CrfyQ ; OSM node (Quai de Bacalan)
+La Baraka,05 40 71 56 65,A,a_appeler,prospection,,,,,,,,https://guide-bordeaux.fr/lieux/la-baraka/ ; https://bigchef.fr/bordeaux/la-baraka ; https://annuaire-entreprises.data.gouv.fr/entreprise/el-baraka-999365141 ; https://restaurants-de-france.fr/fr/la-baraka-bordeaux-1555151-avis.html
+Ed Motors,06 37 23 48 53,A,a_appeler,prospection,,,,,,,,https://food.ed-motors.com/a-propos-de-nous-et-mentions-legales/ ; https://guide-bordeaux.fr/lieux/ed-motors-restaurant-bar-a-tapas-bordeaux/ ; https://acceslibre.beta.gouv.fr/app/33-bordeaux/a/restauration-rapide/erp/ed-motors-restaurant-bar-a-tapas-bordeaux/ ; OSM node (Rue de la Motte Picquet)
+L'Effet Mer,06 32 00 80 64,A,a_appeler,prospection,,,,,,,,https://restaurant.restaurants-de-france.fr/f/effet-mer-terrasse-6291424/ ; https://www.petitfute.com/v1524-bordeaux-33000/c1165-restaurants/c1248-specialites/c1040-restaurant-insolite/1762981-effet-mer.html ; OSM node (Bd Alfred Daney)
+Aux Douceurs de Bacalan,05 56 43 06 00,A,a_appeler,prospection,,,,,,,,https://patisserie.contact/f/artisan-du-pain-patissier-aux-douceurs-de-bacalan-8013435/ ; https://www.pappers.fr/entreprise/aux-douceurs-de-bacalan-814795639 ; OSM node (160 Bd Albert Brandenburg)
+Thaï Asie,09 67 74 17 55,A,a_appeler,prospection,,,,,,,,https://restaurants-de-france.fr/fr/thai-asie-bordeaux-1928381-avis.html ; https://www.pappers.fr/entreprise/thai-asie-818738635 ; https://annuaire-entreprises.data.gouv.fr/entreprise/818738635 ; OSM node (Place René Maran)
+Bread Storming,non vérifié,B,a_appeler,prospection,,,,,,,,https://www.petitfute.com/v1524-bordeaux-33000/c1165-restaurants/c126-restauration-rapide-a-domicile/c135-sur-place-a-emporter/c142-sandwicherie/1546283-bread-storming.html ; https://www.happycow.net/reviews/bread-storming-bordeaux-417412 ; https://mapcarta.com/N9207465721 ; OSM node (27 Quai de Bacalan)
+Papadum Indian Food,05 56 36 20 78,B,a_appeler,prospection,,,,,,,,https://www.societe.com/societe/mina-909838054.html ; https://www.restosafe.fr/restaurant/papadum-indian-food-121-rue-lucien-faure-bordeaux-33300 ; https://papadum.fr/ ; OSM node (121 Rue Lucien Faure)
+Su and Shi,05 56 50 63 93,B,a_appeler,prospection,,,,,,,,https://www.suandshi.com/6-restaurant-bordeaux-quartier-bassin-a-flots.html ; https://deliveroo.fr/fr/menu/Bordeaux/bordeaux-bacalan/su-and-shi-bordeaux ; https://www.petitfute.com/v1524-bordeaux-33000/c1165-restaurants/c126-restauration-rapide-a-domicile/c135-sur-place-a-emporter/1643716-suandshi/tous-les-avis.html ; OSM node (Quai Virginie Hériot)
+Kobbo Sushi,non vérifié,B,a_appeler,prospection,,,,,,,,https://www.pappers.fr/entreprise/kobbo-bacalan-911555894 ; OSM node (Bassins à flot)
+Carambowl,non vérifié,B,a_appeler,prospection,,,,,,,,https://annuaire-entreprises.data.gouv.fr/entreprise/sama-sama-bordeaux-carambowl-977812361 ; https://www.societe.com/societe/sama-sama-bordeaux-977812361.html ; OSM node (42 Quai de Bacalan)
+La P'tite Boulangerie de Bacalan,05 56 39 77 07,B,a_appeler,prospection,,,,,,,,OSM node (10 Esplanade de Pontac) ; https://trouver-ouvert.fr/bordeaux/la-p-tite-boulangerie-de-bacalan-2920700 ; https://www.pappers.fr/entreprise/la-ptite-boulangerie-de-bacalan-834034456
+Boulangerie Honoré,05 56 84 99 67,B,a_appeler,prospection,,,,,,,,https://www.societe.com/societe/mfc-bacalan-884411059.html ; https://www.restosafe.fr/restaurant/boulangerie-honore-4-quai-lawton-bordeaux-33300 ; https://boulangeriespatisseries.fr/mfc-bacalan-bordeaux.html ; OSM node (4 Quai Lawton)
+Boulangerie B3,05 56 50 15 65,B,a_appeler,prospection,,,,,,,,https://uneboulangerie.fr/33/bordeaux/boulangerie-b3-od9 ; https://boulangerie.boulangerie.contact/boulangerie-b3-1208257.html ; OSM node (282 Cours Balguerie Stuttenberg)
+L'Instant Café,non vérifié,B,a_appeler,prospection,,,,,,,,https://www.fooderise.com/fr/restaurants/33/bordeaux/l-instant-cafe-n2426715515 ; OSM node (21 Quai de Bacalan)
+Paus'K,non vérifié,B,a_appeler,prospection,,,,,,,,https://annuaire-entreprises.data.gouv.fr/entreprise/paus-k-483068110 ; OSM node (24 Quai de Bacalan)
+Salade Royale,non vérifié,B,a_appeler,prospection,,,,,,,,https://ultimatecity.org/guide/bordeaux ; OSM node (24 Quai de Bacalan)
+L'Unité,non vérifié,B,a_appeler,prospection,,,,,,,,https://annuaire-entreprises.data.gouv.fr/entreprise/l-unite-l-unite-982415762 ; https://acceslibre.beta.gouv.fr/app/33-bordeaux/a/cafeteria/erp/bistrot-de-lunite/ ; OSM node (Cours du Raccordement)
+L'Échoppe des Halles,06 03 16 37 43,B,a_appeler,prospection,,,,,,,,OSM node (10 Esplanade de Pontac)
+Les Requins Marteaux,06 59 85 63 16,B,a_appeler,prospection,,,,,,,,OSM node (10 Esplanade de Pontac)
+Gastroteka,non vérifié,B,a_appeler,prospection,,,,,,,,OSM node (10 Esplanade de Pontac)
+Café Biltoki,06 13 13 31 91,B,a_appeler,prospection,,,,,,,,OSM node (10 Esplanade de Pontac)
+Alma,06 37 17 30 08,B,a_appeler,prospection,,,,,,,,https://www.petitfute.com/v1524-bordeaux-33000/c650-produits-gourmands-vins/c1104-epicerie/c1105-epicerie-specialisee/1709774-alma.html ; https://www.pappers.fr/entreprise/sas-alma-835149816 ; https://www.alma-bordeaux.com/ ; OSM node (59 Quai de Bacalan)
+Le Jardin Pêcheur,05 56 10 88 68,B,a_appeler,prospection,,,,,,,,https://www.jardin-pecheur-bordeaux.com/ ; OSM node (Quai Lawton)
+La Brasserie des Chartrons,05 57 02 53 92,B,a_appeler,prospection,,,,,,,,https://labrasseriedeschartrons.fr/ ; OSM node (7 Quai de Bacalan)
+Flamingo,non vérifié,B,a_appeler,prospection,,,,,,,,"OSM node (44.86307, -0.56733)"
+La Casera,non vérifié,B,a_appeler,prospection,,,,,,,,"OSM node (44.86878, -0.55103)"
+McDonald's — Quai des Marques,05 57 82 64 43,C,pas_cible,hors_cible,,,,,,,,https://www.mcdonalds.fr/restaurants/mcdonalds-bordeaux-quai-des-marques/1540 ; OSM node
+McDonald's — Port Autonome,05 57 19 11 87,C,pas_cible,hors_cible,,,,,,,,https://www.mcdonalds.fr/restaurants/mcdonalds-bordeaux-port-autonome/635 ; OSM node
+Domino's Pizza,05 56 39 08 00,C,pas_cible,hors_cible,,,,,,,,https://www.dominos.fr/magasin/bordeaux-chartrons_33000 ; OSM node
+Subway,05 57 10 40 61,C,pas_cible,hors_cible,,,,,,,,https://restaurants.subwayfrance.fr/fr/nouvelle-aquitaine/gironde/bordeaux/subway-bordeaux-quai-des-marques-124 ; OSM node
+231 East Street,05 57 02 10 16,C,pas_cible,hors_cible,,,,,,,,https://www.231-east.fr/restaurant/231-east-street-bassin-a-flot/ ; OSM node
+Flam's,05 57 02 10 15,C,pas_cible,hors_cible,,,,,,,,https://flams.fr/index.php/nos-restaurants/flams-bordeaux-bassin-a-flots/ ; OSM node
+Au Bureau,05 57 02 75 93,C,pas_cible,hors_cible,,,,,,,,https://www.aubureau.fr/restaurant-brasserie/au-bureau-bordeaux-bacalan ; OSM node
+Eat Salad,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://commande.eatsalad.com/order/pickUp ; OSM node (51 Rue Lucien Faure)
+Le Kiosque à Pizzas,05 35 54 14 32,C,pas_cible,hors_cible,,,,,,,,https://www.le-kiosque-a-pizzas.com/fiche-bordeaux-bassins-a-flot--795 ; OSM node
+Dans le Noir ?,05 56 01 25 00,C,pas_cible,hors_cible,,,,,,,,http://bordeaux.danslenoir.com/ ; OSM node
+Canelés Baillardran Bord'eau Village,non vérifié,C,pas_cible,hors_cible,,,,,,,,OSM node (Bord'eau Village)
+Quartier Gourmet,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.quartiergourmet.fr/ ; https://www.sluurpy.fr/bordeaux/restaurant/9204453/restaurant-quartier-gourmet-achard ; https://www.top-rated.online/cities/Bordeaux/place/p/14697989/Quartier+Gourmet+Achard
+Le Plan B (Baud et Millet),non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.petitfute.com/v1524-bordeaux-33000/c1165-restaurants/c4-cuisine-francaise/2090874-le-plan-b.html ; https://guide-bordeaux.fr/lieux/le-plan-b-par-baud-et-millet/
+Le Garde Manger Bacalan,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.francereprises.com/vigie/entreprise/809696420 ; https://www.pappers.fr/entreprise/le-garde-manger-809696420 ; https://www.restosafe.fr/restaurant/le-garde-manger-41-sen-marie-galante-bordeaux-33000
+Osakyo | Sushi Bar,non vérifié,C,pas_cible,hors_cible,,,,,,,,https://www.societe.com/societe/osakyo-821989407.html ; https://restaurant-de-sushis.restaurants-de-france.fr/menu/osakyo-sushi-bar-bordeaux-1928693.html
+Makila Kafé,05 57 87 33 21,C,pas_cible,hors_cible,,,,,,,,https://www.sluurpy.fr/bordeaux/restaurant/2001417/makila-kaf%C3%A9 ; https://makilakafe.com/mentions-legales/ ; OSM node
+La Péniche Bistrot Régent,05 56 44 90 00,C,pas_cible,hors_cible,,,,,,,,https://www.bistro-regent.fr/ ; OSM node
+Le 7 — Cité du Vin,05 64 31 05 40,C,pas_cible,hors_cible,,,,,,,,https://www.laciteduvin.com/fr/restaurants-boutiques/le-7 ; https://restaurant-francais.restaurants-de-france.fr/menu/le-7-restaurant-1958800.html
