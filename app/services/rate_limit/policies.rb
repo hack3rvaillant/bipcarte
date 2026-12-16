@@ -112,6 +112,12 @@ module RateLimit
         name: :registration_ip, to: 5, within: 600, storage: :cache,
         key: :remote_ip, fail_mode: :fail_open, response: :html_429
       ),
+      # Seeder de démo en 1 clic (T2 / COM-129) : 10 POST / 60 min / restaurant,
+      # cache, fail-open journalisé, 429 HTML + Retry-After.
+      demo_data: Policy.new(
+        name: :demo_data, to: 10, within: 3600, storage: :cache,
+        key: :restaurant_id, fail_mode: :fail_open, response: :html_429
+      ),
       # Polling de disponibilité des plats (F28) : 30 GET / 60 s / jeton de
       # table (clé hachée), cache, fail-open. Le polling normal (≤ 12/min)
       # reste sous le seuil.

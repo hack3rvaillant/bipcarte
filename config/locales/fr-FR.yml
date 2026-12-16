@@ -110,6 +110,7 @@ fr-FR:
       menu_availability: "Trop de demandes de disponibilité. Veuillez patienter quelques secondes avant de réessayer."
       customer_menu: "Trop de demandes. Merci de recharger la page dans quelques instants."
       authenticated_envelope: "Trop de requêtes. Merci de patienter quelques instants avant de réessayer."
+      demo_data: "Vous avez déjà lancé 10 injections du jeu de démo dans la dernière heure. Réessayez plus tard."
       html_429:
         title: "Trop de requêtes"
       menu_import:
@@ -474,11 +475,19 @@ fr-FR:
           demo_title: "Essayer avec un jeu de données de démo"
           demo_description: "Injectez un menu et des tables d'exemple pour tester la commande en un clic."
           demo_cta: "Injecter un jeu de données de démo"
-          demo_unavailable: "Bientôt disponible."
           tester_title: "Tester une commande jusqu'à la cuisine"
           tester_description: "Ouvrez la page de test et suivez une commande réelle sur un second écran."
           tester_cta: "Tester"
           tester_unavailable: "Bientôt disponible."
+      demo_data:
+        button_label: "Injecter un jeu de données de démo"
+        summary:
+          created:
+            heading: "Jeu de données de démo injecté"
+            message: "Ajouté : %{created_categories} catégories, %{created_menu_items} plats et %{created_tables} tables. Total pour votre restaurant : %{total_categories} catégories, %{total_menu_items} plats, %{total_tables} tables."
+          already_present:
+            heading: "Jeu de données de démo déjà présent"
+            message: "Aucune donnée n'a été ajoutée : votre restaurant contient déjà %{total_categories} catégories, %{total_menu_items} plats et %{total_tables} tables. Vos propres plats et tables ont été conservés."
       sessions:
         new:
           title: "Connexion — Bipcarte"
@@ -839,6 +848,10 @@ fr-FR:
           invalid_password: "Mot de passe incorrect : le compte n'a pas été supprimé."
         sessions:
           invalid_credentials: Email ou mot de passe incorrect
+        demo_data:
+          created: "Jeu de données de démo injecté dans votre restaurant."
+          already_present: "Le jeu de données de démo est déjà présent : rien n'a été ajouté."
+          failed: "Injection impossible : aucune donnée n'a été ajoutée. Réessayez."
         menu_imports:
           analysis_launched: Analyse de la carte lancée.
           draft_saved: Brouillon enregistré.

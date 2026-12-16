@@ -111,6 +111,21 @@ class PurgeExpiredTrialRestaurantsJobTest < ActiveJob::TestCase
     assert_all_data_gone(data)
   end
 
+  test "purge un restaurant expiré sans pièce jointe (plat sans photo, import sans fichier)" do
+    restaurant = Restaurant.create!(name: "Sans fichiers", slug: "sans-fichiers-purge",
+      trial_ends_at: 2.days.ago)
+    category = restaurant.categories.create!(name: "Kebabs")
+    item = restaurant.menu_items.create!(category: category, name: "Kebab", price_cents: 850)
+    menu_import = restaurant.menu_imports.create!(status: "draft", draft: {})
+
+    counts = PurgeExpiredTrialRestaurantsJob.perform_now
+
+    assert_equal({ purged: 1, failed: 0 }, counts)
+    assert_not Restaurant.exists?(restaurant.id)
+    assert_not MenuItem.exists?(item.id)
+    assert_not MenuImport.exists?(menu_import.id)
+  end
+
   test "ne touche pas un restaurant en essai en cours" do
     data = build_restaurant_with_all_data(name: "En cours", slug: "encours-purge",
       trial_ends_at: 5.days.from_now)
