@@ -6,6 +6,7 @@ module Staff
     include AuthenticatedRateLimit
 
     before_action :set_current_restaurant
+    before_action :require_active_trial
 
     helper_method :current_restaurant
 
@@ -14,6 +15,12 @@ module Staff
     private
       def current_restaurant
         Current.restaurant
+      end
+
+      # Essai expiré (COM-130) : la prise de commande staff est également
+      # désactivée (même pipeline de commande que la carte client).
+      def require_active_trial
+        render_trial_expired(context: :staff, status: :forbidden) if current_restaurant.trial_expired?
       end
 
       def set_current_restaurant

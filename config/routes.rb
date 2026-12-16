@@ -76,6 +76,10 @@ Rails.application.routes.draw do
     # Onboarding du nouveau gérant (COM-128) — déclaré avant le catch_all
     get "onboarding", to: "onboarding#index", as: :onboarding
 
+    # Compte gérant : suppression self-service (COM-130), scopée Current.restaurant
+    get "account", to: "accounts#show", as: :account
+    delete "account", to: "accounts#destroy"
+
     # Jeu de données de démo en 1 clic (T2 / COM-129) — scopé à Current.restaurant
     post "demo_data", to: "demo_data#create", as: :demo_data
 

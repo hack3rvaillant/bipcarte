@@ -1,0 +1,46 @@
+<div class="admin-page admin-account flex flex-col gap-6">
+  <header class="admin-page-header">
+    <h1 class="m-0 text-2xl font-extrabold text-ink"><%= t("bipcarte.admin.accounts.show.heading") %></h1>
+    <p class="admin-page-subtitle"><%= t("bipcarte.admin.accounts.show.subtitle") %></p>
+  </header>
+
+  <%= render Ui::CardComponent.new(title: t("bipcarte.admin.accounts.show.info_heading")) do %>
+    <dl class="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+      <dt class="font-semibold text-ink"><%= t("bipcarte.admin.accounts.show.name_label") %></dt>
+      <dd class="m-0"><%= restaurant.name %></dd>
+      <dt class="font-semibold text-ink"><%= t("bipcarte.admin.accounts.show.slug_label") %></dt>
+      <dd class="m-0"><code><%= restaurant.slug %></code></dd>
+      <dt class="font-semibold text-ink"><%= t("bipcarte.admin.accounts.show.email_label") %></dt>
+      <dd class="m-0"><%= user.email_address %></dd>
+    </dl>
+    <p class="m-0 mt-3 text-sm text-ink-soft">
+      <% if restaurant.trial_ends_at.present? && restaurant.trial_ends_at.future? %>
+        <%= t("bipcarte.admin.accounts.show.trial_until", date: trial_ends_label) %>
+      <% else %>
+        <%= t("bipcarte.admin.accounts.show.trial_none") %>
+      <% end %>
+    </p>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t("bipcarte.admin.accounts.show.danger_heading"), classes: "admin-account__danger") do %>
+    <%= render Ui::AlertComponent.new(variant: :danger, message: t("bipcarte.admin.accounts.show.danger_warning")) %>
+    <%= form_with url: action_url, method: :delete, class: "mt-4 flex flex-col gap-3",
+                  data: { turbo_confirm: t("bipcarte.admin.accounts.show.confirm") } do %>
+      <%= render Ui::InputComponent.new(
+            name: "password",
+            id: "account_delete_password",
+            type: "password",
+            label: t("bipcarte.admin.accounts.show.password_label"),
+            hint: t("bipcarte.admin.accounts.show.password_hint"),
+            required: true,
+            autocomplete: "current-password"
+          ) %>
+      <%= render Ui::ButtonComponent.new(
+            label: t("bipcarte.admin.accounts.show.submit"),
+            variant: :danger,
+            type: "submit",
+            block: true
+          ) %>
+    <% end %>
+  <% end %>
+</div>

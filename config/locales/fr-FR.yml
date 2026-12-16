@@ -116,6 +116,18 @@ fr-FR:
       menu_import:
         in_flight: "Deux analyses de carte sont déjà en cours pour votre restaurant. Attendez qu'elles se terminent avant d'en lancer une nouvelle."
         hourly: "Vous avez déjà lancé 5 analyses de carte dans la dernière heure. Réessayez plus tard."
+    # Essai de 14 jours expiré (COM-130) : page dédiée admin/cuisine/staff/client.
+    trial_expired:
+      title: "Essai terminé — Bipcarte"
+      heading: "Essai terminé"
+      home: "Retour à l'accueil"
+      api_error: "L'essai de ce restaurant est terminé."
+      messages:
+        admin: "Votre essai de 14 jours est terminé. L'accès au back-office est désactivé et vos données seront supprimées automatiquement."
+        kitchen: "Votre essai de 14 jours est terminé. L'écran cuisine est désactivé et vos données seront supprimées automatiquement."
+        staff: "Votre essai de 14 jours est terminé. La prise de commande est désactivée et vos données seront supprimées automatiquement."
+        customer: "L'essai de ce restaurant est terminé. La carte n'est plus disponible pour le moment."
+        default: "Votre essai de 14 jours est terminé."
     # Compteurs accordés en français : 0 et 1 au singulier, 2+ au pluriel
     # (règle de pluralisation rails-i18n fr, là où `ActionView#pluralize` suit
     # les inflections anglaises de la locale et rendait « 3 plat »).
@@ -426,6 +438,23 @@ fr-FR:
         preview_meta: "%{table} · nouvel onglet"
         preview_unavailable_description: "Aucune table active : créez une table pour ouvrir l'aperçu client."
         preview_unavailable_meta: "Gérer les tables"
+      accounts:
+        show:
+          title: "Mon compte — Admin Bipcarte"
+          heading: "Mon compte"
+          subtitle: "Vos informations et la suppression de votre compte."
+          info_heading: "Restaurant et compte gérant"
+          name_label: "Nom"
+          slug_label: "Identifiant de la carte"
+          email_label: "Email de connexion"
+          trial_until: "Essai en cours jusqu'au %{date}."
+          trial_none: "Compte actif, sans date de fin d'essai."
+          danger_heading: "Supprimer mon compte et mes données"
+          danger_warning: "Cette action est définitive : elle supprime immédiatement votre restaurant, votre carte, vos tables, vos commandes et votre compte gérant. Aucune récupération n'est possible."
+          password_label: "Mot de passe actuel"
+          password_hint: "Saisissez votre mot de passe actuel pour confirmer la suppression."
+          submit: "Supprimer définitivement mon compte"
+          confirm: "Supprimer définitivement votre compte et toutes les données de votre restaurant ?"
       errors:
         not_found:
           title: "Page introuvable — Admin Bipcarte"
@@ -814,6 +843,9 @@ fr-FR:
         created: "Merci ! Votre demande est bien enregistrée. Nous vous recontactons sous 1 jour ouvré au numéro ou à l'adresse indiqués. À très vite !"
         rate_limited: "Vous avez envoyé trop de demandes récemment. Réessayez dans quelques minutes ou écrivez-nous à %{email}."
       admin:
+        accounts:
+          destroyed: "Votre compte et toutes les données de votre restaurant ont été supprimés."
+          invalid_password: "Mot de passe incorrect : le compte n'a pas été supprimé."
         sessions:
           invalid_credentials: Email ou mot de passe incorrect
         demo_data:
@@ -1161,6 +1193,7 @@ fr-FR:
           menu: "Carte"
           tables: "Tables"
           onboarding: "Onboarding"
+          account: "Compte"
           logout: "Déconnexion"
       ticket:
         title: "Ticket — Bipcarte"

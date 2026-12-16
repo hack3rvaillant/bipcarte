@@ -9,6 +9,7 @@ module Admin
     layout "admin"
 
     before_action :set_current_restaurant
+    before_action :require_active_trial
 
     helper_method :current_restaurant
 
@@ -17,6 +18,12 @@ module Admin
     private
       def current_restaurant
         Current.restaurant
+      end
+
+      # Essai expiré (COM-130) : le back-office est remplacé par la page
+      # « Essai terminé » (403), sans écriture ni accès aux données.
+      def require_active_trial
+        render_trial_expired(context: :admin, status: :forbidden) if current_restaurant.trial_expired?
       end
 
       def set_current_restaurant

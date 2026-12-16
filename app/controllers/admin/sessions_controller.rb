@@ -21,8 +21,13 @@ module Admin
       if user
         # Un succès ne consomme pas le compteur compte et le remet à zéro.
         account_limiter.reset
-        start_new_session_for(user)
-        redirect_to after_authentication_url
+        # Essai expiré (COM-130) : refus avant toute création de session.
+        if user.restaurant&.trial_expired?
+          render_trial_expired(context: :admin, status: :forbidden)
+        else
+          start_new_session_for(user)
+          redirect_to after_authentication_url
+        end
       else
         # Un échec alimente le compteur compte (le compteur IP compte déjà ce POST).
         failure = account_limiter.record_event

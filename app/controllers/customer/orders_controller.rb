@@ -8,6 +8,10 @@ module Customer
     # à partir du panier local, avec recalcul serveur, idempotence et rate-limit.
     def create
       @restaurant = Restaurant.find_by!(slug: params[:slug])
+      if @restaurant.trial_expired?
+        return render json: { error: t("bipcarte.trial_expired.api_error") }, status: :gone
+      end
+
       @table = @restaurant.tables.active.find_by!(token: params[:token])
       return if reject_anti_flood
 
@@ -29,6 +33,8 @@ module Customer
     # GET /r/:slug/o/:order_id/confirmation — écran plein écran après envoi (F06).
     def confirmation
       @restaurant = Restaurant.find_by!(slug: params[:slug])
+      return render_trial_expired(context: :customer, status: :gone) if @restaurant.trial_expired?
+
       @order = @restaurant.orders.find(params[:order_id])
     end
 
@@ -37,6 +43,8 @@ module Customer
     # Scopé par restaurant.slug + id : pas d'accès inter-restaurants (IDOR).
     def show
       @restaurant = Restaurant.find_by!(slug: params[:slug])
+      return render_trial_expired(context: :customer, status: :gone) if @restaurant.trial_expired?
+
       @order = @restaurant.orders
         .includes(:table, order_rounds: { order_items: :menu_item })
         .find(params[:order_id])

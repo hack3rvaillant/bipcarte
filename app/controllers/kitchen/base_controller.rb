@@ -6,6 +6,7 @@ module Kitchen
     include AuthenticatedRateLimit
 
     before_action :set_current_restaurant
+    before_action :require_active_trial
 
     helper_method :current_restaurant
 
@@ -14,6 +15,12 @@ module Kitchen
     private
       def current_restaurant
         Current.restaurant
+      end
+
+      # Essai expiré (COM-130) : le KDS et les tickets sont remplacés par la
+      # page « Essai terminé » (403), sans écriture.
+      def require_active_trial
+        render_trial_expired(context: :kitchen, status: :forbidden) if current_restaurant.trial_expired?
       end
 
       # File active du jour pour le KDS, la plus récente en tête.

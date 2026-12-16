@@ -6,6 +6,12 @@ namespace :ops do
          "order_items=#{counts[:order_items]} order_rounds=#{counts[:order_rounds]}"
   end
 
+  desc "Purge des essais de 14 jours expirés : supprime les restaurants échus et toutes leurs données (idempotent)"
+  task purge_expired_trial_restaurants: :environment do
+    counts = PurgeExpiredTrialRestaurantsJob.perform_now
+    puts "[ops:purge_expired_trial_restaurants] purged=#{counts[:purged]} failed=#{counts[:failed]}"
+  end
+
   desc "Envoie une alerte de test sur le canal ops configuré (sans afficher de secret)"
   task test_alert: :environment do
     sent = AlertNotifier.notify(

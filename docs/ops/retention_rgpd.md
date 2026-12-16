@@ -22,9 +22,10 @@ comptes, imports).
 | Donnée | Durée | Mécanisme |
 |---|---|---|
 | Commandes (`orders`), tours (`order_rounds`), lignes (`order_items`), événements de statut (`order_events`) | **30 jours** | `PurgeExpiredOrdersJob` quotidien (Solid Queue, 03:30 heure serveur, prod) + rake `ops:purge_expired_orders` |
+| Restaurants en **essai self-service** (`restaurants.trial_ends_at` renseigné) et **toutes leurs données** (users, sessions, catégories, plats, groupes d'options, options, tables, commandes/tours/lignes/événements, imports, pièces jointes ActiveStorage) | **14 jours** (jusqu'à l'expiration de l'essai), puis suppression physique | `PurgeExpiredTrialRestaurantsJob` quotidien (Solid Queue, 03:45 heure serveur, prod) + rake `ops:purge_expired_trial_restaurants` ; suppression self-service `DELETE /admin/account` |
 | Logs applicatifs Rails/Puma (`log/production.log`, stdout conteneur) | **14 jours** (paramétrable) | `config/ops/logrotate-bipcarte` (logs fichier) et rotation Docker json-file `max-size=20m`, `max-file=14` (logs stdout, `config/deploy.yml`) |
 | Sauvegardes PostgreSQL (COM-39) | **7 quotidiennes + 4 hebdomadaires** | politique de sauvegarde COM-39 (hors périmètre de ce ticket, voir runbook sauvegardes) |
-| Restaurants, tables, carte (`categories`, `menu_items`, `options`), comptes (`users`, `sessions`), imports (`menu_imports`), photos actives (`active_storage_*`) | tant que le compte existe | non purgé par ce job (données de configuration du restaurant, pas des logs de commande) |
+| Restaurants **hors essai** (`trial_ends_at` nil : seed `bipcarte`, pilotes), tables, carte (`categories`, `menu_items`, `options`), comptes (`users`, `sessions`), imports (`menu_imports`), photos actives (`active_storage_*`) | tant que le compte existe | non purgé par la purge 30 jours (données de configuration du restaurant, pas des logs de commande) ; supprimé par la purge d'essai expiré ou par le gérant lui-même |
 
 **Cohérence avec les sauvegardes (COM-39)** : les sauvegardes étant conservées 7 jours (quotidiennes)
 et 4 semaines (hebdomadaires), une commande purgée en base peut encore figurer dans une sauvegarde
@@ -84,6 +85,35 @@ bin/kamal app exec -d staging 'bin/rails ops:purge_expired_orders'
 Sortie attendue : `[ops:purge_expired_orders] orders=N order_events=N order_items=N order_rounds=N`.
 Une seconde exécution immédiate affiche `0 0 0 0`. Aucune suppression hors périmètre n'est possible
 (le job ne cible que les 4 tables de commande).
+
+## 3 bis. Essais self-service de 14 jours — expiration, purge et suppression (COM-130)
+
+Les comptes d'essai créés librement via `/inscription` (COM-128) sont **temporaires** :
+`restaurants.trial_ends_at` est fixé à l'inscription à `Time.current + 14 jours`.
+
+- **Expiration** : dès que `trial_expired?` est vrai (`trial_ends_at` strictement passé), le
+  restaurant n'a plus accès au back-office `/admin/*`, au KDS `/kitchen*` ni à `/staff` (page
+  « Essai terminé », 403, sans écriture ni création de session ; la connexion est refusée de la
+  même façon), et la carte/commande client `/r/*` répond **410 Gone** (page dédiée ou erreur JSON),
+  sans aucune écriture en base. Un restaurant `trial_ends_at: nil` (seed `bipcarte`, pilotes)
+  n'est jamais concerné.
+- **Purge automatique** : `PurgeExpiredTrialRestaurantsJob`
+  (`app/jobs/purge_expired_trial_restaurants_job.rb`), planifié en production via
+  `config/recurring.yml` (`purge_expired_trial_restaurants`, `at 3:45am every day`, queue
+  `default`). Il cible uniquement les restaurants dont `trial_ends_at < Time.current`, par lots
+  (`find_each`), une transaction par restaurant (`RestaurantPurge`) ; un échec est journalisé sans
+  PII (id du restaurant + classe/message d'erreur) et n'arrête pas la purge des suivants. Il
+  supprime le restaurant, les comptes `users` et `sessions`, la carte (catégories, plats, groupes
+  d'options, options), les tables, les commandes/tours/lignes/événements, les imports de carte et
+  les pièces jointes ActiveStorage (photos, fichiers d'import). Idempotent ; retourne
+  `{ purged:, failed: }`. Exécution manuelle : `bin/rails ops:purge_expired_trial_restaurants`
+  (sortie `[ops:purge_expired_trial_restaurants] purged=N failed=N`).
+- **Suppression self-service** : depuis `/admin/account`, le gérant supprime définitivement son
+  compte et les données de son restaurant (`DELETE /admin/account`) après saisie de son mot de
+  passe actuel. La suppression est scopée sur `Current.restaurant` (aucun identifiant de
+  restaurant dans l'URL), atomique (`RestaurantPurge`, mêmes dépendances que la purge), puis la
+  session est fermée et le gérant redirigé vers la landing avec une notice. Mot de passe incorrect
+  ⇒ 422, rien n'est supprimé, erreur affichée. CSRF actif.
 
 ## 4. Logs applicatifs — rétention 14 jours
 

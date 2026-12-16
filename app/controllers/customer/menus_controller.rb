@@ -9,6 +9,8 @@ module Customer
 
     def show
       @restaurant = Restaurant.find_by!(slug: params[:slug])
+      return render_trial_expired(context: :customer, status: :gone) if @restaurant.trial_expired?
+
       @table = @restaurant.tables.active.find_by!(token: params[:token])
 
       @categories = @restaurant.categories.ordered.to_a
@@ -27,6 +29,10 @@ module Customer
     # Jamais mis en cache : une bascule « épuisé » admin doit être visible immédiatement.
     def menu_availability
       @restaurant = Restaurant.find_by!(slug: params[:slug])
+      if @restaurant.trial_expired?
+        return render json: { error: t("bipcarte.trial_expired.api_error") }, status: :gone
+      end
+
       @table = @restaurant.tables.active.find_by!(token: params[:token])
 
       render json: { menu_item_ids: @restaurant.menu_items.available.order(:id).pluck(:id) }

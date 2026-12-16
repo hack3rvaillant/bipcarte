@@ -24,6 +24,12 @@ production:
     queue: default
     schedule: at 3:30am every day
 
+  # Purge des essais de 14 jours expirés et de toutes leurs données (COM-130).
+  purge_expired_trial_restaurants:
+    class: PurgeExpiredTrialRestaurantsJob
+    queue: default
+    schedule: at 3:45am every day
+
   # Alerting technique transverse (COM-42, docs/ops/alerting.md).
   recurring_job_failure_alert:
     class: RecurringJobFailureAlertJob
