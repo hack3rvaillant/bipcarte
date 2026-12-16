@@ -1,15 +1,16 @@
 # Pipeline de prospection — Bordeaux Ginko (33300)
 
-Généré le 2026-12-15 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
+Généré le 2026-12-16 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
 
 ## Vue d'ensemble
 
-- Prospects au total : **53** (dont hors cible `pas_cible` : 30)
-- Prospects actifs (hors `pas_cible`) : **23**
+- Prospects au total : **53** (dont hors cible `pas_cible` : 32)
+- Prospects actifs (hors `pas_cible`) : **21**
 
 | Statut | Nombre | Part des actifs |
 |---|---:|---:|
-| a_appeler | 23 | 100.0 % |
+| a_appeler | 20 | 95.2 % |
+| en_pause | 1 | 4.8 % |
 | appele | 0 | 0.0 % |
 | contacte_email | 0 | 0.0 % |
 | relance_1 | 0 | 0.0 % |
@@ -20,7 +21,7 @@ Généré le 2026-12-15 par `prospection/scripts/maj_pipeline.py` depuis `restau
 | signe | 0 | 0.0 % |
 | injoignable | 0 | 0.0 % |
 | refuse | 0 | 0.0 % |
-| pas_cible | 30 | — |
+| pas_cible | 32 | — |
 
 ### Taux de conversion (sur les prospects actifs)
 
@@ -76,5 +77,5 @@ Aucune interaction enregistrée à ce jour.
 
 ## Intégrité
 
-- Contrôles OK : 53/53 lignes du CSV source présentes, aucun doublon, statuts/étapes/canaux valides, scores et téléphones conformes au CSV source (un téléphone modifié exige une note), statuts écrits (`contacte_email`, `relance_1`..`relance_3`) avec canal `email`/`instagram_dm` et date de dernier contact, dates cohérentes.
+- Contrôles OK : 53/53 lignes du CSV source présentes, aucun doublon, statuts/étapes/canaux valides, scores, téléphones et emails conformes au CSV source (un téléphone modifié exige une note), statuts écrits (`contacte_email`, `relance_1`..`relance_3`) avec canal `email`/`instagram_dm` et date de dernier contact, dates cohérentes.
 - Mise à jour : éditer `suivi-prospects.csv` puis relancer `python3 prospection/scripts/maj_pipeline.py`.
