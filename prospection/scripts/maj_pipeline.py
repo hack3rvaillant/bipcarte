@@ -35,10 +35,15 @@ STATUTS = [
 ]
 STATUTS_TERMINAUX = {"signe", "refuse", "pas_cible"}
 STATUTS_ACTIFS = [s for s in STATUTS if s not in STATUTS_TERMINAUX]
-# Statuts de la séquence outbound écrit (e-mail Brevo / DM Instagram) :
+# Statuts de la séquence outbound écrit (e-mail / DM Instagram, protocole Hostinger + approbation Paperclip) :
 # J0 contacte_email → J+3 relance_1 → J+7 relance_2 → J+14 relance_3 → injoignable.
 STATUTS_ECRIT = ["contacte_email", "relance_1", "relance_2", "relance_3"]
 CANAUX_ECRIT = {"email", "instagram_dm"}
+# Statuts qui suivent un premier contact : conversions et fins de séquence.
+# La cohorte écrite est définie par le canal (email/instagram_dm), pas par le seul statut :
+# un prospect passé à `rdv`/`demo`/`signe` reste un contact écrit.
+STATUTS_APRES_CONTACT = ["appele", "injoignable", "rdv", "demo", "signe"]
+STATUTS_RDV_PLUS = ["rdv", "demo", "signe"]
 ETAPES = [
     "prospection",
     "contact",
@@ -133,6 +138,23 @@ def date_valide(valeur: str) -> bool:
         return False
 
 
+def controler_dates(dernier: str, prochaine: str) -> list[str]:
+    """Contrôles purs des deux dates d'une ligne de suivi (messages sans le nom)."""
+    erreurs: list[str] = []
+    for champ, valeur in (("date_dernier_contact", dernier), ("date_prochaine_action", prochaine)):
+        valeur = (valeur or "").strip()
+        if valeur and not date_valide(valeur):
+            erreurs.append(f"{champ} invalide « {valeur} » (format AAAA-MM-JJ)")
+    dernier = (dernier or "").strip()
+    prochaine = (prochaine or "").strip()
+    if date_valide(dernier) and date_valide(prochaine):
+        if dt.date.fromisoformat(prochaine) < dt.date.fromisoformat(dernier):
+            erreurs.append(
+                f"date_prochaine_action ({prochaine}) antérieure à date_dernier_contact ({dernier})"
+            )
+    return erreurs
+
+
 def controler(
     references: list[dict[str, str]], suivi: list[dict[str, str]]
 ) -> list[str]:
@@ -190,18 +212,10 @@ def controler(
                     f"{nom} : téléphone modifié sans note (source {telephone_ref!r} → suivi {telephone!r})"
                 )
 
-        for champ in ("date_dernier_contact", "date_prochaine_action"):
-            valeur = ligne.get(champ, "").strip()
-            if valeur and not date_valide(valeur):
-                erreurs.append(f"{nom} : {champ} invalide « {valeur} » (format AAAA-MM-JJ)")
-
         dernier = ligne.get("date_dernier_contact", "").strip()
         prochaine = ligne.get("date_prochaine_action", "").strip()
-        if date_valide(dernier) and date_valide(prochaine):
-            if dt.date.fromisoformat(prochaine) < dt.date.fromisoformat(dernier):
-                erreurs.append(
-                    f"{nom} : date_prochaine_action ({prochaine}) antérieure à date_dernier_contact ({dernier})"
-                )
+        for erreur_date in controler_dates(dernier, prochaine):
+            erreurs.append(f"{nom} : {erreur_date}")
 
     return erreurs
 
@@ -239,9 +253,28 @@ def construire_pipeline(
         comptes[ligne["statut"].strip()] += 1
 
     actifs = total - comptes["pas_cible"]
-    appeles = comptes["appele"] + comptes["injoignable"] + comptes["rdv"] + comptes["demo"] + comptes["signe"]
-    ecrits = sum(comptes[s] for s in STATUTS_ECRIT)
+
+    def est_ecrit(ligne: dict[str, str]) -> bool:
+        return ligne.get("canal", "").strip() in CANAUX_ECRIT
+
+    # Cohortes calculées une seule fois : disjointes par le canal.
+    # - écrit : canal email/instagram_dm et statut post-contact (séquence ou converti)
+    # - appel : tout autre canal (appel, visite ou vide) avec un statut post-contact
+    ecrit_lignes = [
+        ligne
+        for ligne in suivi
+        if est_ecrit(ligne) and ligne["statut"].strip() in STATUTS_ECRIT + STATUTS_APRES_CONTACT
+    ]
+    appel_lignes = [
+        ligne
+        for ligne in suivi
+        if not est_ecrit(ligne) and ligne["statut"].strip() in STATUTS_APRES_CONTACT
+    ]
+    ecrits = len(ecrit_lignes)
+    appeles = len(appel_lignes)
     rdv_plus = comptes["rdv"] + comptes["demo"] + comptes["signe"]
+    rdv_ecrit = sum(1 for ligne in ecrit_lignes if ligne["statut"].strip() in STATUTS_RDV_PLUS)
+    rdv_appel = sum(1 for ligne in appel_lignes if ligne["statut"].strip() in STATUTS_RDV_PLUS)
     demo_plus = comptes["demo"] + comptes["signe"]
 
     def pct(num: int, den: int) -> str:
@@ -273,10 +306,10 @@ def construire_pipeline(
     lignes.append("| Étape | Définition | Nombre | Taux |")
     lignes.append("|---|---|---:|---:|")
     lignes.append(
-        f"| Appelés | statut `appele`, `rdv`, `demo`, `signe` ou `injoignable` | {appeles} | {pct(appeles, actifs)} |"
+        f"| Appelés | canal hors `email`/`instagram_dm`, statut `appele`, `rdv`, `demo`, `signe` ou `injoignable` | {appeles} | {pct(appeles, actifs)} |"
     )
     lignes.append(
-        f"| Contactés par écrit | statut `contacte_email` ou `relance_1`..`relance_3` | {ecrits} | {pct(ecrits, actifs)} |"
+        f"| Contactés par écrit | canal `email` ou `instagram_dm`, statut de la séquence écrite ou converti (`appele`, `rdv`, `demo`, `signe`, `injoignable`) | {ecrits} | {pct(ecrits, actifs)} |"
     )
     lignes.append(
         f"| Contactés (appel ou écrit) | union des deux lignes ci-dessus | {appeles + ecrits} | {pct(appeles + ecrits, actifs)} |"
@@ -286,7 +319,7 @@ def construire_pipeline(
     lignes.append(f"| Signés | statut `signe` | {comptes['signe']} | {pct(comptes['signe'], actifs)} |")
     lignes.append("")
     lignes.append(
-        f"Taux appel → RDV : {pct(rdv_plus, appeles)} · écrit → RDV : {pct(rdv_plus, ecrits)} · "
+        f"Taux appel → RDV : {pct(rdv_appel, appeles)} · écrit → RDV : {pct(rdv_ecrit, ecrits)} · "
         f"RDV → démo : {pct(demo_plus, rdv_plus)} · démo → signé : {pct(comptes['signe'], demo_plus)}"
     )
     lignes.append("")

@@ -22,7 +22,7 @@ Vérifié contre `MVP_SPEC.md` et `decisions.json` (20 features CŒUR, F26 accep
 - Pas d'**app client**, pas de **fidélité**, pas de **statistiques**, pas de **réservation** (F41, F37, F39, F36).
 - Pas de **WhatsApp / SMS** automatique ni de **traduction** de la carte (F40, F14).
 - Pas de **ticket fiscal** : le ticket 80 mm est un **bon de préparation**, la TVA reste à la caisse existante (F17 hors MVP).
-- Pas de **marketplace / click & collect**, de **livraison** ni de connexion Uber Eats/Deliveroo (F42, F35).
+- Pas de **marketplace / site click & collect** (F35), pas de **livraison**, ni de connexion Uber Eats/Deliveroo (F42).
 
 ## Script d'appel — 30 secondes
 
@@ -43,14 +43,23 @@ Questions de qualification à poser pendant l'appel (voir plus bas) :
 3. Vous utilisez déjà un QR code de commande, une borne, ou une appli de caisse ?
 4. Vous êtes sur Uber Eats / Deliveroo aujourd'hui ?
 
-## Kit outbound écrit 1-à-1 (Brevo, depuis `demo@bipcarte.fr`)
+## Kit outbound écrit 1-à-1 (protocole Hostinger + approbation Paperclip)
 
-**Cadre d'envoi — décision board du 15/12 (approval Brevo offre gratuite, approuvée)**
-- Outil : **Brevo**, offre gratuite (0 € tant que < 300 mails/jour ; tout passage payant repasse par une approval). L'ouverture du compte Brevo (identité / carte éventuelle) est une **action humaine** à planifier avec la boîte `demo@bipcarte.fr`.
-- Expéditeur : `demo@bipcarte.fr` (prérequis COM-113 : boîte + DNS/SMTP MX, SPF, DKIM, DMARC).
-- **Envois 1-à-1 personnalisés**, jamais de mailing de masse ni de liste achetée : uniquement les coordonnées **professionnelles** des établissements de `restaurants-cibles.csv`, `source_url` conservée (RGPD).
+**Cadre d'envoi — AUCUN envoi direct.** Tout email de prospection (premier contact ou relance) suit le
+`prospection/PROTOCOLE_ENVOI_EMAILS.md` et le **verrou global d'envoi COM-145** (`prospection/outbound-gel.json`
+gelé + `prospection/autorisation-envoi.json` requis, refus par défaut) :
+- chaque message est créé en **brouillon** dans la boîte `demo@bipcarte.fr` via l'API Hostinger Mail
+  (`prospection/scripts/gestion_brouillons_mail_hostinger.py creer`) ;
+- le **contenu exact** (destinataire, objet, corps, source de l'adresse) est soumis à une **carte d'approbation
+  Paperclip** (`request_confirmation`, `human_only`) ; l'envoi n'a lieu qu'après acceptation humaine de **ce
+  brouillon précis** ;
+- aucun outil d'envoi direct ou d'emailing de masse n'est autorisé (ni Brevo ni un autre) ; toute utilisation
+  d'un autre outil exigerait une décision écrite du board — en l'état, seul le protocole Hostinger + Paperclip
+  fait foi ;
+- **Envois 1-à-1 personnalisés uniquement**, jamais de mailing de masse ni de liste achetée : uniquement les
+  coordonnées **professionnelles** des établissements de `restaurants-cibles.csv`, `source_url` conservée (RGPD).
 - Canal : **e-mail** en priorité ; **DM Instagram** quand il n'y a pas d'e-mail (ou en complément d'un e-mail introuvable). Le **téléphone** reste réservé au board (15 min/jour, prospects A chauds) — pas d'appel Léon.
-- **Prérequis avant le premier envoi** : COM-113 (boîte + DNS/SMTP), COM-108 (URL exacte de la démo publique vérifiée), COM-110 (landing + formulaire pilote), compte Brevo ouvert. Remplacer `[LIEN_DEMO]` par l'URL exacte fournie par Théo — **ne jamais l'inventer**.
+- **Prérequis avant le premier envoi** : COM-113 (boîte + DNS/SMTP), COM-108 (URL exacte de la démo publique vérifiée), COM-110 (landing + formulaire pilote), et verrou COM-145 levé + autorisation écrite du board. Remplacer `[LIEN_DEMO]` par l'URL exacte fournie par Théo — **ne jamais l'inventer** ; le contenu final de chaque message (avec l'URL remplacée) passe par la carte d'approbation Paperclip du brouillon.
 - **Séquence** : J0 e-mail 1 → J+3 relance 1 → J+7 relance 2 → J+14 relance 3 → sans réponse : statut `injoignable` (pas de relance au-delà de 3).
 - **Suivi dans `suivi-prospects.csv`** à chaque étape : `statut` = `contacte_email`, `relance_1`, `relance_2`, `relance_3` ; `etape` = `contact` ; `canal` = `email` ou `instagram_dm` ; `date_dernier_contact` + `date_prochaine_action` (AAAA-MM-JJ). Puis lancer `python3 prospection/scripts/maj_pipeline.py`.
 - **Personnalisation obligatoire** : insérer un élément **réel et sourcé** du resto (`[Signal]` : avis, emplacement, carte, spécialité). Jamais de donnée non vérifiée, jamais d'info d'un autre restaurant, jamais de pièce jointe.
@@ -119,7 +128,7 @@ Questions de qualification à poser pendant l'appel (voir plus bas) :
 
 Message 1 (J0) :
 
-> Bonjour, je suis Léon, de Bipcarte. On aide les restos indépendants de [Commune] à prendre les commandes à table par QR code : le client scanne, commande sans app, la cuisine reçoit la commande sur un écran et le paiement reste au comptoir. Ça se prépare à partir d'une photo de votre carte. Curieux de voir ? La démo de 3 min est ici : [LIEN_DEMO] (menu « Kebab du Coin »).
+> Bonjour, je suis Léon, de Bipcarte. On aide les restos indépendants de [Commune] à prendre les commandes à table par QR code : le client scanne, commande sans app, la cuisine reçoit la commande sur un écran et le paiement reste au comptoir. Ça se prépare à partir d'une photo de votre carte. Curieux de voir ? La démo de 3 min est ici : [LIEN_DEMO] (menu « Kebab du Coin »). Répondez STOP pour ne plus être contacté.
 
 Message 2 (J+7, seulement si le compte n'a pas répondu ni laissé de coordonnées pro) :
 

@@ -26,8 +26,8 @@ Généré le 2026-12-15 par `prospection/scripts/maj_pipeline.py` depuis `restau
 
 | Étape | Définition | Nombre | Taux |
 |---|---|---:|---:|
-| Appelés | statut `appele`, `rdv`, `demo`, `signe` ou `injoignable` | 0 | 0.0 % |
-| Contactés par écrit | statut `contacte_email` ou `relance_1`..`relance_3` | 0 | 0.0 % |
+| Appelés | canal hors `email`/`instagram_dm`, statut `appele`, `rdv`, `demo`, `signe` ou `injoignable` | 0 | 0.0 % |
+| Contactés par écrit | canal `email` ou `instagram_dm`, statut de la séquence écrite ou converti (`appele`, `rdv`, `demo`, `signe`, `injoignable`) | 0 | 0.0 % |
 | Contactés (appel ou écrit) | union des deux lignes ci-dessus | 0 | 0.0 % |
 | RDV obtenus | statut `rdv`, `demo` ou `signe` | 0 | 0.0 % |
 | Démos faites | statut `demo` ou `signe` | 0 | 0.0 % |

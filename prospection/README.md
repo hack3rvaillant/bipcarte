@@ -80,9 +80,9 @@ Le script sort en **code 1 sans modifier `pipeline.md`** si un contrôle échoue
 - `telephone` identique au CSV source, **sauf** si `notes` est renseignée (toute correction de numéro doit être tracée) ;
 - dates au format `AAAA-MM-JJ`.
 
-## Outbound écrit (Brevo, `demo@bipcarte.fr`)
+## Outbound écrit (protocole Hostinger + approbation Paperclip)
 
-Le kit outbound 1-à-1 (e-mail J0, relances J+3/J+7/J+14, variante DM Instagram, script téléphone board) est dans `saint-medard-en-jalles/kit-approche.md`. Chaque envoi met à jour le statut correspondant (`contacte_email`, puis `relance_1`, `relance_2`, `relance_3`, ou `injoignable`/`refuse`) avec `canal` = `email` ou `instagram_dm`, `date_dernier_contact` et `date_prochaine_action` ; `pipeline.md` affiche alors une section « Outbound écrit en cours ». Envoi uniquement après COM-113 (boîte/DNS/SMTP), COM-108 (URL démo vérifiée) et COM-110 (landing/formulaire), et avec le compte Brevo ouvert (offre gratuite approuvée le 15/12, < 300 mails/jour).
+Le kit outbound 1-à-1 (e-mail J0, relances J+3/J+7/J+14, variante DM Instagram, script téléphone board) est dans `saint-medard-en-jalles/kit-approche.md`. **Aucun envoi direct** : chaque message suit `PROTOCOLE_ENVOI_EMAILS.md` (brouillon Hostinger Mail dans `demo@bipcarte.fr` + carte d'approbation Paperclip humaine par message) et le verrou global COM-145 (`outbound-gel.json` gelé + `autorisation-envoi.json` requis, refus par défaut). Chaque envoi met à jour le statut correspondant (`contacte_email`, puis `relance_1`, `relance_2`, `relance_3`, ou `injoignable`/`refuse`) avec `canal` = `email` ou `instagram_dm`, `date_dernier_contact` et `date_prochaine_action` ; `pipeline.md` affiche alors une section « Outbound écrit en cours ». Envoi uniquement après COM-113 (boîte/DNS/SMTP), COM-108 (URL démo vérifiée), COM-110 (landing/formulaire), verrou COM-145 levé et autorisation écrite du board.
 
 ## RGPD
 
