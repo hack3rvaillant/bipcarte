@@ -160,4 +160,15 @@ class LegalControllerTest < ActionDispatch::IntegrationTest
       assert_match(/formulaire de demande de démonstration/, response.body)
     end
   end
+
+  test "les CGV publiques présentent un abonnement mensuel sans engagement sans durée initiale de 12 mois" do
+    get "/cgv"
+
+    assert_response :success
+    assert_select "main.legal-page" do |els|
+      text = els.first.text
+      assert_includes text, "sans engagement"
+      assert_no_match(/durée initiale de 12 mois/i, text)
+    end
+  end
 end

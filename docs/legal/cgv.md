@@ -2,7 +2,7 @@
 
 > **BROUILLON** — document rédigé par Hélène (juriste/conformité, agent IA). Il ne constitue pas un conseil juridique et doit être relu et validé par un avocat et le board avant publication. Les mentions `[À COMPLÉTER PAR LE BOARD : …]` doivent être remplies avant toute signature.
 
-Version : brouillon du 14 décembre 2026.
+Version : brouillon v2 du 15 décembre 2026 (grille tarifaire 2027 intégrée — approuvée par le board le 15 décembre 2026).
 
 ## Préambule
 
@@ -30,7 +30,7 @@ Les présentes CGV sont destinées exclusivement à des professionnels. Elles ne
 - l'affichage des commandes en cuisine, l'impression de tickets par poste (format 80 mm, via l'imprimante du Restaurant), le suivi des statuts et l'écran d'appel des commandes prêtes ;
 - la gestion des ruptures (plat « épuisé ») et la génération de planches de QR codes imprimables.
 
-2.2. **Aucun paiement en ligne n'est inclus dans le service.** Le service n'effectue aucun encaissement pour le compte du Restaurant, n'est pas une caisse enregistreuse et ne produit pas de justificatif fiscal : le ticket imprimé est un bon de préparation, la TVA et l'encaissement restant assurés par la caisse existante du Restaurant.
+2.2. **Aucun paiement en ligne n'est inclus dans le service.** Le service n'effectue aucun encaissement pour le compte du Restaurant, n'est pas une caisse enregistreuse et ne produit pas de justificatif fiscal : le ticket imprimé est un bon de préparation, la TVA et l'encaissement restant assurés par la caisse existante du Restaurant. La facturation de l'abonnement dû à Bipcarte est réalisée hors de l'application (facture mensuelle réglée par virement SEPA ou via un lien de paiement externe).
 
 2.3. Le service ne comprend pas, au stade du présent périmètre : la livraison, la réservation, la fidélité, les paiements en ligne, l'envoi de SMS, la traduction multilingue, la gestion multi-établissements ni les statistiques avancées. Toute fonctionnalité non décrite au présent article est réputée hors périmètre.
 
@@ -40,7 +40,15 @@ Les présentes CGV sont destinées exclusivement à des professionnels. Elles ne
 
 3.1. L'offre pilote a pour objet la mise en service du service Bipcarte dans un établissement du Restaurant pendant une durée déterminée, aux conditions définies dans le contrat de pilote (`docs/legal/contrat-pilote.md`).
 
-3.2. Conditions financières : `[À COMPLÉTER PAR LE BOARD : tarif de l'offre pilote, gratuite ou payante, durée, conditions de renouvellement, modalités de facturation et de règlement, taux de TVA]`.
+3.2. Conditions financières (grille tarifaire approuvée par le board le 15 décembre 2026) :
+
+- **offre pilote** : 0 € HT pendant 60 jours, dans les conditions du contrat de pilote (`docs/legal/contrat-pilote.md`) ;
+- **abonnement de droit commun** : 39 € HT par mois et par établissement, TVA en sus, sans engagement ;
+- **tarif early adopter** : 29 € HT par mois la première année, réservé aux 10 premiers clients payants ;
+- **premier mois offert** aux cinq (5) restaurants pilotes sélectionnés par Bipcarte ;
+- **facturation hors produit** : facture mensuelle adressée par e-mail, réglée par virement SEPA ou via un lien de paiement externe ; aucun encaissement de l'abonnement n'est réalisé dans l'application.
+
+Les conditions détaillées figurent dans le contrat d'abonnement (`docs/legal/contrat-abonnement.md`) et dans le contrat de pilote.
 
 3.3. Sauf mention contraire dans le contrat de pilote, les tarifs sont exprimés en euros hors taxes, la TVA applicable étant ajoutée sur la facture. Les prix de la carte affichés aux clients du Restaurant sont fixés librement et sous l'entière responsabilité du Restaurant ; Bipcarte n'intervient pas dans leur fixation ni dans leur encaissement.
 
@@ -54,7 +62,7 @@ Les présentes CGV sont destinées exclusivement à des professionnels. Elles ne
 
 4.2. L'accès au service est ouvert pour la durée prévue au contrat de pilote ou à l'abonnement souscrit. L'entrée en production du service est subordonnée à la validation par Bipcarte de son environnement de production ; le Restaurant est informé des modalités d'accès (staging et production).
 
-4.3. À défaut de durée déterminée, le contrat est conclu pour une durée initiale de `[À COMPLÉTER PAR LE BOARD : durée, recommandation : 12 mois]`, renouvelable tacitement par périodes de même durée.
+4.3. L'abonnement est souscrit pour une **durée mensuelle, sans engagement**, renouvelable tacitement par périodes d'un mois. Chacune des parties peut y mettre fin à tout moment dans les conditions du contrat d'abonnement, moyennant un préavis écrit de `[À COMPLÉTER PAR LE BOARD : préavis, recommandation : 30 jours]`.
 
 4.4. Chacune des parties peut résilier le contrat de plein droit, sans indemnité, en cas de manquement grave de l'autre partie non réparé dans un délai de `[À COMPLÉTER PAR LE BOARD : durée, recommandation : 15 jours]` après mise en demeure écrite précisant le manquement.
 
