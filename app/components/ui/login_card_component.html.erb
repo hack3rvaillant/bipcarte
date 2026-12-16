@@ -1,0 +1,10 @@
+<section class="login-card box-border w-full max-w-sm rounded-xl border border-border bg-bg p-6 shadow-modal">
+  <div class="mb-4 flex flex-col items-start gap-2">
+    <%= image_tag "brand/bipcarte-logo-clair.svg", alt: "Bipcarte", width: 186, height: 48, class: "h-12 w-auto" %>
+    <h1 class="m-0 text-xl font-bold text-ink"><%= title %></h1>
+    <% if subtitle.present? %>
+      <p class="m-0 text-sm text-ink-soft"><%= subtitle %></p>
+    <% end %>
+  </div>
+  <%= content %>
+</section>

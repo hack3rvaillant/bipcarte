@@ -209,6 +209,9 @@ fr-FR:
         retry: "Réessayer"
       order_number:
         default_label: "Commande"
+      password_visibility:
+        show: "Afficher le mot de passe"
+        hide: "Masquer le mot de passe"
       price:
         ttc: "TTC"
       print_ticket:
@@ -533,14 +536,18 @@ fr-FR:
         new:
           title: "Connexion — Bipcarte"
           heading: "Connexion"
+          subtitle: "Espace gérant — connectez-vous pour gérer votre carte et vos tables."
           email_label: "Email"
           password_label: "Mot de passe"
           submit: "Se connecter"
+          submitting: "Connexion…"
+          contact_hint: "Un souci pour vous connecter ? Contactez Bipcarte."
         rate_limited:
           title: "Trop de tentatives — Bipcarte"
           heading: "Trop de tentatives"
+          subtitle: "Pour protéger votre espace gérant, les essais de connexion sont temporairement bloqués."
           message: "Trop de tentatives de connexion. Réessayez dans quelques minutes."
-          back_to_login: "Retour à la connexion"
+          retry: "Réessayer la connexion"
       categories:
         new:
           title: "Nouvelle catégorie — Admin Bipcarte"

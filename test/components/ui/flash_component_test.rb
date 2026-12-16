@@ -27,5 +27,20 @@ module Ui
 
       assert_no_selector "div"
     end
+
+    test "identifiants optionnels notice_id et alert_id" do
+      render_inline(FlashComponent.new(notice: "OK", alert: "Erreur", notice_id: "flash-notice", alert_id: "login-error"))
+
+      assert_selector "div#flash-notice[role='status']", text: "OK"
+      assert_selector "div#login-error[role='alert']", text: "Erreur"
+    end
+
+    test "sans identifiants, aucun attribut id rendu" do
+      render_inline(FlashComponent.new(notice: "OK", alert: "Erreur"))
+
+      assert_selector "[role='status']", text: "OK"
+      assert_selector "[role='alert']", text: "Erreur"
+      assert_no_selector "[id]"
+    end
   end
 end

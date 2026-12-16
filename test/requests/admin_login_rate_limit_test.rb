@@ -112,6 +112,11 @@ class AdminLoginRateLimitTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
     assert_retry_after_header(within: account_policy.within)
     assert_select "h1", "Trop de tentatives"
+    assert_select "main.admin-login section.login-card"
+    assert_select "div[role='alert'].bg-danger-soft",
+      text: /Trop de tentatives de connexion\. Réessayez dans quelques minutes\./
+    assert_select "a[href='#{admin_login_path}']", text: "Réessayer la connexion"
+    assert_no_match "3 minutes", response.body
   end
 
   test "isolation IP : deux IP distinctes ont des compteurs indépendants" do

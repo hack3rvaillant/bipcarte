@@ -33,6 +33,13 @@ module Ui
       assert_selector "p#price-error.text-danger", text: "Prix invalide."
     end
 
+    test "autofocus et aria-describedby externe" do
+      render_inline(InputComponent.new(name: "email", type: "email", label: "E-mail", autofocus: true,
+                                       describedby: "login-error", hint: "Votre e-mail."))
+
+      assert_selector "input#email[type='email'][autofocus][aria-describedby='email-hint login-error']"
+    end
+
     test "disabled et options de saisie" do
       render_inline(InputComponent.new(name: "slug", type: "email", disabled: true, inputmode: "decimal",
                                        autocomplete: "email", maxlength: 40, placeholder: "ex@bipcarte.fr",
