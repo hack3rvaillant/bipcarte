@@ -1,11 +1,15 @@
-<% if orders.any? %>
-  <ul class="display-ready-list display-ready-grid">
-    <% orders.each do |order| %>
-      <li class="display-ready-order" data-ticket-label="<%= order.ticket_label %>">
-        <span class="display-ready-number"><%= order.ticket_label %></span>
-      </li>
-    <% end %>
-  </ul>
+<% if call_numbers? %>
+  <% if orders.any? %>
+    <ul class="display-ready-list display-ready-grid">
+      <% orders.each do |order| %>
+        <li class="display-ready-order" data-ticket-label="<%= order.ticket_label %>">
+          <span class="display-ready-number"><%= order.ticket_label %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="display-empty" role="status"><%= t("bipcarte.display.ready_orders.empty") %></p>
+  <% end %>
 <% else %>
-  <p class="display-empty" role="status"><%= t("bipcarte.display.ready_orders.empty") %></p>
+  <p class="display-empty display-service-table" role="status"><%= t("bipcarte.display.ready_orders.service_table") %></p>
 <% end %>

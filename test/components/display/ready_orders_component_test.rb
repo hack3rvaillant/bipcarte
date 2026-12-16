@@ -33,5 +33,26 @@ module Display
 
       assert_selector ".display-empty", text: "Aucune commande prête"
     end
+
+    test "mode comptoir par défaut : affiche les numéros prêts" do
+      first = @restaurant.orders.create!(table: @table)
+
+      render_inline(ReadyOrdersComponent.new(orders: [ first ]))
+
+      assert_selector "li.display-ready-order .display-ready-number", text: first.ticket_label
+    end
+
+    test "mode service_table : aucun numéro appelé, message indiquant le service à table" do
+      first = @restaurant.orders.create!(table: @table)
+      second = @restaurant.orders.create!(table: @table)
+
+      render_inline(ReadyOrdersComponent.new(orders: [ first, second ], service_mode: "service_table"))
+
+      assert_no_selector "li.display-ready-order"
+      assert_no_selector ".display-ready-number"
+      assert_no_selector "ul.display-ready-list"
+      assert_selector ".display-empty.display-service-table",
+        text: "Service à table — les commandes sont apportées en salle"
+    end
   end
 end

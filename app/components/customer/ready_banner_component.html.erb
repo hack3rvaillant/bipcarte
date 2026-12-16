@@ -1,8 +1,16 @@
 <section class="ready-banner" data-ready-banner role="alert" aria-live="assertive" aria-atomic="true"
          aria-labelledby="ready-banner-title-<%= order.id %>">
-  <p class="ready-banner-kicker"><%= t("bipcarte.orders.ready_banner_component.kicker") %></p>
-  <h2 id="ready-banner-title-<%= order.id %>" class="ready-banner-title"><%= t("bipcarte.orders.ready_banner_component.title", ticket: order.ticket_label) %></h2>
-  <p class="ready-banner-number" aria-hidden="true"><%= order.ticket_label %></p>
+  <% if order.restaurant.service_table? %>
+    <p class="ready-banner-kicker"><%= t("bipcarte.orders.ready_banner_component.kicker_service_table") %></p>
+    <h2 id="ready-banner-title-<%= order.id %>" class="ready-banner-title"><%= t("bipcarte.orders.ready_banner_component.title_service_table") %></h2>
+    <p class="ready-banner-number" aria-hidden="true"><%= order.ticket_label %></p>
+    <p class="ready-banner-message ready-banner-message--service-table"><%= t("bipcarte.orders.ready_banner_component.message_service_table") %></p>
+  <% else %>
+    <p class="ready-banner-kicker"><%= t("bipcarte.orders.ready_banner_component.kicker") %></p>
+    <h2 id="ready-banner-title-<%= order.id %>" class="ready-banner-title"><%= t("bipcarte.orders.ready_banner_component.title", ticket: order.ticket_label) %></h2>
+    <p class="ready-banner-number" aria-hidden="true"><%= order.ticket_label %></p>
+    <p class="ready-banner-message ready-banner-message--comptoir"><%= t("bipcarte.orders.ready_banner_component.message_comptoir") %></p>
+  <% end %>
   <p class="ready-banner-payment"><%= t("bipcarte.orders.ready_banner_component.payment_note") %></p>
   <button type="button" class="ready-banner-dismiss" data-action="ready-alert#dismiss"><%= t("bipcarte.orders.ready_banner_component.dismiss") %></button>
 </section>

@@ -146,5 +146,35 @@ module Kitchen
       render_inline(OrderCardComponent.new(order: order.reload))
       assert_selector ".kitchen-age", text: "il y a 2 h"
     end
+
+    test "affiche le mode de service en vigueur : appel au comptoir par défaut" do
+      order = create_order_with_rounds
+
+      render_inline(OrderCardComponent.new(order: order))
+
+      assert_selector ".kitchen-service-mode", text: "Appel au comptoir"
+    end
+
+    test "affiche le mode de service en vigueur : service à table" do
+      @restaurant.update!(service_mode: "service_table")
+      order = create_order_with_rounds
+
+      render_inline(OrderCardComponent.new(order: order))
+
+      assert_selector ".kitchen-service-mode", text: "Service à table"
+      assert_no_selector ".kitchen-service-mode", text: "Appel au comptoir"
+    end
+
+    test "le mode affiché suit la bascule même pour une commande déjà passée" do
+      order = create_order_with_rounds
+      order.transition_to!("preparing", actor: "staff")
+      render_inline(OrderCardComponent.new(order: order))
+      assert_selector ".kitchen-service-mode", text: "Appel au comptoir"
+
+      @restaurant.update!(service_mode: "service_table")
+      render_inline(OrderCardComponent.new(order: order.reload))
+
+      assert_selector ".kitchen-service-mode", text: "Service à table"
+    end
   end
 end

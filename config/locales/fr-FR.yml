@@ -456,6 +456,16 @@ fr-FR:
           password_hint: "Saisissez votre mot de passe actuel pour confirmer la suppression."
           submit: "Supprimer définitivement mon compte"
           confirm: "Supprimer définitivement votre compte et toutes les données de votre restaurant ?"
+      service_mode_component:
+        title: "Mode de service"
+        subtitle: "Choisissez comment vos clients récupèrent leur commande. Les deux modes sont exclusifs."
+        comptoir_label: "Enlèvement au comptoir"
+        comptoir_hint: "Le client commande à table puis récupère sa commande au comptoir quand elle est prête."
+        service_table_label: "Service à table"
+        service_table_hint: "Le personnel apporte la commande à table ; le client n'a pas à se déplacer."
+        current_mode: "Mode actuel : %{mode}"
+        immediate_notice: "Le changement s'applique immédiatement, y compris aux commandes en cours."
+        submit: "Enregistrer le mode"
       errors:
         not_found:
           title: "Page introuvable — Admin Bipcarte"
@@ -768,6 +778,12 @@ fr-FR:
           empty_message: "—"
           date: "Date de la demande : %{value}"
           date_format: "%d/%m/%Y à %H:%M"
+    service_modes:
+      comptoir: "Enlèvement au comptoir"
+      service_table: "Service à table"
+    kitchen_service_modes:
+      comptoir: "Appel au comptoir"
+      service_table: "Service à table"
     orders:
       takeaway: "À emporter"
       statuses:
@@ -781,6 +797,10 @@ fr-FR:
       ready_banner_component:
         kicker: "C'est prêt !"
         title: "Commande %{ticket} prête !"
+        kicker_service_table: "Commande prête"
+        title_service_table: "C'est prêt, on vous apporte à table"
+        message_comptoir: "Venez chercher votre commande au comptoir — votre numéro est appelé sur l'écran."
+        message_service_table: "Restez assis, nous vous apportons votre commande à table."
         payment_note: "Paiement : à régler au comptoir"
         dismiss: "J'ai compris"
       recap_component:
@@ -801,6 +821,7 @@ fr-FR:
           title: "Carte — Bipcarte"
           heading: Carte
           brand_motto: "Commandez, on vous appelle."
+          brand_motto_service_table: "Commandez, on vous apporte à table."
           loading_label: "Chargement de la carte…"
           load_error_title: "La carte n'a pas pu être chargée."
           load_error_message: Vérifiez votre connexion puis réessayez.
@@ -860,6 +881,7 @@ fr-FR:
           kicker: Commande enregistrée
           order_number_label: Numéro de commande
           tagline: Commandez, on vous appelle.
+          tagline_service_table: Commandez, on vous apporte à table.
           payment_note: "Paiement : à régler au comptoir"
           view_tracking: Voir le suivi
         not_found_page:
@@ -873,6 +895,9 @@ fr-FR:
         created: "Merci ! Votre demande est bien enregistrée. Nous vous recontactons sous 1 jour ouvré au numéro ou à l'adresse indiqués. À très vite !"
         rate_limited: "Vous avez envoyé trop de demandes récemment. Réessayez dans quelques minutes ou écrivez-nous à %{email}."
       admin:
+        service_modes:
+          updated: "Mode de service : %{mode} — pris en compte immédiatement."
+          invalid: "Mode de service inconnu : le mode n'a pas été modifié."
         accounts:
           destroyed: "Votre compte et toutes les données de votre restaurant ont été supprimés."
           invalid_password: "Mot de passe incorrect : le compte n'a pas été supprimé."
@@ -1513,6 +1538,7 @@ fr-FR:
           one: "%{count} commande"
           other: "%{count} commandes"
       order_card:
+        service_mode_label: "Mode de service : %{mode}"
         transition:
           preparing: En préparation
           ready: Prête
@@ -1533,6 +1559,7 @@ fr-FR:
         print: Imprimer
         round: "Tour %{number}"
         station: "Poste : %{station}"
+        service_mode: "Mode : %{mode}"
         empty: "Aucune ligne pour ce poste."
         note: "Note : %{note}"
         allergens: "Allergènes :"
@@ -1546,6 +1573,7 @@ fr-FR:
         tagline: "Commandez à table · Scannez le QR"
       ready_orders:
         empty: "Aucune commande prête"
+        service_table: "Service à table — les commandes sont apportées en salle"
     staff:
       orders:
         new:

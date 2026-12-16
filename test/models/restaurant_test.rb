@@ -67,6 +67,41 @@ class RestaurantTest < ActiveSupport::TestCase
     end
   end
 
+  test "mode de service par défaut : comptoir" do
+    restaurant = Restaurant.create!(name: "Mode défaut", slug: "mode-defaut")
+
+    assert_equal "comptoir", restaurant.service_mode
+    assert restaurant.comptoir?
+    assert_not restaurant.service_table?
+    assert_equal "Enlèvement au comptoir", restaurant.service_mode_label
+    assert_equal "Appel au comptoir", restaurant.kitchen_service_mode_label
+  end
+
+  test "mode de service service_table accepté, libellés associés" do
+    restaurant = Restaurant.create!(name: "Mode table", slug: "mode-table", service_mode: "service_table")
+
+    assert restaurant.service_table?
+    assert_not restaurant.comptoir?
+    assert_equal "Service à table", restaurant.service_mode_label
+    assert_equal "Service à table", restaurant.kitchen_service_mode_label
+  end
+
+  test "refuse une valeur de mode de service inconnue" do
+    restaurant = Restaurant.new(name: "Mode inconnu", slug: "mode-inconnu", service_mode: "livraison")
+
+    assert_not restaurant.valid?
+    assert restaurant.errors[:service_mode].any?
+  end
+
+  test "bascule du mode de service à tout moment" do
+    restaurant = Restaurant.create!(name: "Bascule", slug: "bascule")
+    restaurant.update!(service_mode: "service_table")
+    assert restaurant.reload.service_table?
+
+    restaurant.update!(service_mode: "comptoir")
+    assert restaurant.reload.comptoir?
+  end
+
   test "supprime en cascade tables, catégories, plats et commandes" do
     restaurant = Restaurant.create!(name: "Resto", slug: "resto-cascade")
     table = restaurant.tables.create!(label: "Table 1")

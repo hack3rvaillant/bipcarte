@@ -213,7 +213,8 @@ body {
 }
 
 .ticket-round,
-.ticket-station {
+.ticket-station,
+.ticket-service-mode {
   font-weight: 700;
 }
 

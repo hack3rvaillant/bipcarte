@@ -175,5 +175,23 @@ module Customer
       render_inline(OrderStatusComponent.new(order: @order))
       assert_no_selector "[data-ready-banner]"
     end
+
+    test "la bannière prête suit le mode de service courant du restaurant, pas un snapshot de la commande" do
+      @order.transition_to!("preparing", actor: "staff")
+      @order.transition_to!("ready", actor: "staff")
+
+      render_inline(OrderStatusComponent.new(order: @order))
+      assert_selector ".ready-banner-title", text: "Commande #{@order.ticket_label} prête !"
+
+      @restaurant.update!(service_mode: "service_table")
+
+      render_inline(OrderStatusComponent.new(order: @order.reload))
+      assert_selector ".ready-banner-title", text: "C'est prêt, on vous apporte à table"
+
+      @restaurant.update!(service_mode: "comptoir")
+
+      render_inline(OrderStatusComponent.new(order: @order.reload))
+      assert_selector ".ready-banner-title", text: "Commande #{@order.ticket_label} prête !"
+    end
   end
 end
