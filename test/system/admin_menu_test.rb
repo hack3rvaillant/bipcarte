@@ -25,11 +25,11 @@ class AdminMenuTest < ApplicationSystemTestCase
     assert_current_path "/admin/menu_items/new", ignore_query: true
     fill_in "Nom", with: "Burger maison"
     fill_in "Description", with: "Bœuf, cheddar, salade"
-    fill_in "Prix (€)", with: "9,50"
+    fill_in "Prix TTC (€)", with: "9,50"
     fill_in "Calories (kcal)", with: "650"
-    check "vegan"
-    check "gluten"
-    check "lait"
+    check "Vegan"
+    check "Gluten"
+    check "Lait"
     choose "Cuisine"
     attach_file "Photo", Rails.root.join("test/fixtures/files/plat.jpg")
     click_button "Créer le plat"
@@ -46,7 +46,7 @@ class AdminMenuTest < ApplicationSystemTestCase
 
     # Modifier le prix
     within("#menu_item_#{plat.id}") { click_link "Modifier" }
-    fill_in "Prix (€)", with: "10,00"
+    fill_in "Prix TTC (€)", with: "10,00"
     click_button "Enregistrer le plat"
     assert_current_path "/admin/menu"
     assert_text "Plat « Burger maison » modifié."
@@ -61,7 +61,7 @@ class AdminMenuTest < ApplicationSystemTestCase
     # Deuxième plat puis réordonnancement (le deuxième monte au-dessus du premier)
     within("#category_#{categorie.id}") { click_link "Ajouter un plat" }
     fill_in "Nom", with: "Frites"
-    fill_in "Prix (€)", with: "3,50"
+    fill_in "Prix TTC (€)", with: "3,50"
     click_button "Créer le plat"
     assert_current_path "/admin/menu"
     frites = @restaurant.menu_items.find_by!(name: "Frites")
@@ -103,5 +103,21 @@ class AdminMenuTest < ApplicationSystemTestCase
     assert_current_path "/admin/login"
     visit "/admin/menu"
     assert_current_path "/admin/login"
+  end
+
+  test "suppression de la photo depuis la fiche du plat" do
+    ui_sign_in_as_admin
+    categorie = @restaurant.categories.create!(name: "Burgers")
+    plat = @restaurant.menu_items.create!(category: categorie, name: "Burger photo", price_cents: 950,
+      station: "cuisine", available: true)
+    plat.photo.attach(io: File.open(file_fixture("plat.jpg")), filename: "plat.jpg", content_type: "image/jpeg")
+
+    visit edit_admin_menu_item_path(plat)
+    assert_selector "img[alt='Photo actuelle : Burger photo']"
+
+    click_button "Supprimer la photo"
+    assert_current_path "/admin/menu"
+    assert_text "Photo supprimée."
+    assert_not plat.reload.photo.attached?
   end
 end
