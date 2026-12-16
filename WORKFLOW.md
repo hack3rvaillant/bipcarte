@@ -31,6 +31,11 @@ Ces labels sont posés sur la PR GitHub par le relecteur (ou par le workflow
 d'auto-merge pour `needs-rebase`). Un seul verdict à la fois : avant de poser
 `approved`, retirer `changes-requested`, et inversement.
 
+**Le label `needs-rebase` est retiré automatiquement au push d'un nouveau
+commit** (`synchronize` du workflow d'auto-merge), et par le relecteur avant de
+poser `approved` s'il constate que la PR a été rebasée : une PR rebasée puis
+ré-approuvée n'est donc jamais bloquée indéfiniment.
+
 **Tout nouveau commit sur une PR approuvée retire automatiquement `approved`**
 (événement `synchronize` du workflow d'auto-merge) : le nouveau diff doit être
 relu avant tout merge. Une PR ne peut donc pas être mergée avec un commit
@@ -50,26 +55,37 @@ arrivé après le verdict.
 
 Workflow : `.github/workflows/auto-merge-approved.yml`. Il se déclenche sur
 `pull_request` (`labeled`, `unlabeled`, `synchronize`, `reopened`,
-`ready_for_review`), `check_suite`/`check_run` terminés et `workflow_run` CI
-terminé. Il merge (`gh pr merge <n> --merge --delete-branch`) **uniquement si
-toutes** les conditions cumulatives suivantes sont réunies :
+`ready_for_review`), `workflow_run` CI terminé, et par prudence
+`check_suite`/`check_run` terminés — ces deux derniers sont probablement
+inertes pour les checks émis par GitHub Actions avec `GITHUB_TOKEN` (qui ne
+déclenchent pas de nouveau workflow) : seuls `pull_request` et `workflow_run`
+font réellement tourner l'auto-merge. Il merge (`gh pr merge <n> --merge
+--delete-branch --match-head-commit <SHA>`) **uniquement si toutes** les
+conditions cumulatives suivantes sont réunies :
 
+- la PR cible `main` (`baseRefName == main`) ;
 - label `approved` présent ;
 - aucun label `changes-requested`, `board-approval-needed`, ni `needs-rebase` ;
 - PR non brouillon ;
-- PR mergeable (`mergeable=MERGEABLE`, `mergeStateStatus=CLEAN` — `UNSTABLE`
-  n'est toléré que lorsque les 6 checks requis sont déjà vérifiés SUCCESS,
-  l'état venant du check en cours du workflow lui-même sur `pull_request`) ;
+- PR mergeable (`mergeable=MERGEABLE`, `mergeStateStatus=CLEAN`, ou
+  `UNSTABLE` **uniquement** si le seul check non-success sur le SHA est le
+  check `auto-merge` de ce workflow et qu'aucun statut de commit n'est
+  non-success) ;
 - les **6 checks CI** (`scan_ruby`, `docs`, `scan_js`, `lint`, `test`,
   `system-test`) sont **présents et explicitement SUCCESS** — un check manquant
   ou non vert bloque le merge (on ne se contente pas de « aucun échec »).
 
+`--match-head-commit` empêche de merger un commit arrivé entre l'évaluation et
+le merge : en cas de tête modifiée, le workflow abandonne sans poser de label
+(la PR sera réévaluée sur le nouveau HEAD).
+
 Après merge, le workflow commente la PR (SHA de tête, commit de merge, liste
 des checks SUCCESS, date UTC). Sur `synchronize`, il retire automatiquement
-`approved`. Sur conflit ou échec de merge, il pose `needs-rebase` et commente.
-Permissions minimales du jeton Actions : `contents: write`,
-`pull-requests: write`, `issues: write` (labels/commentaires) et `checks: read`.
-Le jeton Actions ne peut pas approuver une PR : ce n'est pas son rôle.
+`approved` **et** `needs-rebase`. Sur conflit ou échec de merge, il pose
+`needs-rebase` et commente. Permissions minimales du jeton Actions :
+`contents: write`, `pull-requests: write`, `issues: write` (labels/commentaires)
+et `checks: read`. Le jeton Actions ne peut pas approuver une PR : ce n'est pas
+son rôle.
 
 ### Cas spéciaux — liste fermée `board-approval-needed` (validée par le board)
 
