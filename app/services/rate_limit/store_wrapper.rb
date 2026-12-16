@@ -24,6 +24,7 @@ module RateLimit
     end
 
     def read(key)
+      @last_error = nil
       @store.read(key)
     rescue StandardError => error
       @last_error = error
@@ -31,7 +32,16 @@ module RateLimit
     end
 
     def write(key, value, expires_in:)
+      @last_error = nil
       @store.write(key, value, expires_in: expires_in)
+    rescue StandardError => error
+      @last_error = error
+      false
+    end
+
+    def delete(key)
+      @last_error = nil
+      @store.delete(key)
     rescue StandardError => error
       @last_error = error
       false

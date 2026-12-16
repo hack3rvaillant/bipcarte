@@ -93,8 +93,10 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "11e tentative de connexion en moins de 3 minutes : 429" do
-    10.times do
-      post admin_login_path, params: { email_address: "test@bipcarte.fr", password: "mauvais-password" }
+    # Emails distincts : on isole le compteur IP (le compteur compte 5 échecs /
+    # 15 min par email est testé dans test/requests/admin_login_rate_limit_test.rb).
+    10.times do |i|
+      post admin_login_path, params: { email_address: "test#{i}@bipcarte.fr", password: "mauvais-password" }
       assert_response :unprocessable_entity
     end
 

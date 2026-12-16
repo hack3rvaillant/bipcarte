@@ -80,8 +80,8 @@ class RateLimitContractTest < ActionDispatch::IntegrationTest
   end
 
   test "login admin : le 11e POST répond 429 avec Retry-After cohérent avec 3 minutes" do
-    RateLimit::Policies.fetch(:admin_login_ip).to.times do
-      post admin_login_path, params: { email_address: "test@bipcarte.fr", password: "mauvais-password" }
+    RateLimit::Policies.fetch(:admin_login_ip).to.times do |i|
+      post admin_login_path, params: { email_address: "test#{i}@bipcarte.fr", password: "mauvais-password" }
       assert_response :unprocessable_entity
     end
 

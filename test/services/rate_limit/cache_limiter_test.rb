@@ -154,6 +154,68 @@ class RateLimitCacheLimiterTest < ActiveSupport::TestCase
     assert_includes 179..180, first.retry_after
   end
 
+  test "peek contrôle le seuil sans incrémenter le compteur" do
+    3.times { limiter(:admin_login_account, key: "compte@bipcarte.fr").peek }
+
+    assert_nil @store.read("rate_limit:admin_login_account:#{RateLimit::Log.key_hash('compte@bipcarte.fr')}")
+
+    result = limiter(:admin_login_account, key: "compte@bipcarte.fr").peek
+    assert_equal :allowed, result.decision
+    assert_equal 0, result.count
+  end
+
+  test "record_event incrémente puis peek refuse au-delà du seuil compte avec Retry-After" do
+    policy = RateLimit::Policies.fetch(:admin_login_account)
+    policy.to.times { assert_equal :allowed, limiter(:admin_login_account, key: "compte@bipcarte.fr").record_event.decision }
+
+    result = limiter(:admin_login_account, key: "compte@bipcarte.fr").peek
+    assert_equal :rate_limited, result.decision
+    assert_includes 899..900, result.retry_after
+  end
+
+  test "reset remet le compteur et le reset_at à zéro" do
+    key = "compte@bipcarte.fr"
+    limiter(:admin_login_account, key: key).record_event
+    limiter(:admin_login_account, key: key).record_event
+
+    limiter(:admin_login_account, key: key).reset
+
+    assert_nil @store.read("rate_limit:admin_login_account:#{RateLimit::Log.key_hash(key)}")
+    assert_nil @store.read("rate_limit:admin_login_account:#{RateLimit::Log.key_hash(key)}:reset_at")
+    assert_equal 0, limiter(:admin_login_account, key: key).peek.count
+  end
+
+  test "peek fail_closed : une lecture en exception est traitée comme store indisponible" do
+    failing_store = Object.new
+    failing_store.define_singleton_method(:read) { |*| raise IOError, "store down" }
+
+    logs = capture_rate_limit_logs do
+      result = limiter(:admin_login_account, key: "compte@bipcarte.fr", store: failing_store).peek
+      assert_equal :fail_closed, result.decision
+      assert_equal 900, result.retry_after
+    end
+
+    entry = logs.find { |log| log["event"] == "rate_limit.store_unavailable" }
+    assert entry
+    assert_equal "admin_login_account", entry["policy"]
+    assert_equal "fail_closed", entry["decision"]
+    assert_equal "IOError", entry["error_class"]
+  end
+
+  test "record_event fail_closed : un increment nil est traité comme store indisponible" do
+    nil_store = Object.new
+    nil_store.define_singleton_method(:increment) { |*, **| nil }
+
+    logs = capture_rate_limit_logs do
+      result = limiter(:admin_login_account, key: "compte@bipcarte.fr", store: nil_store).record_event
+      assert_equal :fail_closed, result.decision
+    end
+
+    entry = logs.find { |log| log["event"] == "rate_limit.store_unavailable" }
+    assert entry
+    assert_equal "admin_login_account", entry["policy"]
+  end
+
   test "refuse une politique qui n'est pas stockée en cache" do
     assert_raises(ArgumentError) do
       RateLimit::CacheLimiter.new(RateLimit::Policies.fetch(:customer_order), key: "1", store: @store)

@@ -95,6 +95,13 @@ module RateLimit
         name: :admin_login_ip, to: 10, within: 180, storage: :cache,
         key: :remote_ip, fail_mode: :fail_closed, response: :html_429
       ),
+      # Login gérant — compte : 5 échecs / 15 min / email normalisé (strip.downcase),
+      # clé = hash de l'email (jamais l'email en clair), cache, fail-closed.
+      # Seul un POST en échec incrémente le compteur ; un succès le remet à zéro.
+      admin_login_account: Policy.new(
+        name: :admin_login_account, to: 5, within: 900, storage: :cache,
+        key: :email_hash, fail_mode: :fail_closed, response: :html_429
+      ),
       # Formulaire de démo : 5 POST / 10 min / IP, cache, fail-open.
       demo_request_ip: Policy.new(
         name: :demo_request_ip, to: 5, within: 600, storage: :cache,
