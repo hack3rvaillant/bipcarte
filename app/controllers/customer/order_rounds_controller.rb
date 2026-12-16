@@ -12,6 +12,10 @@ module Customer
 
     def create
       @restaurant = Restaurant.find_by!(slug: params[:slug])
+      if @restaurant.trial_expired?
+        return render json: { error: t("bipcarte.trial_expired.api_error") }, status: :gone
+      end
+
       table = @restaurant.tables.active.find_by!(token: params[:token])
       order = @restaurant.orders.find_by!(id: params[:order_id], table_id: table.id)
 

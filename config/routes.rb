@@ -76,6 +76,10 @@ Rails.application.routes.draw do
     # Onboarding du nouveau gérant (COM-128) — déclaré avant le catch_all
     get "onboarding", to: "onboarding#index", as: :onboarding
 
+    # Compte gérant : suppression self-service (COM-130), scopée Current.restaurant
+    get "account", to: "accounts#show", as: :account
+    delete "account", to: "accounts#destroy"
+
     resources :tables, only: %i[ index new create edit update destroy ] do
       collection { get :print }
     end

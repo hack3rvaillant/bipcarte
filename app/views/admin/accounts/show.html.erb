@@ -1,0 +1,6 @@
+<% content_for :title, t("bipcarte.admin.accounts.show.title") %>
+<%= render Admin::AccountSettingsComponent.new(
+      restaurant: @restaurant,
+      user: @user,
+      action_url: admin_account_path
+    ) %>

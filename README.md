@@ -40,6 +40,24 @@ anti-flood panier 20 POST/60 s/table, commande staff 30/min/restaurant global, i
 carte 5/h + 2 jobs en attente, démo 5 POST/10 min/IP) et le contrat commun 429/503 sont
 documentés dans `docs/architecture/rate-limiting.md`.
 
+## Essais self-service (14 jours) et suppression des données
+
+Les restaurants créés par `/inscription` sont des **essais de 14 jours** (`restaurants.trial_ends_at`) :
+
+- à l'expiration (`trial_ends_at` dépassé), l'accès à `/admin/*`, `/kitchen*` et `/staff` est
+  remplacé par la page « Essai terminé » (403, sans création de session, connexion refusée), et la
+  carte/commande client `/r/*` répond **410 Gone** ; aucune écriture en base ;
+- `PurgeExpiredTrialRestaurantsJob` (Solid Queue, quotidien à 03:45 en production via
+  `config/recurring.yml`) supprime les restaurants en essai expiré et **toutes leurs données**
+  (comptes, sessions, carte, tables, commandes, imports, pièces jointes), par lots et en
+  transaction par restaurant, sans jamais toucher un restaurant `trial_ends_at: nil` (seed
+  `bipcarte`, pilotes). Exécution manuelle : `bin/rails ops:purge_expired_trial_restaurants` ;
+- le gérant peut supprimer lui-même son compte et son restaurant depuis `/admin/account`
+  (`DELETE /admin/account`, confirmation par mot de passe actuel, déconnexion et redirection vers
+  l'accueil).
+
+Détail et durées de conservation : `docs/ops/retention_rgpd.md`.
+
 ## Base de données locale
 
 Staging et prod tournent sur PostgreSQL 16 ; `StrongMigrations.target_version = 16` est posé dans

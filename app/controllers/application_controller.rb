@@ -45,6 +45,14 @@ class ApplicationController < ActionController::Base
       I18n.available_locales.find { |locale| locale.to_s == requested }
     end
 
+    # Page dédiée « Essai terminé » (COM-130) : rendue à la place de l'espace
+    # demandé, sans écriture ni création de session. Layout public minimal
+    # (pas de navigation admin) pour ne rien exposer du restaurant.
+    def render_trial_expired(context:, status:)
+      @trial_context = context
+      render "trial_expired/show", layout: "application", status: status
+    end
+
     def protect_staging
       return unless ENV["STAGING_PROTECTED"] == "true"
 
