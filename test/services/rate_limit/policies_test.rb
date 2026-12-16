@@ -12,6 +12,8 @@ class RateLimitPoliciesTest < ActiveSupport::TestCase
       admin_login_ip: { to: 10, within: 180, storage: :cache, key: :remote_ip, fail_mode: :fail_closed, response: :html_429 },
       admin_login_account: { to: 5, within: 900, storage: :cache, key: :email_hash, fail_mode: :fail_closed,
                              response: :html_429 },
+      admin_account_delete: { to: 5, within: 900, storage: :cache, key: :user_id, fail_mode: :fail_closed,
+                              response: :html_429 },
       demo_request_ip: { to: 5, within: 600, storage: :cache, key: :remote_ip, fail_mode: :fail_open, response: :redirect_alert },
       registration_ip: { to: 5, within: 600, storage: :cache, key: :remote_ip, fail_mode: :fail_open, response: :html_429 },
       demo_data: { to: 10, within: 3600, storage: :cache, key: :restaurant_id, fail_mode: :fail_open, response: :html_429 },
@@ -36,10 +38,10 @@ class RateLimitPoliciesTest < ActiveSupport::TestCase
 
   test "all et names exposent exactement le registre" do
     assert_equal %i[customer_order customer_order_anti_flood staff_order menu_import admin_login_ip admin_login_account
-                    demo_request_ip registration_ip demo_data menu_availability customer_menu
+                    admin_account_delete demo_request_ip registration_ip demo_data menu_availability customer_menu
                     authenticated_envelope].sort,
       RateLimit::Policies.names.sort
-    assert_equal 12, RateLimit::Policies.all.size
+    assert_equal 13, RateLimit::Policies.all.size
     assert_equal RateLimit::Policies.names.sort, RateLimit::Policies.all.map(&:name).sort
   end
 

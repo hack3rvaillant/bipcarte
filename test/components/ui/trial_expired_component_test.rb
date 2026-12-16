@@ -19,6 +19,19 @@ module Ui
       assert_selector "p", text: /carte n'est plus disponible/i
     end
 
+    test "contexte staff : affiche le libellé MESSAGE_KEYS[:staff] (prise de commande désactivée)" do
+      expected = I18n.t(Ui::TrialExpiredComponent::MESSAGE_KEYS[:staff])
+
+      render_inline(TrialExpiredComponent.new(context: :staff))
+
+      assert_selector "main.trial-expired"
+      assert_selector "h1", text: "Essai terminé"
+      assert_selector "p", text: expected
+      assert_selector "p", text: /prise de commande est désactivée/i
+      assert_no_selector "p", text: /écran cuisine/i
+      assert_selector "a[href='/']", text: "Retour à l'accueil"
+    end
+
     test "contexte inconnu : repli sur le message générique" do
       render_inline(TrialExpiredComponent.new(context: :inconnu))
 

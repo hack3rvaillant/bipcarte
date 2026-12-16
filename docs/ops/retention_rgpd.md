@@ -102,10 +102,13 @@ Les comptes d'essai créés librement via `/inscription` (COM-128) sont **tempor
   `config/recurring.yml` (`purge_expired_trial_restaurants`, `at 3:45am every day`, queue
   `default`). Il cible uniquement les restaurants dont `trial_ends_at < Time.current`, par lots
   (`find_each`), une transaction par restaurant (`RestaurantPurge`) ; un échec est journalisé sans
-  PII (id du restaurant + classe/message d'erreur) et n'arrête pas la purge des suivants. Il
+  PII par construction (id du restaurant + **classe** d'erreur uniquement ; jamais `error.message`,
+  dont le contenu est arbitraire) et n'arrête pas la purge des suivants. Il
   supprime le restaurant, les comptes `users` et `sessions`, la carte (catégories, plats, groupes
   d'options, options), les tables, les commandes/tours/lignes/événements, les imports de carte et
-  les pièces jointes ActiveStorage (photos, fichiers d'import). Idempotent ; retourne
+  les pièces jointes ActiveStorage (photos, fichiers d'import) ; la purge physique des fichiers
+  stockés (disque `:local`) est vérifiée par les tests, pas seulement les lignes
+  `attachments`/`blobs`. Idempotent ; retourne
   `{ purged:, failed: }`. Exécution manuelle : `bin/rails ops:purge_expired_trial_restaurants`
   (sortie `[ops:purge_expired_trial_restaurants] purged=N failed=N`).
 - **Suppression self-service** : depuis `/admin/account`, le gérant supprime définitivement son
@@ -113,7 +116,11 @@ Les comptes d'essai créés librement via `/inscription` (COM-128) sont **tempor
   passe actuel. La suppression est scopée sur `Current.restaurant` (aucun identifiant de
   restaurant dans l'URL), atomique (`RestaurantPurge`, mêmes dépendances que la purge), puis la
   session est fermée et le gérant redirigé vers la landing avec une notice. Mot de passe incorrect
-  ⇒ 422, rien n'est supprimé, erreur affichée. CSRF actif.
+  ⇒ 422, rien n'est supprimé, erreur affichée. CSRF actif. La confirmation du mot de passe est
+  rate-limitée (politique `:admin_account_delete` : 5 tentatives / 15 min / utilisateur, 429 +
+  `Retry-After`, store indisponible ⇒ 503, aucune suppression) ; une contrainte
+  `restrict_with_error` (`ActiveRecord::RecordNotDestroyed`) ⇒ 422 + flash générique, jamais de
+  500.
 
 ## 4. Logs applicatifs — rétention 14 jours
 

@@ -23,9 +23,11 @@ class PurgeExpiredTrialRestaurantsJob < ApplicationJob
         counts[:purged] += 1
       rescue StandardError => error
         counts[:failed] += 1
+        # Journalisation sans PII par construction : seul le nom de classe de
+        # l'exception est écrit (jamais `error.message`, dont le contenu est
+        # arbitraire et pourrait contenir un email, un nom ou un jeton).
         Rails.logger.error(
-          "[PurgeExpiredTrialRestaurantsJob] restaurant_id=#{restaurant.id} " \
-          "error=#{error.class}: #{error.message}"
+          "[PurgeExpiredTrialRestaurantsJob] restaurant_id=#{restaurant.id} error=#{error.class}"
         )
       end
     end
