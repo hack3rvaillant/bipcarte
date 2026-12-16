@@ -11,6 +11,10 @@ Généré le 2026-12-15 par `prospection/scripts/maj_pipeline.py` depuis `restau
 |---|---:|---:|
 | a_appeler | 28 | 100.0 % |
 | appele | 0 | 0.0 % |
+| contacte_email | 0 | 0.0 % |
+| relance_1 | 0 | 0.0 % |
+| relance_2 | 0 | 0.0 % |
+| relance_3 | 0 | 0.0 % |
 | rdv | 0 | 0.0 % |
 | demo | 0 | 0.0 % |
 | signe | 0 | 0.0 % |
@@ -22,12 +26,14 @@ Généré le 2026-12-15 par `prospection/scripts/maj_pipeline.py` depuis `restau
 
 | Étape | Définition | Nombre | Taux |
 |---|---|---:|---:|
-| Appelés | statut `appele`, `rdv`, `demo`, `signe` ou `injoignable` | 0 | 0.0 % |
+| Appelés | canal hors `email`/`instagram_dm`, statut `appele`, `rdv`, `demo`, `signe` ou `injoignable` | 0 | 0.0 % |
+| Contactés par écrit | canal `email` ou `instagram_dm`, statut de la séquence écrite ou converti (`appele`, `rdv`, `demo`, `signe`, `injoignable`) | 0 | 0.0 % |
+| Contactés (appel ou écrit) | union des deux lignes ci-dessus | 0 | 0.0 % |
 | RDV obtenus | statut `rdv`, `demo` ou `signe` | 0 | 0.0 % |
 | Démos faites | statut `demo` ou `signe` | 0 | 0.0 % |
 | Signés | statut `signe` | 0 | 0.0 % |
 
-Taux appel → RDV : — · RDV → démo : — · démo → signé : —
+Taux appel → RDV : — · écrit → RDV : — · RDV → démo : — · démo → signé : —
 
 ## Actions du jour et en retard
 
@@ -58,11 +64,17 @@ Prospects au statut `a_appeler`, score A prioritaire, dans l'ordre de `restauran
 | 9 | Papadum Indian Food | B | indien/traiteur | 05 56 36 20 78 | non vérifié / non vérifié | Cuisine indienne à emporter (SAS MINA, enseigne Papadum, SIREN 909 838 054, créée 2022) ; contrôle hygiène satisfaisant 2026 ; note et avis non vérifiés ; site papadum.fr |
 | 10 | Su and Shi | B | sushi/japonais | 05 56 50 63 93 | non vérifié / non vérifié | Sushi bar des Bassins à flot, présent sur Deliveroo (menu en ligne) ; site groupe suandshi.com avec plusieurs restaurants ; téléphone OSM ; note non vérifiée |
 
+## Outbound écrit en cours (e-mail / DM Instagram)
+
+Prospects dans la séquence `contacte_email` → `relance_1` (J+3) → `relance_2` (J+7) → `relance_3` (J+14), triés par échéance de la prochaine action.
+
+_Aucun prospect dans la séquence écrite._
+
 ## Journal des interactions
 
 Aucune interaction enregistrée à ce jour.
 
 ## Intégrité
 
-- Contrôles OK : 46/46 lignes du CSV source présentes, aucun doublon, statuts/étapes/canaux valides, scores et téléphones conformes au CSV source (un téléphone modifié exige une note).
+- Contrôles OK : 46/46 lignes du CSV source présentes, aucun doublon, statuts/étapes/canaux valides, scores et téléphones conformes au CSV source (un téléphone modifié exige une note), statuts écrits (`contacte_email`, `relance_1`..`relance_3`) avec canal `email`/`instagram_dm` et date de dernier contact, dates cohérentes.
 - Mise à jour : éditer `suivi-prospects.csv` puis relancer `python3 prospection/scripts/maj_pipeline.py`.
