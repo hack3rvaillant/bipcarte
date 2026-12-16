@@ -85,6 +85,23 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
 5. **Backpressure applicatif (tests dédiés)** — à écrire dès que la feature existe :
    - rate-limit commande : 1 commande / 5 s / table (F06/F07) → `test/requests/order_rate_limit_test.rb`
      et test modèle/service associé quand T-08 livre l'endpoint ;
+   - rate-limit — autres seuils (source unique : `RateLimit::Policies`, doc
+     `docs/architecture/rate-limiting.md`) : staff 30 commandes / min / restaurant global
+     (décision board 15/12/2026) → `test/requests/rate_limit_contract_test.rb` et
+     `test/services/place_order_rate_limit_retry_after_test.rb` ; démo 5 POST / 10 min / IP
+     → `test/requests/rate_limit_contract_test.rb` ; import de carte 5 imports / 60 min /
+     restaurant + au plus 2 jobs `pending`/`processing`
+     → `test/requests/menu_import_rate_limit_test.rb` et
+     `test/services/menu_import_rate_limit_concurrency_test.rb` ; login admin 10 POST / 3 min / IP
+     (succès inclus) + 5 échecs / 15 min / compte, fail-closed 503
+     → `test/requests/admin_login_rate_limit_test.rb` et `test/requests/rate_limit_contract_test.rb` ;
+     anti-flood panier invalide 20 POST / 60 s / table (cache, fail-open journalisé)
+     → `test/requests/customer_order_anti_flood_test.rb` ; `menu_availability` 30 GET / min / jeton,
+     page carte 60 GET / min / IP, surfaces authentifiées 300 requêtes / min / utilisateur
+     → cibles spec §3 non encore livrées (T4, COM-125 bloquée), tests dédiés à son merge.
+     Tout refus 429/503 porte `Retry-After` et un log `rate_limit.*` sans PII ; les pannes de
+     store sont couvertes par `test/requests/rate_limit_contract_test.rb` et
+     `test/services/rate_limit/cache_limiter_test.rb` ;
    - idempotence double-tap : clé d'envoi, une seule commande créée → même fichier de requête
      (deux POST avec la même `Idempotency-Key` ⇒ une seule commande, même réponse) ;
    - saturation des files Solid Queue / tickets : les jobs n'explosent pas, retries propres →

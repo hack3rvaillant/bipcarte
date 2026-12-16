@@ -31,7 +31,14 @@ Un seul compte admin par resto, créé par le seed (idempotent) :
 - mot de passe : variable d'environnement `ADMIN_PASSWORD`
 - en développement/test, défaut : `bipcarte-dev-password` (à ne jamais utiliser en production)
 
-Le rate-limit du login est de 10 tentatives par IP et par tranche de 3 minutes (11e tentative → HTTP 429).
+Le rate-limit du login est de 10 POST par IP et par tranche de 3 minutes : **tous les POST
+sont comptés, succès inclus** (11e POST → HTTP 429 avec `Retry-After`), complété par un
+compteur par compte (5 échecs / 15 min par email normalisé, clé hachée, 429 générique
+anti-énumération). Si le store de comptage est indisponible, la requête est refusée en 503
+(fail-closed, jamais de passage silencieux). Les autres seuils (commande client 1/5 s/table,
+anti-flood panier 20 POST/60 s/table, commande staff 30/min/restaurant global, import de
+carte 5/h + 2 jobs en attente, démo 5 POST/10 min/IP) et le contrat commun 429/503 sont
+documentés dans `docs/architecture/rate-limiting.md`.
 
 ## Base de données locale
 
