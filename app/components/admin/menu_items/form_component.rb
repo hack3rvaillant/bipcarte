@@ -20,11 +20,11 @@ module Admin
       end
 
       def labels_options
-        MenuItem::LABELS.map { |code| [ code, MenuItem::LABEL_NAMES.fetch(code, code) ] }
+        MenuItem.label_names
       end
 
       def allergens_options
-        MenuItem::ALLERGENS.map { |code| [ code, MenuItem::ALLERGEN_LABELS.fetch(code, code) ] }
+        MenuItem.allergen_labels
       end
 
       def station_label(station)

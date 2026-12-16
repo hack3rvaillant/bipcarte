@@ -22,6 +22,8 @@ class OptionGroupTest < ActiveSupport::TestCase
       @item.option_groups.create!(name: "C", min_sel: 0, max_sel: 3).constraint_label
     assert_equal "De 1 à 2 choix",
       @item.option_groups.create!(name: "D", min_sel: 1, max_sel: 2).constraint_label
+    assert_equal I18n.t("bipcarte.models.option_group.constraints.range", min: 1, max: 2),
+      @item.option_groups.create!(name: "E", min_sel: 1, max_sel: 2).constraint_label
   end
 
   test "groupe obligatoire avec min_sel à 0 est refusé" do

@@ -3,13 +3,14 @@ class Option < ApplicationRecord
 
   belongs_to :group, class_name: "OptionGroup", foreign_key: :group_id
 
-  validates :name, presence: { message: "doit être rempli" }
+  validates :name,
+            presence: { message: ->(*) { I18n.t("bipcarte.models.option.name_required") } }
   validates :price_delta_cents,
             numericality: { only_integer: true, greater_than_or_equal_to: 0,
-                            message: "doit être un supplément en centimes, entier et supérieur ou égal à 0" }
+                            message: ->(*) { I18n.t("bipcarte.models.option.price_delta") } }
   validates :position,
             numericality: { only_integer: true, greater_than_or_equal_to: 0,
-                            message: "doit être un entier supérieur ou égal à 0" }
+                            message: ->(*) { I18n.t("bipcarte.models.option.non_negative_integer") } }
 
   scope :ordered, -> { order(:position, :id) }
 

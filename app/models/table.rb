@@ -29,6 +29,6 @@ class Table < ApplicationRecord
   end
 
   def token_immutable
-    errors.add(:token, "ne peut pas être modifié après création") if token_changed?
+    errors.add(:token, I18n.t("bipcarte.models.table.token_immutable")) if token_changed?
   end
 end

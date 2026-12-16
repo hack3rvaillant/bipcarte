@@ -54,19 +54,19 @@ class CartLine
   def quantity_is_valid
     return if quantity.is_a?(Integer) && quantity.positive?
 
-    errors.add(:quantity, "doit être un entier supérieur à 0")
+    errors.add(:quantity, I18n.t("bipcarte.models.cart_line.quantity_invalid"))
   end
 
   def note_within_limit
     return if note.length <= MAX_NOTE_LENGTH
 
-    errors.add(:note, "est trop longue (#{MAX_NOTE_LENGTH} caractères maximum)")
+    errors.add(:note, I18n.t("bipcarte.models.cart_line.note_too_long", max: MAX_NOTE_LENGTH))
   end
 
   def selected_options_are_known
     return if (option_ids - selected_options.map(&:id)).empty?
 
-    errors.add(:options, "option inconnue pour ce plat")
+    errors.add(:options, I18n.t("bipcarte.models.cart_line.unknown_option"))
   end
 
   # Règle min/max par groupe (même règle que le JS du panneau) :
@@ -78,9 +78,11 @@ class CartLine
       minimum = group.required ? [ group.min_sel, 1 ].max : group.min_sel
 
       if count > group.max_sel
-        errors.add(:options, "« #{group.name} » : #{group.max_sel} choix maximum")
+        errors.add(:options,
+          I18n.t("bipcarte.models.cart_line.group_max", group: group.name, max: group.max_sel))
       elsif count < minimum
-        errors.add(:options, "« #{group.name} » : #{minimum} choix minimum")
+        errors.add(:options,
+          I18n.t("bipcarte.models.cart_line.group_min", group: group.name, min: minimum))
       end
     end
   end

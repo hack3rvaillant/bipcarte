@@ -822,6 +822,83 @@ fr-FR:
       tracking_network_banner_component:
         offline: Connexion perdue. Votre commande reste affichée.
         retry: Réessayer
+    models:
+      category:
+        name_required: "Le nom est obligatoire"
+        name_taken: "Ce nom est déjà utilisé"
+      menu_item:
+        name_required: "Le nom est obligatoire"
+        station_invalid: "Poste invalide (cuisine ou bar)"
+        kcal_invalid: "Les calories doivent être un entier positif ou nul"
+        price_required: "Le prix est obligatoire"
+        price_negative: "Le prix ne peut pas être négatif"
+        price_invalid: "Le prix doit être un montant valide (ex. 8,50)"
+        photo_content_type: "Format de photo non accepté (jpg, png ou webp)"
+        photo_too_large: "La photo ne doit pas dépasser 5 Mo"
+        unknown_allergens: "codes INCO inconnus : %{codes}"
+        unknown_labels: "labels inconnus : %{codes}"
+        allergens:
+          gluten: Gluten
+          crustaces: Crustacés
+          oeufs: Œufs
+          poissons: Poissons
+          arachides: Arachides
+          soja: Soja
+          lait: Lait
+          fruits_a_coque: Fruits à coque
+          celeri: Céleri
+          moutarde: Moutarde
+          sesame: Sésame
+          sulfites: Sulfites
+          lupin: Lupin
+          mollusques: Mollusques
+        labels:
+          vegan: Vegan
+          vegetarien: Végétarien
+          sans_gluten: Sans gluten
+          halal: Halal
+      option_group:
+        name_required: "doit être rempli"
+        non_negative_integer: "doit être un entier supérieur ou égal à 0"
+        max_sel_gte_min_sel: "doit être supérieur ou égal à min_sel"
+        min_sel_required_group: "doit être supérieur ou égal à 1 quand le groupe est obligatoire"
+        constraints:
+          exact: "%{count} choix"
+          up_to: "Jusqu'à %{count} choix"
+          range: "De %{min} à %{max} choix"
+      option:
+        name_required: "doit être rempli"
+        price_delta: "doit être un supplément en centimes, entier et supérieur ou égal à 0"
+        non_negative_integer: "doit être un entier supérieur ou égal à 0"
+      demo_request:
+        restaurant_name_required: "Indiquez le nom de votre restaurant."
+        restaurant_name_too_long: "Le nom du restaurant dépasse 120 caractères."
+        city_required: "Indiquez votre ville."
+        city_too_long: "La ville dépasse 120 caractères."
+        contact_required: "Indiquez un téléphone ou un e-mail pour que l'on vous recontacte."
+        contact_invalid: "Ce contact ne semble pas valide. Indiquez un e-mail (ex. contact@monresto.fr) ou un numéro de téléphone."
+        message_too_long: "Votre message dépasse 1000 caractères."
+        consent_required: "Merci de cocher la case pour que nous puissions vous recontacter."
+      order:
+        errors:
+          invalid_transition: "Transition invalide : %{from} → %{to}."
+          closed: "Cette commande est terminée."
+      cart_line:
+        quantity_invalid: "doit être un entier supérieur à 0"
+        note_too_long: "est trop longue (%{max} caractères maximum)"
+        unknown_option: "option inconnue pour ce plat"
+        group_max: "« %{group} » : %{max} choix maximum"
+        group_min: "« %{group} » : %{min} choix minimum"
+      staff_cart:
+        full_lines: "Panier plein (%{max_lines} lignes maximum)."
+        invalid_note: "Note invalide."
+        menu_item_not_found: "Plat introuvable."
+        menu_item_unavailable: "« %{name} » n'est plus disponible."
+        invalid_quantity: "Quantité invalide (entier entre 1 et %{max} attendu)."
+        full_size: "Panier plein (limite de taille du panier atteinte)."
+        invalid_line: "Ligne de panier invalide."
+      table:
+        token_immutable: "ne peut pas être modifié après création"
     customer:
       menus:
         show:
