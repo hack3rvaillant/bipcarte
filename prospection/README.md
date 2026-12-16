@@ -9,6 +9,7 @@ Suivi de la prospection **sans CRM externe** : deux CSV + un script Python stdli
 | `saint-medard-en-jalles/...` | Dossier pilote (50 établissements qualifiés, 33160). |
 | `bordeaux-bacalan/...` | Dossier Bordeaux Bacalan / Bassins à flot (46 établissements qualifiés, 33300). |
 | `bordeaux-ginko/...` | Dossier Bordeaux Ginko / Le Lac (53 établissements qualifiés, 33300). |
+| `kit-pilotes-2027/...` | Kit COM-132 : contacts vérifiés des 24 prospects A (`contacts-24A.md`), messages J0 prêts (`messages-24A.md`) et offres pilotes chiffrées (`offres-5-pilotes.md`). |
 | `saint-medard-en-jalles/restaurants-cibles.csv` | Référentiel des 50 établissements qualifiés (sourcé, non modifié par le script). |
 | `saint-medard-en-jalles/suivi-prospects.csv` | **Suivi des prospects** : une ligne par établissement (même clé `nom`), statut, étape, interactions, prochaine action. |
 | `saint-medard-en-jalles/pipeline.md` | Tableau de bord **généré** (ne pas éditer à la main) : compteurs, conversions, actions du jour/en retard, top 10 à appeler, journal. |
