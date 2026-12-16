@@ -45,9 +45,9 @@ Le formulaire « Je veux une démo » du site public (`POST /demo_requests`) col
 - message libre ;
 - case de consentement à être recontacté.
 
-Le formulaire « Devenir pilote » qui lui succédera (même modèle de données) collecte en outre **la photo ou le PDF de la carte du restaurant, de façon facultative**. Ce fichier est un contenu professionnel du restaurant (carte, plats, prix) qui ne contient en principe aucune donnée personnelle ; le restaurant s'engage à ne déposer que sa propre carte, sans données personnelles de tiers. Le fichier sert exclusivement à préparer la démonstration et le brouillon de carte (import F31).
+Le formulaire « Devenir pilote » qui lui succédera reprend le même modèle de demande, enrichi d'une **pièce jointe facultative** : la photo ou le PDF de la carte du restaurant (stockage du fichier à prévoir dans COM-109). Ce fichier est un contenu professionnel du restaurant (carte, plats, prix) qui ne contient en principe aucune donnée personnelle ; le restaurant s'engage à ne déposer que sa propre carte, sans données personnelles de tiers. Le fichier sert exclusivement à préparer la démonstration et le brouillon de carte (import F31).
 
-Un champ piège anti-robot est présent dans le formulaire mais n'est jamais enregistré. Les demandes reçues déclenchent une notification par e-mail vers l'adresse de notification du service (si configurée), le cas échéant via un prestataire d'envoi d'e-mails. Le prospect reçoit un accusé de réception ; lorsque sa demande est acceptée, le contrat pilote lui est adressé par e-mail à l'adresse fournie.
+Un champ piège anti-robot est présent dans le formulaire mais n'est jamais enregistré. Les demandes reçues déclenchent une notification par e-mail vers l'adresse de notification du service (si configurée), le cas échéant via un prestataire d'envoi d'e-mails. La carte jointe au formulaire, le cas échéant, est conservée avec le dossier de la demande (hébergement de l'application) et n'est pas jointe à cet e-mail de notification. Le prospect reçoit un accusé de réception ; lorsque sa demande est acceptée, le contrat pilote lui est adressé par e-mail à l'adresse fournie.
 
 ### 2.4. Logs techniques
 
@@ -76,7 +76,7 @@ Sous-traitants et prestataires au stade du MVP :
 |---|---|---|---|
 | Hébergeur VPS : `[À COMPLÉTER PAR LE BOARD : nom de l'hébergeur, adresse]` | Hébergement de l'application et de la base de données | Toutes les données du service | `[À COMPLÉTER PAR LE BOARD : pays du datacenter]` |
 | Prestataire d'extraction assistée par IA (import de carte F31) : `[À COMPLÉTER PAR LE BOARD : nom du prestataire, ou « aucun prestataire au lancement »]` | Extraction des plats à partir de la photo/PDF de la carte fournie par le gérant | Photo/PDF de la carte du restaurant (aucune donnée personnelle en principe ; vérifier les mentions éventuelles) | `[À COMPLÉTER PAR LE BOARD : pays]` |
-| Prestataire d'envoi d'e-mails (le cas échéant) : `[À COMPLÉTER PAR LE BOARD : nom du prestataire, ou « aucun »]` | Envoi des notifications de demande de démo, des accusés de réception et des contrats pilotes | Nom du restaurant, ville, e-mail/téléphone, message, carte jointe le cas échéant | `[À COMPLÉTER PAR LE BOARD : pays]` |
+| Prestataire d'envoi d'e-mails (le cas échéant) : `[À COMPLÉTER PAR LE BOARD : nom du prestataire, ou « aucun »]` | Envoi des notifications de demande de démo, des accusés de réception et des contrats pilotes | Nom du restaurant, ville, e-mail/téléphone, message (la carte jointe au formulaire n'est pas transmise par ces e-mails) | `[À COMPLÉTER PAR LE BOARD : pays]` |
 
 ## 5. Transferts de données Hors Union européenne
 

@@ -38,7 +38,7 @@ Le restaurant répond au mail d'envoi en conservant l'historique, avec une formu
 > Qualité : [gérant / président / …]
 > Lieu : [ville]
 > Date : [JJ/MM/AAAA]
-> Signature : [signature manuscrite scannée ou collée, ou mention « signature électronique simple »]
+> Signature (facultative) : [signature manuscrite scannée ou collée, ou mention « signature électronique simple »]
 
 Sans signature manuscrite scannée, la réponse e-mail avec le nom, la qualité, le lieu, la date et la mention « Bon pour accord » constitue la signature électronique simple.
 
@@ -61,7 +61,7 @@ Sans signature manuscrite scannée, la réponse e-mail avec le nom, la qualité,
 |---|---|---|---|---|
 | 1 | Le prospect teste la démo autonome « Kebab du Coin » | Prospect | `staging.bipcarte.fr` (COM-108) | — |
 | 2 | Demande « Devenir pilote » : nom du restaurant, ville, contact (e-mail ou téléphone), **carte photo/PDF optionnelle**, case de consentement | Prospect | Formulaire landing (`POST /demo_requests`, enrichi par COM-109) | Immédiat |
-| 3 | **Accusé de réception automatique** envoyé au prospect + **notification au board** (e-mail récap : nom, ville, contact, carte oui/non, date) | Système | Mailer dédié depuis `DEMO_MAILER_FROM` (`demo@bipcarte.fr`, COM-113/COM-109) | < 5 min |
+| 3 | **Accusé de réception automatique** envoyé au prospect + **notification au board** (e-mail récap : nom, ville, contact, carte oui/non, date ; la carte éventuelle reste stockée avec le dossier de la demande et n'est pas jointe à l'e-mail) | Système | Mailer dédié depuis `DEMO_MAILER_FROM` (`demo@bipcarte.fr`, COM-113/COM-109) | < 5 min |
 | 4 | **Qualification du dossier** : critères de la section 2.1 ; décision « accepté » ou « refusé / à compléter » | Léon (ou board) | Mini-CRM `prospection/` ou back-office ; trace écrite de la décision | ≤ 1 jour ouvré |
 | 5 | **Préparation du contrat** : contrat pilote pré-rempli (parties, conditions financières, durée) au format PDF | Bipcarte (assisté : génération depuis le modèle `contrat-pilote.md` complété) | Modèle de contrat + dossier pilote | ≤ 1 jour ouvré après acceptation |
 | 6 | **Envoi automatique du PDF** au restaurant depuis `demo@bipcarte.fr` avec le texte d'accompagnement (section 5), + copie au board | Système (déclenché par le passage du dossier en statut « accepté ») — ou, tant que l'automatisation n'est pas livrée, Léon/board à la main | E-mail + PJ PDF | Le jour de l'acceptation |
@@ -145,7 +145,7 @@ Le lien vers la politique de confidentialité doit être un vrai lien cliquable 
 | Formulaire « Je veux une démo » / « Devenir pilote » : données collectées, finalité, base légale, durée | `politique-confidentialite.md` § 2.3, § 3 et § 6 — **mis à jour** dans cette PR pour ajouter la carte photo/PDF, l'envoi du contrat et l'accusé de réception | ✅ couvert |
 | Page publique `/politique-confidentialite` | `app/views/legal/politique_confidentialite.html.erb` § 2.3, § 3, § 4, § 6 — **mise à jour** dans cette PR | ✅ couvert |
 | Rôle de Bipcarte (responsable de traitement pour le formulaire, sous-traitant pour les commandes) | `politique-confidentialite.md` § 1 | ✅ déjà couvert |
-| Destinataires / sous-traitants (hébergeur, e-mail, extraction IA) | `politique-confidentialite.md` § 4, complété pour les e-mails de contrat | ✅ couvert |
+| Destinataires / sous-traitants (hébergeur, e-mail, extraction IA) | `politique-confidentialite.md` § 4, complété pour les e-mails de contrat (la carte jointe au formulaire n'est pas transmise au prestataire d'e-mail : elle reste stockée avec le dossier de la demande) | ✅ couvert |
 | Consentement du restaurant au traitement de ses données dans le contrat | `contrat-pilote.md` § 10 (données personnelles et logs) — **complété** avec les données du formulaire de demande de pilote et la carte | ✅ couvert |
 | Signature électronique simple et acceptation des CGV/CGU/DPA | `contrat-pilote.md` § 17 (nouvelles modalités de signature) et § 3 (documents contractuels) | ✅ couvert |
 | Retrait du consentement / droits | `politique-confidentialite.md` § 8 (droits) — le retrait du consentement à être recontacté est possible sur demande ; il met fin au traitement de la demande, sans rétroactivité | ✅ couvert |

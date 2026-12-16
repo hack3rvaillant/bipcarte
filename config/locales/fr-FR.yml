@@ -1076,7 +1076,7 @@ fr-FR:
       # html_safe et n'échappe que les interpolations (liens issus de link_to).
       common:
         brand: Bipcarte
-        updated_date: "Dernière mise à jour : 15 décembre 2026 — document en cours de finalisation."
+        updated_date: "Dernière mise à jour : 14 décembre 2026 — document en cours de finalisation."
         updated_version: "Version du 14 décembre 2026 — document en cours de finalisation."
         mentions_legales_link: mentions légales
         cgu_link: conditions générales d'utilisation
@@ -1292,6 +1292,7 @@ fr-FR:
       politique_confidentialite:
         title: "Politique de confidentialité — Bipcarte"
         heading: Politique de confidentialité
+        updated_date: "Dernière mise à jour : 15 décembre 2026 — document en cours de finalisation."
         section_1_title: "1. Qui sommes-nous ?"
         section_1_body_1_html: "Bipcarte est un service de commande à table par QR code édité par une société en cours de constitution (ci-après « Bipcarte », « nous »). Les informations d'identification de l'éditeur figurent dans les %{mentions_link}."
         section_1_body_2: "Pour les traitements décrits ci-dessous, Bipcarte agit :"
@@ -1311,8 +1312,8 @@ fr-FR:
         section_2_2_item_4_html: "contenus de la carte (catégories, plats, prix, options, allergènes, photos, etc.) ;"
         section_2_2_item_5_html: "date et heure de création du compte, logs de connexion et d'action."
         section_2_3_title: "2.3. Demande de démonstration ou de pilote (site public)"
-        section_2_3_body_html: "Le formulaire « Je veux une démo » du site public collecte : nom du restaurant, ville, téléphone et/ou adresse e-mail, message libre, ainsi que la case de consentement à être recontacté. Ces données sont saisies volontairement par le prospect (professionnel) pour demander une démonstration."
-        section_2_3_body_2_html: "Le formulaire « Devenir pilote » qui lui succédera permet en outre de joindre, <strong>de façon facultative</strong>, la photo ou le PDF de la carte du restaurant. Ce fichier est un contenu professionnel du restaurant (carte, plats, prix) qui ne contient en principe aucune donnée personnelle ; le restaurant s'engage à ne déposer que sa propre carte, sans données personnelles de tiers. Il sert exclusivement à préparer la démonstration et le brouillon de carte (import). Le prospect reçoit un accusé de réception ; lorsque sa demande est acceptée, le contrat pilote lui est adressé par e-mail à l'adresse fournie."
+        section_2_3_body_html: "Le formulaire « Je veux une démo » du site public collecte : nom du restaurant, ville, téléphone et/ou adresse e-mail, message libre, ainsi que la case de consentement à être recontacté. Ces données sont saisies volontairement par le prospect (professionnel) pour demander une démonstration ou un pilote."
+        section_2_3_body_2_html: "Le formulaire « Devenir pilote » qui lui succédera reprend le même modèle de demande, enrichi d'une pièce jointe facultative : la photo ou le PDF de la carte du restaurant (stockage du fichier prévu lors de l'implémentation du formulaire). Ce fichier est un contenu professionnel du restaurant (carte, plats, prix) qui ne contient en principe aucune donnée personnelle ; le restaurant s'engage à ne déposer que sa propre carte, sans données personnelles de tiers. Il sert exclusivement à préparer la démonstration et le brouillon de carte (import) ; il est conservé avec le dossier de la demande et n'est pas joint à l'e-mail de notification envoyé au service. Le prospect reçoit un accusé de réception ; lorsque sa demande est acceptée, le contrat pilote lui est adressé par e-mail à l'adresse fournie."
         section_2_4_title: "2.4. Logs techniques"
         section_2_4_body_html: "Lors de l'utilisation du site et du service, des logs techniques peuvent être enregistrés par nos serveurs : adresse IP, date et heure, type de navigateur et d'appareil, pages demandées, code de réponse, en-têtes techniques nécessaires à la sécurité (limitation de débit, prévention des abus, authentification)."
         section_3_title: "3. Finalités et bases légales"
@@ -1325,7 +1326,7 @@ fr-FR:
         section_4_body_1_html: "Nous ne vendons ni ne louons vos données personnelles. Les données sont accessibles en interne aux personnes qui en ont besoin pour fournir le service (support, technique, direction), et à nos sous-traitants pour les seuls besoins du service."
         section_4_item_1_html: "<strong>Hébergement</strong> : notre hébergeur (VPS) héberge l'application et la base de données. Ses coordonnées seront publiées dans les %{mentions_link} avant l'ouverture du service."
         section_4_item_2_html: "<strong>Import de carte assisté par IA</strong> : la photo ou le PDF de la carte fournie par le gérant peut être transmis à un prestataire d'extraction pour produire le brouillon de carte, qui n'est publié qu'après validation du restaurant. Ces documents ne contiennent en principe aucune donnée personnelle."
-        section_4_item_3_html: "<strong>Notifications de demande de démonstration et envoi des contrats</strong> : les demandes issues du formulaire de démonstration sont transmises par e-mail à l'adresse de notification du service, et les accusés de réception et contrats pilotes sont envoyés par e-mail au prospect, le cas échéant via un prestataire d'envoi d'e-mails."
+        section_4_item_3_html: "<strong>Notifications de demande de démonstration et envoi des contrats</strong> : les demandes issues du formulaire de démonstration sont transmises par e-mail à l'adresse de notification du service, et les accusés de réception et contrats pilotes sont envoyés par e-mail au prospect, le cas échéant via un prestataire d'envoi d'e-mails. La carte éventuellement jointe au formulaire de demande de pilote n'est pas transmise par ces e-mails : elle est conservée avec le dossier de la demande."
         section_4_body_2_html: "La liste à jour des sous-traitants et leur localisation sont tenues à la disposition du restaurant dans le cadre de l'annexe de sous-traitance (DPA)."
         section_5_title: "5. Transferts hors Union européenne"
         section_5_body_html: "À défaut de sous-traitant établi hors de l'Union européenne, aucune donnée n'est transférée en dehors de l'Union européenne. Tout transfert éventuel serait encadré par des garanties appropriées au sens du chapitre V du RGPD (clauses contractuelles types de la Commission européenne, décision d'adéquation)."

@@ -84,9 +84,11 @@ Les deux textes se renvoient l'un à l'autre et prévoient une règle de priorit
 ### 2.3 bis. Parcours de signature du pilote (COM-111)
 
 - Adresse e-mail d'envoi du contrat pilote : `demo@bipcarte.fr` (boîte à créer, COM-113) ou adresse retenue
+- Pays du prestataire d'envoi d'e-mails s'il est retenu (à renseigner dans `politique-confidentialite.md` § 4 et la page publique § 4)
 - Durée de conservation des preuves contractuelles (recommandation : 5 ans après la fin du contrat)
 - Durée de conservation du dossier pilote et de la carte envoyée via le formulaire (recommandation : 3 ans à compter du dernier contact ; carte supprimée après clôture du dossier)
 - Signataire habilité côté Bipcarte (nom, qualité) et justification de la signature électronique simple retenue
+- Alternative manuscrite rappelée dans le parcours (deux exemplaires papier, § 1.4 et contrat § 17) : à mentionner au client si le pilote préfère le papier
 - Taille maximale et formats acceptés pour la carte jointe au formulaire (proposition : 10 Mo, JPG/PNG/PDF, à confirmer par Théo dans COM-109)
 
 ### 2.4. Valeurs proposées reprises dans les pages HTML en ligne (à confirmer explicitement par le board avant mise en production)
