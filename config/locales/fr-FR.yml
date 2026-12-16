@@ -478,7 +478,36 @@ fr-FR:
           tester_title: "Tester une commande jusqu'à la cuisine"
           tester_description: "Ouvrez la page de test et suivez une commande réelle sur un second écran."
           tester_cta: "Tester"
-          tester_unavailable: "Bientôt disponible."
+      tester:
+        title: "Tester — Admin Bipcarte"
+        heading: "Tester"
+        subtitle: "Simulez un vrai parcours client pour « %{restaurant} » : scannez le QR d'une table, passez commande, puis suivez-la côté cuisine."
+        steps:
+          heading: "Comment tester en 3 étapes"
+          items:
+            scan:
+              title: "Scannez le QR d'une table"
+              description: "Avec l'appareil photo de votre téléphone, scannez le QR d'une table puis passez une commande depuis la carte client, sans compte."
+            kitchen:
+              title: "Ouvrez la cuisine sur un 2e écran"
+              description: "Sur un autre appareil ou un autre onglet, ouvrez /kitchen et connectez-vous avec votre compte gérant."
+            watch:
+              title: "Voyez la commande arriver et changez son statut"
+              description: "La commande apparaît dans la cuisine sans recharger : faites-la passer en préparation puis prête, et son suivi client se met à jour."
+        kitchen:
+          heading: "Accès cuisine (2e écran)"
+          description: "Ouvrez l'écran cuisine dans un autre onglet, ou sur un autre appareil (tablette, ordinateur) connecté au même restaurant."
+          open_cta: "Ouvrir la cuisine (nouvel onglet)"
+          copy_hint: "Sur un autre appareil, copiez cette adresse dans le navigateur :"
+          login_hint: "Connectez-vous avec votre compte gérant (même email et mot de passe) sur ce second appareil."
+        tables:
+          heading: "Vos tables"
+          print_sheet: "Imprimer la planche QR (A4)"
+          empty_title: "Aucune table active"
+          empty_description: "Injectez le jeu de données de démo pour créer 4 tables avec leurs QR, ou créez vos tables dans « Tables »."
+          open_menu: "Ouvrir la carte client"
+        menu_empty_title: "Votre carte est vide"
+        menu_empty_message: "Injectez le jeu de données de démo pour avoir des plats à commander depuis la carte client."
       demo_data:
         button_label: "Injecter un jeu de données de démo"
         summary:
@@ -1192,6 +1221,7 @@ fr-FR:
           dashboard: "Tableau de bord"
           menu: "Carte"
           tables: "Tables"
+          tester: "Tester"
           onboarding: "Onboarding"
           account: "Compte"
           logout: "Déconnexion"

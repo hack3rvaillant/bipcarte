@@ -1,0 +1,8 @@
+<section class="flex flex-col items-start gap-2 rounded-lg border border-border bg-bg p-4 shadow-card" aria-labelledby="tester-kitchen-title">
+  <h2 id="tester-kitchen-title" class="m-0 text-xl font-bold text-ink"><%= t("bipcarte.admin.tester.kitchen.heading") %></h2>
+  <p class="m-0 text-sm text-ink"><%= t("bipcarte.admin.tester.kitchen.description") %></p>
+  <a href="<%= kitchen_path %>" target="_blank" rel="noopener" class="<%= button_classes %>"><%= t("bipcarte.admin.tester.kitchen.open_cta") %></a>
+  <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.admin.tester.kitchen.copy_hint") %></p>
+  <code class="tester-kitchen-url max-w-full break-all rounded bg-surface px-2 py-1 text-sm text-ink"><%= kitchen_url %></code>
+  <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.admin.tester.kitchen.login_hint") %></p>
+</section>

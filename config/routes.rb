@@ -83,6 +83,9 @@ Rails.application.routes.draw do
     # Jeu de données de démo en 1 clic (T2 / COM-129) — scopé à Current.restaurant
     post "demo_data", to: "demo_data#create", as: :demo_data
 
+    # Page « Tester » du tunnel démo (T3 / COM-131) — QR des tables + accès cuisine 2e écran
+    get "tester", to: "tester#index", as: :tester
+
     resources :tables, only: %i[ index new create edit update destroy ] do
       collection { get :print }
     end

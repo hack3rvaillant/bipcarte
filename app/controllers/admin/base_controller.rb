@@ -39,5 +39,12 @@ module Admin
       def next_position(scope)
         (scope.maximum(:position) || -1) + 1
       end
+
+      # URL absolue encodée dans le QR d'une table : #{request.base_url}/r/#{slug}/t/#{token}.
+      # Partagée par la planche imprimable (/admin/tables/print) et la page Tester.
+      def qr_url_for(table)
+        "#{request.base_url}#{table.scan_path}"
+      end
+      helper_method :qr_url_for
   end
 end

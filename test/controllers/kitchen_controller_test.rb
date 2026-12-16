@@ -41,6 +41,21 @@ class KitchenControllerTest < ActionDispatch::IntegrationTest
     assert_equal "received", order.reload.status
   end
 
+  test "GET /kitchen sans session mémorise la destination et y revient après connexion gérant" do
+    get "/kitchen"
+    assert_response :redirect
+    assert_redirected_to "/admin/login"
+
+    sign_in_as
+
+    assert_response :redirect
+    assert_redirected_to "/kitchen"
+
+    get "/kitchen"
+    assert_response :success
+    assert_select "h1", "Cuisine"
+  end
+
   test "GET /kitchen rend l'écran cuisine une fois connecté" do
     sign_in_as
 

@@ -1,0 +1,8 @@
+<%# SÉCURITÉ : qr_svg est injecté en HTML brut par conception ; il provient
+    UNIQUEMENT du générateur local TableQrCode#svg (balise <svg> serveur). %>
+<article class="tester-table-card flex flex-col items-center gap-2 rounded-lg border border-border bg-bg p-4 text-center shadow-card" data-table-id="<%= table.id %>">
+  <h3 class="m-0 text-lg font-bold text-ink"><%= table.label %></h3>
+  <div class="tester-table-card__qr size-40"><%= raw qr_svg %></div>
+  <a href="<%= menu_path %>" target="_blank" rel="noopener" class="<%= Ui::ButtonComponent.button_classes(variant: :secondary, size: :sm) %>"><%= t("bipcarte.admin.tester.tables.open_menu") %></a>
+  <code class="max-w-full break-all text-xs text-ink-soft"><%= menu_path %></code>
+</article>

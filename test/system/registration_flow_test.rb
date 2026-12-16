@@ -17,6 +17,6 @@ class RegistrationSystemFlowTest < ApplicationSystemTestCase
     assert_link "Ouvrir ma carte", href: "/admin/menu"
     assert_button "Injecter un jeu de données de démo"
     assert_selector "form[action='/admin/demo_data']"
-    assert_button "Tester", disabled: true
+    assert_link "Tester", href: "/admin/tester"
   end
 end

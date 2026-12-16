@@ -129,6 +129,23 @@ class AdminI18nTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "page Tester : titre, mode d'emploi et accès cuisine proviennent des clés fr-FR" do
+    @restaurant.tables.create!(label: "Table 1", active: true)
+
+    with_fr_fr_translation("bipcarte.admin.tester.heading", "Tester SONDE") do
+      with_fr_fr_translation("bipcarte.admin.tester.steps.heading", "Étapes SONDE") do
+        with_fr_fr_translation("bipcarte.admin.tester.kitchen.open_cta", "Cuisine SONDE") do
+          get admin_tester_path
+
+          assert_response :success
+          assert_select "h1", "Tester SONDE"
+          assert_select "h2#tester-steps-title", "Étapes SONDE"
+          assert_select "a[href='/kitchen']", text: /Cuisine SONDE/
+        end
+      end
+    end
+  end
+
   test "session : titre, libellés et bouton de connexion proviennent des clés fr-FR" do
     with_fr_fr_translation("bipcarte.admin.sessions.new.heading", "Connexion SONDE") do
       with_fr_fr_translation("bipcarte.admin.sessions.new.submit", "Se connecter SONDE") do
