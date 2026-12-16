@@ -1,0 +1,211 @@
+name: Assigner Théo aux PR en conflit ou à rebaser
+
+# Convention (WORKFLOW.md) : quand une PR vers `main` est en conflit
+# (mergeable=CONFLICTING / mergeStateStatus=DIRTY) ou en retard sur `main`
+# (BEHIND, rebase nécessaire), ce workflow pose `needs-rebase` + `theo`,
+# assigne le compte GitHub disponible et commente une seule fois par HEAD SHA
+# avec la procédure de rebase. Il ne pousse jamais sur la branche et ne merge
+# jamais. Décision board du 16/12/2026 (COM-174).
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+# Permissions minimales : lecture du dépôt, labels/assignee/commentaires
+# (issues: write et pull-requests: write). Aucune permission de contenu en
+# écriture : ce workflow ne pousse jamais.
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: read
+
+# Sérialise les passages par PR (ou globalement hors PR) pour éviter deux
+# commentaires concurrents.
+concurrency:
+  group: assign-conflict-theo-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  assign-conflict:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      BASE_BRANCH: "main"
+      THEO_LABEL: "theo"
+      ASSIGNEE: "hack3rvaillant"
+      MARKER_PREFIX: "assign-conflict-theo"
+    steps:
+      - name: Résoudre les PR à inspecter
+        id: prs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          WORKFLOW_RUN_PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          WORKFLOW_RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          set -euo pipefail
+          echo "numbers<<EOF" >> "$GITHUB_OUTPUT"
+          case "$EVENT_NAME" in
+            pull_request)
+              if [ "$PR_HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+                echo "PR de fork ou dépôt externe ($PR_HEAD_REPO) : ignorée."
+              elif [ -n "$PR_NUMBER" ]; then
+                echo "$PR_NUMBER"
+              fi
+              ;;
+            workflow_run)
+              if [ "$WORKFLOW_RUN_HEAD_REPO" = "$GITHUB_REPOSITORY" ] && [ -n "$WORKFLOW_RUN_PR" ] && [ "$WORKFLOW_RUN_PR" != "null" ]; then
+                echo "$WORKFLOW_RUN_PR"
+              else
+                gh pr list --base "$BASE_BRANCH" --state open --limit 100 --json number --jq '.[].number'
+              fi
+              ;;
+            push|schedule)
+              gh pr list --base "$BASE_BRANCH" --state open --limit 100 --json number --jq '.[].number'
+              ;;
+          esac
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - name: S'assurer que le label theo existe
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/$GITHUB_REPOSITORY/labels/$THEO_LABEL" >/dev/null 2>&1; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/labels" \
+              -f name="$THEO_LABEL" \
+              -f color="5319E7" \
+              -f description="PR en conflit/à rebaser — assignée à Théo (CTO)" >/dev/null
+            echo "Label $THEO_LABEL créé."
+          fi
+
+      - name: Inspecter chaque PR et assigner Théo si nécessaire
+        env:
+          PR_NUMBERS: ${{ steps.prs.outputs.numbers }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r pr; do
+            [ -z "$pr" ] && continue
+            echo "=== PR #$pr ==="
+            pr_json=$(gh pr view "$pr" --json isDraft,isCrossRepository,mergeable,mergeStateStatus,labels,headRefOid,baseRefName,assignees)
+            is_draft=$(echo "$pr_json" | jq -r '.isDraft')
+            is_fork=$(echo "$pr_json" | jq -r '.isCrossRepository')
+            base_ref=$(echo "$pr_json" | jq -r '.baseRefName')
+            if [ "$is_fork" = "true" ]; then
+              echo "PR #$pr issue d'un fork : ignorée."
+              continue
+            fi
+            if [ "$is_draft" = "true" ]; then
+              echo "PR #$pr brouillon : ignorée."
+              continue
+            fi
+            if [ "$base_ref" != "$BASE_BRANCH" ]; then
+              echo "PR #$pr cible '$base_ref' et non '$BASE_BRANCH' : ignorée."
+              continue
+            fi
+
+            mergeable=$(echo "$pr_json" | jq -r '.mergeable')
+            merge_state=$(echo "$pr_json" | jq -r '.mergeStateStatus')
+
+            # GitHub calcule mergeable/mergeStateStatus de façon asynchrone.
+            attempt=0
+            while { [ "$mergeable" = "UNKNOWN" ] || [ "$merge_state" = "UNKNOWN" ]; } && [ "$attempt" -lt 5 ]; do
+              attempt=$((attempt + 1))
+              sleep 5
+              pr_json=$(gh pr view "$pr" --json isDraft,isCrossRepository,mergeable,mergeStateStatus,labels,headRefOid,baseRefName,assignees)
+              mergeable=$(echo "$pr_json" | jq -r '.mergeable')
+              merge_state=$(echo "$pr_json" | jq -r '.mergeStateStatus')
+            done
+
+            if [ "$mergeable" = "UNKNOWN" ] || [ "$merge_state" = "UNKNOWN" ]; then
+              echo "PR #$pr : état encore UNKNOWN après relectures, on repassera au prochain déclenchement."
+              continue
+            fi
+
+            sha=$(echo "$pr_json" | jq -r '.headRefOid')
+            labels=$(echo "$pr_json" | jq -r '[.labels[].name] | join(",")')
+            assignees=$(echo "$pr_json" | jq -r '[.assignees[].login] | join(",")')
+            echo "PR #$pr sha=$sha mergeable=$mergeable state=$merge_state labels=[$labels] assignees=[$assignees]"
+
+            has_label() { case ",$labels," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+            has_assignee() { case ",$assignees," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+
+            needs_rebase=false
+            kind=""
+            if [ "$mergeable" = "CONFLICTING" ] || [ "$merge_state" = "DIRTY" ]; then
+              needs_rebase=true
+              kind="conflit"
+            elif [ "$merge_state" = "BEHIND" ]; then
+              needs_rebase=true
+              kind="behind"
+            fi
+
+            if [ "$needs_rebase" = "true" ]; then
+              if ! has_label needs-rebase; then
+                gh pr edit "$pr" --add-label needs-rebase
+                echo "Label needs-rebase ajouté."
+              fi
+              if ! has_label "$THEO_LABEL"; then
+                gh pr edit "$pr" --add-label "$THEO_LABEL"
+                echo "Label $THEO_LABEL ajouté."
+              fi
+              if ! has_assignee "$ASSIGNEE"; then
+                gh pr edit "$pr" --add-assignee "$ASSIGNEE"
+                echo "Assignee $ASSIGNEE ajouté."
+              fi
+
+              marker="<!-- $MARKER_PREFIX:$sha -->"
+              comments=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments" --paginate --jq '.[].body')
+              if printf '%s\n' "$comments" | grep -F -- "$marker" >/dev/null; then
+                echo "Commentaire déjà posé pour le HEAD $sha : pas de doublon."
+              else
+                body_file=$(mktemp)
+                if [ "$kind" = "conflit" ]; then
+                  titre="Conflit avec \`main\` — PR assignée à Théo (CTO)"
+                  etat="La PR #$pr est en **conflit** avec \`main\` (\`mergeable=$mergeable\`, \`mergeStateStatus=$merge_state\`)."
+                else
+                  titre="PR en retard sur \`main\` — PR assignée à Théo (CTO)"
+                  etat="La PR #$pr est **en retard sur \`main\`** (\`mergeStateStatus=$merge_state\`), un rebase est nécessaire."
+                fi
+                {
+                  echo "<!-- $MARKER_PREFIX:$sha -->"
+                  echo "## $titre"
+                  echo ""
+                  echo "$etat"
+                  echo ""
+                  echo "- Branche de base : \`$BASE_BRANCH\`"
+                  echo "- Commit de tête évalué : \`$sha\`"
+                  echo "- Labels posés : \`needs-rebase\`, \`$THEO_LABEL\`"
+                  echo ""
+                  echo "### Procédure"
+                  echo ""
+                  echo "1. \`git fetch origin\` puis worktree dédié sur la branche de la PR :"
+                  echo "   \`git worktree add ../bipcarte-rebase-$pr origin/<branche>\`"
+                  echo "2. Rebaser sur \`origin/$BASE_BRANCH\` (\`git rebase origin/$BASE_BRANCH\`) et résoudre les conflits si besoin."
+                  echo "3. Pousser avec \`git push --force-with-lease\` (jamais de force brut)."
+                  echo "4. **Re-revue obligatoire** : tout nouveau commit retire automatiquement \`approved\` ; le label \`$THEO_LABEL\` sera retiré automatiquement dès que la PR n'est plus en conflit/\`BEHIND\`."
+                  echo ""
+                  echo "_Workflow \`assign-conflict-theo\` : cette PR ne sera jamais poussée, rebasée ni mergée automatiquement._"
+                } > "$body_file"
+                gh pr comment "$pr" --body-file "$body_file"
+                rm -f "$body_file"
+                echo "Commentaire posé pour le HEAD $sha ($kind)."
+              fi
+            else
+              # La PR n'est plus en conflit ni BEHIND : retirer le marqueur Théo.
+              if has_label "$THEO_LABEL"; then
+                gh pr edit "$pr" --remove-label "$THEO_LABEL"
+                echo "Label $THEO_LABEL retiré (plus en conflit ni BEHIND)."
+              else
+                echo "PR mergeable ($mergeable/$merge_state) : rien à faire."
+              fi
+            fi
+          done <<< "$PR_NUMBERS"
