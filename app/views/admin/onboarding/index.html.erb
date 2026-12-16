@@ -24,4 +24,8 @@
   </section>
 
   <%= render Ui::OnboardingStepsComponent.new %>
+
+  <% if @demo_seed_summary %>
+    <%= render Ui::DemoDataSummaryComponent.new(summary: @demo_seed_summary) %>
+  <% end %>
 </div>
