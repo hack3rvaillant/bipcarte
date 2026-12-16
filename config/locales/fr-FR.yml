@@ -71,6 +71,7 @@ fr-FR:
       service_unavailable:
         title: "Service momentanément indisponible"
         message: "Le service est momentanément indisponible. Merci de réessayer dans quelques instants."
+      customer_order_anti_flood: "Trop de tentatives d'envoi de commande. Veuillez patienter quelques secondes avant de réessayer."
       menu_import:
         in_flight: "Deux analyses de carte sont déjà en cours pour votre restaurant. Attendez qu'elles se terminent avant d'en lancer une nouvelle."
         hourly: "Vous avez déjà lancé 5 analyses de carte dans la dernière heure. Réessayez plus tard."

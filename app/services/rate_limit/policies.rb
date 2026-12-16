@@ -68,6 +68,14 @@ module RateLimit
         name: :customer_order, to: 1, within: 5, storage: :database,
         key: :table_id, fail_mode: :fail_closed, response: :json_429
       ),
+      # Anti-flood panier invalide sur la commande client QR : 20 POST / 60 s /
+      # table, toutes réponses confondues (y compris 422 et clé d'idempotence
+      # trop longue), compté avant la validation du panier ; cache, fail-open
+      # journalisé. Le quota 1 commande / 5 s / table en base reste prioritaire.
+      customer_order_anti_flood: Policy.new(
+        name: :customer_order_anti_flood, to: 20, within: 60, storage: :cache,
+        key: :table_id, fail_mode: :fail_open, response: :json_429
+      ),
       # Commande staff : 30 commandes / 60 s / restaurant (plafond global,
       # décision board du 15/12/2026), base + verrou restaurant.
       staff_order: Policy.new(

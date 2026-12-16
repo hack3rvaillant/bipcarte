@@ -9,6 +9,7 @@ module Customer
     def create
       @restaurant = Restaurant.find_by!(slug: params[:slug])
       @table = @restaurant.tables.active.find_by!(token: params[:token])
+      return if reject_anti_flood
 
       result = PlaceOrder.new(
         table: @table,
@@ -42,6 +43,21 @@ module Customer
     end
 
     private
+
+    # Anti-flood panier invalide (F4, T5) : 20 POST / 60 s / table, toutes
+    # réponses confondues (y compris 422 et clé d'idempotence trop longue),
+    # compté AVANT la validation du panier et l'idempotence. Politique
+    # :customer_order_anti_flood (cache, :fail_open journalisé). Le quota
+    # 1 commande / 5 s / table en base + verrou reste prioritaire et inchangé.
+    def reject_anti_flood
+      policy = RateLimit::Policies.fetch(:customer_order_anti_flood)
+      result = RateLimit::CacheLimiter.new(policy, key: @table.id).check
+      return false unless result.rate_limited?
+
+      RateLimit::Responder.json_429(self, error: t("bipcarte.rate_limit.customer_order_anti_flood"),
+        retry_after: result.retry_after)
+      true
+    end
 
     def order_payload(order)
       {
