@@ -4,6 +4,8 @@ class RateLimitPoliciesTest < ActiveSupport::TestCase
   test "le registre déclare les surfaces existantes avec leur seuil, fenêtre, clé et stockage" do
     expected = {
       customer_order: { to: 1, within: 5, storage: :database, key: :table_id, fail_mode: :fail_closed, response: :json_429 },
+      customer_order_anti_flood: { to: 20, within: 60, storage: :cache, key: :table_id, fail_mode: :fail_open,
+                                   response: :json_429 },
       staff_order: { to: 30, within: 60, storage: :database, key: :restaurant_id, fail_mode: :fail_closed, response: :html_429 },
       menu_import: { to: 5, within: 3600, storage: :database, key: :restaurant_id, fail_mode: :fail_closed,
                      response: :html_429, in_flight_limit: 2 },
@@ -26,8 +28,9 @@ class RateLimitPoliciesTest < ActiveSupport::TestCase
   end
 
   test "all et names exposent exactement le registre" do
-    assert_equal %i[customer_order staff_order menu_import admin_login_ip demo_request_ip].sort, RateLimit::Policies.names.sort
-    assert_equal 5, RateLimit::Policies.all.size
+    assert_equal %i[customer_order customer_order_anti_flood staff_order menu_import admin_login_ip demo_request_ip].sort,
+      RateLimit::Policies.names.sort
+    assert_equal 6, RateLimit::Policies.all.size
     assert_equal RateLimit::Policies.names.sort, RateLimit::Policies.all.map(&:name).sort
   end
 

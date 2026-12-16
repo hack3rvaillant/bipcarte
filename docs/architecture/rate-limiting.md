@@ -28,6 +28,7 @@ Politiques en place après T1 :
 | Politique | Seuil / fenêtre | Clé | Stockage / panne | Réponse |
 |---|---|---|---|---|
 | `:customer_order` | 1 commande / 5 s / table | `table_id` | base + verrou table, fail-closed | 429 JSON + `Retry-After` |
+| `:customer_order_anti_flood` | 20 POST / 60 s / table (toutes réponses confondues, y compris 422 et clé d'idempotence trop longue) | `table_id` | cache, fail-open journalisé | 429 JSON + `Retry-After` |
 | `:staff_order` | 30 commandes / 60 s / restaurant (plafond global, décision board 15/12) | `restaurant_id` | base + verrou restaurant, fail-closed | 429 HTML + `Retry-After` |
 | `:menu_import` | 5 imports / 60 min / restaurant **et** au plus 2 imports `pending`/`processing` simultanés (`in_flight_limit`) | `restaurant_id` | base + verrou restaurant, fail-closed | 429 HTML + `Retry-After` |
 | `:admin_login_ip` | 10 POST / 3 min / IP (succès inclus) | `request.remote_ip` | cache, fail-closed ⇒ 503 | 429 HTML + `Retry-After` |
@@ -87,6 +88,17 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
   nouveau compteur) pour que `Retry-After` continue de désigner la fin de fenêtre. Le
   compteur est incrémenté avant comparaison : chaque POST compte, y compris
   les requêtes ensuite invalides (comportement Rails `rate_limit` conservé).
+- **Anti-flood panier invalide (`POST /r/:slug/t/:token/orders`, T5)** : le contrôleur
+  (`Customer::OrdersController#reject_anti_flood`) vérifie la politique
+  `:customer_order_anti_flood` (20 POST / 60 s / table, cache, `:fail_open`) **après** la
+  résolution de la table et **avant** `PlaceOrder` : toute requête POST comptée (panier
+  valide, 422, clé d'idempotence trop longue). Les 20 premiers paniers invalides répondent
+  422 comme avant ; au-delà, 429 JSON (`{ error, retry_after }` issu de
+  `bipcarte.rate_limit.customer_order_anti_flood`) + `Retry-After`. En cas de panne du
+  store, la requête poursuit normalement (`:fail_open`) et la panne est journalisée
+  `rate_limit.store_unavailable`. Le quota 1 commande / 5 s / table en base + verrou reste
+  prioritaire et inchangé : un panier invalide dans la fenêtre de 5 s après une commande
+  valide reste 422, et un rejeu idempotent reste 201 sans consommer ce quota.
 
 ## 3. Panne de store (F1 de l'audit)
 
@@ -174,6 +186,13 @@ Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étag
   `test/services/menu_import_rate_limit_concurrency_test.rb` (point 5 : rafale 4 threads
   × 3 tours + vérification par verrou `pg_locks`).
 
+- Anti-flood panier invalide et `Retry-After` commandes (T5) :
+  `test/requests/customer_order_anti_flood_test.rb` (matrice §5 points 1, 2, 3, 4, 7 :
+  20 paniers invalides 422 puis 429 JSON + `Retry-After` sans création de commande,
+  clé d'idempotence trop longue comptée, isolation par table, expiration 60 s, panne de
+  store `:fail_open` + log, rejeu idempotent 201, 422-avant-429 dans la fenêtre 5 s,
+  `Retry-After` sur 429 client et staff).
+
 ## 7. Suite du chantier
 
 - **T2** : compteur login par compte (5 échecs / 15 min, hash email), succès non compté
@@ -181,7 +200,7 @@ Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étag
 - **T3** : import de carte plafonné (5/h/restaurant + 2 jobs en attente) — livré.
 - **T4** : surfaces de lecture (`menu_availability`, page carte) et enveloppe authentifiée
   (KDS, staff, back-office) en `:fail_open`.
-- **T5** : anti-flood panier invalide (20 POST/60 s/table, cache `:fail_open`).
+- **T5** : anti-flood panier invalide (20 POST/60 s/table, cache `:fail_open`) — livré.
 - **T6** : `README.md` / `QUALITE.md` alignés (seuil staff, démo, imports, login).
 
 Chaque ticket ajoute ses entrées dans `RateLimit::Policies` et complète ce document.
