@@ -20,5 +20,15 @@ module Ui
       assert_includes rendered_content, "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
       assert_includes rendered_content, "<title>Service momentanément indisponible</title>"
     end
+
+    test "accepte un titre et un message personnalisés (429 HTML)" do
+      render_inline(RateLimitUnavailableComponent.new(title: "Trop de requêtes", message: "Patientez."))
+
+      assert_selector "main[role='alert']"
+      assert_selector "h1", text: "Trop de requêtes"
+      assert_text "Patientez."
+      assert_no_selector "a"
+      assert_includes rendered_content, "<title>Trop de requêtes</title>"
+    end
   end
 end
