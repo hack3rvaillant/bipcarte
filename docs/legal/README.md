@@ -61,9 +61,9 @@ Les deux textes se renvoient l'un à l'autre et prévoient une règle de priorit
 **Intégrées au brouillon v2 (15/12/2026) — approbations board obtenues le 15/12/2026 :**
 
 - offre pilote : 60 jours, gratuit (0 € HT), renouvelable par accord écrit, préavis 7 jours ;
-- contreparties pilote : KPI anonymisés, témoignage texte + photo, référence commerciale, entretien de 20 min à J+30 ;
+- contreparties pilote : KPI anonymisés (seule obligation contractuelle), témoignage texte + photo, référence commerciale, entretien de 20 min à J+30 (facultatifs, sur consentement écrit) ;
 - plafond de responsabilité du pilote : 1 000 € ; disponibilité indicative 99 % sur les heures de service, sans pénalité ;
-- abonnement : 39 € HT/mois par établissement, sans engagement, 1er mois offert aux pilotes ;
+- abonnement : 39 € HT/mois par établissement, sans engagement, 1er mois offert aux cinq (5) restaurants pilotes sélectionnés par Bipcarte ;
 - early adopters : 29 € HT/mois la 1re année pour les 10 premiers clients payants ;
 - facturation hors produit : facture mensuelle, virement SEPA ou lien de paiement externe.
 
@@ -86,8 +86,8 @@ Les pages publiques (`/cgv`, `/cgu`, `/politique-confidentialite`) affichent auj
 
 - préavis de révision tarifaire : 30 jours (CGV art. 3) ;
 - pénalités de retard : taux légal + 10 points ; suspension après mise en demeure restée sans effet 8 jours (CGV art. 3) ;
-- abonnement mensuel, sans engagement, préavis de résiliation 30 jours (CGV art. 4.3 et contrat d'abonnement) — la page `/cgv` a été alignée sur « sans engagement » ;
-- échéance de paiement de la facture d'abonnement : 30 jours (contrat d'abonnement art. 4.4) ;
+- abonnement mensuel, sans engagement : la page `/cgv` a été alignée sur « sans engagement » (elle n'affiche plus de durée initiale de 12 mois) ; le préavis de résiliation de 30 jours qu'elle affiche reste une valeur proposée, **non confirmée par le board** — les `.md` (CGV art. 4.3 et contrat d'abonnement art. 5.2) gardent `[À COMPLÉTER PAR LE BOARD : préavis, recommandation : 30 jours]` ;
+- échéance de paiement de la facture d'abonnement : 30 jours proposés, **non confirmés par le board** (`[À COMPLÉTER PAR LE BOARD : délai de paiement, recommandation : 30 jours à compter de la date de facture]`, contrat d'abonnement art. 4.4) ;
 - délai de réparation d'un manquement grave : 15 jours (CGV art. 4) ;
 - préavis de fin de pilote : 7 jours (CGV art. 4) ;
 - période de récupération des contenus après résiliation : 30 jours (CGV art. 4) ;

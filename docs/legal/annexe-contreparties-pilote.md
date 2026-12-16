@@ -8,15 +8,15 @@
 
 ## 1. Objet et principe
 
-Bipcarte met le service à disposition du Restaurant **gratuitement pendant 60 jours** (contrat de pilote, article 5). En contrepartie de ce pilote gratuit et de l'accompagnement fourni, le Restaurant s'engage à fournir les contreparties décrites ci-après :
+Bipcarte met le service à disposition du Restaurant **gratuitement pendant 60 jours** (contrat de pilote, article 5). En contrepartie de ce pilote gratuit et de l'accompagnement fourni, le Restaurant fournit :
 
-1. des **KPI d'utilisation anonymisés** (section 2) ;
-2. un **témoignage** (texte + photo) (section 3) ;
-3. une **référence commerciale** (section 4) ;
-4. un **entretien de 20 minutes à J+30** (section 5) ;
-5. le **consentement RGPD** associé (section 6 et formulaire en annexe A).
+1. des **KPI d'utilisation anonymisés** (section 2), qui constituent la seule obligation contractuelle du pilote ;
+2. un **témoignage** (texte + photo) (section 3), facultatif ;
+3. une **référence commerciale** (section 4), facultative ;
+4. un **entretien de 20 minutes à J+30** (section 5), facultatif ;
+5. le cas échéant, le **consentement RGPD** associé aux éléments choisis (section 6 et formulaire en annexe A).
 
-Ces contreparties sont **volontaires et fondées sur le consentement** : le Restaurant peut refuser tout ou partie des éléments qui portent sur son image ou des données personnelles (témoignage, photo, nom, interview) sans que cela remette en cause l'accès au service pendant le pilote. Seuls les KPI techniques agrégés (section 2) sont une obligation contractuelle du pilote. Le retrait d'un consentement est toujours possible (section 6.6).
+Les contreparties autres que les KPI (témoignage, photo, nom, référence commerciale, entretien) sont **volontaires et fondées sur le seul consentement écrit** du Restaurant, recueilli séparément par le formulaire de l'annexe A : le Restaurant peut refuser tout ou partie de ces éléments sans que cela remette en cause l'accès au service pendant le pilote ni l'exécution du contrat. Le retrait d'un consentement est toujours possible (section 6.6).
 
 ## 2. KPI anonymisés
 
@@ -90,11 +90,11 @@ Ces contreparties sont **volontaires et fondées sur le consentement** : le Rest
 
 6.10. **Droits des personnes** : accès, rectification, effacement, opposition, limitation, portabilité, retrait du consentement, et réclamation auprès de la CNIL (www.cnil.fr). Exercice par e-mail à `[À COMPLÉTER PAR LE BOARD : adresse e-mail protection des données]`. Réponse dans un délai d'un mois. Aucune décision automatisée n'est prise sur ces données.
 
-6.11. **Preuve de l'acceptation** : le formulaire signé (annexe A) et sa date de signature sont conservés par Bipcarte pendant la durée de la publication et 3 ans au plus après le retrait.
+6.11. **Preuve de l'acceptation** : le formulaire signé (annexe A) et sa date de signature sont conservés par Bipcarte pendant la durée de la publication et au maximum 3 ans après la dernière utilisation ou le retrait du consentement, conformément à la section 6.7.
 
 ## Annexe A — Formulaire de consentement (à signer séparément)
 
-> Formulaire à remplir par le représentant du Restaurant, dûment habilité, et complété avec l'accord de chaque personne identifiable sur la photo. Le refus de tout ou partie est possible.
+> Formulaire à remplir par le représentant du Restaurant, dûment habilité, et complété avec l'accord de chaque personne identifiable sur la photo. Le refus de tout ou partie est possible. Les KPI techniques agrégés et anonymisés (section 2) relèvent de l'obligation contractuelle prévue à l'article 8 du contrat de pilote et ne font pas l'objet du présent consentement.
 
 **Restaurant** : `[À COMPLÉTER : dénomination]` — **Ville** : `[À COMPLÉTER]`
 **Personne signataire** : nom, prénom, fonction : `[À COMPLÉTER]`
@@ -102,7 +102,6 @@ Ces contreparties sont **volontaires et fondées sur le consentement** : le Rest
 
 Je déclare avoir lu l'Annexe « Contreparties pilote » et accepte, pour le Restaurant :
 
-- [ ] **KPI anonymisés** : publication des indicateurs agrégés et anonymisés de la section 2, sans identifier le Restaurant.
 - [ ] **Témoignage (texte)** : publication de mon témoignage validé, avec mon accord sur le texte final.
 - [ ] **Témoignage (photo)** : utilisation des photos fournies ou prises lors de la visite, listées ci-dessous.
 - [ ] **Référence commerciale** : citation du nom du Restaurant, de la ville et du logo comme restaurant pilote de Bipcarte.

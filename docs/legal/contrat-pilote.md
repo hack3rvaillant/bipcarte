@@ -46,7 +46,7 @@ Le présent accord est complété par :
 - l'Annexe de sous-traitance des données personnelles (DPA, `docs/legal/dpa-sous-traitance.md`) ;
 - l'Annexe « Contreparties pilote » (`docs/legal/annexe-contreparties-pilote.md`), qui définit les contreparties attendues du Restaurant en échange du pilote gratuit, y compris le consentement pour le témoignage et la référence commerciale.
 
-En cas de contradiction, le présent accord prévaut sur les CGV/CGU, le DPA prévaut sur les questions de protection des données personnelles, et l'Annexe « Contreparties pilote » prévaut sur les articles 11 et 12 du présent accord s'agissant du témoignage et de la référence commerciale.
+En cas de contradiction, le présent accord prévaut sur les CGV/CGU, le DPA prévaut sur les questions de protection des données personnelles, et l'Annexe « Contreparties pilote » prévaut sur les articles 8, 11 et 12 du présent accord s'agissant des contreparties du pilote, du témoignage et de la référence commerciale.
 
 ## 4. Durée du pilote
 
@@ -63,7 +63,7 @@ En cas de contradiction, le présent accord prévaut sur les CGV/CGU, le DPA pr�
 5.2. **Suite du pilote — abonnement.** À l'issue du pilote, si le Restaurant souhaite poursuivre le service, il souscrit le contrat d'abonnement Bipcarte (`docs/legal/contrat-abonnement.md`) aux conditions suivantes :
 
 - **39 € HT par mois et par établissement**, TVA en sus, **sans engagement** ;
-- **1er mois d'abonnement offert** aux restaurants pilotes ayant signé le présent accord ;
+- **1er mois d'abonnement offert** aux cinq (5) restaurants pilotes sélectionnés par Bipcarte ayant signé le présent accord ;
 - **tarif early adopter : 29 € HT par mois la première année** pour les 10 premiers clients payants, dans les conditions du contrat d'abonnement.
 
 Conformément à la grille tarifaire approuvée par le board le 15 décembre 2026, le Restaurant n'est jamais engagé automatiquement à l'issue du pilote : la souscription de l'abonnement se fait par écrit (e-mail ou contrat signé).
@@ -105,7 +105,7 @@ Le Restaurant s'engage à :
 - signaler les incidents et anomalies rencontrés ;
 - respecter les CGU et ne pas modifier ni décompiler le service ;
 - participer au bilan de fin de pilote (entretien et/ou questionnaire) ;
-- fournir les contreparties prévues à l'Annexe « Contreparties pilote » (KPI anonymisés, témoignage, référence commerciale, entretien de 20 minutes à J+30) ;
+- fournir les **KPI techniques agrégés et anonymisés** prévus à la section 2 de l'Annexe « Contreparties pilote » (obligation contractuelle du pilote) ; les autres contreparties (témoignage et photo, référence commerciale, entretien de 20 minutes à J+30) sont **facultatives** et recueillies uniquement avec le consentement écrit du Restaurant dans les conditions de cette annexe ;
 - ne pas communiquer d'informations confidentielles de Bipcarte à des tiers.
 
 ## 9. Indicateurs et suivi du pilote
