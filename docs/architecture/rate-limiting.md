@@ -148,7 +148,7 @@ Décision selon la politique du registre (`RateLimit::CacheLimiter#check`) :
 - **`Retry-After`** : en-tête entier de secondes restantes avant la fin de la fenêtre,
   toujours `≥ 1` et borné par `within` (`RateLimit::RetryAfter.compute`), présent sur
   **tous** les 429 et 503.
-- **429 JSON** (`POST /r/:slug/t/:token/orders`, `POST /r/:slug/t/:token/orders/:order_id/rounds`) :
+- **429 JSON** (`POST /r/:slug/t/:token/orders`, `POST /r/:slug/t/:token/o/:order_id/rounds`) :
   `{ "error": "<message>", "retry_after": <entier> }`, statut 429, en-tête `Retry-After`
   aligné sur `retry_after`.
 - **429 HTML** (commande staff, login admin) : rendu existant conservé
@@ -193,8 +193,8 @@ Les événements couvrent à la fois l'étage cache (pannes et refus) et l'étag
   (seuil nominal, fenêtre fixe, isolation de clé, `Retry-After`, panne `nil`/exception,
   `fail_closed` et `fail_open`, hachage des clés, aucune PII dans les logs).
 - `test/requests/rate_limit_contract_test.rb` : matrice §5 points 1, 2, 4 sur les 4
-  surfaces existantes (JSON/HTML/303, `Retry-After`, 503 login fail-closed sans session,
-  démo fail-open + log).
+  surfaces existantes au moment de T1 (JSON/HTML/303, `Retry-After`, 503 login
+  fail-closed sans session, démo fail-open + log).
 - `test/services/place_order_rate_limit_retry_after_test.rb` : `retry_after` et
   journalisation de l'étage base (client + staff).
 - Non-régression : `order_rate_limit_test.rb`, `place_order_staff_test.rb`,
