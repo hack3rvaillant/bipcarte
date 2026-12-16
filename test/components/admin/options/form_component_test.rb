@@ -16,10 +16,15 @@ module Admin
 
         render_inline(FormComponent.new(menu_item: @menu_item, option_group: @option_group, option: option))
 
-        assert_selector "form[action='/admin/menu/menu_items/#{@menu_item.id}/option_groups/#{@option_group.id}/options'].form"
-        assert_selector "input[name='option[name]'][required]"
+        assert_selector "form[action='/admin/menu/menu_items/#{@menu_item.id}/option_groups/#{@option_group.id}/options']"
+        assert_selector "input[name='option[name]'][required][placeholder='Ex. Cheddar']"
+        assert_selector "label[for='option_name']", text: "Nom"
         assert_selector "input[name='option[price_delta_euros]'][inputmode='decimal'][placeholder='0,80']"
+        assert_selector "label[for='option_price_delta_euros']", text: "Supplément (€)"
+        assert_selector "#option_price_delta_euros-hint",
+                        text: "Laissez 0 ou vide si l'option est incluse dans le prix du plat."
         assert_selector "input[type='submit'][value=\"Ajouter l'option\"]"
+        assert_selector "a[href='/admin/menu/menu_items/#{@menu_item.id}/option_groups']", text: "Annuler"
       end
 
       test "option existante : action de mise à jour, valeur et libellé d'enregistrement" do
@@ -29,6 +34,7 @@ module Admin
 
         assert_selector "form[action='/admin/menu/menu_items/#{@menu_item.id}/option_groups/#{@option_group.id}/options/#{option.id}']"
         assert_selector "input[name='option[name]'][value='Blanche']"
+        assert_selector "input[name='option[price_delta_euros]'][value='0.80']"
         assert_selector "input[type='submit'][value='Enregistrer']"
       end
 
@@ -41,6 +47,8 @@ module Admin
         assert_selector ".bip-form-errors[role='alert']"
         assert_selector ".bip-form-errors p", text: "L'option n'a pas pu être enregistrée :"
         assert_selector ".bip-form-errors ul li", text: "Nom doit être rempli"
+        assert_selector ".bip-form-errors a[href='#option_name']"
+        assert_selector "input#option_name[aria-invalid='true']"
       end
     end
   end

@@ -661,14 +661,24 @@ fr-FR:
       options:
         new:
           title: "Nouvelle option — %{group} — Bipcarte"
-          heading: "Nouvelle option — %{group} (%{menu_item})"
+          heading: "Nouvelle option"
+          subtitle: "Groupe « %{group} » — %{menu_item}"
+          breadcrumb_current: "Nouvelle option"
         edit:
           title: "Modifier une option — %{group} — Bipcarte"
-          heading: "Modifier l'option « %{option} » — %{group} (%{menu_item})"
+          heading: "Modifier l'option"
+          subtitle: "« %{option} » — groupe « %{group} » — %{menu_item}"
+          breadcrumb_current: "Modifier l'option"
         form:
           errors_title: "L'option n'a pas pu être enregistrée :"
+          name: "Nom"
+          name_placeholder: "Ex. Cheddar"
           price_delta_euros: "Supplément (€)"
           price_delta_euros_placeholder: "0,80"
+          price_delta_hint: "Laissez 0 ou vide si l'option est incluse dans le prix du plat."
+          breadcrumb_aria: "Fil d'Ariane"
+          breadcrumb_menu: "Carte"
+          breadcrumb_options: "Options"
           create: "Ajouter l'option"
           update: "Enregistrer"
       tables:
