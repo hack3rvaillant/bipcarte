@@ -1,14 +1,23 @@
 module Ui
-  # Page générique 503 renvoyée quand une politique de rate limiting
-  # `:fail_closed` ne peut pas vérifier le compteur (store indisponible).
-  # Aucune redirection vers le login, aucune écriture, message i18n.
+  # Page d'erreur générique du rate limiting (document HTML complet, sans
+  # layout, aucune redirection vers le login, aucune écriture) :
+  # - 503 `:fail_closed` (store indisponible) : titre et message i18n
+  #   `bipcarte.rate_limit.service_unavailable.*` par défaut ;
+  # - 429 HTML des surfaces `:cache` (`:fail_open`) : page carte client et
+  #   enveloppe des espaces authentifiés (KDS, staff, back-office admin), avec
+  #   `message:` et `title:` fournis par l'appelant (spec §2.3).
   class RateLimitUnavailableComponent < ViewComponent::Base
+    def initialize(title: nil, message: nil)
+      @title = title
+      @message = message
+    end
+
     def title
-      t("bipcarte.rate_limit.service_unavailable.title")
+      @title || t("bipcarte.rate_limit.service_unavailable.title")
     end
 
     def message
-      t("bipcarte.rate_limit.service_unavailable.message")
+      @message || t("bipcarte.rate_limit.service_unavailable.message")
     end
   end
 end

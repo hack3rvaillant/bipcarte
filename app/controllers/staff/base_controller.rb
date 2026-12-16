@@ -3,6 +3,8 @@ module Staff
   # de ApplicationController / COM-9) et périmètre unique `Current.restaurant` —
   # aucune table ni aucun plat d'un autre restaurant n'est accessible (404).
   class BaseController < ApplicationController
+    include AuthenticatedRateLimit
+
     before_action :set_current_restaurant
 
     helper_method :current_restaurant

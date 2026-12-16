@@ -106,6 +106,25 @@ module RateLimit
       demo_request_ip: Policy.new(
         name: :demo_request_ip, to: 5, within: 600, storage: :cache,
         key: :remote_ip, fail_mode: :fail_open, response: :redirect_alert
+      ),
+      # Polling de disponibilité des plats (F28) : 30 GET / 60 s / jeton de
+      # table (clé hachée), cache, fail-open. Le polling normal (≤ 12/min)
+      # reste sous le seuil.
+      menu_availability: Policy.new(
+        name: :menu_availability, to: 30, within: 60, storage: :cache,
+        key: :table_token, fail_mode: :fail_open, response: :json_429
+      ),
+      # Page carte client : 60 GET / 60 s / IP, cache, fail-open.
+      customer_menu: Policy.new(
+        name: :customer_menu, to: 60, within: 60, storage: :cache,
+        key: :remote_ip, fail_mode: :fail_open, response: :html_429
+      ),
+      # Enveloppe des espaces authentifiés (KDS, staff, back-office admin) :
+      # 300 requêtes / 60 s / utilisateur connecté (toutes méthodes
+      # confondues), cache, fail-open.
+      authenticated_envelope: Policy.new(
+        name: :authenticated_envelope, to: 300, within: 60, storage: :cache,
+        key: :user_id, fail_mode: :fail_open, response: :html_429
       )
     }.freeze
 

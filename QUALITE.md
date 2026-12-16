@@ -98,7 +98,7 @@ Défini dans `.overcommit.yml` (toute modification exige `bundle exec overcommit
      anti-flood panier invalide 20 POST / 60 s / table (cache, fail-open journalisé)
      → `test/requests/customer_order_anti_flood_test.rb` ; `menu_availability` 30 GET / min / jeton,
      page carte 60 GET / min / IP, surfaces authentifiées 300 requêtes / min / utilisateur
-     → cibles spec §3 non encore livrées (T4, COM-125 bloquée), tests dédiés à son merge.
+     → `test/requests/rate_limit_read_paths_test.rb` (livrée, COM-125).
      Tout refus 429/503 porte `Retry-After` et un log `rate_limit.*` sans PII ; les pannes de
      store sont couvertes par `test/requests/rate_limit_contract_test.rb` et
      `test/services/rate_limit/cache_limiter_test.rb` ;

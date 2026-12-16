@@ -3,6 +3,8 @@ module Kitchen
   # ApplicationController / COM-9), périmètre unique `Current.restaurant` —
   # toute commande ou tour d'un autre restaurant répond 404.
   class BaseController < ApplicationController
+    include AuthenticatedRateLimit
+
     before_action :set_current_restaurant
 
     helper_method :current_restaurant
