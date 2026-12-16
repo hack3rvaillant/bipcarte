@@ -7,6 +7,7 @@ class DisplayController < ApplicationController
     # MVP mono-établissement : abonné aux commandes prêtes du premier restaurant.
     # Le filtrage par restaurant empêche toute fuite inter-établissements (pas d'IDOR).
     @restaurant = Restaurant.order(:id).first
+    @service_mode = @restaurant&.service_mode || "comptoir"
     @ready_orders = @restaurant ? @restaurant.orders.ready_for_display : []
   end
 end

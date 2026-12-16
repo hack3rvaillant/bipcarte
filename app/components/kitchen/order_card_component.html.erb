@@ -5,6 +5,8 @@
     <p class="kitchen-table"><%= order.table_label %></p>
   </header>
 
+  <p class="kitchen-service-mode" aria-label="<%= t("bipcarte.kitchen.order_card.service_mode_label", mode: order.restaurant.kitchen_service_mode_label) %>"><%= order.restaurant.kitchen_service_mode_label %></p>
+
   <p class="kitchen-card-status">
     <span class="<%= status_pill_class %>"><%= order.status_label %></span>
     <span class="kitchen-timing">

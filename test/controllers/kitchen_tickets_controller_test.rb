@@ -126,4 +126,27 @@ class KitchenTicketsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "le ticket 80 mm indique le mode de service en vigueur : appel au comptoir par défaut" do
+    sign_in_as
+    get kitchen_ticket_path(@round, station: "cuisine")
+
+    assert_response :success
+    assert_select ".ticket-service-mode", "Mode : Appel au comptoir"
+    assert_select ".ticket-payment", "À régler au comptoir"
+  end
+
+  test "le ticket 80 mm indique le service à table quand le mode est basculé, sans régression du contenu" do
+    @restaurant.update!(service_mode: "service_table")
+    sign_in_as
+    get kitchen_ticket_path(@round, station: "cuisine")
+
+    assert_response :success
+    assert_select ".ticket-service-mode", "Mode : Service à table"
+    assert_select ".ticket-number", @order.ticket_label
+    assert_select ".ticket-table", "Table 7"
+    assert_select ".ticket-line", count: 1
+    assert_select ".allergen-badge", text: "Gluten"
+    assert_select ".ticket-payment", "À régler au comptoir"
+  end
 end

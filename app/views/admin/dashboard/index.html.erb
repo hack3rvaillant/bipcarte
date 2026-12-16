@@ -8,6 +8,8 @@
     </p>
   </header>
 
+  <%= render Admin::ServiceModeComponent.new(restaurant: current_restaurant, action_url: admin_service_mode_path) %>
+
   <% if @dashboard.tables_inactive? %>
     <%= render Ui::BannerComponent.new(
       tone: :info,

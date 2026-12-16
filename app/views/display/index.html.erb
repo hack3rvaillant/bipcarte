@@ -16,10 +16,12 @@
     <% end %>
   </header>
 
-  <p class="display-subtitle"><%= t("bipcarte.display.index.subtitle") %></p>
+  <% unless @service_mode == "service_table" %>
+    <p class="display-subtitle"><%= t("bipcarte.display.index.subtitle") %></p>
+  <% end %>
 
   <div id="display_ready_orders" class="display-ready-orders" aria-live="polite">
-    <%= render Display::ReadyOrdersComponent.new(orders: @ready_orders) %>
+    <%= render Display::ReadyOrdersComponent.new(orders: @ready_orders, service_mode: @service_mode) %>
   </div>
 
   <footer class="display-footer">

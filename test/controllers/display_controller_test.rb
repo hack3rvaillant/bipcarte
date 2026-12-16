@@ -104,4 +104,39 @@ class DisplayControllerTest < ActionDispatch::IntegrationTest
       order.transition_to!("ready", actor: "staff")
       order
     end
+
+  test "mode comptoir : les numéros prêts sont appelés en grand" do
+    @restaurant.update!(service_mode: "comptoir")
+    order = ready_order
+
+    get "/display"
+
+    assert_select ".display-ready-order .display-ready-number", text: order.ticket_label
+    assert_select ".display-service-table", count: 0
+  end
+
+  test "mode service_table : aucun numéro n'est appelé, message service à table" do
+    @restaurant.update!(service_mode: "service_table")
+    order = ready_order
+
+    get "/display"
+
+    assert_response :success
+    assert_select "#display_ready_orders .display-ready-order", count: 0
+    assert_no_match(/#{Regexp.escape(order.ticket_label)}/, css_select("#display_ready_orders").text)
+    assert_select "#display_ready_orders .display-service-table",
+      text: /Service à table — les commandes sont apportées en salle/
+  end
+
+  test "bascule à tout moment : repasser en comptoir réaffiche les numéros prêts" do
+    @restaurant.update!(service_mode: "service_table")
+    order = ready_order
+    get "/display"
+    assert_select "#display_ready_orders .display-ready-order", count: 0
+
+    @restaurant.update!(service_mode: "comptoir")
+    get "/display"
+
+    assert_select ".display-ready-order .display-ready-number", text: order.ticket_label
+  end
 end

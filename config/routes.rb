@@ -80,6 +80,9 @@ Rails.application.routes.draw do
     get "account", to: "accounts#show", as: :account
     delete "account", to: "accounts#destroy"
 
+    # Mode de service de l'établissement (COM-152) : bascule comptoir / service à table
+    patch "service_mode", to: "service_modes#update", as: :service_mode
+
     # Jeu de données de démo en 1 clic (T2 / COM-129) — scopé à Current.restaurant
     post "demo_data", to: "demo_data#create", as: :demo_data
 

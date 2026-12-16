@@ -4,7 +4,7 @@
       data-ticket-label="<%= @order.ticket_label %>">
   <p class="confirmation-kicker"><%= t("bipcarte.customer.orders.confirmation.kicker") %></p>
   <p class="confirmation-ticket-number" aria-label="<%= t("bipcarte.customer.orders.confirmation.order_number_label") %>"><%= @order.ticket_label %></p>
-  <p class="confirmation-tagline"><%= t("bipcarte.customer.orders.confirmation.tagline") %></p>
+  <p class="confirmation-tagline"><%= @restaurant.service_table? ? t("bipcarte.customer.orders.confirmation.tagline_service_table") : t("bipcarte.customer.orders.confirmation.tagline") %></p>
   <p class="confirmation-payment-note"><%= t("bipcarte.customer.orders.confirmation.payment_note") %></p>
   <%= link_to t("bipcarte.customer.orders.confirmation.view_tracking"), customer_order_path(@restaurant.slug, @order.id), class: "confirmation-link" %>
 </main>

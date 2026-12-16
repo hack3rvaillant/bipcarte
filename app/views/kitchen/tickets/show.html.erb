@@ -11,6 +11,7 @@
     <p class="ticket-table"><%= @order.table_label %></p>
     <p class="ticket-round"><%= t("bipcarte.kitchen.ticket.round", number: @round.round_number) %></p>
     <p class="ticket-station"><%= t("bipcarte.kitchen.ticket.station", station: station_label(@station)) %></p>
+    <p class="ticket-service-mode"><%= t("bipcarte.kitchen.ticket.service_mode", mode: @order.restaurant.kitchen_service_mode_label) %></p>
   </header>
 
   <% if @items.empty? %>

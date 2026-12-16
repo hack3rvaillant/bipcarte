@@ -201,4 +201,55 @@ class CustomerOrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='status-poll']", count: 0
     assert_select "a.order-add-button", count: 0
   end
+
+  test "confirmation en mode service_table : on vous apporte à table, paiement au comptoir inchangé" do
+    @restaurant.update!(service_mode: "service_table")
+
+    get "/r/bipcarte/o/#{@order.id}/confirmation"
+
+    assert_response :success
+    assert_select ".confirmation-tagline", "Commandez, on vous apporte à table."
+    assert_select ".confirmation-payment-note", /à régler au comptoir/
+  end
+
+  test "carte client en mode service_table : mention d'appel adaptée" do
+    @restaurant.update!(service_mode: "service_table")
+
+    get "/r/bipcarte/t/#{@table.token}"
+
+    assert_response :success
+    assert_select ".menu-brand-motto", "Commandez, on vous apporte à table."
+    assert_select ".cart-payment-note", "À régler au comptoir"
+  end
+
+  test "bascule à tout moment : une commande en cours suit le mode courant au moment où elle est prête" do
+    restaurant = @restaurant
+    restaurant.update!(service_mode: "comptoir")
+    @order.transition_to!("preparing", actor: "staff")
+
+    restaurant.update!(service_mode: "service_table")
+    @order.transition_to!("ready", actor: "staff")
+
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_response :success
+    assert_select ".ready-banner-title", "C'est prêt, on vous apporte à table"
+    assert_select ".ready-banner-message--comptoir", count: 0
+  end
+
+  test "bascule à tout moment : une commande déjà prête adapte son suivi au nouveau mode" do
+    restaurant = @restaurant
+    restaurant.update!(service_mode: "comptoir")
+    @order.transition_to!("preparing", actor: "staff")
+    @order.transition_to!("ready", actor: "staff")
+
+    get "/r/bipcarte/o/#{@order.id}"
+    assert_select ".ready-banner-title", "Commande #{@order.ticket_label} prête !"
+
+    restaurant.update!(service_mode: "service_table")
+    get "/r/bipcarte/o/#{@order.id}"
+
+    assert_select ".ready-banner-title", "C'est prêt, on vous apporte à table"
+    assert_select ".order-ticket-label", @order.ticket_label
+  end
 end

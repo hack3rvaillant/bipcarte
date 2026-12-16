@@ -1,0 +1,39 @@
+<div class="admin-service-mode flex flex-col gap-3">
+  <%= render Ui::CardComponent.new(title: t("bipcarte.admin.service_mode_component.title")) do %>
+    <p class="m-0 mb-3 text-sm text-ink-soft"><%= t("bipcarte.admin.service_mode_component.subtitle") %></p>
+    <p class="admin-service-mode__current m-0 mb-3 text-sm font-semibold text-ink"><%= current_mode_label %></p>
+
+    <%= form_with url: action_url, method: :patch, class: "flex flex-col gap-3" do %>
+      <fieldset class="service-mode-options m-0 flex flex-col gap-2 border-0 p-0">
+        <legend class="sr-only"><%= t("bipcarte.admin.service_mode_component.title") %></legend>
+
+        <label class="service-mode-option flex cursor-pointer items-start gap-2.5 rounded-md border border-border p-3" for="service_mode_comptoir">
+          <%= radio_button_tag "service_mode", "comptoir", restaurant.comptoir?,
+                id: "service_mode_comptoir", class: "bip-focus mt-1 size-5 shrink-0 accent-primary" %>
+          <span class="flex flex-col gap-1">
+            <span class="service-mode-option__label text-md font-bold text-ink"><%= t("bipcarte.admin.service_mode_component.comptoir_label") %></span>
+            <span class="service-mode-option__hint text-sm text-ink-soft"><%= t("bipcarte.admin.service_mode_component.comptoir_hint") %></span>
+          </span>
+        </label>
+
+        <label class="service-mode-option flex cursor-pointer items-start gap-2.5 rounded-md border border-border p-3" for="service_mode_service_table">
+          <%= radio_button_tag "service_mode", "service_table", restaurant.service_table?,
+                id: "service_mode_service_table", class: "bip-focus mt-1 size-5 shrink-0 accent-primary" %>
+          <span class="flex flex-col gap-1">
+            <span class="service-mode-option__label text-md font-bold text-ink"><%= t("bipcarte.admin.service_mode_component.service_table_label") %></span>
+            <span class="service-mode-option__hint text-sm text-ink-soft"><%= t("bipcarte.admin.service_mode_component.service_table_hint") %></span>
+          </span>
+        </label>
+      </fieldset>
+
+      <p class="service-mode-notice m-0 text-sm font-semibold text-warning"><%= t("bipcarte.admin.service_mode_component.immediate_notice") %></p>
+
+      <%= render Ui::ButtonComponent.new(
+            label: t("bipcarte.admin.service_mode_component.submit"),
+            variant: :primary,
+            type: "submit",
+            block: true
+          ) %>
+    <% end %>
+  <% end %>
+</div>

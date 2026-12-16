@@ -40,7 +40,7 @@ class OrderBroadcast
       Turbo::StreamsChannel.broadcast_update_to(
         "display_#{@restaurant.id}",
         target: "display_ready_orders",
-        renderable: Display::ReadyOrdersComponent.new(orders: ready_orders)
+        renderable: Display::ReadyOrdersComponent.new(orders: ready_orders, service_mode: @restaurant.service_mode)
       )
     end
 

@@ -249,6 +249,17 @@
   font-weight: 700;
 }
 
+.kitchen-service-mode {
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
 .kitchen-card-status {
   display: flex;
   flex-wrap: wrap;
