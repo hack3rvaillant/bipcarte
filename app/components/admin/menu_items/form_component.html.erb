@@ -1,4 +1,4 @@
-<%= form_with model: [:admin, menu_item], multipart: true do |f| %>
+<%= form_with model: [:admin, menu_item], multipart: true, class: "space-y-5" do |f| %>
   <%= render Ui::FormErrorsComponent.new(
         object: menu_item,
         field_anchors: {
@@ -12,58 +12,156 @@
 
   <%= f.hidden_field :category_id if menu_item.new_record? %>
 
-  <div>
-    <%= f.label :name %>
-    <%= f.text_field :name, required: true %>
+  <%= render Ui::InputComponent.new(
+        name: "menu_item[name]", id: input_id(:name), label: MenuItem.human_attribute_name(:name), value: menu_item.name,
+        required: true, error: field_error(:name)
+      ) %>
+
+  <%= render Ui::TextareaComponent.new(
+        name: "menu_item[description]", id: input_id(:description), label: MenuItem.human_attribute_name(:description),
+        value: menu_item.description, rows: 3,
+        placeholder: t("bipcarte.admin.menu_items.form.description_placeholder"),
+        error: field_error(:description)
+      ) %>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <%= render Ui::InputComponent.new(
+          name: "menu_item[price_euros]", id: input_id(:price_euros), label: t("bipcarte.admin.menu_items.form.price_euros"),
+          value: menu_item.price_euros, placeholder: "10,90", inputmode: "decimal", required: true,
+          hint: t("bipcarte.admin.menu_items.form.price_hint"),
+          error: field_error(:price_cents)
+        ) %>
+    <%= render Ui::InputComponent.new(
+          name: "menu_item[kcal]", id: input_id(:kcal), label: t("bipcarte.admin.menu_items.form.kcal"),
+          type: "number", min: 0, inputmode: "numeric", value: menu_item.kcal,
+          placeholder: "620", hint: t("bipcarte.admin.menu_items.form.kcal_hint"),
+          error: field_error(:kcal)
+        ) %>
   </div>
 
-  <div>
-    <%= f.label :description %>
-    <%= f.text_area :description, rows: 3 %>
+  <div class="rounded-lg border border-dashed border-border bg-surface p-4" data-controller="photo-preview">
+    <div class="flex items-start gap-4">
+      <div class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-bg text-center text-xs text-ink-soft">
+        <% if previewable_photo? %>
+          <%= helpers.image_tag(helpers.url_for(menu_item.photo),
+                alt: t("bipcarte.admin.menu_items.edit.photo_alt", name: menu_item.name), class: "size-full object-cover",
+                data: { photo_preview_target: "preview" }) %>
+        <% else %>
+          <span data-photo-preview-target="placeholder"><%= t("bipcarte.admin.menu_items.form.photo_empty") %></span>
+        <% end %>
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <label for="menu_item_photo" class="block text-sm font-semibold text-ink"><%= t("bipcarte.admin.menu_items.form.photo") %></label>
+        <input type="file" name="menu_item[photo]" id="menu_item_photo"
+               accept="image/jpeg,image/png,image/webp"
+               class="bip-focus mt-2 block min-h-11 w-full cursor-pointer rounded-md border border-border bg-bg px-3 py-2 text-sm text-ink file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary-soft file:px-3 file:font-semibold file:text-primary"
+               aria-describedby="menu_item_photo-hint menu_item_photo-status<%= ' menu_item_photo-error' if field_error(:photo).present? %>"
+               data-photo-preview-target="input" data-action="change->photo-preview#preview">
+        <p id="menu_item_photo-hint" class="m-0 mt-1 text-xs text-ink-soft"><%= t("bipcarte.admin.menu_items.form.photo_hint") %></p>
+        <p id="menu_item_photo-status" class="m-0 mt-1 text-xs text-ink-soft" aria-live="polite"
+           data-photo-preview-target="status">
+          <% if previewable_photo? %>
+            <%= t("bipcarte.admin.menu_items.form.photo_current") %>
+          <% else %>
+            <%= t("bipcarte.admin.menu_items.form.photo_none") %>
+          <% end %>
+        </p>
+        <% if field_error(:photo).present? %>
+          <p id="menu_item_photo-error" class="m-0 mt-1 text-xs font-semibold text-danger"><%= field_error(:photo) %></p>
+        <% end %>
+        <% if previewable_photo? %>
+          <button type="submit" form="delete_photo_form"
+                  class="bip-focus mt-2 inline-flex min-h-11 items-center rounded-md border border-danger px-3 text-sm font-semibold text-danger hover:bg-danger-soft">
+            <%= t("bipcarte.admin.menu_items.edit.delete_photo") %>
+          </button>
+        <% end %>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= f.label :price_euros, t("bipcarte.admin.menu_items.form.price_euros") %>
-    <%= f.text_field :price_euros, value: menu_item.price_euros, inputmode: "decimal", required: true %>
+  <div class="flex items-start gap-3 rounded-lg border border-border bg-bg p-3">
+    <%= tag.input type: "hidden", name: "menu_item[available]", value: "0" %>
+    <%= tag.input type: "checkbox", name: "menu_item[available]", id: "menu_item_available", value: "1",
+                  checked: menu_item.available, class: "bip-focus mt-1 size-5 shrink-0 accent-primary" %>
+    <div class="min-w-0">
+      <label for="menu_item_available" class="inline-flex min-h-11 cursor-pointer items-center text-md font-semibold text-ink">
+        <%= t("bipcarte.admin.menu_items.form.available") %>
+      </label>
+      <p class="m-0 text-xs text-ink-soft"><%= t("bipcarte.admin.menu_items.form.available_hint") %></p>
+    </div>
   </div>
 
-  <div>
-    <%= f.label :kcal, t("bipcarte.admin.menu_items.form.kcal") %>
-    <%= f.number_field :kcal, min: 0 %>
-  </div>
-
-  <div>
-    <%= f.label :photo, t("bipcarte.admin.menu_items.form.photo") %>
-    <%= f.file_field :photo, accept: "image/jpeg,image/png,image/webp" %>
-    <p><%= t("bipcarte.admin.menu_items.form.photo_hint") %></p>
-  </div>
-
-  <div>
-    <%= f.check_box :available %>
-    <%= f.label :available, t("bipcarte.admin.menu_items.form.available") %>
-  </div>
-
-  <fieldset>
-    <legend><%= MenuItem.human_attribute_name(:station) %></legend>
-    <% MenuItem::STATIONS.each do |station| %>
-      <%= f.radio_button :station, station, id: "menu_item_station_#{station}" %>
-      <%= f.label :station, helpers.station_label(station), for: "menu_item_station_#{station}" %>
+  <fieldset class="m-0 min-w-0 border-0 p-0" aria-describedby="<%= field_error(:station).present? ? 'menu_item_station-error' : nil %>">
+    <legend class="m-0 mb-2 p-0 text-sm font-semibold text-ink"><%= MenuItem.human_attribute_name(:station) %></legend>
+    <div class="grid w-full grid-cols-2 gap-1 rounded-lg bg-surface-strong p-1 sm:max-w-xs">
+      <% MenuItem::STATIONS.each do |station| %>
+        <label for="menu_item_station_<%= station %>"
+               class="bip-focus inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-3 text-md text-ink has-[:checked]:bg-bg has-[:checked]:font-semibold has-[:checked]:shadow-card">
+          <%= tag.input type: "radio", name: "menu_item[station]", id: "menu_item_station_#{station}",
+                        value: station, checked: menu_item.station == station,
+                        class: "size-5 shrink-0 accent-primary",
+                        aria: { invalid: (field_error(:station).present? ? "true" : nil),
+                                describedby: (field_error(:station).present? ? "menu_item_station-error" : nil) }.compact %>
+          <span><%= station_label(station) %></span>
+        </label>
+      <% end %>
+    </div>
+    <% if field_error(:station).present? %>
+      <p id="menu_item_station-error" class="m-0 mt-1 text-xs font-semibold text-danger"><%= field_error(:station) %></p>
     <% end %>
   </fieldset>
 
-  <fieldset>
-    <legend><%= t("bipcarte.admin.menu_items.form.labels") %></legend>
-    <%= f.collection_check_boxes :labels, MenuItem::LABELS, :to_s, :itself do |b| %>
-      <span><%= b.check_box %><%= b.label %></span>
+  <fieldset class="m-0 min-w-0 border-0 p-0" aria-describedby="<%= field_error(:labels).present? ? 'menu_item_labels-error' : nil %>">
+    <legend class="m-0 mb-2 p-0 text-sm font-semibold text-ink"><%= t("bipcarte.admin.menu_items.form.labels") %></legend>
+    <%= tag.input type: "hidden", name: "menu_item[labels][]", value: "" %>
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <% labels_options.each do |code, name| %>
+        <label for="menu_item_labels_<%= code %>"
+               class="bip-focus inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-bg px-3 py-2 text-md text-ink has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:font-semibold">
+          <%= tag.input type: "checkbox", name: "menu_item[labels][]", id: "menu_item_labels_#{code}",
+                        value: code, checked: selected_labels.include?(code),
+                        class: "size-5 shrink-0 accent-primary",
+                        aria: { invalid: (field_error(:labels).present? ? "true" : nil),
+                                describedby: (field_error(:labels).present? ? "menu_item_labels-error" : nil) }.compact %>
+          <span><%= name %></span>
+        </label>
+      <% end %>
+    </div>
+    <% if field_error(:labels).present? %>
+      <p id="menu_item_labels-error" class="m-0 mt-1 text-xs font-semibold text-danger"><%= field_error(:labels) %></p>
     <% end %>
   </fieldset>
 
-  <fieldset>
-    <legend><%= t("bipcarte.admin.menu_items.form.allergens") %></legend>
-    <%= f.collection_check_boxes :allergens, MenuItem::ALLERGENS, :to_s, :itself do |b| %>
-      <span><%= b.check_box %><%= b.label %></span>
+  <fieldset class="m-0 min-w-0 border-0 p-0" aria-describedby="<%= field_error(:allergens).present? ? 'menu_item_allergens-error' : nil %>">
+    <legend class="m-0 mb-2 p-0 text-sm font-semibold text-ink"><%= t("bipcarte.admin.menu_items.form.allergens") %></legend>
+    <%= tag.input type: "hidden", name: "menu_item[allergens][]", value: "" %>
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <% allergens_options.each do |code, name| %>
+        <label for="menu_item_allergens_<%= code %>"
+               class="bip-focus inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-bg px-3 py-2 text-md text-ink has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:font-semibold">
+          <%= tag.input type: "checkbox", name: "menu_item[allergens][]", id: "menu_item_allergens_#{code}",
+                        value: code, checked: selected_allergens.include?(code),
+                        class: "size-5 shrink-0 accent-primary",
+                        aria: { invalid: (field_error(:allergens).present? ? "true" : nil),
+                                describedby: (field_error(:allergens).present? ? "menu_item_allergens-error" : nil) }.compact %>
+          <span><%= name %></span>
+        </label>
+      <% end %>
+    </div>
+    <% if field_error(:allergens).present? %>
+      <p id="menu_item_allergens-error" class="m-0 mt-1 text-xs font-semibold text-danger"><%= field_error(:allergens) %></p>
     <% end %>
   </fieldset>
 
-  <%= f.submit menu_item.persisted? ? t("bipcarte.admin.menu_items.form.update") : t("bipcarte.admin.menu_items.form.create") %>
+  <div class="sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t border-border bg-bg/95 px-4 py-3 shadow-bar backdrop-blur">
+    <%= f.submit submit_label,
+          class: "bip-focus inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-md font-semibold text-white hover:bg-primary-strong" %>
+    <%= render Ui::ButtonComponent.new(label: t("bipcarte.admin.common.cancel"), href: helpers.admin_menu_path, variant: :secondary, size: :md) %>
+  </div>
+<% end %>
+
+<% if previewable_photo? %>
+  <%= form_with url: helpers.photo_admin_menu_item_path(menu_item), method: :delete, id: "delete_photo_form", class: "hidden" do %>
+  <% end %>
 <% end %>
