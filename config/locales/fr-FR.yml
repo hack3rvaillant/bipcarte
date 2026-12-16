@@ -414,7 +414,6 @@ fr-FR:
       common:
         back_to_menu: "Retour à la carte"
         menu_crumb: "Carte"
-        back_to_plate_options: "← Retour aux options du plat"
         edit: "Modifier"
         destroy: "Supprimer"
         move_up: "Monter"
