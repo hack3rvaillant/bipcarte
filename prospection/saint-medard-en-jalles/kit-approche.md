@@ -3,7 +3,7 @@
 Pour les restaurants indépendants de Saint-Médard-en-Jalles (kebabs, burgers, tacos, pizzas, sushi, snacks, rôtisseries, food-trucks sédentaires).
 Vérifié contre `MVP_SPEC.md` et `decisions.json` (20 features CŒUR, F26 acceptée le 14/12/2026 ; F21/F29 rejetées ; le reste hors MVP) : **ne rien promettre qui n'est pas dans la liste ci-dessous.**
 
-> **Lien de démo** : tant que COM-108 n'est pas livré, l'URL exacte de la démo autonome « Kebab du Coin » n'existe pas. Dans tous les messages ci-dessous, le lien est noté `[LIEN_DEMO]` et doit être remplacé par l'URL exacte fournie par Théo (COM-108), **vérifiée avant le premier envoi**. Ne jamais inventer ni laisser `staging.bipcarte.fr` sans vérifier qu'il ouvre bien la démo sans login.
+> **Lien de démo** : tant que COM-108 n'est pas livré, l'URL exacte de la démo autonome « Kebab du Coin » n'existe pas. Dans tous les messages ci-dessous, le lien est noté `[LIEN_DEMO]` et doit être remplacé par l'URL exacte fournie par Théo (COM-108), **vérifiée avant le premier envoi**. **`staging.bipcarte.fr` est un environnement de test interne : ne jamais communiquer ce lien à un prospect** (email, WhatsApp, DM, signature ou appel). La démo se montre en direct (écran partagé / RDV) ou via une démo publique dédiée, uniquement quand le board l'aura validée.
 
 ## Ce que Bipcarte fait (MVP) — à dire
 
@@ -144,9 +144,11 @@ Réservé aux prospects A « chauds » (ayant répondu à un e-mail/DM, ou A pri
 
 Si la personne accroche : fixer un créneau de 3 minutes, noter `rdv` + `date_prochaine_action`, et envoyer le lien démo par e-mail. Pour le prix, n'annoncer que la grille approuvée par le board le 15/12/2026 (60 jours offerts puis 39 € HT/mois sans engagement, 1er mois offert ; 29 € HT/mois la 1re année pour les 10 premiers clients payants) et les contreparties pilote ; ne jamais improviser d'autre prix, remise ou durée — sinon « je reviens vers vous avec une offre précise ». Ne pas appeler en plein service (créneaux creux 14h30–16h30 ou après 21h30).
 
-**Signature / contact** : toujours laisser l'e-mail professionnel Bipcarte et le lien de démo ; ne jamais envoyer de fichier contenant des données d'autres restaurants.
+**Signature / contact** : toujours laisser l'e-mail professionnel Bipcarte et le lien de démo validé (jamais `staging.bipcarte.fr`) ; ne jamais envoyer de fichier contenant des données d'autres restaurants.
 
 ## Scénario de démo (Kebab du Coin)
+
+> Rappel : `staging.bipcarte.fr` est un environnement de **test interne**, jamais communiqué à un prospect. La démo se fait en direct (écran partagé ou RDV), ou sur une démo publique validée par le board.
 
 Préparation (2 min avant l'appel/RDV) :
 - Ouvrir `[LIEN_DEMO]` (URL exacte fournie par Théo, COM-108 — à vérifier avant l'envoi) sur le téléphone, le menu de démo **« Kebab du Coin »**, sans login.

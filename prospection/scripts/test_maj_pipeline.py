@@ -260,5 +260,69 @@ class TestConstruirePipeline(unittest.TestCase):
         self.assertIn("_Aucun prospect dans la séquence écrite._", pipeline)
 
 
+class TestControlerEmailEtPause(unittest.TestCase):
+    def test_email_identique_accepte(self):
+        ref = reference("Resto A")
+        ref["email"] = "contact@resto-a.fr"
+        suivi = [ligne("Resto A", email="contact@resto-a.fr")]
+        self.assertEqual(maj.controler([ref], suivi), [])
+
+    def test_email_different_refuse(self):
+        ref = reference("Resto A")
+        ref["email"] = "contact@resto-a.fr"
+        suivi = [ligne("Resto A", email="autre@resto-a.fr")]
+        erreurs = maj.controler([ref], suivi)
+        self.assertEqual(len(erreurs), 1)
+        self.assertIn("email différent du CSV source", erreurs[0])
+
+    def test_email_vide_accepte(self):
+        ref = reference("Resto A")
+        ref["email"] = "contact@resto-a.fr"
+        suivi = [ligne("Resto A", email="")]
+        self.assertEqual(maj.controler([ref], suivi), [])
+
+    def test_statut_en_pause_accepte_et_hors_tunnel(self):
+        refs = [reference("Resto A")]
+        suivi = [ligne("Resto A", statut="en_pause", etape="prospection")]
+        self.assertEqual(maj.controler(refs, suivi), [])
+        pipeline = maj.construire_pipeline(refs, suivi, AUJOURDHUI)
+        self.assertIn("| en_pause | 1 |", pipeline)
+        tableau = lignes_tableau(pipeline)
+        self.assertEqual(tableau["Contactés (appel ou écrit)"], "0")
+
+    def test_init_reprend_email_de_la_reference(self):
+        ref = reference("Resto A")
+        ref["email"] = "contact@resto-a.fr"
+        suivi: list[dict[str, str]] = []
+        self.assertEqual(maj.init_lignes_manquantes([ref], suivi), 1)
+        self.assertEqual(suivi[0]["email"], "contact@resto-a.fr")
+
+
+class TestPipelineGlobal(unittest.TestCase):
+    def test_vue_globale_compte_la_sequence_ecrite_et_les_pauses(self):
+        refs = [reference("Resto A"), reference("Resto B", score="B")]
+        refs[1]["email"] = "contact@resto-b.fr"
+        suivi = [
+            ligne(
+                "Resto A",
+                statut="contacte_email",
+                etape="contact",
+                canal="email",
+                date_dernier_contact="2026-12-15",
+                prochaine_action="Relance J+3",
+                date_prochaine_action="2026-12-18",
+            ),
+            ligne("Resto B", score="B", statut="en_pause", etape="prospection"),
+        ]
+        pipeline = maj.construire_pipeline_global([("commune-test", refs, suivi)], AUJOURDHUI)
+        self.assertIn("# Pipeline de prospection — vue consolidée de toutes les communes", pipeline)
+        self.assertIn("| Commune Test |", pipeline)
+        # Un contact écrit est bien compté dans le tunnel consolidé.
+        self.assertIn("| Contactés par écrit | 1 | 50.0 % |", pipeline)
+        self.assertIn("| Contactés (appel ou écrit) | 1 | 50.0 % |", pipeline)
+        self.assertIn("| en_pause | 1 |", pipeline)
+        self.assertIn("Contacts initiaux réalisés cette semaine : **1 / 25**", pipeline)
+
+
 if __name__ == "__main__":
     unittest.main()
