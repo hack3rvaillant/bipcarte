@@ -23,7 +23,7 @@
 | FAQ | `#faq` |
 | **Voir la démo — Kebab du Coin** (bouton primaire) | `[URL_DEMO]` (fournie par Théo, COM-108) |
 
-- Barre mobile collante simplifiée : marque **Bipcarte** + bouton **Voir la démo** seul (44 px min).
+- Barre mobile collante simplifiée : marque **Bipcarte** + bouton **Voir la démo — Kebab du Coin** seul (44 px min).
 - Liens d'évitement : « Aller au contenu » ; « Aller au formulaire de pilote ».
 - Le libellé du CTA démo est partout identique : **« Voir la démo — Kebab du Coin »**.
 
@@ -99,7 +99,7 @@
 > On prépare votre carte (vous relisez et corrigez le brouillon avant publication), on génère et on imprime vos QR de tables, on règle l'écran cuisine et les tickets 80 mm. Vous faites votre premier service.
 
 **Ligne de réassurance sous les 3 étapes** :
-> Sans borne · Sans app · Paiement au comptoir · Démo gratuite
+> Sans borne · Sans app · Paiement au comptoir · Démo ouverte, sans compte ni rendez-vous
 
 **Bouton** : « Devenir pilote » → `#devenir-pilote-form`
 

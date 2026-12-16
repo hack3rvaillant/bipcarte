@@ -175,7 +175,7 @@ Les classes ci-dessous existent déjà dans `design/maquettes/maquettes.css` et 
 ## 9. Mise à jour COM-110 — landing funnel pilote (CTA démo autonome + formulaire « Devenir pilote »)
 
 > Auteure : Mila · 15 décembre 2026. **Statut : copy + maquette prêtes ; implémentation Rails à faire par Nora après fusion de COM-108 (URL démo) et COM-109 (formulaire).**
-> Sources : copy `docs/landing/copy-funnel-pilote.md`, maquette `design/maquettes/12b-landing-funnel-pilote.html` (états nominal / erreur / succès, mobile 360 + desktop).
+> Sources : copy `docs/landing/copy-funnel-pilote.md`, maquette `design/maquettes/12b-landing-funnel-pilote.html` (états nominal / erreur / succès, mobile 360 px minimum — captures à 390 px — et desktop).
 
 ### 9.1 Ce qui change dans la landing (vue `app/views/home/index.html.erb`)
 
@@ -189,12 +189,13 @@ Les classes ci-dessous existent déjà dans `design/maquettes/maquettes.css` et 
 | Formulaire (`#devenir-pilote-form`, alias `#demo`) | « Je veux une démo » : 4 champs + message | « Devenir pilote » : + champ fichier facultatif `menu_file` (photo/PDF), libellés et consentement (copy §F), succès avec lien démo (copy §F) |
 | FAQ | 10 questions | + Q11 et Q12 (copy §G) |
 
-- **Ancres** : conserver `id="demo"` sur le formulaire (alias de `#devenir-pilote-form`) pour ne casser aucun lien existant (emails, kit Léon, `DemoRequestsController#create` redirige déjà vers `root_path(anchor: "demo")`).
+- **Ancres** : conserver `id="demo"` sur le formulaire (alias de `#devenir-pilote-form`) pour ne casser aucun lien existant (emails, kit Léon, `DemoRequestsController#create` redirige déjà vers `root_path(anchor: "demo")`). Un seul `id` par élément : porter `id="devenir-pilote-form"` sur la `<section>` du formulaire et ajouter juste avant son `<h2>` un `<span id="demo" aria-hidden="true"></span>` (ou l'inverse : la section garde `id="devenir-pilote-form"`, l'ancre `#demo` est l'ancre vide), pour que `/#demo` et `/#devenir-pilote-form` mènent au même bloc.
 - **CTA démo** : une seule source de vérité pour l'URL. Proposition à Théo : `LandingHelper#demo_demo_url` ou ENV validé par COM-108 ; tant que la valeur n'est pas fournie, **ne pas merger de CTA mort**.
 - **ViewComponents (règle `bin/lint-views` / Bipcarte/NoViewPartials)** : les briques réutilisables du funnel (bloc démo sombre, encadré « ne fait pas », étape 1-2-3, champ fichier) doivent être des `render Ui::…Component.new(...)`, pas des partials. Les fragments propres à la seule landing peuvent rester dans `home/index.html.erb`.
 - **i18n** : sortir les nouveaux textes dans `config/locales/fr-FR.yml` (convention COM-100/101), clés sous `bipcarte.home.funnel.*` ; pas de texte en dur dans la vue.
 - **CSS** : les styles `.fn-*` de la maquette 12b sont à porter en utilitaires Tailwind v4 (se réferer aux tokens `--bip-*`) ; aucun fichier CSS legacy à modifier. Si `landing.css` local doit porter des règles : `.fn-not` (ambre `#9a5b00` sur `#fff4d6`), `.fn-demo-box` (blanc sur `#14181f`), impression `break-inside: avoid`.
 - **Stimulus** : rien de neuf attendu. Le formulaire reste un `form_with` Turbo natif ; le champ fichier exige `multipart: true` (potentiellement `data: { turbo: false }` si COM-109 ne gère pas l'upload en fetch — à voir avec Théo).
+- **Accessibilité (à coder dans la vue)** : relier l'aide du champ fichier en état nominal par `aria-describedby` (`<p id="menu-file-help">…</p>` + `aria-describedby="menu-file-help"` sur l'input, comme dans la maquette 12b) ; en erreur, lier le message de champ en `aria-describedby` et `aria-invalid="true"` ; déplacer le focus sur le résumé d'erreur (`role="alert"`) après un 422 ; un seul `h1` par page (le hero), la maquette 12b empile des écrans et ne doit pas être reproduite telle quelle sur ce point.
 
 ### 9.2 Tests de la landing à mettre à jour (côté Nora, avec COM-109)
 

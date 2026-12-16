@@ -61,7 +61,7 @@
     <div class="m-note">
       <h3>Règles d'écran</h3>
       <ul>
-        <li>Mobile-first 360 px, une colonne jusqu'à 720 px ; desktop 2 colonnes (hero) et liste de features sur 2 colonnes.</li>
+        <li>Mobile-first 360 px minimum (captures à 390 px), une colonne jusqu'à 720 px ; desktop 2 colonnes (hero) et liste de features sur 2 colonnes.</li>
         <li>CTA démo toujours libellé « Voir la démo — Kebab du Coin », cible <code>[URL_DEMO]</code> (fournie par Théo, COM-108).</li>
         <li>Boutons ≥ 44 px (CTA hero 48–52 px), champs 16 px pour éviter le zoom iOS.</li>
         <li>Zéro appel externe, aucune police web, aucun tracker ; mock du hero en HTML/CSS.</li>
@@ -91,7 +91,7 @@
             <div class="lp">
               <header class="lp-header">
                 <span class="lp-brand"><span class="logo-dot" aria-hidden="true">b</span> Bipcarte</span>
-                <a class="bip-btn bip-btn--primary bip-btn--sm" href="#demo-inline" style="margin-left:auto">Voir la démo</a>
+                <a class="bip-btn bip-btn--primary bip-btn--sm" href="[URL_DEMO]" style="margin-left:auto">Voir la démo — Kebab du Coin</a>
               </header>
 
               <section class="lp-hero" style="padding:22px 16px">
@@ -99,7 +99,7 @@
                 <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
                 <p class="lp-sub">Bipcarte installe une carte digitale derrière un QR code posé sur chaque table. Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande et règle au comptoir.<br><strong>Sans borne. Sans app. Sans matériel.</strong></p>
 
-                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="[URL_DEMO]">Voir la démo — Kebab du Coin</a>
                 <p class="fn-help" style="text-align:center;margin:6px 0 10px">Démo ouverte, sans compte ni rendez-vous. Restaurant fictif.</p>
                 <p style="margin:0 0 6px;text-align:center"><a href="#devenir-pilote" style="color:var(--bip-color-primary-strong);font-weight:700;min-height:44px;display:inline-flex;align-items:center">Devenir pilote ↓</a></p>
 
@@ -126,12 +126,12 @@
                     <li>Le ticket dans l'écran cuisine (lecture seule)</li>
                   </ul>
                 </div>
-                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" style="margin-top:12px" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" style="margin-top:12px" href="[URL_DEMO]">Voir la démo — Kebab du Coin</a>
               </section>
             </div>
           </div>
         </div>
-        <p class="fn-help" style="margin-top:8px;max-width:360px">Le href <code>[URL_DEMO-COM-108]</code> est un placeholder : l'URL exacte est fournie par Théo (COM-108), jamais inventée.</p>
+        <p class="fn-help" style="margin-top:8px;max-width:360px">Le href <code>[URL_DEMO]</code> est un placeholder : l'URL exacte est fournie par Théo (COM-108), jamais inventée.</p>
       </div>
 
       <!-- Écran 2 : parcours pilote -->
@@ -162,7 +162,7 @@
                   </li>
                 </ol>
 
-                <p class="fn-help" style="margin:10px 0 12px">Sans borne · Sans app · Paiement au comptoir · Démo gratuite</p>
+                <p class="fn-help" style="margin:10px 0 12px">Sans borne · Sans app · Paiement au comptoir · Démo ouverte, sans compte ni rendez-vous</p>
                 <a class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" href="#formulaire">Devenir pilote</a>
               </section>
 
@@ -215,7 +215,7 @@
   <!-- ============ 2. FORMULAIRE — ÉTATS ============ -->
   <section class="m-section">
     <h2>2. Formulaire « Devenir pilote » — nominal, erreur, succès</h2>
-    <p class="lead">Trois states du même bloc <code>#devenir-pilote-form</code> (remplace <code>#demo</code>).</p>
+    <p class="lead">Trois states du même bloc <code>#devenir-pilote-form</code> (ancre <code>#demo</code> conservée en alias).</p>
     <div class="m-frames">
       <!-- Nominal -->
       <div>
@@ -240,8 +240,8 @@
                   </div>
                   <div class="fn-field">
                     <label for="f-carte">Votre carte (facultatif)</label>
-                    <input id="f-carte" type="file" accept="image/*,application/pdf">
-                    <p class="fn-help">Une photo de votre carte papier ou un PDF. On s'en sert uniquement pour préparer votre carte. 5 Mo max.</p>
+                    <input id="f-carte" type="file" accept="image/*,application/pdf" aria-describedby="f-carte-aide">
+                    <p class="fn-help" id="f-carte-aide">Une photo de votre carte papier ou un PDF. On s'en sert uniquement pour préparer votre carte. 5 Mo max.</p>
                   </div>
                   <div class="fn-field">
                     <label for="f-message">Un mot sur votre restaurant (facultatif)</label>
@@ -249,7 +249,7 @@
                   </div>
                   <label class="fn-consent" for="f-consent">
                     <input id="f-consent" type="checkbox" required>
-                    <span>J'accepte que mes coordonnées soient utilisées pour me recontacter au sujet de ma demande de pilote. Ma carte, si je l'envoie, sert uniquement à préparer ma carte Bipcarte. Voir les <a href="[mentions-legales]">mentions légales</a>.</span>
+                    <span>J'accepte que mes coordonnées soient utilisées pour me recontacter au sujet de ma demande de pilote. Ma carte, si je l'envoie, sert uniquement à préparer ma carte Bipcarte. Voir les <a href="/mentions-legales">mentions légales</a>.</span>
                   </label>
                   <button class="bip-btn bip-btn--primary bip-btn--lg bip-btn--block" type="submit">Envoyer ma demande de pilote</button>
                   <p class="fn-help" style="text-align:center">Vos coordonnées servent uniquement à vous recontacter au sujet de votre demande de pilote. Aucun traceur, aucune revente.</p>
@@ -303,7 +303,7 @@
                   <h3>Merci ! Votre demande de pilote est bien enregistrée.</h3>
                   <p>On vous répond sous 1 jour ouvré.</p>
                   <p style="margin-bottom:10px">En attendant, vous pouvez ouvrir la démo :</p>
-                  <a class="bip-btn bip-btn--primary bip-btn--block" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                  <a class="bip-btn bip-btn--primary bip-btn--block" href="[URL_DEMO]">Voir la démo — Kebab du Coin</a>
                 </div>
               </section>
             </div>
@@ -326,7 +326,7 @@
             <nav class="lp-nav" aria-label="Navigation principale">
               <a href="#comment-ca-marche">Comment ça marche</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#devenir-pilote">Devenir pilote</a><a href="#faq">FAQ</a>
             </nav>
-            <a class="bip-btn bip-btn--primary bip-btn--sm" href="[URL_DEMO-COM-108]" style="margin-left:auto">Voir la démo — Kebab du Coin</a>
+            <a class="bip-btn bip-btn--primary bip-btn--sm" href="[URL_DEMO]" style="margin-left:auto">Voir la démo — Kebab du Coin</a>
           </header>
 
           <section class="lp-hero" style="padding:36px 40px">
@@ -336,7 +336,7 @@
                 <h1>Vos clients commandent depuis leur table. Vous les appelez quand c'est prêt.</h1>
                 <p class="lp-sub">Bipcarte installe une carte digitale derrière un QR code posé sur chaque table. Le client scanne avec l'appareil photo de son téléphone, commande, suit sa commande et règle au comptoir.<br><strong>Sans borne. Sans app. Sans matériel.</strong></p>
                 <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-                  <a class="bip-btn bip-btn--primary bip-btn--lg" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                  <a class="bip-btn bip-btn--primary bip-btn--lg" href="[URL_DEMO]">Voir la démo — Kebab du Coin</a>
                   <a class="bip-btn bip-btn--ghost bip-btn--lg" href="#devenir-pilote">Devenir pilote →</a>
                 </div>
                 <p class="fn-help" style="margin-top:6px">Démo ouverte, sans compte ni rendez-vous. Restaurant fictif.</p>
@@ -355,7 +355,7 @@
                   <li>Une commande complète</li>
                   <li>L'écran cuisine en lecture seule</li>
                 </ul>
-                <a class="bip-btn bip-btn--primary bip-btn--block" style="margin-top:12px" href="[URL_DEMO-COM-108]">Voir la démo — Kebab du Coin</a>
+                <a class="bip-btn bip-btn--primary bip-btn--block" style="margin-top:12px" href="[URL_DEMO]">Voir la démo — Kebab du Coin</a>
               </div>
             </div>
           </section>
@@ -412,7 +412,7 @@
           <li>Un seul <code>h1</code> ; hiérarchie h2/h3 sans saut.</li>
           <li><code>label</code> visible pour chaque champ ; aide liée en <code>aria-describedby</code> ; <code>aria-invalid</code> en erreur.</li>
           <li>Focus visible 3 px braise sur tous les interactifs ; cibles ≥ 44 px.</li>
-          <li>Contraste AA : bloc démo blanc sur <code>#14181f</code> (17,8:1) ; bloc « ne fait pas » <code>#9a5b00</code> sur <code>#fff4d6</code> (5,2:1).</li>
+          <li>Contraste AA : bloc démo blanc sur <code>#14181f</code> (17,8:1) ; bloc « ne fait pas » <code>#9a5b00</code> sur <code>#fff4d6</code> (4,95:1).</li>
         </ul>
       </div>
       <div>
