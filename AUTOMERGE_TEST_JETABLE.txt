@@ -1,0 +1,1 @@
+PR jetable pour valider le workflow auto-merge (COM-155).
