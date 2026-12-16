@@ -1,0 +1,234 @@
+name: Auto-merge PR approuvées
+
+# Convention (WORKFLOW.md) : une PR avec le label `approved`, sans label
+# bloquant, non brouillon, mergeable CLEAN et dont les 6 checks CI sont
+# explicitement SUCCESS est mergée automatiquement (`--merge --delete-branch`).
+# Décision board du 16/12/2026.
+
+on:
+  pull_request:
+    types: [labeled, unlabeled, synchronize, reopened, ready_for_review]
+  check_suite:
+    types: [completed]
+  check_run:
+    types: [completed]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+# Permissions minimales : merge (contents + pull-requests), labels et
+# commentaires (issues: write, les labels de PR passent par l'API issues),
+# lecture des checks (checks: read).
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+
+# Sérialise les événements pour éviter deux merges concurrents sur une PR.
+concurrency:
+  group: auto-merge-approved
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Résoudre la PR concernée
+        id: pr
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          WORKFLOW_RUN_PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          WORKFLOW_RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          CHECK_SUITE_PR: ${{ github.event.check_suite.pull_requests[0].number }}
+          CHECK_RUN_PR: ${{ github.event.check_run.pull_requests[0].number }}
+        run: |
+          set -euo pipefail
+          pr=""
+          case "$EVENT_NAME" in
+            pull_request)
+              pr="$PR_NUMBER"
+              ;;
+            workflow_run)
+              if [ "$WORKFLOW_RUN_HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+                echo "workflow_run d'un dépôt externe : ignoré"
+                echo "skip=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              pr="$WORKFLOW_RUN_PR"
+              ;;
+            check_suite)
+              pr="$CHECK_SUITE_PR"
+              ;;
+            check_run)
+              pr="$CHECK_RUN_PR"
+              ;;
+          esac
+          if [ -z "$pr" ] || [ "$pr" = "null" ]; then
+            echo "Aucune PR associée à l'événement $EVENT_NAME"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Retirer approved sur nouveau commit (synchronize)
+        id: sync
+        if: steps.pr.outputs.skip != 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          echo "skip_merge=false" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$EVENT_ACTION" = "synchronize" ]; then
+            labels=$(gh pr view "$PR" --json labels --jq '[.labels[].name] | join(",")')
+            case ",$labels," in
+              *,approved,*)
+                gh pr edit "$PR" --remove-label approved
+                gh pr comment "$PR" --body "Nouveau commit poussé : le label \`approved\` est retiré automatiquement. Une nouvelle relecture est requise avant merge."
+                echo "Label approved retiré de la PR #$PR (synchronize)"
+                ;;
+            esac
+            # Ne jamais merger dans le même run qu'un push de commit.
+            echo "skip_merge=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Évaluer les conditions de merge
+        id: eval
+        if: steps.pr.outputs.skip != 'true' && steps.sync.outputs.skip_merge != 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          pr_json=$(gh pr view "$PR" --json isDraft,mergeable,mergeStateStatus,labels,headRefOid,baseRefName)
+          is_draft=$(echo "$pr_json" | jq -r '.isDraft')
+          mergeable=$(echo "$pr_json" | jq -r '.mergeable')
+          merge_state=$(echo "$pr_json" | jq -r '.mergeStateStatus')
+          sha=$(echo "$pr_json" | jq -r '.headRefOid')
+          labels=$(echo "$pr_json" | jq -r '[.labels[].name] | join(",")')
+          echo "PR #$PR sha=$sha draft=$is_draft mergeable=$mergeable state=$merge_state labels=[$labels]"
+
+          has_label() { case ",$labels," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+
+          # Label approved obligatoire.
+          if ! has_label approved; then
+            echo "Label approved absent : pas de merge."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Labels bloquants.
+          for blocking in changes-requested board-approval-needed needs-rebase; do
+            if has_label "$blocking"; then
+              echo "Label bloquant présent ($blocking) : pas de merge."
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+
+          # Brouillon interdit.
+          if [ "$is_draft" = "true" ]; then
+            echo "PR brouillon : pas de merge."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # GitHub calcule mergeable/mergeStateStatus de façon asynchrone : sur
+          # UNKNOWN, laisser quelques secondes puis relire.
+          attempt=0
+          while { [ "$mergeable" = "UNKNOWN" ] || [ "$merge_state" = "UNKNOWN" ]; } && [ "$attempt" -lt 5 ]; do
+            attempt=$((attempt + 1))
+            sleep 5
+            pr_json=$(gh pr view "$PR" --json isDraft,mergeable,mergeStateStatus,labels,headRefOid,baseRefName)
+            mergeable=$(echo "$pr_json" | jq -r '.mergeable')
+            merge_state=$(echo "$pr_json" | jq -r '.mergeStateStatus')
+          done
+          echo "Après attente: mergeable=$mergeable state=$merge_state"
+
+          # Conflit / retard sur main : poser needs-rebase et commenter (une fois).
+          if [ "$mergeable" = "CONFLICTING" ] || [ "$merge_state" = "DIRTY" ] || [ "$merge_state" = "BEHIND" ]; then
+            echo "PR non mergeable (mergeable=$mergeable, state=$merge_state) : pose du label needs-rebase."
+            gh pr edit "$PR" --add-label needs-rebase
+            gh pr comment "$PR" --body "Merge automatique impossible : la PR n'est pas mergeable (mergeable=\`$mergeable\`, mergeStateStatus=\`$merge_state\`). Label \`needs-rebase\` posé ; rebaser sur \`main\` puis redemander la revue."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # États bloquants / non prêts (le check CLEAN/UNSTABLE est validé
+          # après la vérification explicite des 6 checks CI requis).
+          if [ "$mergeable" != "MERGEABLE" ] || { [ "$merge_state" != "CLEAN" ] && [ "$merge_state" != "UNSTABLE" ]; }; then
+            echo "PR non mergeable (mergeable=$mergeable, state=$merge_state) : pas de merge."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Les 6 checks CI de main doivent être présents et explicitement SUCCESS.
+          checks_json=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100&filter=latest")
+          all_ok=true
+          summary=""
+          for name in scan_ruby docs scan_js lint test system-test; do
+            conclusion=$(echo "$checks_json" | jq -r --arg n "$name" '[.check_runs[] | select(.name == $n)] | sort_by(.started_at // "") | last | .conclusion // "missing"')
+            summary="$summary $name=$conclusion"
+            if [ "$conclusion" != "success" ]; then
+              all_ok=false
+            fi
+          done
+          echo "Checks:$summary"
+          if [ "$all_ok" != "true" ]; then
+            echo "Tous les checks CI ne sont pas SUCCESS : pas de merge."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # UNSTABLE est toléré ici uniquement parce que les 6 checks requis
+          # sont déjà vérifiés SUCCESS : l'état UNSTABLE vient du check en cours
+          # de ce workflow lui-même sur les événements pull_request.
+          if [ "$merge_state" = "UNSTABLE" ]; then
+            echo "État UNSTABLE (check du workflow auto-merge en cours) mais les 6 checks CI requis sont SUCCESS : merge autorisé."
+          fi
+
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "proceed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Merger la PR
+        id: merge
+        if: steps.eval.outputs.proceed == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          SHA: ${{ steps.eval.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if ! gh pr merge "$PR" --merge --delete-branch; then
+            echo "Échec du merge : pose du label needs-rebase."
+            gh pr edit "$PR" --add-label needs-rebase
+            gh pr comment "$PR" --body "Le merge automatique de la PR #$PR a échoué (conflit ou contrainte de dépôt). Label \`needs-rebase\` posé ; rebaser et faire relire."
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commenter le merge
+        if: steps.merge.outputs.merged == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          SHA: ${{ steps.eval.outputs.sha }}
+        run: |
+          set -euo pipefail
+          merged=$(gh pr view "$PR" --json mergeCommit,mergedAt --jq '{sha: (.mergeCommit.oid // ""), at: (.mergedAt // "")}')
+          merge_sha=$(echo "$merged" | jq -r '.sha')
+          merged_at=$(echo "$merged" | jq -r '.at')
+          {
+            echo "Merge automatique effectué par le workflow \`auto-merge-approved\`."
+            echo ""
+            echo "- PR : #$PR"
+            echo "- Commit de tête revu : \`$SHA\`"
+            echo "- Commit de merge : \`${merge_sha:-n/a}\`"
+            echo "- Checks CI (tous SUCCESS) : \`scan_ruby\`, \`docs\`, \`scan_js\`, \`lint\`, \`test\`, \`system-test\`"
+            echo "- Date du merge (UTC) : ${merged_at:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+          } > /tmp/merge-comment.md
+          gh pr comment "$PR" --body-file /tmp/merge-comment.md
