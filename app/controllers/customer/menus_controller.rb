@@ -29,7 +29,6 @@ module Customer
       @restaurant = Restaurant.find_by!(slug: params[:slug])
       @table = @restaurant.tables.active.find_by!(token: params[:token])
 
-      response.headers["Cache-Control"] = "no-store"
       render json: { menu_item_ids: @restaurant.menu_items.available.order(:id).pluck(:id) }
     end
 
@@ -46,7 +45,10 @@ module Customer
         RateLimit::Responder.component_429(
           self,
           retry_after: result.retry_after,
-          component: Ui::RateLimitedComponent.new(message: t("bipcarte.rate_limit.customer_menu"))
+          component: Ui::RateLimitUnavailableComponent.new(
+            title: t("bipcarte.rate_limit.html_429.title"),
+            message: t("bipcarte.rate_limit.customer_menu")
+          )
         )
       end
 

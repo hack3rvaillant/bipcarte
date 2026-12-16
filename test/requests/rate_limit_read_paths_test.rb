@@ -234,11 +234,17 @@ class RateLimitReadPathsTest < ActionDispatch::IntegrationTest
       assert_equal RateLimit::Log.key_hash(users(:admin).id), rejected["key_hash"]
       refute_includes logs.to_json, users(:admin).email_address
 
-      # KDS transitions soumis à la même enveloppe : refus avant toute transition.
+      # KDS transitions soumises à la même enveloppe : refus avant toute transition.
       assert_no_changes -> { order.reload.status } do
         patch "/kitchen/orders/#{order.id}/transition", params: { status: "preparing" }
       end
       assert_response :too_many_requests
+
+      # Écriture back-office/staff sous enveloppe : refus avant toute création.
+      assert_no_difference([ "Table.count", "Order.count" ]) do
+        post "/admin/tables", params: { table: { label: "Table hors quota" } }
+        assert_response :too_many_requests
+      end
     end
   end
 
@@ -259,19 +265,26 @@ class RateLimitReadPathsTest < ActionDispatch::IntegrationTest
 
   test "espaces authentifiés : les requêtes non authentifiées ne consomment pas le compteur utilisateur" do
     admin = users(:admin)
-    key = "rate_limit:authenticated_envelope:#{RateLimit::Log.key_hash(admin.id)}"
 
-    5.times do
-      get "/admin"
-      assert_redirected_to "/admin/login"
+    logs = capture_rate_limit_logs do
+      %w[/admin /staff /kitchen].each do |path|
+        5.times do
+          get path
+          assert_redirected_to "/admin/login"
+        end
+      end
     end
 
-    assert_nil Rails.cache.read(key), "aucun compteur ne doit être incrémenté sans session"
+    assert_empty logs.select { |entry| entry["policy"] == "authenticated_envelope" },
+      "aucune requête rate_limit ne doit être journalisée sans session"
 
     sign_in_as(admin)
-    get "/admin"
+    logs = capture_rate_limit_logs { get "/admin" }
     assert_response :success
-    assert_equal 1, Rails.cache.read(key)
+    allowed = logs.find { |entry| entry["event"] == "rate_limit.allowed" &&
+                                entry["policy"] == "authenticated_envelope" }
+    assert allowed, "log rate_limit.allowed attendu après connexion"
+    assert_equal 1, allowed["count"]
   end
 
   test "espaces authentifiés : la fenêtre expire après 60 s" do

@@ -4,8 +4,9 @@
 #
 # Le before_action est déclaré après require_authentication (inclus par
 # ApplicationController) : une requête non authentifiée est redirigée vers le
-# login sans consommer le compteur utilisateur. La clé est l'identifiant de
-# l'utilisateur connecté (jamais son email), hachée par RateLimit::CacheLimiter.
+# login sans exécuter ce contrôle, donc sans consommer le compteur utilisateur.
+# La clé est l'identifiant de l'utilisateur connecté (jamais son email), hachée
+# par RateLimit::CacheLimiter.
 module AuthenticatedRateLimit
   extend ActiveSupport::Concern
 
@@ -15,17 +16,17 @@ module AuthenticatedRateLimit
 
   private
     def enforce_authenticated_rate_limit
-      user = Current.user
-      return if user.nil?
-
       policy = RateLimit::Policies.fetch(:authenticated_envelope)
-      result = RateLimit::CacheLimiter.new(policy, key: user.id).check
+      result = RateLimit::CacheLimiter.new(policy, key: Current.user.id).check
       return if result.allowed?
 
       RateLimit::Responder.component_429(
         self,
         retry_after: result.retry_after,
-        component: Ui::RateLimitedComponent.new(message: t("bipcarte.rate_limit.authenticated_envelope"))
+        component: Ui::RateLimitUnavailableComponent.new(
+          title: t("bipcarte.rate_limit.html_429.title"),
+          message: t("bipcarte.rate_limit.authenticated_envelope")
+        )
       )
     end
 end
