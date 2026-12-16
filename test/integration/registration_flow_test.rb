@@ -81,6 +81,19 @@ class RegistrationFlowTest < ActionDispatch::IntegrationTest
     assert_select "#registration_password_confirmation-error"
   end
 
+  test "POST sans password_confirmation : 422, aucun restaurant, utilisateur ni session créés" do
+    params = valid_params
+    params[:registration].delete(:password_confirmation)
+
+    assert_no_difference [ "Restaurant.count", "User.count", "Session.count" ] do
+      post "/inscription", params: params
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "#registration_password_confirmation-error",
+      text: /Confirmez votre mot de passe/
+  end
+
   test "POST avec nom vide : erreurs et rollback" do
     assert_no_difference [ "Restaurant.count", "User.count", "Session.count" ] do
       post "/inscription", params: valid_params(restaurant_name: "")
@@ -98,7 +111,9 @@ class RegistrationFlowTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     assert_redirected_to "/admin"
 
-    post "/inscription", params: valid_params
+    assert_no_difference [ "Restaurant.count", "User.count", "Session.count" ] do
+      post "/inscription", params: valid_params
+    end
     assert_response :redirect
     assert_redirected_to "/admin"
   end

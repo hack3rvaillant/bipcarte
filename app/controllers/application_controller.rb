@@ -61,6 +61,7 @@ class ApplicationController < ActionController::Base
     end
 
     def staging_public_path?(path)
+      path = path.chomp("/") unless path == "/"
       return true if STAGING_PUBLIC_PATHS.include?(path)
 
       STAGING_PUBLIC_PREFIXES.any? do |prefix|

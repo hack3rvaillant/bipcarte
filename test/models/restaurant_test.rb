@@ -42,8 +42,28 @@ class RestaurantTest < ActiveSupport::TestCase
     assert_not en_cours.trial_expired?
 
     travel 3.days do
-      assert en_cours.trial?
+      assert_not en_cours.trial?, "un essai expiré n'est plus un essai en cours"
       assert en_cours.trial_expired?
+    end
+  end
+
+  test "borne d'expiration de l'essai : valide jusqu'à trial_ends_at inclus, expiré au-delà" do
+    ends_at = Time.utc(2026, 12, 30, 10, 0, 0)
+    restaurant = Restaurant.create!(name: "Borne essai", slug: "borne-essai", trial_ends_at: ends_at)
+
+    travel_to(ends_at - 1.second) do
+      assert restaurant.trial?
+      assert_not restaurant.trial_expired?
+    end
+
+    travel_to(ends_at) do
+      assert restaurant.trial?
+      assert_not restaurant.trial_expired?
+    end
+
+    travel_to(ends_at + 1.second) do
+      assert_not restaurant.trial?
+      assert restaurant.trial_expired?
     end
   end
 

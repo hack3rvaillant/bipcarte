@@ -52,7 +52,7 @@ class StagingProtectionTest < ActionDispatch::IntegrationTest
 
   test "protected areas still require basic auth on staging" do
     with_staging_env do
-      %w[/display /staff].each do |path|
+      %w[/display /staff /styleguide].each do |path|
         get path
         assert_response :unauthorized, "#{path} devrait rester protégé par Basic"
         assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
@@ -63,6 +63,10 @@ class StagingProtectionTest < ActionDispatch::IntegrationTest
   test "le tunnel self-service est accessible sans Basic sur staging, avec noindex" do
     with_staging_env do
       get "/inscription"
+      assert_response :success
+      assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+
+      get "/inscription/"
       assert_response :success
       assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
 

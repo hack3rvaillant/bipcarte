@@ -14,8 +14,13 @@ class Restaurant < ApplicationRecord
   before_validation :assign_slug, if: -> { slug.blank? && name.present? }
 
   # NULL = restaurant hors essai (seed `bipcarte`, futurs pilotes).
+  # `trial?` = essai EN COURS (date de fin renseignée et non échue) ; un essai
+  # expiré n'est donc pas `trial?` mais `trial_expired?`. Les deux prédicats sont
+  # disjoints : T4 peut gater sur `trial?` sans laisser passer un essai échu.
+  # Borne : `trial_ends_at` est inclusif (expiré seulement une fois la date
+  # strictement dépassée), conformément à `trial_ends_at&.past?` du ticket.
   def trial?
-    trial_ends_at.present?
+    trial_ends_at.present? && !trial_expired?
   end
 
   def trial_expired?

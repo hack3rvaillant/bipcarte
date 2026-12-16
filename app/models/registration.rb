@@ -13,6 +13,7 @@ class Registration
   validates :email_address, presence: true
   validates :password, presence: true
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, confirmation: true, allow_blank: true
+  validate :password_confirmation_must_be_present
   validate :email_must_be_available
 
   def email_address=(value)
@@ -48,6 +49,15 @@ class Registration
   end
 
   private
+    # Le validateur `confirmation` de Rails est sauté quand `password_confirmation`
+    # est nil : sans ce contrôle, un POST sans confirmation créerait le compte.
+    def password_confirmation_must_be_present
+      return if password_confirmation.present?
+
+      errors.add(:password_confirmation, :blank,
+        message: I18n.t("bipcarte.registrations.errors.password_confirmation_blank"))
+    end
+
     def email_must_be_available
       return if email_address.blank?
       return unless User.exists?(email_address: email_address)

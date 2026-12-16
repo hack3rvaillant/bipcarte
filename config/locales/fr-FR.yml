@@ -99,6 +99,7 @@ fr-FR:
       errors:
         conflict: "L'inscription n'a pas pu aboutir. Réessayez dans quelques instants."
         invalid: "L'inscription n'a pas pu aboutir. Vérifiez les informations saisies."
+        password_confirmation_blank: "Confirmez votre mot de passe."
     # Rate limiting (COM-122) : page générique 503 quand une politique
     # :fail_closed ne peut pas vérifier son compteur (store indisponible).
     rate_limit:
