@@ -1,0 +1,51 @@
+<%= form_with model: registration, url: inscription_path, method: :post, class: "registration-form" do |form| %>
+  <%= render Ui::FormErrorsComponent.new(object: registration,
+                                         title: t("bipcarte.registrations.form.errors_title")) %>
+
+  <div class="flex flex-col gap-4">
+    <%= render Ui::InputComponent.new(
+          name: "registration[restaurant_name]",
+          id: "registration_restaurant_name",
+          label: t("bipcarte.registrations.form.restaurant_name_label"),
+          value: registration.restaurant_name,
+          required: true,
+          autocomplete: "organization",
+          error: field_error(:restaurant_name)
+        ) %>
+
+    <%= render Ui::InputComponent.new(
+          name: "registration[email_address]",
+          id: "registration_email_address",
+          type: "email",
+          label: t("bipcarte.registrations.form.email_label"),
+          value: registration.email_address,
+          required: true,
+          autocomplete: "email",
+          error: field_error(:email_address)
+        ) %>
+
+    <%= render Ui::InputComponent.new(
+          name: "registration[password]",
+          id: "registration_password",
+          type: "password",
+          label: t("bipcarte.registrations.form.password_label"),
+          hint: t("bipcarte.registrations.form.password_hint"),
+          required: true,
+          autocomplete: "new-password",
+          error: field_error(:password)
+        ) %>
+
+    <%= render Ui::InputComponent.new(
+          name: "registration[password_confirmation]",
+          id: "registration_password_confirmation",
+          type: "password",
+          label: t("bipcarte.registrations.form.password_confirmation_label"),
+          required: true,
+          autocomplete: "new-password",
+          error: field_error(:password_confirmation)
+        ) %>
+
+    <%= form.submit t("bipcarte.registrations.form.submit"),
+          class: Ui::ButtonComponent.button_classes(variant: :primary, size: :lg, block: true) %>
+  </div>
+<% end %>

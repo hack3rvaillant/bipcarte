@@ -107,6 +107,11 @@ module RateLimit
         name: :demo_request_ip, to: 5, within: 600, storage: :cache,
         key: :remote_ip, fail_mode: :fail_open, response: :redirect_alert
       ),
+      # Inscription self-service : 5 POST / 10 min / IP, cache, fail-open.
+      registration_ip: Policy.new(
+        name: :registration_ip, to: 5, within: 600, storage: :cache,
+        key: :remote_ip, fail_mode: :fail_open, response: :html_429
+      ),
       # Polling de disponibilité des plats (F28) : 30 GET / 60 s / jeton de
       # table (clé hachée), cache, fail-open. Le polling normal (≤ 12/min)
       # reste sous le seuil.

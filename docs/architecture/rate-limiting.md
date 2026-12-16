@@ -37,6 +37,7 @@ Politiques en place dans le registre (`main`, après T1, T2, T3, T4 et T5 — 10
 | `:admin_login_ip` | 10 POST / 3 min / IP (succès inclus) | `request.remote_ip` | cache, fail-closed ⇒ 503 | 429 HTML + `Retry-After` |
 | `:admin_login_account` | 5 échecs / 15 min / email normalisé (`strip.downcase`) ; un succès remet à zéro | hash(email) | cache, fail-closed ⇒ 503 | 429 HTML générique identique à l'IP (anti-énumération) + `Retry-After` |
 | `:demo_request_ip` | 5 POST / 10 min / IP | `request.remote_ip` | cache, fail-open journalisé | 303 + flash + `Retry-After` |
+| `:registration_ip` | 5 POST / 10 min / IP (`GET /inscription` non compté) | `request.remote_ip` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
 | `:menu_availability` | 30 GET / 60 s / jeton de table | `table_token` (haché) | cache, fail-open journalisé | 429 JSON + `Retry-After` |
 | `:customer_menu` | 60 GET / 60 s / IP | `request.remote_ip` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
 | `:authenticated_envelope` | 300 requêtes / 60 s / utilisateur connecté (toutes méthodes confondues) | `user_id` | cache, fail-open journalisé | 429 HTML + `Retry-After` |
@@ -66,7 +67,7 @@ Toute nouvelle limite passe donc par une entrée du registre + `RateLimit::Cache
 | Étage | Stockage | Politique de panne | Surfaces (état actuel) |
 |---|---|---|---|
 | **Critique** | PostgreSQL, état existant en base + verrou `SELECT … FOR UPDATE` | **fail-closed** | commande client (verrou table), commande staff (verrou restaurant), import de carte (verrou restaurant) |
-| **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP et compte (`:fail_closed`), anti-flood panier, `menu_availability`, page carte, enveloppe authentifiée, démo (`:fail_open`) |
+| **Bord** | `Rails.cache` (Solid Cache en prod, memory_store en test) | explicite par politique | login IP et compte (`:fail_closed`), anti-flood panier, `menu_availability`, page carte, enveloppe authentifiée, démo et inscription (`:fail_open`) |
 
 - **Étage base (`:database`)** : l'implémentation SQL + verrou existante est conservée
   (multi-process safe, pas de cache partagé) ; seuls les seuils/fenêtres et la

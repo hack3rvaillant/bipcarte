@@ -21,6 +21,52 @@ class RestaurantTest < ActiveSupport::TestCase
     assert_not Restaurant.new(slug: "sans-nom").valid?
   end
 
+  test "dérive le slug du nom quand aucun slug n'est fourni, avec suffixe si collision" do
+    first = Restaurant.create!(name: "Kebab du Coin")
+    assert_equal "kebab-du-coin", first.slug
+
+    second = Restaurant.create!(name: "Kebab du Coin")
+    assert_equal "kebab-du-coin-2", second.slug
+
+    third = Restaurant.create!(name: "Kebab du Coin")
+    assert_equal "kebab-du-coin-3", third.slug
+  end
+
+  test "trial? et trial_expired? distinguent hors essai, essai en cours et essai expiré" do
+    hors_essai = Restaurant.create!(name: "Hors essai", slug: "hors-essai")
+    assert_not hors_essai.trial?
+    assert_not hors_essai.trial_expired?
+
+    en_cours = Restaurant.create!(name: "En cours", slug: "en-cours", trial_ends_at: 2.days.from_now)
+    assert en_cours.trial?
+    assert_not en_cours.trial_expired?
+
+    travel 3.days do
+      assert_not en_cours.trial?, "un essai expiré n'est plus un essai en cours"
+      assert en_cours.trial_expired?
+    end
+  end
+
+  test "borne d'expiration de l'essai : valide jusqu'à trial_ends_at inclus, expiré au-delà" do
+    ends_at = Time.utc(2026, 12, 30, 10, 0, 0)
+    restaurant = Restaurant.create!(name: "Borne essai", slug: "borne-essai", trial_ends_at: ends_at)
+
+    travel_to(ends_at - 1.second) do
+      assert restaurant.trial?
+      assert_not restaurant.trial_expired?
+    end
+
+    travel_to(ends_at) do
+      assert restaurant.trial?
+      assert_not restaurant.trial_expired?
+    end
+
+    travel_to(ends_at + 1.second) do
+      assert_not restaurant.trial?
+      assert restaurant.trial_expired?
+    end
+  end
+
   test "supprime en cascade tables, catégories, plats et commandes" do
     restaurant = Restaurant.create!(name: "Resto", slug: "resto-cascade")
     table = restaurant.tables.create!(label: "Table 1")

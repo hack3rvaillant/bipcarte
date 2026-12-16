@@ -1,0 +1,16 @@
+<% content_for :title, t("bipcarte.registrations.new.title") %>
+<main class="mx-auto flex max-w-md flex-col gap-6 px-4 py-8">
+  <header class="flex flex-col gap-2">
+    <h1 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.registrations.new.heading") %></h1>
+    <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.registrations.new.subtitle") %></p>
+  </header>
+
+  <%= render Ui::CardComponent.new(padding: :lg) do %>
+    <%= render Ui::RegistrationFormComponent.new(registration: @registration) %>
+  <% end %>
+
+  <p class="m-0 text-sm text-ink-soft">
+    <%= t("bipcarte.registrations.new.login_prompt") %>
+    <%= link_to t("bipcarte.registrations.new.login_link"), admin_login_path, class: "font-semibold text-primary" %>
+  </p>
+</main>

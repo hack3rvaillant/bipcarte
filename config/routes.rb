@@ -19,6 +19,10 @@ Rails.application.routes.draw do
   # Formulaire de demande de démo (POST uniquement)
   resources :demo_requests, only: :create
 
+  # Inscription self-service (COM-128) : gérant + restaurant, essai 14 jours
+  get "inscription", to: "registrations#new", as: :inscription
+  post "inscription", to: "registrations#create"
+
   # Carte client (scan QR de table) : /r/:slug/t/:token
   get "r/:slug/t/:token", to: "customer/menus#show", as: :customer_menu
 
@@ -68,6 +72,9 @@ Rails.application.routes.draw do
     get "login", to: "sessions#new", as: :login
     post "login", to: "sessions#create"
     delete "logout", to: "sessions#destroy", as: :logout
+
+    # Onboarding du nouveau gérant (COM-128) — déclaré avant le catch_all
+    get "onboarding", to: "onboarding#index", as: :onboarding
 
     resources :tables, only: %i[ index new create edit update destroy ] do
       collection { get :print }

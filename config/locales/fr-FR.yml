@@ -21,6 +21,7 @@ fr-FR:
       restaurant:
         name: Nom
         slug: Identifiant
+        trial_ends_at: Fin de l'essai
       category:
         name: Nom
         position: Position
@@ -64,7 +65,41 @@ fr-FR:
       menu_import:
         file: Fichier
         status: Statut
+  activemodel:
+    models:
+      registration: Inscription
+    attributes:
+      registration:
+        restaurant_name: Nom du restaurant
+        email_address: Email
+        password: Mot de passe
+        password_confirmation: Confirmation du mot de passe
   bipcarte:
+    # Inscription self-service (COM-128) : formulaire, erreurs et refus 429.
+    registrations:
+      new:
+        title: "Inscription — Bipcarte"
+        heading: "Créez votre restaurant sur Bipcarte"
+        subtitle: "Un compte gérant, votre carte à table par QR code, 14 jours d'essai sans engagement."
+        login_prompt: "Vous avez déjà un compte ?"
+        login_link: "Se connecter"
+      form:
+        errors_title: "Le formulaire contient des erreurs :"
+        restaurant_name_label: "Nom du restaurant"
+        email_label: "Email"
+        password_label: "Mot de passe"
+        password_hint: "8 caractères minimum."
+        password_confirmation_label: "Confirmation du mot de passe"
+        submit: "Créer mon restaurant"
+      rate_limited:
+        title: "Trop de demandes — Bipcarte"
+        heading: "Trop de tentatives d'inscription"
+        message: "Vous avez créé trop de comptes récemment. Réessayez dans quelques minutes."
+        back: "Retour au formulaire d'inscription"
+      errors:
+        conflict: "L'inscription n'a pas pu aboutir. Réessayez dans quelques instants."
+        invalid: "L'inscription n'a pas pu aboutir. Vérifiez les informations saisies."
+        password_confirmation_blank: "Confirmez votre mot de passe."
     # Rate limiting (COM-122) : page générique 503 quand une politique
     # :fail_closed ne peut pas vérifier son compteur (store indisponible).
     rate_limit:
@@ -396,6 +431,25 @@ fr-FR:
           heading: "Cette page n'existe pas"
           description: "L'élément demandé est introuvable ou ne fait pas partie de votre restaurant."
           action: "Retour au tableau de bord"
+      onboarding:
+        title: "Bienvenue — Admin Bipcarte"
+        heading: "Bienvenue, %{restaurant} !"
+        subtitle: "Votre restaurant est prêt. Voici votre espace et les prochaines étapes."
+        restaurant:
+          heading: "Votre restaurant"
+          name_label: "Nom"
+          slug_label: "Identifiant de votre carte"
+          menu_cta: "Ouvrir ma carte"
+        steps:
+          heading: "Prochaines étapes"
+          demo_title: "Essayer avec un jeu de données de démo"
+          demo_description: "Injectez un menu et des tables d'exemple pour tester la commande en un clic."
+          demo_cta: "Injecter un jeu de données de démo"
+          demo_unavailable: "Bientôt disponible."
+          tester_title: "Tester une commande jusqu'à la cuisine"
+          tester_description: "Ouvrez la page de test et suivez une commande réelle sur un second écran."
+          tester_cta: "Tester"
+          tester_unavailable: "Bientôt disponible."
       sessions:
         new:
           title: "Connexion — Bipcarte"
@@ -1093,6 +1147,7 @@ fr-FR:
           dashboard: "Tableau de bord"
           menu: "Carte"
           tables: "Tables"
+          onboarding: "Onboarding"
           logout: "Déconnexion"
       ticket:
         title: "Ticket — Bipcarte"

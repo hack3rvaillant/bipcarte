@@ -1,0 +1,8 @@
+<% content_for :title, t("bipcarte.registrations.rate_limited.title") %>
+<main class="mx-auto flex max-w-md flex-col gap-4 px-4 py-8">
+  <h1 class="m-0 text-2xl font-bold text-ink"><%= t("bipcarte.registrations.rate_limited.heading") %></h1>
+  <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.registrations.rate_limited.message") %></p>
+  <p class="m-0 text-sm">
+    <%= link_to t("bipcarte.registrations.rate_limited.back"), inscription_path, class: "font-semibold text-primary" %>
+  </p>
+</main>

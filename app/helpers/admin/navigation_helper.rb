@@ -6,6 +6,7 @@ module Admin
       when :dashboard then request.path == admin_root_path
       when :menu then request.path.start_with?(admin_menu_path, admin_categories_path)
       when :tables then request.path.start_with?(admin_tables_path)
+      when :onboarding then request.path == admin_onboarding_path
       end
     end
   end
