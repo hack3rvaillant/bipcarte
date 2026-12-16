@@ -25,6 +25,8 @@ module Ui
         "Vos données restent affichées. Vérifiez votre réseau puis réessayez.",
       "bipcarte.ui.network_banner.retry" => "Réessayer",
       "bipcarte.ui.order_number.default_label" => "Commande",
+      "bipcarte.ui.password_visibility.show" => "Afficher le mot de passe",
+      "bipcarte.ui.password_visibility.hide" => "Masquer le mot de passe",
       "bipcarte.ui.price.ttc" => "TTC",
       "bipcarte.ui.print_ticket.note" => "NOTE : %{note}",
       "bipcarte.ui.print_ticket.default_table" => "Table 7",

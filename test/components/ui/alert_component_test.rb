@@ -31,5 +31,12 @@ module Ui
 
       assert_selector "div#login-error[role='alert']", text: "Erreur"
     end
+
+    test "sans id, aucun attribut id rendu" do
+      render_inline(AlertComponent.new(variant: :success, message: "ok"))
+
+      assert_selector "div[role='status']", text: "ok"
+      assert_no_selector "[id]"
+    end
   end
 end

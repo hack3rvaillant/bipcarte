@@ -1,8 +1,8 @@
-<div id="<%= element_id %>" role="<%= role %>" class="flex items-start gap-3 rounded-md border px-4 py-3 text-sm font-medium <%= variant_class %> <%= classes %>">
+<%= tag.div(role: role, id: element_id.presence, class: "flex items-start gap-3 rounded-md border px-4 py-3 text-sm font-medium #{variant_class} #{classes}") do %>
   <span aria-hidden="true" class="mt-0.5 text-base leading-none"><%= icon %></span>
   <div class="min-w-0 flex-1">
     <% if title.present? %><p class="m-0 font-bold"><%= title %></p><% end %>
     <% if message.present? %><p class="m-0 <%= title.present? ? "mt-0.5" : "" %> font-normal"><%= message %></p><% end %>
     <%= content %>
   </div>
-</div>
+<% end %>

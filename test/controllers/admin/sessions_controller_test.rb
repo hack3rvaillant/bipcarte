@@ -21,7 +21,7 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input#email-address[type='email'][autofocus][autocomplete='username'].min-h-11"
     assert_select "input#password[type='password'][autocomplete='current-password'].min-h-11"
     assert_select "button[type='button'][aria-pressed='false'][aria-controls='password']"
-    assert_select "form[data-controller='submit-state'] button[type='submit']", text: "Se connecter"
+    assert_select "form[data-controller='submit-state'][data-submit-state-label-value='Connexion…'] button[type='submit']", text: "Se connecter"
   end
 
   test "mauvais identifiants : l'alerte porte un id relié aux champs par aria-describedby" do
@@ -126,6 +126,12 @@ class AdminSessionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :too_many_requests
+
+    assert_select "main.admin-login section.login-card"
+    assert_select "div[role='alert'].bg-danger-soft",
+      text: /Trop de tentatives de connexion\. Réessayez dans quelques minutes\./
+    assert_select "a[href='#{admin_login_path}']", text: "Réessayer la connexion"
+    assert_no_match "3 minutes", response.body
 
     get "/admin"
     assert_redirected_to "/admin/login"

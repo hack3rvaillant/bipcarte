@@ -5,10 +5,10 @@
       title: t("bipcarte.admin.sessions.rate_limited.heading"),
       subtitle: t("bipcarte.admin.sessions.rate_limited.subtitle")
     ) do %>
-  <p role="alert" class="mt-0 mb-4 flex items-start gap-3 rounded-md border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
-    <span aria-hidden="true" class="mt-0.5 text-base leading-none">⛔</span>
-    <span><%= t("bipcarte.admin.sessions.rate_limited.message") %></span>
-  </p>
+  <%= render Ui::AlertComponent.new(
+        variant: :danger, message: t("bipcarte.admin.sessions.rate_limited.message"),
+        classes: "mt-0 mb-4"
+      ) %>
 
   <%= render Ui::ButtonComponent.new(
         label: t("bipcarte.admin.sessions.rate_limited.retry"), href: admin_login_path,

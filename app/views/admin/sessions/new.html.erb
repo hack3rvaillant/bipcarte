@@ -8,7 +8,8 @@
       subtitle: t("bipcarte.admin.sessions.new.subtitle")
     ) do %>
   <%= form_with url: admin_login_path, method: :post, class: "flex flex-col gap-4",
-        data: { controller: "submit-state", action: "submit->submit-state#lock" } do %>
+        data: { controller: "submit-state", action: "submit->submit-state#lock",
+                submit_state_label_value: t("bipcarte.admin.sessions.new.submitting") } do %>
     <%= render Ui::InputComponent.new(
           name: "email_address", label: t("bipcarte.admin.sessions.new.email_label"), type: "email",
           required: true, autofocus: true, autocomplete: "username",

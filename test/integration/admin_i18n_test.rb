@@ -149,11 +149,42 @@ class AdminI18nTest < ActionDispatch::IntegrationTest
   test "session : titre, libellés et bouton de connexion proviennent des clés fr-FR" do
     with_fr_fr_translation("bipcarte.admin.sessions.new.heading", "Connexion SONDE") do
       with_fr_fr_translation("bipcarte.admin.sessions.new.submit", "Se connecter SONDE") do
-        get admin_login_path
+        with_fr_fr_translation("bipcarte.admin.sessions.new.subtitle", "Sous-titre SONDE") do
+          with_fr_fr_translation("bipcarte.admin.sessions.new.contact_hint", "Aide SONDE") do
+            with_fr_fr_translation("bipcarte.admin.sessions.new.submitting", "Envoi SONDE") do
+              with_fr_fr_translation("bipcarte.ui.password_visibility.show", "Voir SONDE") do
+                get admin_login_path
 
-        assert_response :success
-        assert_select "h1", "Connexion SONDE"
-        assert_select "button[type='submit']", text: "Se connecter SONDE"
+                assert_response :success
+                assert_select "h1", "Connexion SONDE"
+                assert_select "p.text-ink-soft", text: "Sous-titre SONDE"
+                assert_select "button[type='submit']", text: "Se connecter SONDE"
+                assert_select "form[data-controller='submit-state'][data-submit-state-label-value='Envoi SONDE']"
+                assert_select "button[type='button']", text: "Voir SONDE"
+                assert_select "p", text: "Aide SONDE"
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  test "rate-limited : titre, message et bouton proviennent des clés fr-FR" do
+    10.times do |i|
+      post admin_login_path, params: { email_address: "i18n#{i}@bipcarte.fr", password: "mauvais-password" }
+    end
+
+    with_fr_fr_translation("bipcarte.admin.sessions.rate_limited.subtitle", "Sous-titre SONDE") do
+      with_fr_fr_translation("bipcarte.admin.sessions.rate_limited.message", "Message SONDE") do
+        with_fr_fr_translation("bipcarte.admin.sessions.rate_limited.retry", "Réessayer SONDE") do
+          post admin_login_path, params: { email_address: "i18n-final@bipcarte.fr", password: "mauvais-password" }
+
+          assert_response :too_many_requests
+          assert_select "p.text-ink-soft", text: "Sous-titre SONDE"
+          assert_select "div[role='alert']", text: /Message SONDE/
+          assert_select "a[href='#{admin_login_path}']", text: "Réessayer SONDE"
+        end
       end
     end
   end
