@@ -1,0 +1,143 @@
+# Jeu de données de référence de la carte de démonstration (categories, plats,
+# groupes d'options, options, photos placeholder locales) partagé entre
+# `db/seeds.rb` (restaurant fictif complet) et `DemoRestaurantSeeder` (jeu de
+# démo léger injecté en 1 clic pour un nouveau restaurant). Aucune URL externe.
+module DemoMenuData
+  CATEGORIES = [
+    "Kebabs & Assiettes",
+    "Burgers",
+    "Wraps & Tacos",
+    "Accompagnements",
+    "Boissons",
+    "Desserts"
+  ].freeze
+
+  # name, description, price_cents, kcal, labels, allergens, station, option_groups
+  # option_groups: { group_name => { required:, min_sel:, max_sel:, options: [[name, delta_cents], ...] } }
+  # Photos placeholder locales (aucune URL externe) : un visuel par catégorie,
+  # servi depuis public/menu/*.svg.
+  CATEGORY_PLACEHOLDERS = {
+    "Kebabs & Assiettes" => "/menu/kebabs-assiettes.svg",
+    "Burgers" => "/menu/burgers.svg",
+    "Wraps & Tacos" => "/menu/wraps-tacos.svg",
+    "Accompagnements" => "/menu/accompagnements.svg",
+    "Boissons" => "/menu/boissons.svg",
+    "Desserts" => "/menu/desserts.svg"
+  }.freeze
+
+  MENU = {
+    "Kebabs & Assiettes" => [
+      [ "Kebab classique", "Galette ou pain, viande de dinde, salade, tomates, oignons, sauce au choix.", 850, 620, [],
+        %w[gluten lait moutarde sesame], "cuisine",
+        { "Taille" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Normal", 0 ], [ "XXL", 250 ] ] },
+          "Sauce" => { required: true, min_sel: 1, max_sel: 2, options: [ [ "Blanche", 0 ], [ "Harissa", 0 ], [ "Algérienne", 0 ], [ "Biggy", 50 ], [ "Sans sauce", 0 ] ] },
+          "Suppléments" => { required: false, min_sel: 0, max_sel: 3, options: [ [ "Cheddar", 80 ], [ "Feta", 100 ], [ "Oignons frits", 50 ], [ "Extra viande", 200 ] ] } } ],
+      [ "Kebab galette", "Galette libanaise garnie de viande de dinde, crudités et sauce.", 850, 590, [],
+        %w[gluten lait moutarde sesame], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 2, options: [ [ "Blanche", 0 ], [ "Harissa", 0 ], [ "Algérienne", 0 ], [ "Sans sauce", 0 ] ] },
+          "Suppléments" => { required: false, min_sel: 0, max_sel: 2, options: [ [ "Cheddar", 80 ], [ "Oignons frits", 50 ] ] } } ],
+      [ "Assiette kebab", "Viande de dinde, frites maison, salade composée, pain et sauce.", 1250, 980, [],
+        %w[gluten lait moutarde sesame celeri], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 2, options: [ [ "Blanche", 0 ], [ "Harissa", 0 ], [ "Biggy", 50 ], [ "Sans sauce", 0 ] ] },
+          "Accompagnement" => { required: false, min_sel: 0, max_sel: 1, options: [ [ "Frites", 0 ], [ "Riz", 0 ], [ "Semoule", 0 ] ] } } ],
+      [ "Assiette mixte", "Dinde, poulet mariné, merguez, frites, salade et sauces.", 1590, 1180, [],
+        %w[gluten lait moutarde sesame sulfites], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 2, options: [ [ "Blanche", 0 ], [ "Harissa", 0 ], [ "Biggy", 50 ] ] } } ],
+      [ "Kebab végan", "Émincé de pois chiches et courgette rôtie, crudités, sauce vegan.", 950, 510, %w[vegan vegetarien],
+        %w[gluten sesame soja], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Sauce vegan", 0 ], [ "Harissa", 0 ], [ "Sans sauce", 0 ] ] } } ],
+      [ "Kebab poulet", "Émincé de poulet mariné aux épices, crudités, sauce au choix.", 950, 640, [],
+        %w[gluten lait moutarde], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 2, options: [ [ "Blanche", 0 ], [ "Curry", 0 ], [ "Harissa", 0 ], [ "Sans sauce", 0 ] ] },
+          "Suppléments" => { required: false, min_sel: 0, max_sel: 2, options: [ [ "Cheddar", 80 ], [ "Extra viande", 200 ] ] } } ]
+    ],
+    "Burgers" => [
+      [ "Cheeseburger", "Steak haché, cheddar, salade, tomate, oignons, sauce burger.", 750, 680, [],
+        %w[gluten oeufs lait moutarde sesame], "cuisine",
+        { "Cuisson" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "À point", 0 ], [ "Bien cuit", 0 ] ] },
+          "Suppléments" => { required: false, min_sel: 0, max_sel: 3, options: [ [ "Bacon de dinde", 100 ], [ "Cheddar", 80 ], [ "Oignons frits", 50 ] ] },
+          "Menu" => { required: false, min_sel: 0, max_sel: 1, options: [ [ "Sans menu", 0 ], [ "Frites + boisson", 350 ] ] } } ],
+      [ "Double cheeseburger", "Deux steaks hachés, double cheddar, crudités, sauce burger.", 1050, 920, [],
+        %w[gluten oeufs lait moutarde sesame], "cuisine",
+        { "Cuisson" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "À point", 0 ], [ "Bien cuit", 0 ] ] },
+          "Menu" => { required: false, min_sel: 0, max_sel: 1, options: [ [ "Sans menu", 0 ], [ "Frites + boisson", 350 ] ] } } ],
+      [ "Chicken burger", "Filet de poulet pané, salade, tomate, sauce miel-moutarde.", 850, 720, [],
+        %w[gluten oeufs lait moutarde], "cuisine",
+        { "Menu" => { required: false, min_sel: 0, max_sel: 1, options: [ [ "Sans menu", 0 ], [ "Frites + boisson", 350 ] ] } } ],
+      [ "Burger végétarien", "Galette de légumes, cheddar, salade, tomate, sauce yaourt.", 850, 580, %w[vegetarien],
+        %w[gluten oeufs lait moutarde], "cuisine",
+        { "Suppléments" => { required: false, min_sel: 0, max_sel: 2, options: [ [ "Avocat", 120 ], [ "Cheddar", 80 ] ] } } ],
+      [ "Burger halal bacon", "Steak haché, bacon de dinde halal, cheddar, sauce barbecue.", 995, 780, %w[halal],
+        %w[gluten oeufs lait moutarde sulfites], "cuisine",
+        { "Cuisson" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "À point", 0 ], [ "Bien cuit", 0 ] ] } } ]
+    ],
+    "Wraps & Tacos" => [
+      [ "Wrap poulet grillé", "Galette de blé, poulet grillé, crudités, sauce césar.", 850, 560, [],
+        %w[gluten oeufs lait poissons moutarde], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "César", 0 ], [ "Blanche", 0 ], [ "Harissa", 0 ] ] } } ],
+      [ "Wrap falafel", "Galette de blé, falafels maison, crudités, sauce tahini.", 850, 610, %w[vegan vegetarien],
+        %w[gluten sesame], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Tahini", 0 ], [ "Harissa", 0 ], [ "Sans sauce", 0 ] ] } } ],
+      [ "Tacos 1 viande", "Galette grillée, viande au choix, frites, cheddar, sauce.", 850, 760, [],
+        %w[gluten lait moutarde], "cuisine",
+        { "Viande" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Dinde", 0 ], [ "Poulet", 0 ], [ "Merguez", 100 ], [ "Steak haché", 150 ] ] },
+          "Sauce" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Blanche", 0 ], [ "Biggy", 50 ], [ "Algérienne", 0 ] ] } } ],
+      [ "Tacos 2 viandes", "Galette grillée, deux viandes, frites, cheddar, sauce.", 1050, 940, [],
+        %w[gluten lait moutarde], "cuisine",
+        { "Viande" => { required: true, min_sel: 2, max_sel: 2, options: [ [ "Dinde", 0 ], [ "Poulet", 0 ], [ "Merguez", 100 ], [ "Steak haché", 150 ] ] },
+          "Sauce" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Blanche", 0 ], [ "Biggy", 50 ], [ "Algérienne", 0 ] ] } } ]
+    ],
+    "Accompagnements" => [
+      [ "Frites maison", "Frites fraîches coupées maison, sel de Guérande.", 350, 320, %w[vegan vegetarien],
+        [], "cuisine",
+        { "Taille" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Moyenne", 0 ], [ "Grande", 100 ] ] },
+          "Sauce" => { required: false, min_sel: 0, max_sel: 1, options: [ [ "Mayonnaise", 0 ], [ "Ketchup", 0 ], [ "Biggy", 50 ], [ "Harissa", 0 ] ] } } ],
+      [ "Beignets de calamars", "Six anneaux de calamar panés, sauce citronnée.", 750, 460, [],
+        %w[gluten mollusques oeufs], "cuisine",
+        { "Sauce" => { required: false, min_sel: 0, max_sel: 1, options: [ [ "Mayonnaise", 0 ], [ "Ketchup", 0 ], [ "Biggy", 50 ] ] } } ],
+      [ "Tenders de poulet", "Cinq tenders de poulet panés, sauce au choix.", 650, 520, [],
+        %w[gluten oeufs lait moutarde arachides], "cuisine",
+        { "Sauce" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Curry", 0 ], [ "Miel-moutarde", 0 ], [ "Barbecue", 0 ], [ "Satay cacahuète", 100 ] ] } } ],
+      [ "Salade fraîcheur aux crevettes", "Salade verte, tomates, concombre, maïs, crevettes roses, vinaigrette.", 750, 320, %w[sans_gluten],
+        %w[crustaces moutarde celeri], "cuisine", {} ]
+    ],
+    "Boissons" => [
+      [ "Coca-Cola 33 cl", "Canette fraîche 33 cl.", 250, 139, %w[vegan vegetarien sans_gluten], [], "bar", {} ],
+      [ "Eau minérale 50 cl", "Bouteille d'eau plate 50 cl.", 200, 0, %w[vegan vegetarien sans_gluten], [], "bar", {} ],
+      [ "Milkshake vanille", "Milkshake onctueux à la vanille de Madagascar.", 450, 380, %w[vegetarien],
+        %w[lait], "bar",
+        { "Parfum" => { required: true, min_sel: 1, max_sel: 1, options: [ [ "Vanille", 0 ], [ "Chocolat", 0 ], [ "Fraise", 0 ], [ "Oreo", 50 ] ] } } ]
+    ],
+    "Desserts" => [
+      [ "Baklava", "Trois pièces de baklava aux pistaches et sirop de miel.", 350, 410, %w[vegetarien],
+        %w[gluten fruits_a_coque lait], "cuisine", {} ],
+      [ "Tiramisu maison", "Tiramisu au café et cacao, préparé sur place.", 450, 420, %w[vegetarien],
+        %w[gluten oeufs lait], "cuisine", {} ],
+      [ "Mousse au chocolat", "Mousse au chocolat noir 70 % (pot 12 cl).", 350, 310, %w[vegan vegetarien sans_gluten],
+        %w[soja lupin], "bar", {} ]
+    ]
+  }.freeze
+
+  # 10 tables du restaurant fictif de la seed.
+  TABLE_LABELS = (1..10).map { |n| "Table #{n}" }.freeze
+
+  # Jeu de démo léger (T2 / COM-129) : 4 catégories, 10 plats, 4 tables.
+  DEMO_TABLE_LABELS = [ "Table 1", "Table 2", "Table 3", "Table 4" ].freeze
+
+  # Sous-ensemble du MENU complet (aucune donnée dupliquée) : Kebabs & Assiettes
+  # (dont Kebab classique avec groupe obligatoire « Sauce » et groupe optionnel
+  # « Suppléments »), Burgers, Wraps & Tacos, Boissons.
+  DEMO_ITEM_NAMES = {
+    "Kebabs & Assiettes" => %w[Kebab\ classique Assiette\ kebab Kebab\ poulet],
+    "Burgers" => %w[Cheeseburger Chicken\ burger Burger\ végétarien],
+    "Wraps & Tacos" => %w[Tacos\ 1\ viande Wrap\ falafel],
+    "Boissons" => %w[Coca-Cola\ 33\ cl Eau\ minérale\ 50\ cl]
+  }.freeze
+
+  # Menu filtré pour le seeder de démo, dans l'ordre des catégories et des plats.
+  def self.demo_menu
+    DEMO_ITEM_NAMES.each_with_object({}) do |(category_name, names), menu|
+      menu[category_name] = MENU.fetch(category_name).select { |item| names.include?(item[0]) }
+    end
+  end
+end

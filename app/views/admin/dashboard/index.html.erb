@@ -79,4 +79,10 @@
       <% end %>
     <% end %>
   </nav>
+
+  <section class="flex flex-col gap-2" aria-labelledby="dashboard-demo-title">
+    <h2 id="dashboard-demo-title" class="m-0 text-lg font-bold text-ink"><%= t("bipcarte.admin.onboarding.steps.demo_title") %></h2>
+    <p class="m-0 text-sm text-ink-soft"><%= t("bipcarte.admin.onboarding.steps.demo_description") %></p>
+    <%= render Ui::DemoDataButtonComponent.new(path: admin_demo_data_path) %>
+  </section>
 </div>

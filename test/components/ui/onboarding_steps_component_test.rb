@@ -7,7 +7,8 @@ module Ui
 
       assert_selector "h2", text: "Prochaines étapes"
       assert_selector "h3", text: "Essayer avec un jeu de données de démo"
-      assert_selector "button[disabled]", text: "Injecter un jeu de données de démo"
+      assert_selector "form[action='/admin/demo_data'] button[type='submit']", text: "Injecter un jeu de données de démo"
+      assert_no_selector "button[disabled]", text: "Injecter un jeu de données de démo"
       assert_selector "h3", text: "Tester une commande jusqu'à la cuisine"
       assert_selector "button[disabled]", text: "Tester"
       assert_no_selector "a[href]", text: "Tester"

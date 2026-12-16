@@ -18,7 +18,8 @@ class AdminOnboardingTest < ActionDispatch::IntegrationTest
     assert_select "dd", "Kebab du Coin"
     assert_select "dd code", "kebab-admin"
     assert_select "a[href='/admin/menu']", text: /Ouvrir ma carte/
-    assert_select "button[disabled]", text: "Injecter un jeu de données de démo"
+    assert_select "form[action='/admin/demo_data'] button[type='submit']",
+                  text: "Injecter un jeu de données de démo"
     assert_select "button[disabled]", text: "Tester"
     assert_select "a[href='/admin/onboarding'][aria-current='page']", text: "Onboarding"
   end

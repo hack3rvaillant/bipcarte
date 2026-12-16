@@ -15,7 +15,8 @@ class RegistrationSystemFlowTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Bienvenue, Le Comptoir des Halles !"
     assert_selector "dd code", text: "le-comptoir-des-halles"
     assert_link "Ouvrir ma carte", href: "/admin/menu"
-    assert_button "Injecter un jeu de données de démo", disabled: true
+    assert_button "Injecter un jeu de données de démo"
+    assert_selector "form[action='/admin/demo_data']"
     assert_button "Tester", disabled: true
   end
 end
