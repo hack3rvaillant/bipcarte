@@ -1,6 +1,6 @@
 # Pipeline de prospection — Bordeaux Bacalan (33300)
 
-Généré le 2026-12-16 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
+Généré le 2026-12-17 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
 
 ## Vue d'ensemble
 
@@ -38,11 +38,16 @@ Taux appel → RDV : — · écrit → RDV : — · RDV → démo : — · démo
 
 ## Actions du jour et en retard
 
-Aucune action datée à échéance aujourd'hui ou en retard.
+### En retard (6)
 
-### En retard (0)
-
-_Aucune._
+| Échéance | Nom | Statut | Téléphone | Prochaine action | Notes |
+|---|---|---|---|---|---|
+| 2026-12-16 | Crousty Burger | a_appeler | 06 13 63 43 48 | Appel board 14h30-16h30 (script messages-24A.md, tel 06 13 63 43 48) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
+| 2026-12-16 | Le Gourmand | a_appeler | 05 56 04 37 50 | Appel board 14h30-16h30 (script messages-24A.md, tel 05 56 04 37 50) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
+| 2026-12-16 | La Baraka | a_appeler | 05 40 71 56 65 | Appel board 14h30-16h30 (script messages-24A.md, tel 05 40 71 56 65) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
+| 2026-12-16 | L'Effet Mer | a_appeler | 06 32 00 80 64 | J0 e-mail personnalise pret (prospection/kit-pilotes-2027/messages-24A.md) — envoi dès boite demo@bipcarte.fr + [LIEN_DEMO] valides | E-mail pro verifie 15/12/2026 : contact@effetmer-bordeaux.fr ; Instagram @effetmerbordeaux (https://www.effetmer-bordeaux.fr/). |
+| 2026-12-16 | Aux Douceurs de Bacalan | a_appeler | 05 56 43 06 00 | Appel board 14h30-16h30 (script messages-24A.md, tel 05 56 43 06 00) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
+| 2026-12-16 | Thaï Asie | a_appeler | 09 67 74 17 55 | Appel board 14h30-16h30 (script messages-24A.md, tel 09 67 74 17 55) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
 
 ### Aujourd'hui (0)
 

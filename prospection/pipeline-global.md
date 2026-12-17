@@ -1,6 +1,6 @@
 # Pipeline de prospection — vue consolidée de toutes les communes
 
-Généré le 2026-12-16 par `prospection/scripts/maj_pipeline.py --global` depuis 6 communes — ne pas éditer à la main.
+Généré le 2026-12-17 par `prospection/scripts/maj_pipeline.py --global` depuis 6 communes — ne pas éditer à la main.
 
 ## Par commune
 
@@ -51,7 +51,7 @@ Taux appel → RDV : — · écrit → RDV : — · RDV → démo : — · démo
 ## Cadence de la semaine — 2026-W51 (du 2026-12-14 au 2026-12-20)
 
 - Contacts initiaux réalisés cette semaine : **0 / 25** (objectif COM-137)
-- Actions datées à échéance ou en retard : **0**
+- Actions datées à échéance ou en retard : **20**
 
 ## Top 15 priorités A à contacter
 

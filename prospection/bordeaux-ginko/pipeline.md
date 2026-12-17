@@ -1,6 +1,6 @@
 # Pipeline de prospection — Bordeaux Ginko (33300)
 
-Généré le 2026-12-16 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
+Généré le 2026-12-17 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
 
 ## Vue d'ensemble
 
@@ -38,11 +38,13 @@ Taux appel → RDV : — · écrit → RDV : — · RDV → démo : — · démo
 
 ## Actions du jour et en retard
 
-Aucune action datée à échéance aujourd'hui ou en retard.
+### En retard (3)
 
-### En retard (0)
-
-_Aucune._
+| Échéance | Nom | Statut | Téléphone | Prochaine action | Notes |
+|---|---|---|---|---|---|
+| 2026-12-16 | Darawok | a_appeler | 05 56 07 64 49 | Appel board 14h30-16h30 (script messages-24A.md, tel 05 56 07 64 49) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
+| 2026-12-16 | Chihiro | a_appeler | 05 57 82 70 09 | Appel board 14h30-16h30 (script messages-24A.md, tel 05 57 82 70 09) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
+| 2026-12-16 | Le Petit Vietnam | a_appeler | 09 73 50 07 05 | Appel board 14h30-16h30 (script messages-24A.md, tel 09 73 50 07 05) | Aucun e-mail/IG public verifie au 15/12/2026 — canal telephone (board). |
 
 ### Aujourd'hui (0)
 

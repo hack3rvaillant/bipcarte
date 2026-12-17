@@ -17,7 +17,7 @@ ou après 21h30.
 
 ---
 
-## 1. Erkan Kebab — erkan.kebab@outlook.fr (kebab, 3 av. Descartes, Saint-Médard)
+## 1. Erkan Kebab — [masquee — adresse grand public retiree] (kebab, 3 av. Descartes, Saint-Médard)
 
 **Objet :** Erkan Kebab — prendre les commandes à table par QR code
 
@@ -113,7 +113,7 @@ matériel, zéro borne à acheter. Qualifier : salle ? déjà testé un QR ?
 
 ---
 
-## 6. Le Foody — foody33160@gmail.com (burger/fast-food, 11 pl. de la Liberté)
+## 6. Le Foody — [masquee — adresse grand public retiree] (burger/fast-food, 11 pl. de la Liberté)
 
 **Objet :** Le Foody — prendre les commandes à table par QR code
 
@@ -273,7 +273,7 @@ dans le plan COM-88 §4).
 
 ---
 
-## 14. La Casa di Stefano — lacasadistefano33@gmail.com + IG `la.casa.di.stefano`
+## 14. La Casa di Stefano — [masquee — adresse grand public retiree] + IG `la.casa.di.stefano`
 
 **Objet :** La Casa di Stefano — prendre les commandes à table par QR code
 

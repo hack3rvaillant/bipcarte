@@ -1,6 +1,6 @@
 # Pipeline de prospection — Saint-Médard-en-Jalles (33160)
 
-Généré le 2026-12-16 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
+Généré le 2026-12-17 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
 
 ## Vue d'ensemble
 
@@ -38,11 +38,21 @@ Taux appel → RDV : — · écrit → RDV : — · RDV → démo : — · démo
 
 ## Actions du jour et en retard
 
-Aucune action datée à échéance aujourd'hui ou en retard.
+### En retard (11)
 
-### En retard (0)
-
-_Aucune._
+| Échéance | Nom | Statut | Téléphone | Prochaine action | Notes |
+|---|---|---|---|---|---|
+| 2026-12-16 | Erkan Kebab | a_appeler | 07 49 46 64 19 | Offre pilote validee prete a envoyer par e-mail (prospection/kit-pilotes-2027/offres-5-pilotes.md) — brouillon Hostinger + approbation Paperclip a creer (aucun envoi direct, verrou COM-145) ; passer contacte_email le jour J, relance J+3 | Offre pilote 15/12/2026 (60 j offerts puis 39 EUR HT/mois, 1er mois offert ; contreparties KPI/temoignage/reference/interview J+30) prete — canal e-mail verifie [masquee — adresse grand public retiree] ; envoi bloque : Hostinger Mail API (COM-121) non operationnelle et verrou COM-145 actif (autorisation ecrite du board requise). |
+| 2026-12-16 | Costa Kebab | a_appeler | 05 56 05 92 38 | Appel board 14h30-16h30 — annoncer l'offre pilote (prospection/kit-pilotes-2027/offres-5-pilotes.md §2, tel 05 56 05 92 38) | Offre pilote 15/12/2026 prete (60 j offerts puis 39 EUR HT/mois, 1er mois offert ; contreparties KPI/temoignage/reference/interview J+30) ; aucun e-mail/IG public verifie — appel board. |
+| 2026-12-16 | Bazlama | a_appeler | 09 83 31 47 34 | Appel board 14h30-16h30 — annoncer l'offre pilote (prospection/kit-pilotes-2027/offres-5-pilotes.md §3, tel 09 83 31 47 34) | Offre pilote 15/12/2026 prete (60 j offerts puis 39 EUR HT/mois, 1er mois offert ; contreparties KPI/temoignage/reference/interview J+30) ; aucun e-mail/IG public verifie — appel board. |
+| 2026-12-16 | Gajac Pizza | a_appeler | 05 56 95 99 59 | DM Instagram J0 pret (prospection/kit-pilotes-2027/messages-24A.md) — envoi dès [LIEN_DEMO] valide | Aucun e-mail public verifie au 15/12/2026 ; Instagram @gajac.pizza (https://gajac-pizza.fr/) — DM possible. |
+| 2026-12-16 | Fury Food | a_appeler | 05 64 12 65 20 | Appel board 14h30-16h30 (script messages-24A.md, tel 05 64 12 65 20) | Aucun e-mail/IG public verifie au 15/12/2026 (fury-food.fr sans adresse) — canal telephone (board). |
+| 2026-12-16 | Ness Tacos | a_appeler | 06 99 39 60 85 | Appel board 14h30-16h30 — annoncer l'offre pilote (prospection/kit-pilotes-2027/offres-5-pilotes.md §4, tel 06 99 39 60 85) | Offre pilote 15/12/2026 prete (60 j offerts puis 39 EUR HT/mois, 1er mois offert ; contreparties KPI/temoignage/reference/interview J+30) ; verifier le mobile au 1er appel — appel board. |
+| 2026-12-16 | French Naan | a_appeler | 05 16 35 80 27 | Appel board 14h30-16h30 — annoncer l'offre pilote (prospection/kit-pilotes-2027/offres-5-pilotes.md §5, tel 05 16 35 80 27) | Offre pilote 15/12/2026 prete (60 j offerts puis 39 EUR HT/mois, 1er mois offert ; contreparties KPI/temoignage/reference/interview J+30) ; aucun e-mail public verifie — appel board. |
+| 2026-12-16 | Le Foody | a_appeler | 09 82 35 66 43 | J0 e-mail personnalise pret (prospection/kit-pilotes-2027/messages-24A.md) — envoi dès boite demo@bipcarte.fr + [LIEN_DEMO] valides | E-mail pro verifie 15/12/2026 : [masquee — adresse grand public retiree] (https://le-foody.eatbu.com/). |
+| 2026-12-16 | La Crêpe Funky | a_appeler | 06 49 82 62 64 | Appel board 14h30-16h30 (script messages-24A.md, tel 06 49 82 62 64) | Aucun e-mail/IG public verifie au 15/12/2026 (site Jimdo sans contact) — canal telephone (board). |
+| 2026-12-16 | Sushi Lu | a_appeler | 05 56 47 52 86 | Appel board 14h30-16h30 (script messages-24A.md, tel 05 56 47 52 86) | Aucun e-mail/IG public verifie au 15/12/2026 (sushilu.fr inaccessible) — canal telephone (board). |
+| 2026-12-16 | Chez Malty (ex-Non Solo Pizza) | a_appeler | 07 65 83 52 28 | Appel board 14h30-16h30 (script messages-24A.md, tel 07 65 83 52 28) | Aucun e-mail/IG public verifie au 15/12/2026 (chezmalty.fr sans contact) — canal telephone (board). |
 
 ### Aujourd'hui (0)
 
