@@ -142,7 +142,7 @@ Réservé aux prospects A « chauds » (ayant répondu à un e-mail/DM, ou A pri
 
 > « Bonjour, c'est [Prénom] de Bipcarte. Je vous avais écrit au sujet de la commande à table par QR code pour [Nom du resto]. On a une démo en ligne de 3 minutes, avec un menu de kebab type « Kebab du Coin » — je vous envoie le lien par e-mail si vous voulez : [LIEN_DEMO]. C'est simplement un QR code sur la table : le client commande depuis son téléphone sans app, la cuisine reçoit la commande sur un écran, et vous encaissez au comptoir comme aujourd'hui. Est-ce que c'est un sujet pour vous en ce moment, ou vous préférez en reparler plus tard ? »
 
-Si la personne accroche : fixer un créneau de 3 minutes, noter `rdv` + `date_prochaine_action`, et envoyer le lien démo par e-mail. Ne jamais improviser de prix : « je reviens vers vous avec une offre précise ». Ne pas appeler en plein service (créneaux creux 14h30–16h30 ou après 21h30).
+Si la personne accroche : fixer un créneau de 3 minutes, noter `rdv` + `date_prochaine_action`, et envoyer le lien démo par e-mail. Pour le prix, n'annoncer que la grille approuvée par le board le 15/12/2026 (60 jours offerts puis 39 € HT/mois sans engagement, 1er mois offert ; 29 € HT/mois la 1re année pour les 10 premiers clients payants) et les contreparties pilote ; ne jamais improviser d'autre prix, remise ou durée — sinon « je reviens vers vous avec une offre précise ». Ne pas appeler en plein service (créneaux creux 14h30–16h30 ou après 21h30).
 
 **Signature / contact** : toujours laisser l'e-mail professionnel Bipcarte et le lien de démo ; ne jamais envoyer de fichier contenant des données d'autres restaurants.
 
@@ -172,9 +172,9 @@ Clôture :
 ## Objections courantes et réponses
 
 ### « C'est payant combien ? »
-> « Vous avez une appli de caisse ou un abonnement borne aujourd'hui ? Nous, c'est une solution sans matériel dédié : le client utilise son téléphone, vous n'achetez rien. Le tarif dépend du nombre de tables — je préfère vous le détailler avec Camille selon votre volume. En attendant, la démo est gratuite et sans engagement. »
+> « Pour les 5 restaurants pilotes : **60 jours offerts**, installés et accompagnés, puis **39 € HT/mois sans engagement** avec le 1er mois offert. Et si vous faites partie des 10 premiers clients payants, **29 € HT/mois la 1re année**. Sans matériel à acheter : le client utilise son téléphone, le paiement reste au comptoir. »
 
-Ne jamais improviser un prix, un pourcentage ou une durée d'essai : noter l'objection et dire « je reviens vers vous avec une offre précise ».
+Grille approuvée par le board le 15/12/2026. Annoncer les contreparties du pilote (KPI anonymisés, témoignage texte + photo, référence, interview 20 min à J+30). Ne jamais improviser d'autre prix, remise ou durée : noter l'objection et dire « je reviens vers vous avec une offre précise ».
 
 ### « Je suis déjà sur Uber Eats / Deliveroo »
 > « Justement, Uber Eats vous amène des clients mais prend une commission sur chaque commande. Bipcarte, c'est pour les clients **déjà dans votre salle** : ils commandent à leur table sans app, et vous ne payez pas de commission sur ces commandes-là. Vos clients sur place ne vont pas sur Uber Eats pour autant. »
