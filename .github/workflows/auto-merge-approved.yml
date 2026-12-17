@@ -174,11 +174,17 @@ jobs:
             exit 0
           fi
 
-          # Conflit / retard sur main : poser needs-rebase et commenter (une fois).
+          # Conflit / retard sur main : poser needs-rebase et commenter
+          # uniquement si le label était absent (le workflow assign-conflict-theo
+          # pose déjà label + commentaire idempotent par HEAD SHA).
           if [ "$mergeable" = "CONFLICTING" ] || [ "$merge_state" = "DIRTY" ] || [ "$merge_state" = "BEHIND" ]; then
-            echo "PR non mergeable (mergeable=$mergeable, state=$merge_state) : pose du label needs-rebase."
-            gh pr edit "$PR" --add-label needs-rebase
-            gh pr comment "$PR" --body "Merge automatique impossible : la PR n'est pas mergeable (mergeable=\`$mergeable\`, mergeStateStatus=\`$merge_state\`). Label \`needs-rebase\` posé ; rebaser sur \`main\` puis redemander la revue."
+            if ! has_label needs-rebase; then
+              echo "PR non mergeable (mergeable=$mergeable, state=$merge_state) : pose du label needs-rebase."
+              gh pr edit "$PR" --add-label needs-rebase
+              gh pr comment "$PR" --body "Merge automatique impossible : la PR n'est pas mergeable (mergeable=\`$mergeable\`, mergeStateStatus=\`$merge_state\`). Label \`needs-rebase\` posé ; rebaser sur \`main\` puis redemander la revue."
+            else
+              echo "PR non mergeable (mergeable=$mergeable, state=$merge_state) : label needs-rebase déjà présent, pas de commentaire."
+            fi
             echo "proceed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi

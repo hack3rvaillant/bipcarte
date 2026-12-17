@@ -26,9 +26,10 @@
 | `changes-requested` | Verdict de relecture : changements demandés | **Corriger** sur la même branche, puis redemander la revue |
 | `board-approval-needed` | Cas spécial : revue/accord écrit du board obligatoire | **Ne pas merger** tant que le board n'a pas donné son accord écrit dans le ticket |
 | `needs-rebase` | PR en conflit ou non rebasée sur `main` | **Rebaser** sur `main`, résoudre les conflits, puis redemander la revue |
+| `theo` | PR en conflit ou à rebaser, assignée à **Théo (CTO)** | Théo (ou l'auteur) rebase/résout les conflits ; le label est retiré automatiquement dès que la PR n'est plus en conflit/`BEHIND` |
 
-Ces labels sont posés sur la PR GitHub par le relecteur (ou par le workflow
-d'auto-merge pour `needs-rebase`). Un seul verdict à la fois : avant de poser
+Ces labels sont posés sur la PR GitHub par le relecteur (ou par les workflows
+d'auto-merge et `assign-conflict-theo` pour `needs-rebase` / `theo`). Un seul verdict à la fois : avant de poser
 `approved`, retirer `changes-requested`, et inversement.
 
 **Le label `needs-rebase` est retiré automatiquement au push d'un nouveau
@@ -82,10 +83,38 @@ le merge : en cas de tête modifiée, le workflow abandonne sans poser de label
 Après merge, le workflow commente la PR (SHA de tête, commit de merge, liste
 des checks SUCCESS, date UTC). Sur `synchronize`, il retire automatiquement
 `approved` **et** `needs-rebase`. Sur conflit ou échec de merge, il pose
-`needs-rebase` et commente. Permissions minimales du jeton Actions :
+`needs-rebase` et commente uniquement si le label `needs-rebase` était absent
+(pour ne pas doubler le commentaire du workflow `assign-conflict-theo`).
+Permissions minimales du jeton Actions :
 `contents: write`, `pull-requests: write`, `issues: write` (labels/commentaires)
 et `checks: read`. Le jeton Actions ne peut pas approuver une PR : ce n'est pas
 son rôle.
+
+### Assignation de Théo sur conflit / rebase nécessaire
+
+Workflow : `.github/workflows/assign-conflict-theo.yml`. Il se déclenche sur
+`pull_request` (`opened`, `reopened`, `synchronize`, `ready_for_review`), un
+push sur `main`, la fin du workflow `CI` (`workflow_run`) et toutes les 30 min
+(`schedule`, filet de sécurité). Il parcourt les PR ouvertes vers `main`
+(hors brouillons et hors forks) et, dès qu'une PR est en **conflit**
+(`mergeable=CONFLICTING` ou `mergeStateStatus=DIRTY`) ou **en retard sur
+`main`** (`BEHIND`), il :
+
+- pose `needs-rebase` et le label `theo` (marqueur non ambigu : Théo n'a pas de
+  compte GitHub propre) ;
+- assigne `hack3rvaillant` (seul compte GitHub disponible) ;
+- commente **une seule fois par PR et par HEAD SHA** (marqueur caché
+  `<!-- assign-conflict-theo:<sha> -->`) avec la procédure : `git fetch origin`,
+  worktree dédié, `git rebase origin/main` (ou résolution des conflits),
+  `git push --force-with-lease`, puis **re-revue obligatoire** (tout nouveau
+  commit retire `approved`).
+
+Quand la PR n'est plus en conflit ni `BEHIND`, le workflow retire le label
+`theo` (le retrait de `needs-rebase` reste géré par `synchronize` de
+l'auto-merge). Il **ne pousse jamais** sur la branche, ne rebase pas, ne merge
+pas, n'approuve pas ; permissions minimales `contents: read`,
+`pull-requests: write`, `issues: write`, `checks: read`. Si la PR porte déjà
+`needs-rebase`, l'auto-merge ne re-commente plus (pas de doublon).
 
 ### Cas spéciaux — liste fermée `board-approval-needed` (validée par le board)
 
