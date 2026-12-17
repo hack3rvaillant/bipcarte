@@ -61,4 +61,27 @@ class LegalPagesRoutesTest < ActionDispatch::IntegrationTest
     assert_select "footer a[href='/politique-confidentialite']", text: "Politique de confidentialité"
     assert_select "footer a[href='/cookies']", text: "Cookies"
   end
+
+  test "la politique de confidentialité décrit la carte jointe facultative du formulaire pilote" do
+    get "/politique-confidentialite"
+
+    assert_response :success
+    assert_includes response.body, "photo ou le PDF de la carte du restaurant"
+    assert_includes response.body, "pièce jointe facultative"
+    assert_includes response.body, "conservé avec le dossier de la demande"
+    assert_includes response.body, "n'est pas transmise par ces e-mails"
+    assert_includes response.body, "la carte est supprimée après clôture du dossier"
+  end
+
+  test "seule la politique de confidentialité porte la date du 15 décembre 2026" do
+    get "/politique-confidentialite"
+    assert_response :success
+    assert_select "p.legal-updated", text: /15 décembre 2026/
+
+    %w[/mentions-legales /cookies].each do |path|
+      get path
+      assert_response :success
+      assert_select "p.legal-updated", text: /14 décembre 2026/, count: 1
+    end
+  end
 end

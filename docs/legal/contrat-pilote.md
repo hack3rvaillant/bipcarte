@@ -48,6 +48,8 @@ Le présent accord est complété par :
 
 En cas de contradiction, le présent accord prévaut sur les CGV/CGU, le DPA prévaut sur les questions de protection des données personnelles, et l'Annexe « Contreparties pilote » prévaut sur les articles 8, 11 et 12 du présent accord s'agissant des contreparties du pilote, du témoignage et de la référence commerciale.
 
+La signature du présent accord vaut acceptation sans réserve des CGV, des CGU et du DPA par le Restaurant (voir l'article 17).
+
 ## 4. Durée du pilote
 
 4.1. Le pilote débute à la date de signature du présent accord, ou à la date d'ouverture de l'accès convenu entre les Parties, pour une durée de **60 jours (soixante jours calendaires)**.
@@ -128,7 +130,9 @@ Un point de suivi est organisé `[À COMPLÉTER PAR LE BOARD : fréquence, recom
 
 10.3. Bipcarte traite les données du compte gérant et les logs techniques en qualité de responsable de traitement, conformément à sa politique de confidentialité. Les données personnelles recueillies au titre des contreparties (témoignage, photo, identité du signataire de la référence commerciale) sont traitées par Bipcarte en qualité de responsable de traitement, sur la base du consentement, dans les conditions de l'Annexe « Contreparties pilote ».
 
-10.4. À la fin du pilote, les contenus et données du Restaurant sont restitués ou supprimés dans les conditions prévues par le DPA et les CGV.
+10.4. **Demande de pilote et carte transmise via le formulaire.** Le Restaurant reconnaît que les coordonnées et, le cas échéant, la photo ou le PDF de sa carte, transmis lors de sa demande de pilote via le formulaire du site public, sont utilisés par Bipcarte pour traiter la demande, recontacter le Restaurant et lui envoyer le présent accord par e-mail, sur la base des mesures précontractuelles prises à sa demande et du consentement recueilli par le formulaire. La carte transmise sert exclusivement à préparer la démonstration et le brouillon de carte ; elle ne contient en principe aucune donnée personnelle. Le Restaurant s'engage à ne transmettre que sa propre carte, sans données personnelles de tiers.
+
+10.5. À la fin du pilote, les contenus et données du Restaurant sont restitués ou supprimés dans les conditions prévues par le DPA et les CGV.
 
 ## 11. Confidentialité
 
@@ -164,7 +168,7 @@ Le présent accord est régi par le droit français. Les Parties étant des prof
 
 ## 17. Signatures
 
-Le présent accord peut être signé par tout moyen, y compris par **e-signature simple** (acceptation de l'offre, nom du signataire, horodatage et preuve d'acceptation conservée — parcours validé par le board, [COM-111](/COM/issues/COM-111)).
+Le présent accord peut être signé par tout moyen, y compris par **e-signature simple** (acceptation de l'offre, nom du signataire, horodatage et preuve d'acceptation conservée — parcours validé par le board, [COM-111](/COM/issues/COM-111)). Le recours à la signature électronique simple est subordonné au contrôle d'un avocat sur sa valeur probante (voir `docs/legal/parcours-signature-pilote.md` § 1.5).
 
 Fait à `[À COMPLÉTER PAR LE BOARD : lieu]`, le `[À COMPLÉTER PAR LE BOARD : date]`, en deux exemplaires originaux, chaque Partie reconnaissant avoir lu et accepté l'ensemble des dispositions, y compris l'Annexe « Contreparties pilote » et l'Annexe DPA.
 
