@@ -19,73 +19,23 @@ import datetime as dt
 import sys
 from pathlib import Path
 
-STATUTS = [
-    "a_appeler",
-    "appele",
-    "contacte_email",
-    "relance_1",
-    "relance_2",
-    "relance_3",
-    "rdv",
-    "demo",
-    "signe",
-    "injoignable",
-    "refuse",
-    "pas_cible",
-]
-STATUTS_TERMINAUX = {"signe", "refuse", "pas_cible"}
-STATUTS_ACTIFS = [s for s in STATUTS if s not in STATUTS_TERMINAUX]
-# Statuts de la séquence outbound écrit (e-mail / DM Instagram, protocole Hostinger + approbation Paperclip) :
-# J0 contacte_email → J+3 relance_1 → J+7 relance_2 → J+14 relance_3 → injoignable.
-STATUTS_ECRIT = ["contacte_email", "relance_1", "relance_2", "relance_3"]
-CANAUX_ECRIT = {"email", "instagram_dm"}
-# Statuts qui suivent un premier contact : conversions et fins de séquence.
-# La cohorte écrite est définie par le canal (email/instagram_dm), pas par le seul statut :
-# un prospect passé à `rdv`/`demo`/`signe` reste un contact écrit.
-STATUTS_APRES_CONTACT = ["appele", "injoignable", "rdv", "demo", "signe"]
-STATUTS_RDV_PLUS = ["rdv", "demo", "signe"]
-ETAPES = [
-    "prospection",
-    "contact",
-    "rdv",
-    "demo",
-    "signe",
-    "clos",
-    "hors_cible",
-]
-# Étape macro attendue à la création / lors d'un changement de statut (indicatif,
-# l'étape saisie par le board reste libre parmi ETAPES).
-ETAPE_PAR_STATUT = {
-    "a_appeler": "prospection",
-    "appele": "contact",
-    "contacte_email": "contact",
-    "relance_1": "contact",
-    "relance_2": "contact",
-    "relance_3": "contact",
-    "injoignable": "contact",
-    "rdv": "rdv",
-    "demo": "demo",
-    "signe": "signe",
-    "refuse": "clos",
-    "pas_cible": "hors_cible",
-}
-CANAUX = ["appel", "email", "instagram_dm", "visite"]
+DOSSIER_SCRIPTS = Path(__file__).resolve().parent
+if str(DOSSIER_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(DOSSIER_SCRIPTS))
 
-COLONNES_SUIVI = [
-    "nom",
-    "telephone",
-    "score_priorite",
-    "statut",
-    "etape",
-    "date_dernier_contact",
-    "canal",
-    "prochaine_action",
-    "date_prochaine_action",
-    "levier",
-    "objections",
-    "notes",
-    "source_url",
-]
+from crm_schema import (  # noqa: E402  (import après ajustement de sys.path)
+    CANAUX,
+    CANAUX_ECRIT,
+    COLONNES_SUIVI,
+    ETAPE_PAR_STATUT,
+    ETAPES,
+    STATUTS,
+    STATUTS_ACTIFS,
+    STATUTS_APRES_CONTACT,
+    STATUTS_ECRIT,
+    STATUTS_RDV_PLUS,
+    STATUTS_TERMINAUX,
+)
 
 
 def lire_csv(path: Path) -> list[dict[str, str]]:
@@ -124,6 +74,7 @@ def init_lignes_manquantes(references: list[dict[str, str]], suivi: list[dict[st
                 "objections": "",
                 "notes": "",
                 "source_url": ref.get("source_url", ""),
+                "email": ref.get("email", ""),
             }
         )
         ajoutees += 1
@@ -212,6 +163,11 @@ def controler(
                     f"{nom} : téléphone modifié sans note (source {telephone_ref!r} → suivi {telephone!r})"
                 )
 
+        email = ligne.get("email", "").strip()
+        email_ref = ref.get("email", "").strip()
+        if email and email_ref and email != email_ref:
+            erreurs.append(f"{nom} : email différent du CSV source ({email!r} vs {email_ref!r})")
+
         dernier = ligne.get("date_dernier_contact", "").strip()
         prochaine = ligne.get("date_prochaine_action", "").strip()
         for erreur_date in controler_dates(dernier, prochaine):
@@ -231,6 +187,9 @@ def titre_commune(slug: str) -> str:
         "saint-medard-en-jalles": "Saint-Médard-en-Jalles (33160)",
         "bordeaux-bacalan": "Bordeaux Bacalan (33300)",
         "bordeaux-ginko": "Bordeaux Ginko (33300)",
+        "eysines": "Eysines (33320)",
+        "le-haillan": "Le Haillan (33185)",
+        "saint-aubin-de-medoc": "Saint-Aubin-de-Médoc (33160)",
     }
     if slug in exceptions:
         return exceptions[slug]
@@ -469,11 +428,194 @@ def construire_pipeline(
     lignes.append("")
     lignes.append(
         f"- Contrôles OK : {total}/{len(references)} lignes du CSV source présentes, "
-        "aucun doublon, statuts/étapes/canaux valides, scores et téléphones conformes au CSV source "
+        "aucun doublon, statuts/étapes/canaux valides, scores, téléphones et emails conformes au CSV source "
         "(un téléphone modifié exige une note), statuts écrits (`contacte_email`, `relance_1`..`relance_3`) "
         "avec canal `email`/`instagram_dm` et date de dernier contact, dates cohérentes."
     )
     lignes.append("- Mise à jour : éditer `suivi-prospects.csv` puis relancer `python3 prospection/scripts/maj_pipeline.py`.")
+    lignes.append("")
+    return "\n".join(lignes)
+
+
+def construire_pipeline_global(
+    communes: list[tuple[str, list[dict[str, str]], list[dict[str, str]]]],
+    today: dt.date,
+) -> str:
+    """Vue consolidée de toutes les communes (commune, references, suivi)."""
+    lignes_total: list[dict[str, str]] = []
+    refs_total: list[dict[str, str]] = []
+    for _, references, suivi in communes:
+        refs_total.extend(references)
+        lignes_total.extend(suivi)
+
+    def pct(num: int, den: int) -> str:
+        return "—" if den == 0 else f"{num * 100 / den:.1f} %"
+
+    lignes: list[str] = []
+    lignes.append("# Pipeline de prospection — vue consolidée de toutes les communes")
+    lignes.append("")
+    lignes.append(
+        f"Généré le {today.isoformat()} par `prospection/scripts/maj_pipeline.py --global` "
+        f"depuis {len(communes)} communes — ne pas éditer à la main."
+    )
+    lignes.append("")
+    lignes.append("## Par commune")
+    lignes.append("")
+    lignes.append(
+        "| Commune | Total | A | B | C | Actifs | a_appeler | en_pause | appele | contacte_email | "
+        "relance_1 | relance_2 | relance_3 | injoignable | rdv | demo | signe | refuse | pas_cible |"
+    )
+    lignes.append(
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+    )
+    for slug, references, suivi in communes:
+        c = {s: 0 for s in STATUTS}
+        for l in suivi:
+            c[l["statut"].strip()] = c.get(l["statut"].strip(), 0) + 1
+        sc = {s: 0 for s in ("A", "B", "C")}
+        for r in references:
+            cle = r.get("score_priorite", "").strip()
+            sc[cle] = sc.get(cle, 0) + 1
+        lignes.append(
+            f"| {titre_commune(slug)} | {len(suivi)} | {sc['A']} | {sc['B']} | {sc['C']} | "
+            f"{len(suivi) - c['pas_cible']} | {c['a_appeler']} | {c['en_pause']} | {c['appele']} | "
+            f"{c['contacte_email']} | {c['relance_1']} | {c['relance_2']} | {c['relance_3']} | "
+            f"{c['injoignable']} | {c['rdv']} | {c['demo']} | {c['signe']} | {c['refuse']} | {c['pas_cible']} |"
+        )
+    lignes.append("")
+
+    comptes = {s: 0 for s in STATUTS}
+    for l in lignes_total:
+        comptes[l["statut"].strip()] = comptes.get(l["statut"].strip(), 0) + 1
+    scores = {s: 0 for s in ("A", "B", "C")}
+    for r in refs_total:
+        k = r.get("score_priorite", "").strip()
+        scores[k] = scores.get(k, 0) + 1
+    total = len(lignes_total)
+    actifs = total - comptes["pas_cible"]
+
+    def est_ecrit(ligne: dict[str, str]) -> bool:
+        return (ligne.get("canal") or "").strip() in CANAUX_ECRIT
+
+    cohortes_contact = STATUTS_ECRIT + STATUTS_APRES_CONTACT
+    ecrit_lignes = [l for l in lignes_total if est_ecrit(l) and l["statut"].strip() in cohortes_contact]
+    appel_lignes = [l for l in lignes_total if not est_ecrit(l) and l["statut"].strip() in STATUTS_APRES_CONTACT]
+    ecrits = len(ecrit_lignes)
+    appeles = len(appel_lignes)
+    contactes = appeles + ecrits
+    rdv_plus = comptes["rdv"] + comptes["demo"] + comptes["signe"]
+    rdv_ecrit = sum(1 for l in ecrit_lignes if l["statut"].strip() in STATUTS_RDV_PLUS)
+    rdv_appel = sum(1 for l in appel_lignes if l["statut"].strip() in STATUTS_RDV_PLUS)
+    demo_plus = comptes["demo"] + comptes["signe"]
+
+    def joignable(ref: dict[str, str]) -> bool:
+        tel = (ref.get("telephone") or "").strip()
+        email = (ref.get("email") or "").strip()
+        return (tel and tel not in ("non vérifié", "n/v")) or bool(email)
+
+    refs_par_cle = {(slug, r["nom"]): r for slug, references, _ in communes for r in references}
+    a_b_joignables = sum(
+        1
+        for slug, references, _ in communes
+        for r in references
+        if r.get("score_priorite", "").strip() in ("A", "B") and joignable(r)
+    )
+
+    lignes.append("## Vue d'ensemble")
+    lignes.append("")
+    lignes.append(f"- Établissements recensés : **{total}** — A : {scores['A']} · B : {scores['B']} · C : {scores['C']}")
+    lignes.append(f"- Prospects actifs (hors `pas_cible`) : **{actifs}**")
+    lignes.append(
+        f"- Actionnables A+B joignables (téléphone vérifié ou email public) : **{a_b_joignables}**"
+    )
+    lignes.append("")
+    lignes.append("| Statut | Nombre | Part des actifs |")
+    lignes.append("|---|---:|---:|")
+    for statut in STATUTS:
+        part = pct(comptes[statut], actifs) if statut != "pas_cible" else "—"
+        lignes.append(f"| {statut} | {comptes[statut]} | {part} |")
+    lignes.append("")
+    lignes.append("### Tunnel cumulé (sur les prospects actifs)")
+    lignes.append("")
+    lignes.append("| Étape | Nombre | Taux |")
+    lignes.append("|---|---:|---:|")
+    lignes.append(f"| Appelés | {appeles} | {pct(appeles, actifs)} |")
+    lignes.append(f"| Contactés par écrit | {ecrits} | {pct(ecrits, actifs)} |")
+    lignes.append(f"| Contactés (appel ou écrit) | {contactes} | {pct(contactes, actifs)} |")
+    lignes.append(f"| RDV obtenus | {rdv_plus} | {pct(rdv_plus, actifs)} |")
+    lignes.append(f"| Démos faites | {demo_plus} | {pct(demo_plus, actifs)} |")
+    lignes.append(f"| Signés | {comptes['signe']} | {pct(comptes['signe'], actifs)} |")
+    lignes.append("")
+    lignes.append(
+        f"Taux appel → RDV : {pct(rdv_appel, appeles)} · écrit → RDV : {pct(rdv_ecrit, ecrits)} · "
+        f"RDV → démo : {pct(demo_plus, rdv_plus)} · démo → signé : {pct(comptes['signe'], demo_plus)}"
+    )
+    lignes.append("")
+
+    # Semaine ISO en cours
+    lundi = today - dt.timedelta(days=today.weekday())
+    dimanche = lundi + dt.timedelta(days=6)
+    annee_iso, semaine_iso, _ = today.isocalendar()
+    contacts_semaine = []
+    for l in lignes_total:
+        d = (l.get("date_dernier_contact") or "").strip()
+        if d and date_valide(d) and l["statut"].strip() in STATUTS_ECRIT + STATUTS_APRES_CONTACT:
+            jour = dt.date.fromisoformat(d)
+            if lundi <= jour <= dimanche:
+                contacts_semaine.append(l)
+    par_canal: dict[str, int] = {}
+    for l in contacts_semaine:
+        canal = (l.get("canal") or "non renseigné").strip() or "non renseigné"
+        par_canal[canal] = par_canal.get(canal, 0) + 1
+    en_attente = 0
+    for l in lignes_total:
+        if l["statut"] in STATUTS_TERMINAUX:
+            continue
+        d = (l.get("date_prochaine_action") or "").strip()
+        if d and date_valide(d) and dt.date.fromisoformat(d) <= today:
+            en_attente += 1
+
+    lignes.append(
+        f"## Cadence de la semaine — {annee_iso}-W{semaine_iso:02d} (du {lundi.isoformat()} au {dimanche.isoformat()})"
+    )
+    lignes.append("")
+    lignes.append(f"- Contacts initiaux réalisés cette semaine : **{len(contacts_semaine)} / 25** (objectif COM-137)")
+    if par_canal:
+        detail = ", ".join(f"{canal}={n}" for canal, n in sorted(par_canal.items(), key=lambda t: -t[1]))
+        lignes.append(f"- Détail par canal : {detail}")
+    lignes.append(f"- Actions datées à échéance ou en retard : **{en_attente}**")
+    lignes.append("")
+
+    # Top 15 priorités A à contacter
+    top = []
+    for slug, _, suivi in communes:
+        for l in suivi:
+            if l["statut"] != "a_appeler" or l.get("score_priorite", "").strip() != "A":
+                continue
+            ref = refs_par_cle.get((slug, l["nom"]), {})
+            top.append((slug, l, ref))
+    lignes.append("## Top 15 priorités A à contacter")
+    lignes.append("")
+    lignes.append("| # | Commune | Nom | Type | Téléphone | Email | Note / avis |")
+    lignes.append("|---:|---|---|---|---|---|---|")
+    for i, (slug, l, ref) in enumerate(top[:15], start=1):
+        lignes.append(
+            "| {i} | {commune} | {nom} | {type} | {tel} | {email} | {note} / {nb} |".format(
+                i=i,
+                commune=fmt(titre_commune(slug)),
+                nom=fmt(l["nom"]),
+                type=fmt(ref.get("type_cuisine", "")),
+                tel=fmt(l["telephone"]),
+                email=fmt(ref.get("email", "")),
+                note=fmt(ref.get("note_avis", "") or "n/v"),
+                nb=fmt(ref.get("nb_avis", "") or "n/v"),
+            )
+        )
+    lignes.append("")
+    lignes.append(
+        "Mise à jour : éditer `suivi-prospects.csv` de la commune puis relancer "
+        "`python3 prospection/scripts/maj_pipeline.py --global`."
+    )
     lignes.append("")
     return "\n".join(lignes)
 
@@ -495,9 +637,43 @@ def main() -> int:
         action="store_true",
         help="Créer dans suivi-prospects.csv les lignes manquantes (statut a_appeler, ou pas_cible si score C)",
     )
+    parser.add_argument(
+        "--global",
+        dest="global_",
+        action="store_true",
+        help="Vue consolidée de toutes les communes sous prospection/ → prospection/pipeline-global.md",
+    )
     args = parser.parse_args()
 
     racine = Path(__file__).resolve().parents[2]
+
+    if args.global_:
+        today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
+        communes: list[tuple[str, list[dict[str, str]], list[dict[str, str]]]] = []
+        erreurs_total: list[str] = []
+        for sous in sorted((racine / "prospection").iterdir()):
+            chemin_ref = sous / "restaurants-cibles.csv"
+            chemin_suiv = sous / "suivi-prospects.csv"
+            if not sous.is_dir() or not chemin_ref.exists() or not chemin_suiv.exists():
+                continue
+            refs = lire_csv(chemin_ref)
+            suivis = lire_csv(chemin_suiv)
+            for ligne in suivis:
+                for colonne in COLONNES_SUIVI:
+                    ligne.setdefault(colonne, "")
+            erreurs_total.extend(f"{sous.name} : {e}" for e in controler(refs, suivis))
+            communes.append((sous.name, refs, suivis))
+        if erreurs_total:
+            print(f"ÉCHEC des contrôles d'intégrité ({len(erreurs_total)} erreur(s)) :", file=sys.stderr)
+            for erreur in erreurs_total:
+                print(f"  - {erreur}", file=sys.stderr)
+            return 1
+        contenu = construire_pipeline_global(communes, today)
+        cible = racine / "prospection" / "pipeline-global.md"
+        cible.write_text(contenu, encoding="utf-8")
+        print(f"OK : {len(communes)} communes, {sum(len(s) for _, _, s in communes)} prospects — {cible}")
+        return 0
+
     dossier = racine / "prospection" / args.commune
     chemin_reference = dossier / "restaurants-cibles.csv"
     chemin_suivi = dossier / "suivi-prospects.csv"

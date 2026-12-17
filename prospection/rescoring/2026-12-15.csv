@@ -1,0 +1,9 @@
+commune,nom,ancien_score,nouveau_score,motif
+bordeaux-bacalan,Su and Shi,B,C,"Petite chaîne multi-adresses (suandshi.com, plusieurs restaurants) et déjà sur Deliveroo : hors cible indépendant mono-établissement"
+bordeaux-bacalan,L'Unité,B,C,Bistrot-café de quartier assis (SIREN 982 415 762) : hors cible restauration rapide, service assis
+bordeaux-bacalan,Les Requins Marteaux,B,C,Poissonnerie-comptoir aux Halles de Bacalan : pas de restauration rapide de table, hors cible
+bordeaux-bacalan,Gastroteka,B,C,Comptoir/tapas aux Halles de Bacalan : bar à tapas assis, hors cible
+bordeaux-bacalan,Le Jardin Pêcheur,B,C,Restaurant de poisson assis en bord de Garonne (cible secondaire notée dans les signaux) : hors cible restauration rapide
+bordeaux-bacalan,La Brasserie des Chartrons,B,C,Brasserie indépendante à service assis (cible secondaire notée dans les signaux) : hors cible restauration rapide
+bordeaux-ginko,Bistrot Meteor,B,C,Bistrot de quartier assis (société LMB) : hors cible restauration rapide
+bordeaux-ginko,Ami Buffet,B,C,Buffet asiatique à volonté : format buffet (F21 rejetée), hors cible commande à table par QR

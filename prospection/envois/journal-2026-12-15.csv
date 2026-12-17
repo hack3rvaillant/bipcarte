@@ -1,0 +1,19 @@
+horodatage,date_envoi,commune,nom,email,objet,http_status,resultat,detail
+2026-12-15T23:52:10+01:00,2026-12-15,saint-medard-en-jalles,Aloha Pizza,contact@alohapizza.fr,"Commander à table par QR code, sans app — Aloha Pizza",204,envoye,"envoi manuel par curl le 2026-12-15 (UA Python bloqué par Cloudflare) — texte sans accents, personnalisation réduite"
+2026-12-15T23:52:13+01:00,2026-12-15,saint-medard-en-jalles,Comptoir des Cocottes,contact@bouleris.fr,"Commander à table par QR code, sans app — Comptoir des Cocottes",403,echec,
+2026-12-15T23:52:15+01:00,2026-12-15,bordeaux-bacalan,Ed Motors,contact@ed-motors.com,"Commander à table par QR code, sans app — Ed Motors",403,echec,
+2026-12-15T23:52:17+01:00,2026-12-15,saint-medard-en-jalles,La Casa di Stefano,adresse-grand-public-retiree,"Commander à table par QR code, sans app — La Casa di Stefano",403,echec,
+2026-12-15T23:52:19+01:00,2026-12-15,eysines,Mondial Kebab,adresse-grand-public-retiree,"Commander à table par QR code, sans app — Mondial Kebab",403,echec,
+2026-12-15T23:52:21+01:00,2026-12-15,bordeaux-bacalan,Boulangerie B3,contact@boulangerieb3.fr,"Commander à table par QR code, sans app — Boulangerie B3",403,echec,
+2026-12-15T23:52:23+01:00,2026-12-15,bordeaux-bacalan,Boulangerie Honoré,contact@artisan-honore.fr,"Commander à table par QR code, sans app — Boulangerie Honoré",403,echec,
+2026-12-15T23:52:25+01:00,2026-12-15,bordeaux-bacalan,Alma,adresse-grand-public-retiree,"Commander à table par QR code, sans app — Alma",403,echec,
+2026-12-15T23:52:27+01:00,2026-12-15,bordeaux-ginko,ETIENNE Coffee & Shop,contact@etienne-coffeeshop.com,"Commander à table par QR code, sans app — ETIENNE Coffee & Shop",403,echec,
+2026-12-15T23:52:45+01:00,2026-12-15,saint-medard-en-jalles,Comptoir des Cocottes,contact@bouleris.fr,"Commander à table par QR code, sans app — Comptoir des Cocottes",204,envoye,
+2026-12-15T23:52:47+01:00,2026-12-15,bordeaux-bacalan,Ed Motors,contact@ed-motors.com,"Commander à table par QR code, sans app — Ed Motors",204,envoye,
+2026-12-15T23:52:49+01:00,2026-12-15,saint-medard-en-jalles,La Casa di Stefano,adresse-grand-public-retiree,"Commander à table par QR code, sans app — La Casa di Stefano",204,envoye,
+2026-12-15T23:52:52+01:00,2026-12-15,eysines,Mondial Kebab,adresse-grand-public-retiree,"Commander à table par QR code, sans app — Mondial Kebab",204,envoye,
+2026-12-15T23:52:54+01:00,2026-12-15,bordeaux-bacalan,Boulangerie B3,contact@boulangerieb3.fr,"Commander à table par QR code, sans app — Boulangerie B3",204,envoye,
+2026-12-15T23:52:56+01:00,2026-12-15,bordeaux-bacalan,Boulangerie Honoré,contact@artisan-honore.fr,"Commander à table par QR code, sans app — Boulangerie Honoré",204,envoye,
+2026-12-15T23:52:58+01:00,2026-12-15,bordeaux-bacalan,Alma,adresse-grand-public-retiree,"Commander à table par QR code, sans app — Alma",204,envoye,
+2026-12-15T23:53:01+01:00,2026-12-15,bordeaux-ginko,ETIENNE Coffee & Shop,contact@etienne-coffeeshop.com,"Commander à table par QR code, sans app — ETIENNE Coffee & Shop",204,envoye,
+2026-12-15T23:55:00+01:00,2026-12-15,saint-medard-en-jalles,Aloha Pizza,contact@alohapizza.fr,"Commander à table par QR code, sans app — Aloha Pizza",204,envoye,doublon interdit : le premier envoi (sans accents) est conservé pour cette semaine

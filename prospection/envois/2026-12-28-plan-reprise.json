@@ -1,0 +1,358 @@
+{
+  "date": "2026-12-28",
+  "semaine": "2026-W53",
+  "statut": "brouillon — non approuvé — aucun envoi, aucun appel",
+  "expediteur": "demo@bipcarte.fr",
+  "objet_commun": "Commander à table par QR code, sans app",
+  "condition_reprise": "1) go/no-go du board sur COM-31 (staging) le 2026-12-28 ; 2) lever explicite du gel outbound (prospection/outbound-gel.json gele: false + référence de la décision) ; 3) approbation explicite de ce lot unique par le board (commentaire Paperclip). Aucun envoi, aucun appel, aucune planification dans le CRM avant ces trois points.",
+  "references": {
+    "go_no_go": "COM-31",
+    "decision_board": "COM-137 interaction eb8128a3-f52b-480a-9bd5-1e660256d291 (2026-12-15)"
+  },
+  "approbation": {
+    "statut": "en_attente",
+    "par": null,
+    "reference": null,
+    "date": null,
+    "consigne": "Ne passer a statut=approuve qu'après décision explicite du board, avec la référence du commentaire Paperclip ou de l'interaction approuvée."
+  },
+  "envois": [],
+  "appels_a_traiter": [
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Crousty Burger",
+      "type_cuisine": "burger/tacos/poulet",
+      "telephone": "06 13 63 43 48",
+      "note_avis": "4.5",
+      "nb_avis": "172",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Le Gourmand",
+      "type_cuisine": "kebab/tacos",
+      "telephone": "05 56 04 37 50",
+      "note_avis": "4.0",
+      "nb_avis": "424",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "La Baraka",
+      "type_cuisine": "kebab/oriental",
+      "telephone": "05 40 71 56 65",
+      "note_avis": "4.5",
+      "nb_avis": "209",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "L'Effet Mer",
+      "type_cuisine": "pizza/tapas/bar",
+      "telephone": "06 32 00 80 64",
+      "note_avis": "4.1",
+      "nb_avis": "2128",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Aux Douceurs de Bacalan",
+      "type_cuisine": "boulangerie/pâtisserie/snacking",
+      "telephone": "05 56 43 06 00",
+      "note_avis": "3.9",
+      "nb_avis": "242",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Thaï Asie",
+      "type_cuisine": "thaï/traiteur à emporter",
+      "telephone": "09 67 74 17 55",
+      "note_avis": "4.6",
+      "nb_avis": "125",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-ginko",
+      "nom": "Darawok",
+      "type_cuisine": "sushi/asian bowl",
+      "telephone": "05 56 07 64 49",
+      "note_avis": "4.5",
+      "nb_avis": "246",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-ginko",
+      "nom": "Chihiro",
+      "type_cuisine": "japonais/sushi/ramen",
+      "telephone": "05 57 82 70 09",
+      "note_avis": "4.7",
+      "nb_avis": "437",
+      "email": ""
+    },
+    {
+      "commune": "bordeaux-ginko",
+      "nom": "Le Petit Vietnam",
+      "type_cuisine": "vietnamien",
+      "telephone": "09 73 50 07 05",
+      "note_avis": "4.6",
+      "nb_avis": "593",
+      "email": ""
+    },
+    {
+      "commune": "eysines",
+      "nom": "Burger Bro'z (ex Tacos Bro'z)",
+      "type_cuisine": "burger/tacos/kebab",
+      "telephone": "05 56 42 52 42",
+      "note_avis": "4.5",
+      "nb_avis": "600+",
+      "email": ""
+    },
+    {
+      "commune": "eysines",
+      "nom": "Pronto Pizza (La Pizza du Grand Louis)",
+      "type_cuisine": "pizza",
+      "telephone": "05 56 16 06 42",
+      "note_avis": "4.7",
+      "nb_avis": "168",
+      "email": ""
+    },
+    {
+      "commune": "eysines",
+      "nom": "La Pizza au Coin du Feu",
+      "type_cuisine": "pizza",
+      "telephone": "07 65 70 46 90",
+      "note_avis": "4.9",
+      "nb_avis": "155",
+      "email": ""
+    },
+    {
+      "commune": "eysines",
+      "nom": "Piccola Italia",
+      "type_cuisine": "pizza (à emporter)",
+      "telephone": "05 40 05 48 16",
+      "note_avis": "4.7",
+      "nb_avis": "202",
+      "email": ""
+    },
+    {
+      "commune": "eysines",
+      "nom": "Sushi 7",
+      "type_cuisine": "sushi/japonais",
+      "telephone": "05 56 99 21 19",
+      "note_avis": "4.6",
+      "nb_avis": "230+",
+      "email": ""
+    },
+    {
+      "commune": "le-haillan",
+      "nom": "Délices Bro'z",
+      "type_cuisine": "burger/tacos/snack",
+      "telephone": "05 57 25 46 67",
+      "note_avis": "4.9",
+      "nb_avis": "178",
+      "email": ""
+    },
+    {
+      "commune": "le-haillan",
+      "nom": "Slimfreddy's",
+      "type_cuisine": "burger (mini-burgers)/américain",
+      "telephone": "07 82 62 21 71",
+      "note_avis": "4.9",
+      "nb_avis": "1066",
+      "email": ""
+    },
+    {
+      "commune": "le-haillan",
+      "nom": "Miam Pizza",
+      "type_cuisine": "pizza",
+      "telephone": "05 57 21 64 87",
+      "note_avis": "4.9",
+      "nb_avis": "2230",
+      "email": ""
+    },
+    {
+      "commune": "le-haillan",
+      "nom": "Pizza Délice (Les Saveurs d'Italie)",
+      "type_cuisine": "pizza",
+      "telephone": "05 56 12 09 52",
+      "note_avis": "4.1",
+      "nb_avis": "884",
+      "email": ""
+    },
+    {
+      "commune": "le-haillan",
+      "nom": "You Tacos (Tacos & You)",
+      "type_cuisine": "tacos/kebab/burger",
+      "telephone": "09 87 34 88 88",
+      "note_avis": "3.5",
+      "nb_avis": "361",
+      "email": ""
+    },
+    {
+      "commune": "le-haillan",
+      "nom": "Phoenix Food (original tacos)",
+      "type_cuisine": "tacos",
+      "telephone": "09 88 05 18 84",
+      "note_avis": "4.8",
+      "nb_avis": "63",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Erkan Kebab",
+      "type_cuisine": "kebab",
+      "telephone": "07 49 46 64 19",
+      "note_avis": "4.9",
+      "nb_avis": "490",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Costa Kebab",
+      "type_cuisine": "kebab/tacos/burger",
+      "telephone": "05 56 05 92 38",
+      "note_avis": "4.6",
+      "nb_avis": "2000+",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Bazlama",
+      "type_cuisine": "kebab/tacos",
+      "telephone": "09 83 31 47 34",
+      "note_avis": "4.6",
+      "nb_avis": "500+",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Gajac Pizza",
+      "type_cuisine": "pizza",
+      "telephone": "05 56 95 99 59",
+      "note_avis": "4.7",
+      "nb_avis": "1815",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Fury Food",
+      "type_cuisine": "tacos/burger/poulet",
+      "telephone": "05 64 12 65 20",
+      "note_avis": "4.5",
+      "nb_avis": "200+",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Ness Tacos",
+      "type_cuisine": "tacos/kebab",
+      "telephone": "06 99 39 60 85",
+      "note_avis": "4.0",
+      "nb_avis": "91",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "French Naan",
+      "type_cuisine": "kebab/tacos",
+      "telephone": "05 16 35 80 27",
+      "note_avis": "4.7",
+      "nb_avis": "84",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Le Foody",
+      "type_cuisine": "burger/fast-food",
+      "telephone": "09 82 35 66 43",
+      "note_avis": "4.9",
+      "nb_avis": "171",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "La Crêpe Funky",
+      "type_cuisine": "crêperie (galettes/crêpes)",
+      "telephone": "06 49 82 62 64",
+      "note_avis": "4.8",
+      "nb_avis": "516",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Sushi Lu",
+      "type_cuisine": "sushi",
+      "telephone": "05 56 47 52 86",
+      "note_avis": "4.7",
+      "nb_avis": "1500+",
+      "email": ""
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Chez Malty (ex-Non Solo Pizza)",
+      "type_cuisine": "pizza/tacos/burger",
+      "telephone": "07 65 83 52 28",
+      "note_avis": "4.9",
+      "nb_avis": "non vérifié",
+      "email": ""
+    }
+  ],
+  "exclus": [
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Ed Motors",
+      "score": "A",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Boulangerie Honoré",
+      "score": "B",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Boulangerie B3",
+      "score": "B",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "bordeaux-bacalan",
+      "nom": "Alma",
+      "score": "B",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "bordeaux-ginko",
+      "nom": "ETIENNE Coffee & Shop",
+      "score": "B",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "eysines",
+      "nom": "Mondial Kebab",
+      "score": "A",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Aloha Pizza",
+      "score": "A",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "Comptoir des Cocottes",
+      "score": "A",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    },
+    {
+      "commune": "saint-medard-en-jalles",
+      "nom": "La Casa di Stefano",
+      "score": "A",
+      "motif": "en_pause — décision board 15/12 : ne rien renvoyer"
+    }
+  ],
+  "protocole_envoi": "Aucun envoi direct : tout email passe par gestion_brouillons_mail_hostinger.py (brouillon Hostinger → carte d'approbation Paperclip human_only → envoi après accord humain) et par le verrou global (outbound-gel.json + autorisation-envoi.json). Adresses professionnelles uniquement ; les adresses grand public sont refusées."
+}

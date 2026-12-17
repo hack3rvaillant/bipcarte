@@ -33,7 +33,7 @@ Expéditeur prévu : `demo@bipcarte.fr`. Aucun fichier joint.
 
 ## 1. Erkan Kebab — e-mail (canal vérifié)
 
-- Contact : `erkan.kebab@outlook.fr` (relevé le 15/12/2026 sur
+- Contact : `[masquee — adresse grand public retiree]` (relevé le 15/12/2026 sur
   https://erkan-kebab.eatbu.com/contact) · tél. 07 49 46 64 19 · 3 av. Descartes.
 - Signal sourcé : 4,9/5 sur près de 500 avis (lacarte.menu/restaurants-de-france),
   présent sur Uber Eats.

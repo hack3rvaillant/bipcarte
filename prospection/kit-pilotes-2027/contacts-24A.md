@@ -14,12 +14,12 @@ premier envoi (ne jamais inventer — voir `kit-approche.md` COM-112).
 
 | # | Établissement | Commune | Cuisine | Téléphone | E-mail pro | Instagram | Canal d'abord | Source du contact |
 |---:|---|---|---|---|---|---|---|---|
-| 1 | Erkan Kebab | Saint-Médard-en-Jalles | kebab | 07 49 46 64 19 | erkan.kebab@outlook.fr | non vérifié | E puis T | https://erkan-kebab.eatbu.com/contact |
+| 1 | Erkan Kebab | Saint-Médard-en-Jalles | kebab | 07 49 46 64 19 | [masquee — adresse grand public retiree] | non vérifié | E puis T | https://erkan-kebab.eatbu.com/contact |
 | 2 | Costa Kebab | Saint-Médard-en-Jalles | kebab/tacos/burger | 05 56 05 92 38 | non vérifié | non vérifié | T (board) | CSV (OSM node/6918050995) |
 | 3 | Bazlama | Saint-Médard-en-Jalles | kebab/tacos | 09 83 31 47 34 | non vérifié | non vérifié | T (board) | CSV (Uber Eats, restaurants-de-france) |
 | 4 | Ness Tacos | Saint-Médard-en-Jalles | tacos/kebab | 06 99 39 60 85 | non vérifié | non vérifié | T (board) | CSV (lacarte, restaurants-de-france) |
 | 5 | French Naan | Saint-Médard-en-Jalles | kebab/tacos | 05 16 35 80 27 | non vérifié | non vérifié | T (board) | CSV (OSM node/7124654789) |
-| 6 | Le Foody | Saint-Médard-en-Jalles | burger/fast-food | 09 82 35 66 43 | foody33160@gmail.com | non vérifié | E puis T | https://le-foody.eatbu.com/ |
+| 6 | Le Foody | Saint-Médard-en-Jalles | burger/fast-food | 09 82 35 66 43 | [masquee — adresse grand public retiree] | non vérifié | E puis T | https://le-foody.eatbu.com/ |
 | 7 | Aloha Pizza | Saint-Médard-en-Jalles | pizza | 05 56 16 06 12 | contact@alohapizza.fr | aloha_pizza | E + IG | https://www.alohapizza.fr/mentions-legales |
 | 8 | Gajac Pizza | Saint-Médard-en-Jalles | pizza | 05 56 95 99 59 | non vérifié | gajac.pizza | IG puis T | https://gajac-pizza.fr/ |
 | 9 | Crousty Burger | Bordeaux Bacalan | burger/tacos/poulet | 06 13 63 43 48 | non vérifié | non vérifié | T (board) | CSV (restaurants-de-france, Uber Eats) |
@@ -27,7 +27,7 @@ premier envoi (ne jamais inventer — voir `kit-approche.md` COM-112).
 | 11 | Le Gourmand | Bordeaux Bacalan | kebab/tacos | 05 56 04 37 50 | non vérifié | non vérifié | T (board) | CSV (restaurants-de-france, guide-bordeaux) |
 | 12 | Darawok | Bordeaux Ginko | sushi/asian bowl | 05 56 07 64 49 | non vérifié | non vérifié | T (board) | CSV (Uber Eats 4.5/1500+) |
 | 13 | Chihiro | Bordeaux Ginko | japonais/sushi/ramen | 05 57 82 70 09 | non vérifié | non vérifié | T (board) | CSV (restaurants-de-france) |
-| 14 | La Casa di Stefano | Saint-Médard-en-Jalles | pizza | 05 56 28 87 54 | lacasadistefano33@gmail.com | la.casa.di.stefano | E + IG | https://lacasadistefano-pizzeria-saint-medard-en-jalles.fr/ |
+| 14 | La Casa di Stefano | Saint-Médard-en-Jalles | pizza | 05 56 28 87 54 | [masquee — adresse grand public retiree] | la.casa.di.stefano | E + IG | https://lacasadistefano-pizzeria-saint-medard-en-jalles.fr/ |
 
 ## Autres prospects A (même score, ordre libre)
 
