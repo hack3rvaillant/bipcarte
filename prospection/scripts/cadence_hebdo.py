@@ -119,10 +119,10 @@ def canal_pour(ref: dict[str, str], score: str) -> str:
     tel = (ref.get("telephone") or "").strip()
     email = (ref.get("email") or "").strip()
     if score == "A":
-        return "appel" if tel not in VIDES else ("email" if email not in VIDES else "instagram")
+        return "appel" if tel not in VIDES else ("email" if email not in VIDES else "instagram_dm")
     if email not in VIDES:
         return "email"
-    return "appel" if tel not in VIDES else "instagram"
+    return "appel" if tel not in VIDES else "instagram_dm"
 
 
 def charge_communes(racine: Path) -> list[dict]:
@@ -393,7 +393,7 @@ def main() -> int:
     else:
         out.append("| Échéance | Relance | Commune | Nom | Statut | Téléphone | Email |")
         out.append("|---|---|---|---|---|---|---|")
-        for jour, etiquette, slug, s in sorted(relances):
+        for jour, etiquette, slug, s in sorted(relances, key=lambda t: (t[0], t[1], t[2], t[3].get("nom", ""))):
             ref = next((c["refs"].get(s["nom"], {}) for c in communes if c["slug"] == slug), {})
             out.append(
                 f"| {jour.isoformat()} | {etiquette} | {titre_commune(slug)} | {s['nom']} | {s['statut']} | "
@@ -417,7 +417,7 @@ def main() -> int:
     cible = racine / "prospection" / "rapports" / f"rapport-hebdo-{annee_iso}-W{semaine_iso:02d}.md"
     cible.parent.mkdir(parents=True, exist_ok=True)
     cible.write_text("\n".join(out), encoding="utf-8")
-    print(f"Rapport écrit : {cible} ({len(selection)} contacts planifiés)")
+    print(f"Rapport écrit : {cible} ({len(selection)} contact{'s' if len(selection) > 1 else ''} planifié{'s' if len(selection) > 1 else ''})")
 
     if args.apply and selection:
         for c in communes:

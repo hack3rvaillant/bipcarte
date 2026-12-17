@@ -138,12 +138,12 @@ class TestGelEtSelection(BaseCadence):
         self.assertEqual(code, 0)
         rapport = self._rapport()
         self.assertIn("CADENCE GELÉE", rapport)
-        self.assertIn("0 contacts planifiés", out)
+        self.assertIn("0 contact planifié", out)
         self.assertIn("_Cadence gelée par le board : aucun contact planifié.", rapport)
         # Aucune date de prochaine action n'est écrite sans --apply, et avec --apply non plus sous gel.
         code, out, _ = self._lancer("--today", "2026-12-15", "--apply")
         self.assertEqual(code, 0)
-        self.assertIn("0 contacts planifiés", out)
+        self.assertIn("0 contact planifié", out)
         for ligne in lire_csv(self.commune / "suivi-prospects.csv"):
             self.assertEqual(ligne["date_prochaine_action"], "")
             self.assertEqual(ligne["prochaine_action"], "")
@@ -204,7 +204,7 @@ class TestGelEtSelection(BaseCadence):
         self._ecrire_commune(refs, suivis)
         code, out, _ = self._lancer("--today", "2026-12-15", "--apply")
         self.assertEqual(code, 0)
-        self.assertIn("1 contacts planifiés", out)
+        self.assertIn("1 contact planifié", out)
         lignes = {l["nom"]: l for l in lire_csv(self.commune / "suivi-prospects.csv")}
         self.assertTrue(lignes["Resto A"]["date_prochaine_action"])
         self.assertEqual(lignes["Contacte E"]["prochaine_action"], "")
@@ -292,6 +292,49 @@ class TestRelancesEtTunnel(unittest.TestCase):
         rapport = (prospection / "rapports" / "rapport-hebdo-2026-W51.md").read_text(encoding="utf-8")
         self.assertIn("| Échéance | Relance | Commune | Nom | Statut | Téléphone | Email |", rapport)
         self.assertIn("| 2026-12-18 | J+3 | Commune Test | Contact J0 | contacte_email |", rapport)
+
+    def test_rapport_deux_relances_le_meme_jour_meme_commune(self):
+        tmp = Path(tempfile.mkdtemp(prefix="cadence-relance-egale-test-"))
+        prospection = tmp / "prospection"
+        (prospection / "scripts").mkdir(parents=True)
+        (prospection / "outbound-gel.json").write_text(json.dumps({"gele": False}), encoding="utf-8")
+        commune = prospection / "commune-test"
+        commune.mkdir()
+        ecrire_csv(
+            commune / "restaurants-cibles.csv",
+            REF_COLONNES,
+            [ref("Contact A", email="contact@a.fr"), ref("Contact B", email="contact@b.fr")],
+        )
+        ecrire_csv(
+            commune / "suivi-prospects.csv",
+            SUIVI_COLONNES,
+            [
+                suivi(
+                    "Contact A",
+                    statut="contacte_email",
+                    etape="contact",
+                    canal="email",
+                    date_dernier_contact="2026-12-15",
+                    date_prochaine_action="2026-12-18",
+                ),
+                suivi(
+                    "Contact B",
+                    statut="contacte_email",
+                    etape="contact",
+                    canal="email",
+                    date_dernier_contact="2026-12-15",
+                    date_prochaine_action="2026-12-18",
+                ),
+            ],
+        )
+        out = io.StringIO()
+        with mock.patch.object(cad, "__file__", str(prospection / "scripts" / "cadence_hebdo.py")):
+            with mock.patch.object(sys, "argv", ["cadence_hebdo.py", "--today", "2026-12-18"]):
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(cad.main(), 0)
+        rapport = (prospection / "rapports" / "rapport-hebdo-2026-W51.md").read_text(encoding="utf-8")
+        self.assertIn("| 2026-12-18 | J+3 | Commune Test | Contact A |", rapport)
+        self.assertIn("| 2026-12-18 | J+3 | Commune Test | Contact B |", rapport)
 
 
 if __name__ == "__main__":
