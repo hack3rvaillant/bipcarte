@@ -43,7 +43,7 @@ gem "bootsnap", require: false
 gem "rqrcode", "~> 2.2"
 
 # State machine des statuts de commande (F27, COM-85) [https://github.com/aasm/aasm]
-gem "aasm", "~> 5.5"
+gem "aasm", "~> 6.0"
 
 # Catch unsafe migrations at development time [https://github.com/ankane/strong_migrations]
 gem "strong_migrations"
