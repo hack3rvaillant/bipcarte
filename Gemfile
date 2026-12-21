@@ -40,7 +40,7 @@ gem "solid_cable"
 gem "bootsnap", require: false
 
 # Generate QR codes (F32) locally, no external QR API [https://github.com/whomwah/rqrcode]
-gem "rqrcode", "~> 2.2"
+gem "rqrcode", "~> 3.2"
 
 # State machine des statuts de commande (F27, COM-85) [https://github.com/aasm/aasm]
 gem "aasm", "~> 5.5"
