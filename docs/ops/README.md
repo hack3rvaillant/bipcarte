@@ -11,6 +11,7 @@ d'environnement** : aucune n'est commitée dans le dépôt.
 | [retention_rgpd.md](./retention_rgpd.md) | COM-41, COM-130 | Purge RGPD 30 jours des commandes, purge/expiration des essais de 14 jours et suppression self-service, rétention des logs (14 j) et des sauvegardes |
 | [alerting.md](./alerting.md) | COM-42 | Alerting technique : jobs Solid Queue en échec, pics 5xx, disque plein, échec de déploiement Kamal, anti-spam et escalade |
 | [demo_mailbox.md](./demo_mailbox.md) | COM-113 / COM-121 | Boîte `demo@bipcarte.fr` (Hostinger), DNS MX/SPF/DKIM/DMARC, envoi via Hostinger Mail API (`HOSTINGER_EMAIL_API_KEY` / `HOSTINGER_EMAIL_MAILBOX_ID`), SMTP en repli |
+| [deploiement_kamal.md](./deploiement_kamal.md) | COM-314 | Montée Kamal 2.13 : `kamal proxy reboot` (kamal-proxy >= v0.10.5), timeouts proxy, binds explicites des ports d'accessoires, builder buildx avec digest du registre |
 
 ## Canal d'alerte unique — `AlertNotifier`
 

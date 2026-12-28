@@ -12,6 +12,31 @@ require "kamal"
 class KamalPreBuildHookTest < ActiveSupport::TestCase
   HOOK_PATH = Rails.root.join(".kamal/hooks/pre-build")
 
+  # Secrets factices pour Kamal 2.13 (create_from charge désormais les secrets)
+  # et pour le hook pre-build, qui relit les mêmes fichiers. Écrits uniquement
+  # dans @tmpdir/.kamal (cwd des tests et du hook) : jamais dans le dépôt.
+  STUB_SECRETS = {
+    "RAILS_MASTER_KEY" => "test-rails-master-key",
+    "SECRET_KEY_BASE" => "test-secret-key-base",
+    "POSTGRES_PASSWORD" => "test-postgres-password",
+    "ADMIN_PASSWORD" => "test-admin-password",
+    "REGISTRY_USERNAME" => "registry",
+    "REGISTRY_PASSWORD" => "test-registry-password",
+    "OPS_ALERT_WEBHOOK_URL" => "https://example.invalid/hook",
+    "OPS_ALERT_EMAIL" => "ops@example.invalid",
+    "OPS_ALERT_FROM" => "alertes@example.invalid",
+    "SMTP_ADDRESS" => "smtp.example.invalid",
+    "SMTP_PORT" => "587",
+    "SMTP_USERNAME" => "test-smtp-user",
+    "SMTP_PASSWORD" => "test-smtp-password",
+    "HOSTINGER_EMAIL_API_KEY" => "test-hostinger-key"
+  }.freeze
+
+  STUB_STAGING_SECRETS = {
+    "STAGING_BASIC_AUTH_USER" => "staging",
+    "STAGING_BASIC_AUTH_PASSWORD" => "test-staging-password"
+  }.freeze
+
   FAKE_DOCKER = <<~RUBY
     #!#{RbConfig.ruby}
     require "json"
@@ -95,6 +120,9 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
       "FAKE_DOCKER_LOG" => @log_path,
       "KAMAL_HOSTS" => "187.124.40.70"
     }
+    @secrets_path = File.join(@tmpdir, ".kamal", "secrets")
+    FileUtils.mkdir_p(File.dirname(@secrets_path))
+    write_secrets
   end
 
   teardown do
@@ -107,11 +135,39 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
   end
 
   test "le nom de builder du hook est identique à celui calculé par Kamal (prod et staging)" do
-    %w[nil staging].each do |destination|
-      expected = kamal_builder_name(destination == "nil" ? nil : destination)
-      assert_equal "kamal-remote-ssh---root-187-124-40-70", expected
-      assert_hook_creates_builder_named(expected)
+    [ nil, "staging" ].each do |destination|
+      expected = kamal_builder_name(destination)
+      assert_match(/\Akamal-remote-ssh---root-187-124-40-70-[0-9a-f]{12}\z/, expected)
+      assert_hook_creates_builder_named(expected, env: destination ? { "KAMAL_DESTINATION" => destination } : {})
     end
+  end
+
+  test "le digest du builder suit le compte registry déclaré dans les secrets" do
+    initial_name = kamal_builder_name(nil)
+    write_secrets(common_overrides: { "REGISTRY_USERNAME" => "autre-compte" })
+    expected_name = kamal_builder_name(nil)
+
+    assert_not_equal initial_name, expected_name
+    assert_hook_creates_builder_named(expected_name)
+  end
+
+  test "le hook lit le secret de la destination (staging) en priorité, comme Kamal" do
+    prod_name = kamal_builder_name(nil)
+    write_secrets(staging_overrides: { "REGISTRY_USERNAME" => "staging-registry" })
+    staging_name = kamal_builder_name("staging")
+
+    assert_not_equal prod_name, staging_name
+    assert_hook_creates_builder_named(staging_name, env: { "KAMAL_DESTINATION" => "staging" })
+  end
+
+  test "REGISTRY_USERNAME absent : le hook échoue explicitement sans créer de builder" do
+    write_secrets(common_overrides: { "REGISTRY_USERNAME" => nil })
+
+    _out, err, status = run_hook_result
+
+    refute status.success?, "le hook aurait dû échouer sans REGISTRY_USERNAME"
+    assert_match(/REGISTRY_USERNAME/, err)
+    assert_empty docker_calls
   end
 
   test "builder absent : le hook crée le contexte et le builder avec network=host" do
@@ -162,20 +218,36 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
   end
 
   private
+    def write_secrets(common_overrides: {}, staging_overrides: {})
+      common = STUB_SECRETS.merge(common_overrides).compact
+      staging = STUB_STAGING_SECRETS.merge(staging_overrides).compact
+
+      write_dotenv("#{@secrets_path}-common", common)
+      write_dotenv(@secrets_path, {})
+      write_dotenv("#{@secrets_path}.staging", staging)
+    end
+
+    def write_dotenv(path, values)
+      content = values.map { |key, value| "#{key}=#{value}" }.join("\n")
+      File.write(path, content.empty? ? "" : "#{content}\n")
+    end
+
     def kamal_builder_name(destination)
-      config = Kamal::Configuration.create_from(
-        config_file: Rails.root.join("config/deploy.yml"), destination: destination
-      )
-      inspect_builder = Kamal::Commands::Builder::Remote.new(config).inspect_builder
-      name = inspect_builder.each_cons(4).find { |a, b, c, _| a == :docker && b == :buildx && c == :inspect }&.last
-      assert name.present?, "nom de builder Kamal introuvable dans #{inspect_builder.inspect}"
+      name = Dir.chdir(@tmpdir) do
+        config = Kamal::Configuration.create_from(
+          config_file: Rails.root.join("config/deploy.yml"), destination: destination
+        )
+        inspect_builder = Kamal::Commands::Builder::Remote.new(config).inspect_builder
+        inspect_builder.each_cons(4).find { |a, b, c, _| a == :docker && b == :buildx && c == :inspect }&.last
+      end
+      assert name.present?, "nom de builder Kamal introuvable"
       name
     end
 
-    def assert_hook_creates_builder_named(expected_name)
+    def assert_hook_creates_builder_named(expected_name, env: {})
       FileUtils.rm_f(Dir.glob(File.join(@state_dir, "*")))
       File.write(@log_path, "")
-      run_hook
+      run_hook(env: env)
       create_call = docker_calls.find { |call| call.start_with?("buildx create") }
       assert create_call, "le hook n'a pas créé de builder"
       assert_includes create_call, "--name #{expected_name} "
@@ -197,9 +269,13 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
       JSON.parse(File.read(File.join(@state_dir, "builder_#{name}.json")))["network"]
     end
 
-    def run_hook
-      out, err, status = Open3.capture3(@env, "sh", HOOK_PATH.to_s)
+    def run_hook(env: {})
+      out, err, status = run_hook_result(env: env)
       assert status.success?, "le hook a échoué :\nstdout: #{out}\nstderr: #{err}"
+    end
+
+    def run_hook_result(env: {})
+      Open3.capture3(@env.merge(env), "sh", HOOK_PATH.to_s, chdir: @tmpdir)
     end
 
     def docker_calls
