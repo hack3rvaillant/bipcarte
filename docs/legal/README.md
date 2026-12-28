@@ -2,7 +2,7 @@
 
 > **Statut global : BROUILLONS.** Tous les documents de ce dossier ont été rédigés par Hélène (juriste/conformité, agent IA) sur la base de `MVP_SPEC.md` et `decisions.json`, complétés par la décision board COM-32 « F26 = OUI » (périmètre MVP : 20 features CŒUR, F26 prise de commande par le staff incluse ; implémentée par COM-34). Ils ne constituent pas un conseil juridique. **Aucun document ne doit être publié ni signé sans relecture et validation par un avocat et le board.**
 
-Dernière mise à jour : 15 décembre 2026 (v2 contrats 2027 — [COM-134](/COM/issues/COM-134) : contrat pilote complété, contrat d'abonnement, annexe contreparties, textes landing ; parcours de signature pilote — [COM-111](/COM/issues/COM-111)).
+Dernière mise à jour : 28 décembre 2026 (ajout de la note interne d'aide à la décision forme juridique — [COM-313](/COM/issues/COM-313) ; v2 contrats 2027 — [COM-134](/COM/issues/COM-134) : contrat pilote complété, contrat d'abonnement, annexe contreparties, textes landing ; parcours de signature pilote — [COM-111](/COM/issues/COM-111)).
 
 ## 1. Sommaire et statut
 
@@ -19,6 +19,7 @@ Dernière mise à jour : 15 décembre 2026 (v2 contrats 2027 — [COM-134](/COM/
 | `contrat-abonnement.md` | Contrat d'abonnement payant (après pilote) | Brouillon v1 — grille 39 € / 29 € early adopter, sans engagement, facturation hors produit | — (signature) |
 | `annexe-contreparties-pilote.md` | Annexe « Contreparties pilote » : KPI anonymisés, témoignage, référence, entretien J+30 + consentement RGPD | Brouillon v1 | — (signature) |
 | `textes-landing-offre-pilote.md` | Textes de la landing (bloc tarifs + FAQ) | Brouillon — tarif approuvé le 15/12/2026, à intégrer par Camille ([COM-110](/COM/issues/COM-110)) | — |
+| `aide-decision-forme-juridique.md` | Note interne d'aide à la décision — forme juridique (micro-entreprise / SASU), compatibilité ARE et champs à fournir au board | Note interne d'aide à la décision — décision board attendue | — (document interne) |
 | `README.md` | Ce sommaire | — | — |
 
 ### CGU et CGV : deux documents séparés
