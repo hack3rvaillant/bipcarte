@@ -101,18 +101,24 @@ dev/test ou avec `STAGING_PROTECTED=true`).
 - Prod : `config/deploy.yml`, non déployée tant que staging n'est pas validé par le board.
 
 Le registre d'images est local au VPS (`bipcarte-registry`, `registry:2` sur `127.0.0.1:5001`).
-Kamal construit sur le VPS via le builder buildx distant `kamal-remote-ssh---root-187-124-40-70`,
-créé par le hook `.kamal/hooks/pre-build` avec `--driver-opt network=host` pour que le build puisse
-pousser vers le loopback du registre.
+Kamal 2.13 construit sur le VPS via le builder buildx distant
+`kamal-remote-ssh---root-187-124-40-70-<digest>` (digest du registre, cf.
+`docs/ops/deploiement_kamal.md`), créé par le hook `.kamal/hooks/pre-build` avec
+`--driver-opt network=host` pour que le build puisse pousser vers le loopback du registre.
 
 Si un déploiement échoue à cause d'un état local du builder (builder sans `network=host`, contexte
-pointant ailleurs), le hook le recrée automatiquement ; en cas de doute, réinitialiser à la main :
+pointant ailleurs), le hook le recrée automatiquement. Pour un reset manuel, repérer le nom exact
+avec `docker buildx ls` puis :
 
 ```bash
-docker buildx rm kamal-remote-ssh---root-187-124-40-70
-docker context rm kamal-remote-ssh---root-187-124-40-70-context
+docker buildx rm kamal-remote-ssh---root-187-124-40-70-<digest>
+docker context rm kamal-remote-ssh---root-187-124-40-70-<digest>-context
 bin/kamal deploy -d staging
 ```
+
+Après la montée Kamal 2.13, redémarrer kamal-proxy une fois par hôte (`bin/kamal proxy reboot -d staging`)
+avant le premier déploiement, et vérifier les timeouts proxy : tout est décrit dans
+`docs/ops/deploiement_kamal.md` (COM-314).
 
 Les tests `test/ops/kamal_pre_build_hook_test.rb` et `test/ops/docker_entrypoint_test.rb`
 verrouillent le nom du builder (comparé à la gem Kamal), son idempotence et la table de vérité de

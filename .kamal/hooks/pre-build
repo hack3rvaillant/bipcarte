@@ -10,15 +10,158 @@ set -e
 HOST="${KAMAL_HOSTS%%/*}"
 [ -n "$HOST" ] || exit 0
 
-# Nom du builder : reproduit Kamal::Commands::Builder::Remote#remote_builder_name_suffix
-# (Kamal 2.12 : remote.gsub(/[^a-z0-9_-]/, "-"), préfixé "kamal-remote-"), appliqué à
-# remote = ssh://<ssh.user>@<hôte> (builder.remote de config/deploy.yml, ssh.user = root).
-# registry.server (127.0.0.1:5001) n'est pas "local" au sens Kamal (regex ^localhost[:$]),
-# donc pas de suffixe "-local-registry". test/ops/kamal_pre_build_hook_test.rb compare ce
-# nom à celui calculé par la gem Kamal et échoue à la moindre divergence.
+# Nom du builder : reproduit Kamal 2.13 (Kamal::Commands::Builder::Remote#builder_name) :
+#   kamal-remote-<remote.gsub(/[^a-z0-9_-]/, "-")>[-local-registry]-<registry_digest>
+# avec registry_digest = SHA256("<registry.server|docker.io>\0<registry.username>")[0,12]
+# (Kamal::Commands::Builder::Base#registry_digest). Le hook pre-build ne reçoit pas
+# les secrets en variables d'environnement : il relit les mêmes fichiers que
+# Kamal::Secrets (<secrets_path>-common puis <secrets_path>[.<destination>]),
+# relatifs au répertoire courant comme Kamal. test/ops/kamal_pre_build_hook_test.rb
+# compare ce nom à celui calculé par la gem Kamal et échoue à la moindre divergence.
 REMOTE="ssh://root@$HOST"
 SAFE_REMOTE=$(printf '%s' "$REMOTE" | sed 's/[^a-z0-9_-]/-/g')
-NAME="kamal-remote-$SAFE_REMOTE"
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+SECRETS_PATH="${KAMAL_SECRETS_PATH:-.kamal/secrets}"
+if [ -n "$KAMAL_DESTINATION" ]; then
+  DEST_SECRETS="$SECRETS_PATH.$KAMAL_DESTINATION"
+  DEST_CONFIG="$ROOT/config/deploy.$KAMAL_DESTINATION.yml"
+else
+  DEST_SECRETS="$SECRETS_PATH"
+  DEST_CONFIG=""
+fi
+
+# Dernière valeur trouvée (le fichier de destination prime), comme Kamal.
+# Format dotenv simple : KEY=value, export KEY=value, guillemets simples/doubles,
+# commentaire en fin de ligne. Une valeur vide dans le fichier prioritaire ou une
+# syntaxe dynamique non gérée échoue explicitement pour ne pas diverger de Kamal.
+parse_secret() {
+  key="$1"
+  file="$2"
+  awk -v key="$key" '
+    function fail(msg) {
+      print "pre-build: " msg > "/dev/stderr"
+      failed = 1
+      exit
+    }
+    function trim(s) {
+      sub(/^[ \t\r]+/, "", s)
+      sub(/[ \t\r]+$/, "", s)
+      return s
+    }
+    function unquote(s,    q, rest, i, c, ch, out, tail) {
+      q = substr(s, 1, 1)
+      rest = substr(s, 2)
+      out = ""
+      for (i = 1; i <= length(rest); i++) {
+        c = substr(rest, i, 1)
+        if (c == q) {
+          tail = trim(substr(rest, i + 1))
+          if (tail != "" && substr(tail, 1, 1) != "#") {
+            fail("contenu inattendu après la valeur entre guillemets")
+          }
+          return out
+        }
+        if (q == "\"" && c == "\\") {
+          i++
+          if (i > length(rest)) fail("échappement incomplet")
+          ch = substr(rest, i, 1)
+          if (ch != "\"" && ch != "\\") fail("échappement non géré dans " key)
+          c = ch
+        }
+        out = out c
+      }
+      fail("guillemet non terminé")
+    }
+    {
+      line = trim($0)
+      if (line == "" || substr(line, 1, 1) == "#") next
+      if (line ~ /^export[ \t]+/) line = trim(substr(line, 7))
+      if (line !~ ("^" key "[ \t]*=")) next
+      sub(("^" key "[ \t]*=[ \t]*"), "", line)
+      line = trim(line)
+      quoted = 0
+      if (substr(line, 1, 1) == "\047" || substr(line, 1, 1) == "\"") {
+        quoted = 1
+        quote = substr(line, 1, 1)
+        value = unquote(line)
+      } else {
+        sub(/#.*$/, "", line)
+        value = trim(line)
+        if (index(value, "\\") > 0) fail("échappement non géré dans " key)
+      }
+      if (!(quoted && quote == "\047") && index(value, "$") > 0) {
+        fail("substitution dynamique non gérée dans " key)
+      }
+      found = 1
+    }
+    END {
+      if (failed) exit 2
+      if (!found) exit 1
+      if (value == "") {
+        print "pre-build: " key " est vide (une valeur vide dans le fichier prioritaire ne reprend pas secrets-common)" > "/dev/stderr"
+        exit 2
+      }
+      printf "%s", value
+    }
+  ' "$file"
+}
+
+secret_value() {
+  key="$1"
+  shift
+  found=0
+  value=""
+  for file in "$@"; do
+    [ -f "$file" ] || continue
+    raw=$(parse_secret "$key" "$file") && {
+      found=1
+      value="$raw"
+      continue
+    }
+    status=$?
+    [ "$status" -eq 1 ] || return "$status"
+  done
+  [ "$found" -eq 1 ] || return 1
+  printf '%s' "$value"
+}
+
+registry_server_from() {
+  awk '
+    /^registry:[[:space:]]*$/ { in_registry=1; next }
+    in_registry && /^[^[:space:]#]/ { in_registry=0 }
+    in_registry && $1 == "server:" { value=$2 }
+    END { if (value != "") print value }
+  ' "$1"
+}
+
+SERVER="docker.io"
+if [ -f "$ROOT/config/deploy.yml" ]; then
+  SERVER=$(registry_server_from "$ROOT/config/deploy.yml")
+fi
+if [ -n "$DEST_CONFIG" ] && [ -f "$DEST_CONFIG" ]; then
+  OVERRIDE=$(registry_server_from "$DEST_CONFIG")
+  [ -n "$OVERRIDE" ] && SERVER="$OVERRIDE"
+fi
+[ -n "$SERVER" ] || SERVER="docker.io"
+
+USERNAME=$(secret_value REGISTRY_USERNAME "$SECRETS_PATH-common" "$DEST_SECRETS") || {
+  echo "pre-build: impossible de déterminer REGISTRY_USERNAME depuis $SECRETS_PATH-common ou $DEST_SECRETS (secret absent, vide ou syntaxe non gérée)" >&2
+  exit 1
+}
+
+if command -v shasum >/dev/null 2>&1; then
+  DIGEST=$(printf '%s\000%s' "$SERVER" "$USERNAME" | shasum -a 256 | cut -c1-12)
+else
+  DIGEST=$(printf '%s\000%s' "$SERVER" "$USERNAME" | sha256sum | cut -c1-12)
+fi
+
+LOCAL_SUFFIX=""
+case "$SERVER" in
+  localhost|localhost:*) LOCAL_SUFFIX="-local-registry" ;;
+esac
+
+NAME="kamal-remote-$SAFE_REMOTE$LOCAL_SUFFIX-$DIGEST"
 CTX="$NAME-context"
 
 builder_matches() {
