@@ -1,6 +1,6 @@
 # Pipeline de prospection — Bordeaux Ginko (33300)
 
-Généré le 2026-12-17 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
+Généré le 2026-12-28 par `prospection/scripts/maj_pipeline.py` depuis `restaurants-cibles.csv` et `suivi-prospects.csv` — ne pas éditer à la main.
 
 ## Vue d'ensemble
 
