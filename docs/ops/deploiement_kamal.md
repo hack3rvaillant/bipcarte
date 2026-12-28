@@ -7,7 +7,7 @@
 ## 1. Rebooter kamal-proxy une fois par hôte (obligatoire)
 
 Kamal 2.13 exige **kamal-proxy >= v0.10.5** (correctifs GHSA-g5gj-723m-2f9x et
-GHSA-g8jf-9mcc-x4f2). Tant que le proxy de l'hôte n'est pas rebooter, tout
+GHSA-g8jf-9mcc-x4f2). Tant que le proxy de l'hôte n'est pas rebouté, tout
 `bin/kamal deploy` s'arrête avec :
 
 ```text
@@ -63,10 +63,12 @@ proxy:
   response_timeout: 30
   run:
     options:
+      # Kamal 2.13 attend une liste de chaînes KEY=value (une chaîne unique
+      # suffit pour une seule variable), jamais une mapping YAML.
       env:
-        KAMAL_PROXY_IDLE_TIMEOUT: 120s
-        KAMAL_PROXY_READ_HEADER_TIMEOUT: 10s
-        KAMAL_PROXY_REQUEST_BODY_TIMEOUT: 60s
+        - KAMAL_PROXY_IDLE_TIMEOUT=120s
+        - KAMAL_PROXY_READ_HEADER_TIMEOUT=10s
+        - KAMAL_PROXY_REQUEST_BODY_TIMEOUT=60s
 ```
 
 ## 3. Ports des accessoires : bind explicite obligatoire
@@ -108,8 +110,12 @@ Soit `kamal-remote-ssh---root-187-124-40-70-70d9c511dd99`. Le hook
 `.kamal/hooks/pre-build` recalcule ce nom à partir de `config/deploy*.yml` et
 des secrets locaux (`.kamal/secrets-common`, puis `.kamal/secrets` ou
 `.kamal/secrets.<destination>`), car un hook `pre-build` ne reçoit pas les
-secrets en variables d'environnement. Si `REGISTRY_USERNAME` manque, le hook
-échoue explicitement au lieu de créer un builder divergent.
+secrets en variables d'environnement. Si `REGISTRY_USERNAME` manque, est vide
+dans le fichier prioritaire, ou utilise une substitution dynamique
+(`$VAR`, `${VAR}`, `$(...)` hors guillemets simples), le hook échoue
+explicitement au lieu de créer un builder divergent. Il lit le format dotenv
+simple : `KEY=value`, `export KEY=value`, guillemets simples ou doubles et
+commentaire en fin de ligne.
 
 Conséquences de la montée :
 
@@ -125,7 +131,9 @@ Conséquences de la montée :
 ## 5. Secrets
 
 `Kamal::Configuration.create_from` charge désormais les secrets dès la lecture
-de la configuration. Les fichiers `.kamal/secrets*` restent **ignorés par git**
-et ne doivent jamais être commités. Les tests utilisent un stub de secrets dans
-un dossier temporaire (`test/ops/kamal_pre_build_hook_test.rb`) et n'écrivent
-jamais dans `.kamal/` du dépôt.
+de la configuration. Les fichiers de secrets explicites listés dans `.gitignore`
+(`/.kamal/secrets`, `/.kamal/secrets-common`, `/.kamal/secrets.staging`, etc.)
+restent **ignorés par git** et ne doivent jamais être commités ; tout nouveau
+fichier de secrets doit être ajouté à cette liste. Les tests utilisent un stub
+de secrets dans un dossier temporaire (`test/ops/kamal_pre_build_hook_test.rb`)
+et n'écrivent jamais dans `.kamal/` du dépôt.

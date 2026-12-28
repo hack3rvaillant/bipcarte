@@ -160,6 +160,31 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
     assert_hook_creates_builder_named(staging_name, env: { "KAMAL_DESTINATION" => "staging" })
   end
 
+  test "le fichier .kamal/secrets (prod) surcharge REGISTRY_USERNAME de secrets-common, comme Kamal" do
+    common_name = kamal_builder_name(nil)
+    write_secrets(prod_overrides: { "REGISTRY_USERNAME" => "prod-registry" })
+    prod_name = kamal_builder_name(nil)
+
+    assert_not_equal common_name, prod_name
+    assert_hook_creates_builder_named(prod_name)
+  end
+
+  test "staging sans surcharge reprend REGISTRY_USERNAME de secrets-common" do
+    prod_name = kamal_builder_name(nil)
+    staging_name = kamal_builder_name("staging")
+
+    assert_equal prod_name, staging_name
+    assert_hook_creates_builder_named(staging_name, env: { "KAMAL_DESTINATION" => "staging" })
+  end
+
+  test "le hook lit export, guillemets et commentaire de fin de ligne comme Kamal" do
+    path = "#{@secrets_path}-common"
+    write_dotenv(path, STUB_SECRETS)
+    File.open(path, "a") { |f| f.puts "export REGISTRY_USERNAME=\"registry-commente\" # commentaire" }
+
+    assert_hook_creates_builder_named(kamal_builder_name(nil))
+  end
+
   test "REGISTRY_USERNAME absent : le hook échoue explicitement sans créer de builder" do
     write_secrets(common_overrides: { "REGISTRY_USERNAME" => nil })
 
@@ -167,6 +192,26 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
 
     refute status.success?, "le hook aurait dû échouer sans REGISTRY_USERNAME"
     assert_match(/REGISTRY_USERNAME/, err)
+    assert_empty docker_calls
+  end
+
+  test "REGISTRY_USERNAME vide dans le fichier prioritaire : échec explicite, pas de repli sur secrets-common" do
+    write_secrets(prod_overrides: { "REGISTRY_USERNAME" => "" })
+
+    _out, err, status = run_hook_result
+
+    refute status.success?, "le hook aurait dû refuser une valeur vide"
+    assert_match(/REGISTRY_USERNAME est vide/, err)
+    assert_empty docker_calls
+  end
+
+  test "REGISTRY_USERNAME avec substitution dynamique : échec explicite sans créer de builder" do
+    write_secrets(common_overrides: { "REGISTRY_USERNAME" => "${REGISTRY_USER}" })
+
+    _out, err, status = run_hook_result
+
+    refute status.success?, "le hook aurait dû refuser une substitution non gérée"
+    assert_match(/substitution dynamique non gérée/, err)
     assert_empty docker_calls
   end
 
@@ -218,12 +263,13 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
   end
 
   private
-    def write_secrets(common_overrides: {}, staging_overrides: {})
+    def write_secrets(common_overrides: {}, prod_overrides: {}, staging_overrides: {})
       common = STUB_SECRETS.merge(common_overrides).compact
+      prod = prod_overrides.compact
       staging = STUB_STAGING_SECRETS.merge(staging_overrides).compact
 
       write_dotenv("#{@secrets_path}-common", common)
-      write_dotenv(@secrets_path, {})
+      write_dotenv(@secrets_path, prod)
       write_dotenv("#{@secrets_path}.staging", staging)
     end
 
@@ -233,6 +279,7 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
     end
 
     def kamal_builder_name(destination)
+      previous_destination = ENV["KAMAL_DESTINATION"]
       name = Dir.chdir(@tmpdir) do
         config = Kamal::Configuration.create_from(
           config_file: Rails.root.join("config/deploy.yml"), destination: destination
@@ -242,6 +289,12 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
       end
       assert name.present?, "nom de builder Kamal introuvable"
       name
+    ensure
+      if previous_destination.nil?
+        ENV.delete("KAMAL_DESTINATION")
+      else
+        ENV["KAMAL_DESTINATION"] = previous_destination
+      end
     end
 
     def assert_hook_creates_builder_named(expected_name, env: {})
@@ -275,7 +328,7 @@ class KamalPreBuildHookTest < ActiveSupport::TestCase
     end
 
     def run_hook_result(env: {})
-      Open3.capture3(@env.merge(env), "sh", HOOK_PATH.to_s, chdir: @tmpdir)
+      Open3.capture3(@env.merge(env), "sh", HOOK_PATH.to_s, chdir: @tmpdir, unsetenv_others: true)
     end
 
     def docker_calls

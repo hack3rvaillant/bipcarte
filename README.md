@@ -116,7 +116,7 @@ docker context rm kamal-remote-ssh---root-187-124-40-70-<digest>-context
 bin/kamal deploy -d staging
 ```
 
-Après la montée Kamal 2.13, rebooter kamal-proxy une fois par hôte (`bin/kamal proxy reboot -d staging`)
+Après la montée Kamal 2.13, redémarrer kamal-proxy une fois par hôte (`bin/kamal proxy reboot -d staging`)
 avant le premier déploiement, et vérifier les timeouts proxy : tout est décrit dans
 `docs/ops/deploiement_kamal.md` (COM-314).
 
